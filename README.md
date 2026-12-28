@@ -48,16 +48,16 @@ Twelve chapters, written, and already playable as scenes and fights. Later the s
 
 | | Part | State |
 |:-:|:--|:--|
-| ✅ | **1 vs 1** against the computer or a second player, best of three, 90-second rounds | <!-- versus-today:start -->Playable in grey box: 24 fighters, 4 stages and the training room<!-- versus-today:end --> |
+| ✅ | **1 vs 1** against the computer or a second player, best of three, 90-second rounds | <!-- versus-today:start -->Playable in grey box: 24 fighters, 6 stages and the training room<!-- versus-today:end --> |
 | ✅ | **Computer opponent**, six levels from *Learning* to *Relentless* | Playable; its own unit tests pass |
 | ✅ | **Training**: frame data on screen, hit boxes, dummy recording and playback, instant reset | Playable |
 | ✅ | **Deterministic sim**: same inputs, same fight, save and restore in one call | Tested (see [Tests](#-done-means-tested)) |
-| ✅ | **Renderer**: shadowed key light, MSAA, post, dynamic resolution, super camera | Running; <!-- bodies-today:start -->Meridian, Gravel Saint and Caber in full bodies, the others as grey-box figures<!-- bodies-today:end --> |
+| ✅ | **Renderer**: shadowed key light, MSAA, post, dynamic resolution, super camera | Running; <!-- bodies-today:start -->Meridian, Gravel Saint, The Curfew, Staccato, Caber and Carillon in full bodies, the others as grey-box figures<!-- bodies-today:end --> |
 | ✅ | **Sound**: synthesised hits, music that follows the match, announcer | Running |
 | 🟡 | **2 vs 2 Tag**: tags, assists, paid tag cancels, duo supers, red health, shared team meter, KO hand-over | Playable against the computer or a friend; polish under way |
 | 🟡 | **Ladder** and **Lessons** | Screens built; they grow with the roster |
-| 🟡 | **24 fighters** | <!-- fighters-today:start -->24 of 24 playable in grey box; Meridian, Gravel Saint and Caber in full bodies<!-- fighters-today:end --> |
-| 🟡 | **12 stages** | <!-- stages-today:start -->4 in the game (Neon freight yard, Opera house, Slate quarry, Tidal lock), all 12 designed, plus a grey-box training room<!-- stages-today:end --> |
+| 🟡 | **24 fighters** | <!-- fighters-today:start -->24 of 24 playable in grey box; Meridian, Gravel Saint, The Curfew, Staccato, Caber and Carillon in full bodies<!-- fighters-today:end --> |
+| 🟡 | **12 stages** | <!-- stages-today:start -->6 in the game (Neon freight yard, Opera house, Slate quarry, Tidal lock, Forest of glass, Glacier station), all 12 designed, plus a grey-box training room<!-- stages-today:end --> |
 | 🟡 | **Story mode**: 12 chapters | Playable as scenes and fights; the in-engine cutscenes come after the fighting mode is polished |
 | ⚪ | **Speed on a real Mac** | Not measured yet. This build machine has no graphics chip ([why that matters](#-speed-budgets)) |
 | ⚪ | **Online** | Only after everything else, and only with rollback |
@@ -105,6 +105,46 @@ Twelve chapters, written, and already playable as scenes and fights. Later the s
 <img src="docs/readme/oath.svg" alt="The Oath meter: four bars; one for an Oath move, two for Unbind, four for a super" width="100%"/>
 </div>
 
+<details open>
+<summary><b>The meter in numbers</b> (from <code>data/rules.json</code>)</summary>
+
+<!-- meter:start -->
+
+| | |
+|:--|:--|
+| Meter | 0 to 4,000, in bars of 1,000; carried over between rounds |
+| Filling it | each hit's meter value × 400% on hit, × 300% on block; whoever is hit or blocks gets 60% of that. Walking forward: +1 every 8 frames. Perfect Guard +80, throw escape +30 |
+| Oath move | 1,000 (1 bar): the stronger version of a special |
+| Super | 4,000 (4 bars); meter does not grow during your own super |
+| Unbind (G+X) | 2,000 (2 bars): breaks out of a combo of 2+ hits, 26 frames invulnerable, pushes the attacker 180 cm away; 1 a round, then 600 frames of cooldown |
+| Vow (I+X) | once a match, after 600 frames, opened by a strike that hits. Both players stake 0 to 3 bars in secret (none, L, M or H) over 120 frames; the bigger stake wins (a tie goes to whoever opened it) and picks Mend (L, heal) or Strike (H, damage): 600 + 400 a bar staked, at most 3,000. A Strike cannot KO |
+
+<!-- meter:end -->
+
+</details>
+
+<details>
+<summary><b>Combos, timing and defence in numbers</b> (from <code>data/rules.json</code>)</summary>
+
+<!-- combo:start -->
+
+| | |
+|:--|:--|
+| Damage scaling | 100, 100, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20% by hit number, then the last value; a combo that starts with a light, medium or heavy keeps 85 / 95 / 100% of the rest |
+| Damage floors | supers never below 40%, specials 15%, normals 10%, throws 100% |
+| Juggles | 6 points; each hit adds 8% gravity (up to 180%) and launches 6% lower (not below 55%); one ground bounce and one wall splat a combo |
+| Long combos | after 180 frames, hitstun shrinks by 1 every 30 frames; a combo ends at 300 frames |
+| Counter hit | 120% damage, extra hitstun, +50% meter; a heavy counter hit spins them |
+| Punish | 110% damage, +2 frames of hitstun, +100% meter; a punish throw cannot be escaped |
+| Hit stop | 5, 7, 10, 11, 14 frames on hit and 4, 6, 8, 9, 10 on block, light to super |
+| Knockdowns | soft: 36 frames down + 16 to stand; hard: 54 + 18; fully invulnerable while getting up |
+| Throws | escape with X within 7 frames; two throws at once both escape |
+| Perfect Guard | press G within 4 frames of the hit (6 against projectiles): no chip, the attacker is pushed 40 cm and locked out for 10 frames |
+
+<!-- combo:end -->
+
+</details>
+
 **Feel.** Hit stop runs from 4 frames (a blocked light) to 14 (a super), with a camera push, dust, sweat, debris, sparks, and impact sound layered from the hit, the cloth and the room. *A heavy hit must be felt with the sound off.*
 
 **Every move is data.** Each fighter is one JSON file: startup, active, recovery, damage, hit and hurt boxes, cancels, juggle points, meter. The game, training mode, the computer opponent and the test tools all read the same file, so what training shows is what the game does. This is Meridian's close medium kick, exactly as it ships:
@@ -145,7 +185,47 @@ Twelve chapters, written, and already playable as scenes and fights. Later the s
 <img src="docs/readme/tag.svg" alt="2 vs 2 tag: the fighter on point takes hits, half the damage turns red, a tag swaps the two and the resting fighter wins the red health back; cards for assist, tag, tag cancel and knockout" width="100%"/>
 </div>
 
-**Computer opponents.** Six levels, named in the menu: *Learning, Easy, Steady, Sharp, Hard, Relentless*. The computer watches the screen like a person does, late: it reads the fight as it was 30 frames ago at level 1 and 13 frames ago at level 6 (a fast human), plus a little jitter. It never reads the other player's buttons. Low levels drop combos and mash; level 6 punishes, anti-airs, perfect-guards and learns your habits.
+<div align="center">
+<img src="docs/readme/tag.webp" alt="2 vs 2 tag in the game: Meridian's five-hit string, a tag cancel for one bar into Kiln's Comet shoulder and wall splat, then her Sun orb, 8 hits and 2,416 damage" width="88%"/>
+
+<sub>2 vs 2 Tag in the real game, at real speed: Meridian's five-hit string, then a tag cancel for one bar brings Kiln in with her Comet shoulder (two hits and a wall splat), and her Sun orb ends it: <b>8 hits, 2,416 damage</b>, the same number the headless sim found. The buttons were worked out frame by frame in Node and pressed as real keys; Gravel Saint is standing still on purpose (no blocking), and Kiln is still a grey-box figure.</sub>
+</div>
+
+<details open>
+<summary><b>Tag rules in numbers</b> (from <code>data/rules.json</code>)</summary>
+
+<!-- tagrules:start -->
+
+| | |
+|:--|:--|
+| Rounds | 120 seconds; at time out the team with the higher health % wins |
+| Red health | 50% of the damage taken; the resting fighter wins it back after 60 frames, 4 health a frame |
+| Tag | the outgoing fighter leaves over 24 frames and can be hit; the incoming one enters at speed 14 and cannot be hit until on screen; 90 frames before the next tag |
+| Tag cancel | 1,000 meter, out of a hit or a block; the partner comes in with their entry attack |
+| Assist | jumps in over 12 frames, does one move at 80% damage and 50% meter, leaves over 18 frames; 300 frames of cooldown, 600 if it was hit |
+| Duo super | during your super, once it has hit: Tag hands over into the partner's super (no extra cost) |
+| Knockout | the partner comes in 60 frames later, invulnerable for 30; lose both and the round is lost |
+
+<!-- tagrules:end -->
+
+</details>
+
+**Computer opponents.** Six levels, named in the menu: *Learning, Easy, Steady, Sharp, Hard, Relentless*. The computer watches the screen like a person does, late: it reads the fight as it was 30 frames ago at level 1 and 13 frames ago at level 6 (a fast human), plus a little jitter. It never reads the other player's buttons. Low levels drop combos and mash; level 6 punishes, anti-airs, perfect-guards and learns your habits. Every chance below is rolled once per situation (an attack seen, a jump seen), never per frame, from `src/ai/levels.js`:
+
+<!-- cpu:start -->
+
+| Level | In the menu | Reacts after | Blocks what it sees | Punishes | Anti-airs | Drops a combo | Escapes throws | Perfect guards | Longest route |
+|:-:|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| 1 | Learning | 27–38 frames | 55% | 12% | 18% | 40% | 5% | 0% | 2 moves |
+| 2 | Easy | 23–33 frames | 64% | 30% | 32% | 28% | 12% | 0% | 2 moves |
+| 3 | Steady | 20–28 frames | 74% | 50% | 50% | 16% | 25% | 0% | 3 moves |
+| 4 | Sharp | 17–24 frames | 84% | 70% | 66% | 8% | 40% | 4% | 4 moves |
+| 5 | Hard | 15–20 frames | 92% | 87% | 84% | 3% | 62% | 10% | 6 moves |
+| 6 | Relentless | 13–16 frames | 97% | 96% | 94% | 1% | 82% | 18% | 6 moves |
+
+<!-- cpu:end -->
+
+Those are the settings. What they add up to is measured by `tests/ai/match.test.mjs`, which plays level 6 against level 1 and level 3 in Node: level 6 won 32 of 32 matches against both, blocked 79% of the attacks it saw coming, punished 80% of blocked unsafe moves, anti-aired 68% of jumps (only 13% of jump-ins landed), escaped 87% of throws and spent a full bar on a super once a match. In 2 vs 2 a level 6 team beat a level 1 team 4–0, tagging 2.5 times and calling 10.8 assists a match.
 
 <br/>
 
@@ -207,6 +287,46 @@ Twenty-four fighters, from 1.40 m to 2.30 m tall. Each one plays like a classic 
 
 <!-- roster:end -->
 
+### Traits: the button that makes each fighter themselves
+
+Every fighter has one **Trait** button (`J`) that works like nobody else's. One line each, from the fighter's own data file:
+
+<details open>
+<summary><b>All 24 traits</b></summary>
+
+<!-- traits:start -->
+
+| Fighter | Trait | What the button does |
+|:--|:--|:--|
+| **Meridian** | Undertow | Hold Trait to pull the tide toward you: it drags your opponent in and bends their shots. |
+| **Gravel Saint** | Slate layers | Every hit you block lays stone on your skin. Stone armours your heavy hits; your throws spend it for damage. |
+| **The Curfew** | Cordon | Fire cable cordons across the floor. They wall your opponent in and stop their shots, and a cornered opponent builds no meter. |
+| **Staccato** | Tempo | He fights to a beat. Land or get blocked on the beat to build groove: each groove makes you faster and hit harder. Miss two beats and it fades. |
+| **Kiln** | Eclipse | Radiant: long reach, an air dash and a floating jump, but your light burns down as you fight. |
+| **Breaker Nine** | Field lines | Drive magnetic anchors into the floor and build charge. |
+| **Understory** | Spore beds | Sow spore beds on the floor. An armed bed bursts when your opponent stands on it, and you can sink into the moss and rise from any bed. |
+| **Paper Tiger** | Decoy | Send in a decoy that repeats your next move a beat late. |
+| **Ninefold** | Mind echo | Leave a see-through echo of yourself. Every special you do while it stands, it does again nine beats later from where it stands. |
+| **Drydock** | Drowned fire | Throw the hook to tow your opponent in. |
+| **Sable Choir** | Bracers and war cry | Trait crosses your bracers: strikes are knocked aside and answered, shots fly back the way they came. |
+| **Ledger** | The vault door | Your shield is thrown and always comes back, hitting again on the way home. While it is out, its moves are gone: down+Trait calls it home. |
+| **Tangent** | Doorways | Trait draws a doorway (two at most). Down+Trait steps through one and out of the other. |
+| **Caber** | The Muir temper | Every hit you take lets the temper out: three steps, each one bigger, harder hitting (+5% a step) and, from the second, armoured on heavies and specials. |
+| **Carillon** | Bell-rope | Trait swings you forward on a line, kicking on the way down. In the air, Trait zips you up. Down+Trait throws a resin line that slows them. |
+| **Velvet Hammer** | The storm and the tide | Throw the maul and it always comes home, hitting on the way back; while it is out you fight with your fists (quicker versions of five normals). |
+| **Tremolo** | Resonance | Trait takes off: you fly free until you press Trait again or the note runs out. |
+| **Svalla** | Verglas | Trait spreads ice on the floor. On your ice you slide fast; on it your opponent slips and slides further when knocked down. |
+| **Mirrorjack** | Understudy | Trait watches: a special your opponent starts during it is yours, twice. 22 then does it back to them (Encore). |
+| **Tin Prophet** | Change ringing | Trait changes arms: Bell (a palm blast), Lamplighter (a flame, extra chip) or Mason (an armoured palm, armour on heavies). |
+| **Ossuary** | Marrow | Damage you take leaves marrow you can heal back; healing builds frenzy. Hold Trait to let your wounds close. |
+| **Redline** | Redline | Dashing and specials heat you up. Hot, you are faster and your specials hit harder; at the redline you overheat and slow down. |
+| **Bramble & Burr** | Fetch | Burr hovers at your shoulder. Trait sends him diving, Forward+Trait sends him to snatch them toward you, Back+Trait calls him home. |
+| **The Regent** | Decree | Each round you lay down one rule of the match, shown to both players and binding you too. |
+
+<!-- traits:end -->
+
+</details>
+
 <sub>Outlines from the art department's lineup (`docs/art/`). The rule: if a stranger can name a known hero or villain from an outline, a costume, a move name or a line, it gets redesigned.</sub>
 
 <br/>
@@ -231,11 +351,11 @@ Twelve stages, each with life in the background, a mood of its own, things to us
 | Tidal lock, at night | floor | lock chamber | ✅ |
 | Slate quarry, in a storm | floor | old gallery | ✅ |
 | Opera house, on fire | floor | trap room | ✅ |
-| Forest of glass | floor | the roots |  |
+| Forest of glass | floor | the roots | ✅ |
 | Orbital elevator | wall | Halfway platform |  |
 | Drowned crypt | wall | drowned street |  |
 | Neon freight yard | wall | moving freight train | ✅ |
-| Glacier station | floor | blue crevasse |  |
+| Glacier station | floor | blue crevasse | ✅ |
 | Paper city | wall | the vault |  |
 | Bronze cathedral | floor | ringing chamber |  |
 | Highland bridge | floor | gorge ledge |  |
@@ -246,6 +366,21 @@ Twelve stages, each with life in the background, a mood of its own, things to us
 </td>
 </tr>
 </table>
+
+**As built.** Every stage in the game is two areas, each its own mesh with baked light, loaded with the stage. The triangle counts are read from the built files in `assets/stages/`; each stage's budget is about 170,000 triangles and 24 to 26 draw calls.
+
+<!-- stagebuild:start -->
+
+| Stage | Fight starts on | Width | Triangles | Breaks after | Drops into | Width | Triangles |
+|:--|:--|:-:|--:|:-:|:--|:-:|--:|
+| Tidal lock | Gate walk | 12.0 m | 36,338 | 4 breaking hits | Lock chamber | 10.4 m | 15,440 |
+| Slate quarry | Arrieta's Terrace | 12.0 m | 28,766 | 4 breaking hits | The old gallery | 10.0 m | 7,732 |
+| Opera house | The stage | 12.4 m | 38,736 | 4 breaking hits | The trap room | 10.4 m | 26,360 |
+| Forest of glass | The Ringing Grove | 12.0 m | 48,276 | 4 breaking hits | The roots | 10.0 m | 8,124 |
+| Neon freight yard | Container row | 12.4 m | 51,628 | 3 breaking hits | Night freight | 10.8 m | 23,886 |
+| Glacier station | Survey deck | 12.0 m | 42,900 | 4 breaking hits | The blue crevasse | 9.6 m | 8,808 |
+
+<!-- stagebuild:end -->
 
 <br/>
 
@@ -260,17 +395,27 @@ Plain WebGL2 and JavaScript modules. No engine, no bundler, no packages at runti
 ### The simulation: one typed array, 60 steps a second
 
 - **Integers only.** Distances are fixed point (1 m = 10,000 units), time is frames. No floats, no `Math.random`, no `Date` inside `step()`. The random numbers come from a xorshift32 generator whose state lives inside the fight.
-- **Every byte of the fight is in one `Int32Array`**, `m.S`: both fighters, projectiles, stage objects, the round, the timer, the RNG and the last 32 frames of both players' inputs (so motions and the buffer replay exactly). For a 1 vs 1 match it is **690 integers, 2,760 bytes**.
-- **Save and restore are one `set()` call.** The tests require under 1 ms; on this build machine a save plus a restore takes about 0.2 µs. That is what makes instant training resets, replays and, later, rollback netcode cheap.
+- **Every byte of the fight is in one `Int32Array`**, `m.S`: both fighters, projectiles, stage objects, the round, the timer, the RNG and the last 32 frames of both players' inputs (so motions and the buffer replay exactly). For a 1 vs 1 or a 2 vs 2 match it is **<!-- state-ints:start -->1,063<!-- state-ints:end --> integers, <!-- state-bytes:start -->4,252<!-- state-bytes:end --> bytes**, the same size for both.
+- **What the integers hold** (`src/sim/layout.js`):
+
+  | Block | Integers | What is in it |
+  |:--|--:|:--|
+  | Match | 67 | frame, phase, round, clock, wins, the RNG, hit stop and super freeze, the Vow's stakes, the stage area, cracks and transition, the tag state, the Regent's decree and the rules it changes |
+  | Fighters | 4 × 135 | position, speed, facing, health and red health, meter, state, move and move frame, hitstun, combo, juggle points, armour, invulnerability, the input buffer and charge timers, and 16 integers for the fighter's own Trait. Slots 3 and 4 are the tag partners and sit unused in 1 vs 1, which is why both modes are the same size |
+  | Entities | 16 × 23 | projectiles, thrown stage objects, echoes and companions such as Burr the hawk, each with its own position, life, hits and owner |
+  | Stage objects | 6 × 4 | the things to use in the current area: ready, busy, cooling down or gone |
+  | Input history | 2 × 32 | the last 32 raw input words of each player |
+
+- **Save and restore are one `set()` call.** The tests require under 1 ms; on this build machine a save plus a restore takes about 0.3 µs. That is what makes instant training resets, replays and, later, rollback netcode cheap.
 - **`hash()`** is a 32-bit FNV-1a over the whole state. Two runs with the same inputs must give the same hash on every frame.
-- **Nothing allocates in a round.** No `new`, no array or object literals, no closures, no string building inside `step()`, the renderer's `frame()`, the HUD's `update()` or the CPU's `think()`. Pools are made up front. The tests check the heap. The sim and the computer opponent are at or below a byte a frame; the latest full profile still finds about 0.45 KB a frame in the character drawing code, which is being reworked, so this one is not done yet.
+- **Nothing allocates in a round.** No `new`, no array or object literals, no closures, no string building inside `step()`, the renderer's `frame()`, the HUD's `update()` or the CPU's `think()`. Pools are made up front. The tests check the heap. The latest full test run measured 4.5 bytes a frame in the sim (most of it in `hash()`) and 70 bytes a frame in the renderer, against a budget of 1, so this one is not done yet.
 - **Readers never touch the state.** After each step, `fillView()` writes a pre-allocated *view* (metres as floats, names as interned strings) and the sim writes an *event ring* (up to 64 records of 8 integers: hits, blocks, KOs, wall splats, supers). The renderer, audio, interface and computer opponent read only those two.
 
 ```js
 import { createMatch, step, save, restore, hash, snapshotSize } from './src/sim/sim.js';
 const m = createMatch({ fighters: [meridian, gravelSaint], rules, stage, seed: 1, mode: 'versus' });
 step(m, bits1, bits2);                        // one frame: two 16-bit input words in, nothing allocated
-const snap = new Int32Array(snapshotSize(m)); // 690
+const snap = new Int32Array(snapshotSize(m)); // 1,063 integers
 save(m, snap); /* … */ restore(m, snap);      // the whole fight, back exactly
 hash(m);                                      // FNV-1a of every byte
 ```
@@ -310,11 +455,28 @@ stateDiagram-v2
 - **One shadow pass** from a moving key light, **one MSAA scene pass**, resolve, then **post**: filmic tonemap, grade, vignette, flash and dither. Stage light is baked; each fighter gets a rim light.
 - **Dynamic resolution.** The internal picture starts at **0.9 million pixels** whatever the screen density, climbs a step (×1.18) only after **10 steady seconds**, and drops (×0.8) **within half a second** of long frames. The target is allocated once at its largest size; only the viewport changes, so nothing is rebuilt mid-round. Quality presets: *low* (no MSAA, 0.6 MP), *medium* (2× MSAA, 0.9 MP), *high* (4× MSAA, 2.3 MP) and *auto* (4× MSAA, dynamic).
 - **The camera** frames both fighters with a slight, living perspective, pushes in on heavy hits, shakes with trauma (there is an option to reduce it), cuts to a close-up for supers and always eases back before control returns.
-- **Fighters** are skinned meshes from our own offline sculpt pipeline (`tools/charbuild/`), each with a near version (at most 45k triangles) and a far one (at most 12k). Meridian and Gravel Saint have theirs, 75 bones each; the other fighters play as jointed grey-box figures until their bodies are built.
+- **Fighters** are skinned meshes from our own offline sculpt pipeline (`tools/charbuild/`), each with a near version of about 45k triangles and a far one of about 12k. <!-- bodies-list:start -->Meridian, Gravel Saint, The Curfew, Staccato, Caber and Carillon<!-- bodies-list:end --> have theirs, 75 bones each; the other fighters play as jointed grey-box figures until their bodies are built.
 
 ### Input
 
 One 16-bit word per player per frame: `L M H T X G I` buttons, four directions, Start, Tag and Assist. Devices give absolute directions; the sim turns them into forward and back from the fighter's facing. Left and right together count as neither, up and down together as up. A key tapped and released between two frames is latched so the sim still sees it. The target is at most 3 frames from key press to the first visible reaction.
+
+The sim keeps the last 32 frames of both players' words inside the fight state, so motions, the buffer and charge are read from the state itself and replay exactly after a restore:
+
+<!-- input:start -->
+
+| Input rule | Frames |
+|:--|:-:|
+| A press is buffered for | 8 |
+| Link window (next normal after recovery) | 5 |
+| Two buttons count as a pair within | 2 |
+| A motion (236, 214, 623 …) must finish within | 15 |
+| A double motion (236236 …) within | 24 |
+| Charge moves hold back or down for | 40 |
+| Reversal window on wake-up and block | 8 |
+| Releasing a button triggers moves (negative edge) | no |
+
+<!-- input:end -->
 
 ### Sound
 
@@ -377,7 +539,7 @@ Performance decides what is allowed in the game, and it is checked from the firs
 > [!WARNING]
 > **No frame rate on this page is real yet.** The machine that builds the game has no graphics chip: Chromium draws WebGL in software there, so its frame times say nothing about a Mac. The numbers that count will come from the speed test run on a real M1 Air.
 
-**The speed test.** *Settings → Video → Speed test* (or `?mode=bench`) plays a fixed 60-second fight: level 6 against level 6 on Tidal lock, the heaviest stage, with counter-hit sparks on every hit and a super from each side. One sim step is drawn per screen refresh, so every machine draws the same 3,600 frames, and the card prints a fight hash: same build and same hash means the same fight was measured. **Copy results** puts the frame rate (average, 1% low, worst), script time by part, GPU time, draw calls, triangles, resolution changes and memory on the clipboard.
+**The speed test.** *Settings → Video → Speed test* (or `?mode=bench`) plays a fixed 60-second fight: Meridian against Meridian, level 6 against level 6 on Tidal lock, with counter-hit sparks on every hit and a super from each side. One sim step is drawn per screen refresh, so every machine draws the same 3,600 frames, and the card prints a fight hash: same build and same hash means the same fight was measured. **Copy results** puts the frame rate (average, 1% low, worst), script time by part, GPU time, draw calls, triangles, resolution changes and memory on the clipboard.
 
 **What can be measured honestly here** ([`docs/perf.md`](docs/perf.md)):
 
@@ -387,7 +549,7 @@ Performance decides what is allowed in the game, and it is checked from the firs
 | Both computer players | 0.003 ms | 0.6 ms |
 | Renderer, CPU side (real renderer on a mock WebGL2, with animation and skinning) | 0.063 ms | 2.5 ms |
 | Draw calls | 23.9 | 90 |
-| Garbage in steady play | about 0.45 KB, nearly all in the character code being reworked | none |
+| Garbage in steady play (latest test run) | 4.5 B in the sim, 70 B in the renderer | 1 B |
 
 The GPU side can only be estimated here: `node tools/gpucost.mjs` counts the work in every shader and models an M1's 7-core GPU. *An estimate, not a measurement*: about 4.6 ms of the 10 ms budget for a fight, 4.9 ms for a super close-up, 4.7 ms with four fighters in tag.
 
@@ -409,7 +571,26 @@ These are the bars the release has to clear, each checked by a script, not by ey
 
 The boxes stay empty until the whole roster passes; today the checks run on the fighters that exist.
 
-**Latest full run** (28 December 2026, this machine, browser tests not run): 40 test files, **3,365 checks passed, 27 failed, 7 skipped**. Determinism, save and restore, the sim's own allocation check, frame data, input, stage data and story all pass. Failing at that moment: some combo, rules and move checks on fighters whose data was being edited, the steady-play garbage check above, a few render, audio, stage-scene and menu-flow checks. Many desks work on the tree at once; the quality desk keeps the live list in [`tests/qa/STATUS.md`](tests/qa/STATUS.md), including everything not yet tested.
+**Latest full run** (28 December 2026, 10:53 UTC, on this build machine, browser tests not run): **80 test files, 6,330 checks passed, 4 failed, 9 skipped**, in 518 seconds.
+
+| Area | Files | Passed | Failed | What it covers |
+|:--|:-:|--:|:-:|:--|
+| Stages | 3 | 2,676 | 0 | stage data, areas, breaks, transitions, objects, every stage's built mesh |
+| Quality desk | 9 | 1,091 | 1 | every move of every fighter in the real sim, data against the contract, determinism, garbage, combo search |
+| Traits | 23 | 671 | 0 | one file per trait: every rule of every fighter's Trait button |
+| Combat | 4 | 534 | 0 | frame data, hit and block rules, scaling, juggles, throws, Perfect Guard |
+| Interface | 3 | 516 | 0 | HUD, menus, mode flows |
+| Input | 3 | 263 | 0 | key and pad mapping, buffer, motions, charge, rumble |
+| Simulation | 12 | 192 | 0 | step, save and restore, hash, buffer, decrees, tag |
+| Story | 1 | 106 | 0 | every chapter file to the format, the scene player |
+| Renderer | 4 | 85 | 0 | models, poses, camera, effects |
+| Computer opponent | 5 | 71 | 0 | reaction times, skill per level, tag play, no garbage |
+| Sound | 2 | 34 | 0 | synthesis, cues, mixing |
+| Speed and garbage | 3 | 30 | 3 | module timings, steady-play garbage, the speed test |
+| Browser smoke | 6 | 26 | 0 | the parts that run without a browser (4 browser files skipped) |
+| Animation, core | 2 | 35 | 0 | poses for every move, the fixed-step loop |
+
+The four failures at that moment: steady play still makes garbage, **4.5 bytes a frame in the sim** (most of it in `hash()`) and **70 bytes a frame in the renderer**, against a budget of 1; the speed-test loop makes 40 bytes a frame; and the combo search ran out of its 180 seconds on a machine shared with many other jobs. Many desks work on the tree at once; the quality desk keeps the live list in [`tests/qa/STATUS.md`](tests/qa/STATUS.md), including everything not yet tested.
 
 <br/>
 

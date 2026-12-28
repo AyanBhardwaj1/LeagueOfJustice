@@ -4,8 +4,9 @@
 //
 //   node tools/readme/capture.cjs --url "?mode=versus&test=cpu&level=6&seed=3" --out DIR
 //        [--from 0] [--frames 240] [--every 2] [--w 960] [--h 540] [--settle 900] [--probe]
+//        [--ls '{"localStorage key":"value"}'] [--ready "js: started when true"]
 //        [--until "js test on the view v, fast-forward until true"] [--max 6000] [--pre 150] [--setup "js run in the page once the match exists"] [--bits combo.json]
-// --bits: JSON with a per-frame input word for player 1 (tools/readme/combo.mjs); held as real key presses
+// --bits: JSON with a per-frame input word for player 1 (tools/readme/combo.mjs), and optionally bits2 for player 2; held as real key presses
 // on the default keyboard layout, one sim frame at a time, so the clip shows exactly that sequence.
 // Writes DIR/f00000.png ... and DIR/frames.json (frame, phase, health, combo per shot).
 'use strict';
@@ -49,11 +50,14 @@ const CLOCK = `(() => {
   page.on('console', (m) => { if (m.type() === 'error') logs.push(m.text()); });
   page.on('pageerror', (e) => logs.push('pageerror ' + e.message));
   await page.addInitScript(CLOCK);
+  // --ls '{"key":"value"}': localStorage set before the game loads (e.g. a story save to resume from)
+  if (A.ls) await page.addInitScript((kv) => { try { for (const k in kv) localStorage.setItem(k, kv[k]); } catch (e) { /* no storage */ } }, JSON.parse(A.ls));
   await page.goto(base + url, { waitUntil: 'load' });
   // pump frames until the match exists (loading happens on real time; the clock only moves when we tick)
   const t0 = Date.now();
   for (;;) {
-    const ok = await page.evaluate(() => { window.__vc.tick(1); return !!(window.__loj && window.__loj.ready && window.__loj.state.mode); });
+    // --ready "js": what counts as started (default: a match exists); story scenes have no match yet
+    const ok = await page.evaluate((r) => { window.__vc.tick(1); return r ? !!(window.__loj && new Function('return (' + r + ');')()) : !!(window.__loj && window.__loj.ready && window.__loj.state.mode); }, A.ready || '');
     if (ok) break;
     if (Date.now() - t0 > 60000) { console.error('match never started', logs.slice(0, 5)); process.exit(2); }
     await page.waitForTimeout(30);
@@ -66,16 +70,24 @@ const CLOCK = `(() => {
   await page.waitForTimeout(settle);
   if (A.pre) await page.evaluate((n) => window.__vc.tick(n), +A.pre);   // let the round call pass first
   if (A.setup) { await page.evaluate(A.setup); await page.evaluate(() => window.__vc.tick(1)); }
-  const script = A.bits ? JSON.parse(fs.readFileSync(A.bits, 'utf8')).bits : null;
+  const scriptFile = A.bits ? JSON.parse(fs.readFileSync(A.bits, 'utf8')) : null;
+  const script = scriptFile ? scriptFile.bits : null;
+  const script2 = scriptFile && scriptFile.bits2 ? scriptFile.bits2 : [];   // optional: player 2's words too
   // contract section 3 bits -> default player 1 keys (src/input/bindings.js 'standard')
   const KEY = [[1, 'KeyU'], [2, 'KeyI'], [4, 'KeyO'], [8, 'KeyJ'], [16, 'KeyK'], [32, 'KeyL'], [64, 'Semicolon'], [128, 'KeyW'], [256, 'KeyS'], [512, 'KeyA'], [1024, 'KeyD'], [4096, 'KeyM'], [8192, 'Comma']];
+  // player 2's default keys (arrows and the number pad)
+  const KEY2 = [[1, 'Numpad4'], [2, 'Numpad5'], [4, 'Numpad6'], [8, 'Numpad1'], [16, 'Numpad2'], [32, 'Numpad3'], [64, 'Numpad0'], [128, 'ArrowUp'], [256, 'ArrowDown'], [512, 'ArrowLeft'], [1024, 'ArrowRight'], [4096, 'Numpad7'], [8192, 'Numpad8']];
   const held = new Set();
-  async function applyBits(b) {
-    for (const [bit, code] of KEY) {
+  async function applyKeys(keys, b) {
+    for (const [bit, code] of keys) {
       const want = (b & bit) !== 0;
       if (want && !held.has(code)) { await page.keyboard.down(code); held.add(code); }
       if (!want && held.has(code)) { await page.keyboard.up(code); held.delete(code); }
     }
+  }
+  async function applyBits(fi) {
+    await applyKeys(KEY, fi < script.length ? script[fi] : 0);
+    if (script2.length) await applyKeys(KEY2, fi < script2.length ? script2[fi] : 0);
   }
   // fast-forward without drawing (software GL is slow), then draw a pre-roll so camera, animation and effects settle
   const preroll = Math.min(from, +(A.preroll || 90));
@@ -107,13 +119,13 @@ const CLOCK = `(() => {
     await page.evaluate(() => { const R = window.__loj.renderer; R.__keep = R.frame; R.frame = () => {}; });
     for (let fi = 0; fi < skip; fi++) {
       if (fi === skip - lead) await page.evaluate(() => { const R = window.__loj.renderer; R.frame = R.__keep; });
-      await applyBits(script[fi]); await page.evaluate(() => window.__vc.tick(1));
+      await applyBits(fi); await page.evaluate(() => window.__vc.tick(1));
     }
   }
   const shotsLeft = script ? Math.ceil((script.length - skip) / every) : shots;
   for (let s = 0; s < shotsLeft; s++) {
     if (script) {
-      for (let k = 0; k < every; k++) { const fi = skip + s * every + k; await applyBits(fi < script.length ? script[fi] : 0); await page.evaluate(() => window.__vc.tick(1)); }
+      for (let k = 0; k < every; k++) { const fi = skip + s * every + k; await applyBits(fi); await page.evaluate(() => window.__vc.tick(1)); }
     } else if (s > 0 || from === 0) await page.evaluate((n) => window.__vc.tick(n), s === 0 ? 1 : every);
     const v = await page.evaluate(() => { const v = window.__loj.view; if (!v) return null; const a = v.p[0], b = v.p[1]; return { f: v.frame, ph: v.phase, r: v.round, t: v.timer, w: [v.wins[0], v.wins[1]], h: [a.health, b.health], c: [a.combo, b.combo], cd: [a.comboDamage, b.comboDamage], s: [a.state, b.state], mv: [a.move, b.move], mf: [a.moveFrame, b.moveFrame], mp: [a.movePhase, b.movePhase], ml: [a.moveLength, b.moveLength], hs: [a.hitstun, b.hitstun], bs: [a.blockstun, b.blockstun], stop: v.hitstop, hsp: [a.hitstopSelf, b.hitstopSelf], in: [a.inputs, b.inputs], id: [a.id, b.id], tm: v.tag ? [0, 1].map((s) => { const t = v.team[s]; return [t.point, t.partner.id, t.partner.present ? t.partner.action : '', t.partner.health]; }) : null }; });
     info.push(v);

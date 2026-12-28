@@ -64,7 +64,8 @@
 <g transform="translate(257.4 316) scale(0.00675 -0.00675)" fill="#f3eee2"><use href="#d800-T" x="0"/><use href="#d800-H" x="889"/><use href="#d800-E" x="1919"/><use href="#d800-C" x="3356"/><use href="#d800-U" x="4386"/><use href="#d800-R" x="5412"/><use href="#d800-F" x="6421"/><use href="#d800-E" x="7297"/><use href="#d800-W" x="8180"/></g>
 <g transform="translate(253.5 331) scale(0.00488 -0.00488)" fill="#9aa0bd"><use href="#t500-N" x="0"/><use href="#t500-i" x="1549"/><use href="#t500-g" x="2065"/><use href="#t500-h" x="3334"/><use href="#t500-t" x="4566"/><use href="#t500-d" x="5809"/><use href="#t500-e" x="7075"/><use href="#t500-t" x="8278"/><use href="#t500-e" x="8975"/><use href="#t500-c" x="10178"/><use href="#t500-t" x="11360"/><use href="#t500-i" x="12057"/><use href="#t500-v" x="12573"/><use href="#t500-e" x="13750"/></g>
 </g>
-<circle cx="290.0" cy="343" r="4" fill="#f3b54a"/>
+<circle cx="290.0" cy="343" r="6.5" fill="none" stroke="#f3b54a" stroke-width="1.5"/>
+<circle cx="290.0" cy="343" r="3.5" fill="#f3b54a"/>
 <g transform="translate(274.1 162.8) scale(0.00464 -0.00464)" class="ht" style="animation-delay:0.80s" fill="#d2a04a"><use href="#t500-one" x="0"/><use href="#t500-seven" x="850"/><use href="#t500-six" x="2020"/><use href="#t500-c" x="3856"/><use href="#t500-m" x="5038"/></g>
 <g class="spot" style="animation-delay:1.20s">
 <path d="M 382.0 77 L 452.0 292 L 312.0 292 Z" fill="url(#cone)"/>
@@ -75,7 +76,8 @@
 <g transform="translate(363.8 316) scale(0.00675 -0.00675)" fill="#f3eee2"><use href="#d800-S" x="0"/><use href="#d800-T" x="1002"/><use href="#d800-A" x="1891"/><use href="#d800-C" x="2897"/><use href="#d800-C" x="3927"/><use href="#d800-A" x="4957"/><use href="#d800-T" x="5963"/><use href="#d800-O" x="6852"/></g>
 <g transform="translate(358.5 331) scale(0.00488 -0.00488)" fill="#9aa0bd"><use href="#t500-S" x="0"/><use href="#t500-t" x="1323"/><use href="#t500-i" x="2020"/><use href="#t500-c" x="2536"/><use href="#t500-k" x="3718"/><use href="#t500-a" x="5409"/><use href="#t500-c" x="6572"/><use href="#t500-r" x="7754"/><use href="#t500-o" x="8546"/><use href="#t500-b" x="9783"/><use href="#t500-a" x="11049"/><use href="#t500-t" x="12212"/></g>
 </g>
-<circle cx="390.0" cy="343" r="4" fill="#f3b54a"/>
+<circle cx="390.0" cy="343" r="6.5" fill="none" stroke="#f3b54a" stroke-width="1.5"/>
+<circle cx="390.0" cy="343" r="3.5" fill="#f3b54a"/>
 <g transform="translate(375.1 166.3) scale(0.00464 -0.00464)" class="ht" style="animation-delay:1.20s" fill="#d2a04a"><use href="#t500-one" x="0"/><use href="#t500-seven" x="850"/><use href="#t500-one" x="2020"/><use href="#t500-c" x="3416"/><use href="#t500-m" x="4598"/></g>
 <g class="spot" style="animation-delay:1.60s">
 <path d="M 482.0 77 L 552.0 292 L 412.0 292 Z" fill="url(#cone)"/>
@@ -199,7 +201,8 @@
 <g transform="translate(265.1 586) scale(0.00675 -0.00675)" fill="#f3eee2"><use href="#d800-C" x="0"/><use href="#d800-A" x="1030"/><use href="#d800-R" x="2036"/><use href="#d800-I" x="3045"/><use href="#d800-L" x="3596"/><use href="#d800-L" x="4464"/><use href="#d800-O" x="5332"/><use href="#d800-N" x="6376"/></g>
 <g transform="translate(259.6 601) scale(0.00488 -0.00488)" fill="#9aa0bd"><use href="#t500-L" x="0"/><use href="#t500-i" x="1158"/><use href="#t500-n" x="1674"/><use href="#t500-e" x="2906"/><use href="#t500-s" x="4655"/><use href="#t500-w" x="5758"/><use href="#t500-i" x="7456"/><use href="#t500-n" x="7972"/><use href="#t500-g" x="9204"/><use href="#t500-e" x="10473"/><use href="#t500-r" x="11676"/></g>
 </g>
-<circle cx="290.0" cy="613" r="4" fill="#f3b54a"/>
+<circle cx="290.0" cy="613" r="6.5" fill="none" stroke="#f3b54a" stroke-width="1.5"/>
+<circle cx="290.0" cy="613" r="3.5" fill="#f3b54a"/>
 <g transform="translate(273.7 444) scale(0.00464 -0.00464)" class="ht" style="animation-delay:5.60s" fill="#d2a04a"><use href="#t500-one" x="0"/><use href="#t500-six" x="850"/><use href="#t500-zero" x="2140"/><use href="#t500-c" x="4008"/><use href="#t500-m" x="5190"/></g>
 <g class="spot" style="animation-delay:6.00s">
 <path d="M 382.0 347 L 452.0 562 L 312.0 562 Z" fill="url(#cone)"/>
