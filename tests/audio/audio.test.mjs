@@ -390,8 +390,8 @@ await test('traits: Gravel Saint gains, spends and quakes; Meridian ebbs and her
 });
 await test('re-cast slots 3 to 8: each type has its own trait sound (and Kiln switches radiant and void)', () => {
   const { ctx, audio, nameOf } = makeAudio({ mock: { record: true } });
-  const want = { the_curfew: ['gadget_grapple', 'gadget_snap'], staccato: ['sticks_twirl', 'tempo_tick'], kiln: ['void_pull', 'radiant_rise'],
-    breaker_nine: ['magnet_hum', 'field_pulse'], understory: ['vine_creak', 'spore_puff'], paper_tiger: ['gag_pop', 'decoy_pop'] };
+  const want = { the_curfew: ['anchor_thunk', 'cable_thrum'], staccato: ['sticks_twirl', 'tempo_tick'], kiln: ['void_pull', 'radiant_rise'],
+    breaker_nine: ['magnet_hum', 'field_pulse'], understory: ['vine_creak', 'wet_pop'], paper_tiger: ['gag_pop', 'balloon_deflate'] };
   const play = (r) => { ctx.starts.length = 0; ctx.currentTime += 10; audio.events(ring([r])); return ctx.starts.map(x => nameOf.get(x.buffer)).filter(Boolean); };
   for (const [id, [press, effect]] of Object.entries(want)) {
     audio.setFighters([id, 'meridian']);
@@ -400,6 +400,45 @@ await test('re-cast slots 3 to 8: each type has its own trait sound (and Kiln sw
     const b = play(rec(EV.TRAIT, 0, id === 'kiln' ? 1 : 1, 0));
     assert(b.includes(effect), `${id} trait event: ${b.join(',')}`);
   }
+});
+await test('move cues: the moves of each re-cast fighter carry their own sounds (by move id)', () => {
+  const { ctx, audio, nameOf } = makeAudio({ mock: { record: true } });
+  const J = (id) => JSON.parse(readFileSync(join(root, `data/fighters/${id}.json`), 'utf8'));
+  const idx = (j, mid) => j.moves.findIndex(m => m.id === mid);
+  const play = (recs) => { ctx.currentTime += 10; ctx.starts.length = 0; audio.events(ring(recs)); return ctx.starts.map(x => nameOf.get(x.buffer)).filter(Boolean); };
+  const cases = [
+    ['the_curfew', '236M', 'flare_pop', ''], ['the_curfew', '22L', 'caltrop_scatter', ''], ['the_curfew', '63214H', 'gadget_grapple', ''], ['the_curfew', '236236H', 'lights_out', ''],
+    ['the_curfew', '2T', '', 'leather_slap'], ['staccato', '623M', 'cloth_flip', 'stick_clack'], ['staccato', 'c5L', '', 'stick_clack'],
+    ['kiln', '236L', 'sun_orb', ''], ['kiln', '214M', 'prism_chime', ''], ['kiln', 'T', 'void_pull', ''], ['kiln', 'T.r', 'radiant_rise', ''],
+    ['breaker_nine', '2T', 'mag_whine', ''], ['breaker_nine', '236M', 'magnet_hum', 'live_zap'], ['breaker_nine', 'c5H', '', 'metal_clang'],
+    ['understory', '236M', 'charm_chime', ''], ['understory', '2T', 'soil_churn', ''],
+    ['paper_tiger', '236M', 'party_popper', ''], ['paper_tiger', '236T', 'party_popper', 'dud_pfft'], ['paper_tiger', '22M', 'gas_hiss', ''], ['paper_tiger', 'T', 'balloon_inflate', ''],
+  ];
+  const jsons = {};
+  for (const [id, mid, start, hit] of cases) {
+    const j = jsons[id] || (jsons[id] = J(id));
+    const k = idx(j, mid);
+    assert(k >= 0, `${id} has move ${mid}`);
+    audio.setFighters([j, J('meridian')]);
+    const kind = mid.includes('T') ? EV.KIND_TRAIT : mid.startsWith('236236') ? EV.KIND_SUPER : /^[0-9]{3}/.test(mid) ? EV.KIND_SPECIAL : EV.KIND_NORMAL;
+    const a = play([rec(EV.MOVE_START, 0, k, 2, kind)]);
+    if (start) assert(a.includes(start), `${id} ${mid} start: ${a.join(',')}`);
+    const h = play([rec(EV.HIT, 0, 500, 2, 0, 0, 120)]);
+    if (hit) assert(h.includes(hit), `${id} ${mid} hit: ${h.join(',')}`);
+    else if (id !== 'staccato' && id !== 'breaker_nine') // (every Staccato and Breaker Nine hit has its clack or clang)
+      for (const x of h) assert(!/stick_clack|metal_clang|dud_pfft|leather_slap|live_zap|mallet_bonk/.test(x), `${id} ${mid} hit has no cue: ${h.join(',')}`);
+  }
+  // a super's end: Staccato's crash, Paper Tiger's cake
+  for (const [id, end] of [['staccato', 'curtain_crash'], ['paper_tiger', 'cake_boom']]) {
+    const j = jsons[id]; audio.setFighters([j, 'meridian']);
+    const e = play([rec(EV.SUPER_END, 0, idx(j, '236236H'))]);
+    assert(e.includes(end), `${id} super end: ${e.join(',')}`);
+  }
+  // the dud popper as a projectile: the pfft comes on its contact
+  const pt = jsons.paper_tiger; audio.setFighters([pt, 'meridian']);
+  play([rec(EV.MOVE_START, 0, idx(pt, '236T'), 1, EV.KIND_TRAIT), rec(EV.PROJECTILE_SPAWN, 0, 3, idx(pt, '236T'))]);
+  const ph = play([rec(EV.PROJECTILE_HIT, 0, 3, 1)]);
+  assert(ph.includes('dud_pfft'), ph.join(','));
 });
 await test('best of 3: a round win and the match win sound and read differently', () => {
   const { ctx, audio, subs, nameOf } = makeAudio({ mock: { record: true } });
@@ -421,7 +460,8 @@ await test('tag team: tag in swaps voice, traits and lines; partner KO and the t
   const { ctx, audio, subs, nameOf } = makeAudio({ mock: { record: true } });
   audio.setFighters([['meridian', 'kiln'], ['gravel_saint', 'staccato']], [['Meridian', 'Kiln'], ['Gravel Saint', 'Staccato']]);
   const T = audio._T;
-  const tagEv = (type, p, a) => { ctx.currentTime += 10; ctx.starts.length = 0; subs.length = 0; audio._tagEvent(type, p, a); return ctx.starts.map(x => nameOf.get(x.buffer) || 'voice'); };
+  const tagEv = (type, p, a, b = 0) => { ctx.currentTime += 10; ctx.starts.length = 0; subs.length = 0; audio.events(ring([rec(type, p, a, b)])); return ctx.starts.map(x => nameOf.get(x.buffer) || 'voice'); };
+  assert(T.TAG_IN === EV.TAG_IN && T.PARTNER_KO === EV.PARTNER_KO, 'the sim defines the tag events');
   assert(audio.team.tag && audio.team.fighters.join() === 'meridian,gravel_saint', JSON.stringify(audio.team));
   let n = tagEv(T.TAG_OUT, 0, 0);
   assert(n.includes('tag_out'), n.join(','));
@@ -440,13 +480,29 @@ await test('tag team: tag in swaps voice, traits and lines; partner KO and the t
   ctx.currentTime += 10; subs.length = 0;
   audio.events(ring([rec(EV.THROW, 1, 0)]));
   assert(subs.every(x => !/^Gravel Saint:/.test(x[0])), JSON.stringify(subs));
-  n = tagEv(T.PARTNER_KO, 1, 0);
+  n = tagEv(T.PARTNER_KO, 1, 1, 1);
   assert(n.includes('partner_ko') && subs.some(x => x[0] === 'One left standing'), n.join(',') + JSON.stringify(subs));
   n = tagEv(T.ASSIST_IN, 0, 0);
   assert(n.includes('assist_in'), n.join(','));
   ctx.currentTime += 10; subs.length = 0;
   audio.events(ring([rec(EV.ANNOUNCE, 0, EV.ANN_WINS, 0)]));
   assert(subs.some(x => x[0] === 'Meridian and Kiln keep the oath'), JSON.stringify(subs));
+});
+await test('tag team given as a 1v1 pair: the partners are learned from the view', () => {
+  const { ctx, audio, nameOf } = makeAudio({ mock: { record: true } });
+  audio.setFighters(['meridian', 'gravel_saint'], ['Meridian', 'Gravel Saint']);
+  const pv = (id, name, member) => ({ id, name, member, present: false });
+  const v = { phase: 'fight', round: 1, timer: 60, wins: [0, 0], stage: { area: 0 }, tag: true,
+    team: [{ point: 0, partner: pv('kiln', 'Kiln', 1) }, { point: 0, partner: pv('staccato', 'Staccato', 1) }],
+    p: [0, 1].map(i => ({ id: i ? 'gravel_saint' : 'meridian', name: i ? 'Gravel Saint' : 'Meridian', x: i ? 1 : -1, health: 9000, healthMax: 10000, combo: 0, meter: 0, airborne: false, hitstun: 0, blockstun: 0, knockdown: 0, move: '' })) };
+  audio.update(v);
+  assert(audio.team.tag && audio.team.fighters.join() === 'meridian,gravel_saint', JSON.stringify(audio.team));
+  ctx.currentTime += 10; ctx.starts.length = 0;
+  audio.events(ring([rec(EV.TAG_IN, 0, 1, 0)]));
+  assert(audio.team.fighters[0] === 'kiln' && ctx.starts.some(x => nameOf.get(x.buffer) === 'tag_in'), JSON.stringify(audio.team));
+  v.team[0].point = 1; v.team[0].partner = pv('meridian', 'Meridian', 0); v.p[0].id = 'kiln';
+  audio.update(v);
+  assert(audio.team.fighters[0] === 'kiln', JSON.stringify(audio.team));
 });
 await test('menu cues: every ui cue plays its own sound', () => {
   const { ctx, audio, nameOf } = makeAudio({ mock: { record: true } });

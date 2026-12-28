@@ -211,3 +211,7 @@ const neon_freight_yard = {
 };
 
 export const STAGE_SONGS = { slate_quarry, forest_of_glass, neon_freight_yard };
+
+// The grove is played softly (glass, tines, cello): lift it to sit level with the other themes.
+const FOREST_LIFT = 1.45;
+for (const L of STAGE_SONGS.forest_of_glass.layers) L.gain *= FOREST_LIFT;
