@@ -56,6 +56,9 @@ export const G_ROUND_FLAGS = g();  // 1 perfect, 2 timeout, 4 double KO
 export const G_FIGHT_T = g();      // frames of fighting this round (vow availability)
 export const G_NEXT_AREA = g();    // area the next round starts in
 export const G_PENDING_BREAK = g();// 1 + defender: a break waits for hitstop to end
+export const G_TAG = g();          // 1 in tag mode (2v2)
+export const G_TAGKO_T0 = g();     // side 0: frames until the partner comes in after the point's KO
+export const G_TAGKO_T1 = g();
 export const G_SIZE = o;
 
 // ---------- players ----------
@@ -160,6 +163,19 @@ export const P_DASH_T = g();       // frames left of a dash
 export const P_LAST_MOVE = g();    // move index of the last move started (for lastStartup), -1 none
 export const P_MOVE_F0 = g();     // G_FRAME when the current move started (motions only count inputs after it in cancels)
 export const P_PCXL = g();       // frames left of the cancel window opened by this move's projectile connecting
+// tag (2v2): blocks 0/1 are the point fighters of side 0/1, blocks 2/3 their partners
+export const P_MEMBER = g();     // which team member this block holds (0 first pick, 1 second)
+export const P_PRESENT = g();    // partner blocks: 1 while on screen (leaving or assisting)
+export const P_PT = g();         // partner action: 0 none, 1 leaving after a tag, 2 assist
+export const P_PT_T = g();       // frames into the partner action
+export const P_PT_HIT = g();     // 1 if hit during the partner action (assist cooldown doubles)
+export const P_OUT = g();        // 1 knocked out and out of this round
+export const P_ASSIST_CD = g();  // assist cooldown frames left
+export const P_TAG_INV = g();    // entry invulnerability frames left
+export const P_TAG_CD = g();     // point slot: frames before this side may tag again
+export const P_TAG_BUF = g();    // point slot: buffered TAG / ASSIST press bits
+export const P_TAG_BUF_T = g();  // point slot: frames left on that buffer
+export const P_OFF_T = g();      // partner: frames since it left the screen (red recovers after a delay)
 export const P_TRAIT = o; o += 16; // fighter-defined trait vars
 export const P_SIZE = o;
 
@@ -205,7 +221,9 @@ export const HIST_LEN = 32;
 export const OFF_G = 0;
 export const OFF_P0 = G_SIZE;
 export const OFF_P1 = OFF_P0 + P_SIZE;
-export const OFF_E = OFF_P1 + P_SIZE;
+export const OFF_P2 = OFF_P1 + P_SIZE;   // tag partners (unused in versus)
+export const OFF_P3 = OFF_P2 + P_SIZE;
+export const OFF_E = OFF_P3 + P_SIZE;
 export const OFF_O = OFF_E + E_SIZE * N_ENTS;
 export const OFF_HIST = OFF_O + O_SIZE * N_OBJS; // 2 * 32 raw input bits
 export const STATE_SIZE = OFF_HIST + 2 * HIST_LEN;
@@ -220,11 +238,11 @@ export const ST_INTRO = 0, ST_IDLE = 1, ST_WALK_F = 2, ST_WALK_B = 3, ST_CROUCH 
   ST_ATTACK = 12, ST_BLOCK = 13, ST_BLOCK_CROUCH = 14, ST_HIT_HIGH = 15, ST_HIT_LOW = 16, ST_HIT_CROUCH = 17,
   ST_HIT_AIR = 18, ST_CRUMPLE = 19, ST_WALL_SPLAT = 20, ST_KNOCKDOWN = 21, ST_WAKEUP = 22, ST_BACK_ROLL = 23,
   ST_THROWN = 24, ST_THROWING = 25, ST_THROW_TECH = 26, ST_BREAKAWAY = 27, ST_PG_WHIFF = 28, ST_KO = 29,
-  ST_WIN = 30, ST_LOSE = 31, ST_VOW = 32;
+  ST_WIN = 30, ST_LOSE = 31, ST_VOW = 32, ST_TAG_LEAVE = 33, ST_OFF = 34;
 export const STATE_NAMES = ['intro', 'idle', 'walkF', 'walkB', 'crouch', 'guard', 'guardCrouch', 'prejump', 'jump',
   'land', 'dashF', 'dashB', 'attack', 'block', 'blockCrouch', 'hitHigh', 'hitLow', 'hitCrouch', 'hitAir', 'crumple',
   'wallSplat', 'knockdown', 'wakeup', 'backRoll', 'thrown', 'throwing', 'throwTech', 'breakaway', 'pgWhiff', 'ko',
-  'win', 'lose', 'vow'];
+  'win', 'lose', 'vow', 'tagLeave', 'off'];
 
 // knock types
 export const KN_NONE = 0, KN_DOWN = 1, KN_HARD = 2, KN_LAUNCH = 3, KN_WALLSPLAT = 4, KN_BOUNCE = 5, KN_SPIN = 6;
@@ -249,6 +267,6 @@ export const OBJ_STATE_NAMES = ['ready', 'busy', 'cooldown', 'gone'];
 
 export const NONE = 32767; // "unknown" for lastStartup / lastAdvantage
 
-export function pOff(p) { return p === 0 ? OFF_P0 : OFF_P1; }
+export function pOff(p) { return OFF_P0 + p * P_SIZE; }
 export function eOff(i) { return OFF_E + i * E_SIZE; }
 export function oOff(i) { return OFF_O + i * O_SIZE; }

@@ -59,5 +59,6 @@ export function arg(name, def) {
 
 export function xorshift(seed) {
   let s = seed | 0 || 1;
-  return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return s >>> 0; };
+  // 30-bit results stay small integers (no heap numbers, so the allocation tests measure only the sim)
+  return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return s & 0x3fffffff; };
 }

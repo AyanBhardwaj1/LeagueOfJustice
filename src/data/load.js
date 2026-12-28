@@ -100,7 +100,7 @@ export function compileRules(json) {
     minLaunch: int(ju.minLaunchPercent, 55),
     airHitstunMin: int(ju.airHitstunMin, 12),
     fallVy: cm(num(ju.fallVy, 3)),
-    airDefaultLaunchX: cm(num((ju.airDefaultLaunch || [])[0], -2)),
+    airDefaultLaunchX: cm(num((ju.airDefaultLaunch || [])[0], 2)),
     airDefaultLaunchY: cm(num((ju.airDefaultLaunch || [])[1], 3)),
     bounceOnce: ju.groundBounceOncePerCombo !== false,
     splatOnce: ju.wallSplatOncePerCombo !== false,
@@ -210,6 +210,38 @@ export function compileRules(json) {
     transDamageDefault: int(tn.damageDefault, 800),
     transScaled: tn.scaled !== false,
     transCanKo: tn.canKo !== false,
+    tag: compileTagRules(j.tag || {}, r),
+  };
+}
+
+// rules.tag (owner: combat). Defaults until combat writes the block.
+function compileTagRules(t, r) {
+  return {
+    redPercent: int(t.redPercent, 50),
+    recoverPerFrame: int(t.recoverPerFrame, 4),
+    recoverDelay: int(t.recoverDelayFrames, 60),
+    chipIsRed: t.chipIsRed !== false,
+    cancelCost: int(t.tagCancelCost, 1000),
+    neutralRecovery: int(t.tagNeutralRecovery, 4),
+    enterSpeed: cm(num(t.enterSpeed, 14)),
+    enterFrames: int(t.enterFrames, 18),
+    entryFrom: cm(num(t.entryFrom, 300)),
+    entryRange: cm(num(t.entryRange, 150)),
+    leaveFrames: int(t.leaveFrames, 24),
+    leaveSpeed: cm(num(t.leaveSpeed, 8)),
+    tagCooldown: int(t.tagCooldown, 90),
+    assistCooldown: int(t.assistCooldown, 300),
+    assistHitCdPct: int(t.assistHitCooldownPercent, 200),
+    assistJumpIn: int(t.assistJumpInFrames, 12),
+    assistLeave: int(t.assistLeaveFrames, 18),
+    assistDamagePct: int(t.assistDamagePercent, 80),
+    assistMeterPct: int(t.assistMeterPercent, 50),
+    assistFrom: cm(num(t.assistFrom, 220)),
+    assistBehind: cm(num(t.assistBehind, 80)),
+    koEnterFrames: int(t.koEnterFrames, 60),
+    koEnterInvuln: int(t.koEnterInvuln, 30),
+    roundFrames: int(t.roundFrames, int(t.roundSeconds, int(r.seconds, 90)) * 60),
+    duoSuperCost: int(t.duoSuperCost, 2000),
   };
 }
 
@@ -668,6 +700,8 @@ export function compileFighter(json, rules) {
     dashB: Math.max(1, int(db[0], 22)), dashBDist: cm(num(db[1], 100)), dashBInv: int(db[2], 0),
     prejump: Math.max(1, int(jump.prejump, 4)),
     jumpFrames: jf,
+    tagEntry: String((j.tag || {}).entry || ''),
+    tagAssist: String((j.tag || {}).assist || ''),
     jumpVy: Math.round(400 * jh / jf),          // units/frame
     jumpG: Math.max(1, Math.round(800 * jh / (jf * jf))),
     jumpF: cm(num(jump.forward, 4.6)),

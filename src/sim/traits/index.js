@@ -30,9 +30,10 @@ import gravelSaint from './gravel_saint.js';
 import staccato, { VARS as STACCATO_VARS, EVENTS as STACCATO_EVENTS } from './staccato.js';
 import kiln, { VARS as KILN_VARS, EVENTS as KILN_EVENTS } from './kiln.js';
 import theCurfew, { VARS as CURFEW_VARS, EVENTS as CURFEW_EVENTS } from './the_curfew.js';
+import breakerNine, { VARS as BREAKER_VARS, EVENTS as BREAKER_EVENTS } from './breaker_nine.js';
 
 const NONE = {};
-export const TRAITS = { meridian, gravel_saint: gravelSaint, the_curfew: theCurfew, staccato, kiln };
+export const TRAITS = { meridian, gravel_saint: gravelSaint, the_curfew: theCurfew, staccato, kiln, breaker_nine: breakerNine };
 export function traitFor(id) { return TRAITS[id] || NONE; }
 
 export const TRAIT_VARS = {
@@ -41,6 +42,7 @@ export const TRAIT_VARS = {
   the_curfew: CURFEW_VARS,
   staccato: STACCATO_VARS,
   kiln: KILN_VARS,
+  breaker_nine: BREAKER_VARS,
 };
 export const TRAIT_EVENTS = {
   meridian: ['', '', '', 'ebb'],
@@ -48,4 +50,5 @@ export const TRAIT_EVENTS = {
   the_curfew: CURFEW_EVENTS,
   staccato: STACCATO_EVENTS,
   kiln: KILN_EVENTS,
+  breaker_nine: BREAKER_EVENTS,
 };

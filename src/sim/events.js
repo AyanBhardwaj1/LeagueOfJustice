@@ -69,12 +69,24 @@ export const PROJECTILE_SPAWN = 29;
 export const PROJECTILE_HIT = 30;
 export const STAGE_TRANSITION = 31;
 export const ANNOUNCE = 32;
+// tag (2v2). player = side 0/1.
+//   TAG_OUT     a member leaving, b 1 if paid tag cancel, c 1 if forced by the point's KO
+//   TAG_IN      a member entering, b its entry move index, c 1 if paid tag cancel, d 1 if forced by the point's KO
+//   ASSIST_IN   a member, b its assist move index
+//   ASSIST_OUT  a member, b 1 if it was hit
+//   PARTNER_KO  a member knocked out, b 1 if it was on point (the partner comes in), 0 if hit while assisting/leaving
+export const TAG_OUT = 33;
+export const TAG_IN = 34;
+export const ASSIST_IN = 35;
+export const ASSIST_OUT = 36;
+export const PARTNER_KO = 37;
 
 export const EVENT_NAMES = [
   '', 'HIT', 'BLOCK', 'PERFECT_GUARD', 'WHIFF', 'MOVE_START', 'THROW', 'THROW_ESCAPE', 'BREAKAWAY', 'KO',
   'ROUND_START', 'ROUND_END', 'MATCH_END', 'TIMEOUT', 'WALL_SPLAT', 'WALL_BREAK', 'FLOOR_BREAK',
   'GROUND_BOUNCE', 'KNOCKDOWN', 'WAKEUP', 'SUPER_FLASH', 'SUPER_END', 'VOW_START', 'VOW_RESULT',
   'JUMP', 'LAND', 'DASH', 'TRAIT', 'INTERACT', 'PROJECTILE_SPAWN', 'PROJECTILE_HIT', 'STAGE_TRANSITION', 'ANNOUNCE',
+  'TAG_OUT', 'TAG_IN', 'ASSIST_IN', 'ASSIST_OUT', 'PARTNER_KO',
 ];
 export const NAMES = EVENT_NAMES;
 

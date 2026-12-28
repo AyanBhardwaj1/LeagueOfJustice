@@ -18,6 +18,7 @@ const {
   P_MOVE_LEN, P_HITSTUN, P_BLOCKSTUN, P_HITSTOP, P_AIR, P_COMBO, P_COMBO_DMG, P_JUGGLE, P_COUNTER_T, P_PUNISH_T,
   P_INVULN, P_ARMOR, P_GUARDING, P_LAST_STARTUP, P_LAST_ADV, P_LAST_MOVE, P_BITS, P_KO, P_WAKE_OPT, P_THROW_IMMUNE,
   P_SUPER_MOVE, P_BREAKS, P_TRAIT, P_KD_T, P_CANCEL_OK, P_CONTACT,
+  P_MEMBER, P_PRESENT, P_PT, P_OUT, P_ASSIST_CD, P_TAG_CD, G_TAG, G_TAGKO_T0,
   E_ACTIVE, E_KIND, E_OWNER, E_MOVE, E_X, E_Y, E_VX, E_VY, E_FACING, E_FRAME, E_LIFE, N_ENTS,
   O_STATE, O_T, O_USER, N_OBJS,
   PHASE_NAMES, STATE_NAMES, OBJ_STATE_NAMES,
@@ -30,6 +31,11 @@ const VOW_STAGES = ['', 'start', 'stake', 'reveal', 'choose', 'resolve'];
 const VOW_CHOICES = ['', 'mend', 'strike'];
 const MOVE_PHASES = ['', 'startup', 'active', 'recovery'];
 const BREAK_PARTS = ['', 'wall', 'floor'];
+
+function partnerView() {
+  return { id: '', name: '', member: 1, health: 0, healthMax: 0, red: 0, present: false, out: false, x: 0, y: 0,
+    facing: 1, state: 'off', move: '', moveFrame: 0, action: '', assistCooldown: 0 };
+}
 
 function playerView() {
   return {
@@ -68,6 +74,10 @@ export function createView() {
       floorBroken: false, breakPart: '', cracks: 0, crackMax: 0, armed: false, broken: false, transition: 0,
       transitionKind: '', objects },
     p: [playerView(), playerView()],
+    // tag (2v2): team[side].point = member index on point; partner = the other one (present while on screen)
+    tag: false,
+    team: [{ point: 0, pointRed: 0, tagCooldown: 0, entering: false, koEnterIn: 0, partner: partnerView() },
+      { point: 0, pointRed: 0, tagCooldown: 0, entering: false, koEnterIn: 0, partner: partnerView() }],
     ents,
   };
 }
@@ -141,6 +151,28 @@ export function fillView(m, v) {
     ov.user = S[oo + O_USER];
   }
   for (let p = 0; p < 2; p++) fillPlayer(m, p, v.p[p]);
+  v.tag = S[G_TAG] === 1;
+  if (v.tag) v.mode = 'tag';
+  for (let s = 0; s < 2; s++) {
+    const tv = v.team[s], pv = tv.partner, o = pOff(s), q = pOff(s + 2);
+    tv.point = S[o + P_MEMBER];
+    tv.pointRed = S[o + P_RED];
+    tv.tagCooldown = S[o + P_TAG_CD];
+    tv.entering = S[o + P_PT] === 3;
+    tv.koEnterIn = S[G_TAGKO_T0 + s];
+    if (!v.tag) { pv.present = false; pv.id = ''; continue; }
+    const F = m.F[s + 2], T = m.T[s + 2];
+    pv.id = F.id; pv.name = F.name; pv.member = S[q + P_MEMBER];
+    pv.health = S[q + P_HEALTH]; pv.healthMax = S[q + P_HEALTH_MAX]; pv.red = S[q + P_RED];
+    pv.present = S[q + P_PRESENT] === 1; pv.out = S[q + P_OUT] === 1;
+    pv.x = S[q + P_X] * U; pv.y = S[q + P_Y] * U; pv.facing = S[q + P_FACING];
+    pv.state = STATE_NAMES[S[q + P_STATE]];
+    const qi = S[q + P_MOVE];
+    const inMove = S[q + P_STATE] === ST_ATTACK && qi >= 0;
+    pv.move = inMove ? T.ids[qi] : ''; pv.moveFrame = inMove ? S[q + P_MOVE_T] : 0;
+    pv.action = !pv.present ? '' : (S[q + P_PT] === 2 ? 'assist' : 'leaving');
+    pv.assistCooldown = S[q + P_ASSIST_CD];
+  }
   // entities
   for (let e = 0; e < N_ENTS; e++) {
     const ev = v.ents[e], eo = eOff(e);
