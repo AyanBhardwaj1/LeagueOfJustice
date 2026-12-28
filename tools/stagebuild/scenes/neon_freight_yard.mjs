@@ -341,9 +341,23 @@ function containerRow() {
     // far blocks (z -19 .. -24): two to four high, fogged
     for (let x = -40; x < 40;) {
       const len = r() < 0.6 ? 12.19 : 6.06, hgt = 2 + ((r() * 3) | 0);
-      for (let k = 0; k < hgt; k++) container(m, x, x + len, k * 2.59, -24.0, -21.56, scale(cols[(r() * cols.length) | 0], 0.75), { skip: ['ny', 'nz', 'nx', 'px'], sub: 2.0, topSub: 4, seed: (r() * 99) | 0 });
+      for (let k = 0; k < hgt; k++) {
+        const c = scale(cols[(r() * cols.length) | 0], 0.6 + 0.5 * r());
+        container(m, x, x + len, k * 2.59, -24.0, -21.56, c, { skip: ['ny', 'nz', 'nx', 'px'], sub: 2.0, topSub: 4, seed: (r() * 99) | 0 });
+        // rails, corner posts and door seams so the stacks read as containers, not a wall
+        const dk = scale(c, 0.45);
+        for (const yy of [k * 2.59 + 0.02, k * 2.59 + 2.45]) m.quad([x, yy, -21.55], [len, 0, 0], [0, 0.12, 0], { color: dk, sub: 9 });
+        for (const xx of [x, x + len - 0.16]) m.quad([xx, k * 2.59, -21.55], [0.16, 0, 0], [0, 2.59, 0], { color: dk, sub: 9 });
+        for (let xx = x + 1.2; xx < x + len - 1; xx += 1.2 + r() * 1.5) m.quad([xx, k * 2.59 + 0.14, -21.552], [0.05, 0, 0], [0, 2.3, 0], { color: scale(c, 0.7), sub: 9 });
+      }
       x += len + 0.2 + (r() < 0.2 ? 4 : 0);
     }
+  }
+  // sodium yard lamps on tall posts between row B and the far blocks, washing the far stacks
+  for (const x of [-18, -6, 6, 18]) {
+    m.cyl([x, 0, -19.2], [0, 8.2, 0], 0.09, { seg: 6, color: DARKSTEEL, mat: 4, caps: false, sub: 99 });
+    m.box([x, 8.25, -19.0], [0.35, 0.1, 0.25], { color: DARKSTEEL, mat: 4, sub: 1 });
+    m.box([x, 8.14, -18.95], [0.3, 0.02, 0.2], { color: scale(SODIUM, 0.8), mat: 5, sub: 1, seed: (x * 5) & 255 });
   }
   // a big rail-mounted gantry crane over the far blocks: legs climb out of the frame
   for (const x of [-21, 7]) for (const z of [-18.5, -27]) m.box([x, 9, z], [0.45, 9, 0.45], { color: grime(scale(YEL, 0.8), 0.5, x + z), mat: 4, sub: 1.2, skip: ['ny'] });
@@ -525,6 +539,7 @@ function containerRow() {
     { kind: 'point', pos: [30, 12.6, -29], color: VIOLET, range: 14, power: 6 },
     { kind: 'point', pos: [-2.7, 3.4, -4.4], color: SODIUM, range: 4, power: 0.8 },
     ...[-15, -5, 5, 15].map((x) => ({ kind: 'point', pos: [x, 5.0, -29.5], color: SODIUM, range: 9, power: 2.2, noShadow: true })),
+    ...[-18, -6, 6, 18].map((x) => ({ kind: 'spot', pos: [x, 8.0, -18.8], axis: [0, -0.75, -0.66], color: SODIUM, range: 14, power: 14, cosIn: 0.75, cosOut: 0.35, noShadow: true })),
     // neon smears on the wet concrete in front of the fighters (the signs' reflections, baked)
     ...[[-2.2, 0.8, MAGENTA, 0.5], [-1.6, 1.5, MAGENTA, 0.45], [-2.8, 1.8, MAGENTA, 0.35], [2.4, 1.2, CYAN, 0.4], [1.9, 1.8, CYAN, 0.3],
       [0.1, 0.6, CYAN, 0.28], [-0.9, 1.9, SODIUM, 0.22], [5.8, 1.6, VIOLET, 0.25]].map(([x, z, c, p]) => ({ kind: 'point', pos: [x, 0.35, z], color: c, range: 1.6, power: p, noShadow: true })),

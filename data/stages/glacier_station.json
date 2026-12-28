@@ -327,7 +327,7 @@
         "key": { "dir": [0.45, 0.78, 0.43], "color": "#e8f0ff", "intensity": 1.0, "shadow": true },
         "rim": { "dir": [-0.2, 0.55, -0.81], "color": "#6cffc1", "intensity": 1.3, "shiftTo": "#b48cff" },
         "ambient": { "sky": "#0c1a2a", "ground": "#8090a8", "intensity": 0.5 },
-        "fog": { "color": "#9fb0c8", "near": 1500, "far": 9000 },
+        "fog": { "color": "#7a8aa6", "near": 2000, "far": 9000 },
         "exposure": 0.0,
         "bloom": 0.45
       },

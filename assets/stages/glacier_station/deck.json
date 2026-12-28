@@ -3,9 +3,9 @@
  "stage": "glacier_station",
  "area": "deck",
  "bin": "deck.bin",
- "vertexCount": 42133,
- "indexCount": 128700,
- "triangles": 42900,
+ "vertexCount": 45403,
+ "indexCount": 144342,
+ "triangles": 48114,
  "bounds": [
   [
    -170,
@@ -15,7 +15,7 @@
   [
    180,
    132.4,
-   2.8
+   2.9
   ]
  ],
  "moon": {
@@ -39,42 +39,42 @@
   {
    "name": "deck_casts",
    "first": 3300,
-   "count": 47436,
+   "count": 49872,
    "casts": true,
    "show": "always"
   },
   {
    "name": "rail_casts",
-   "first": 50736,
+   "first": 53172,
    "count": 3768,
    "casts": true,
    "show": "always"
   },
   {
    "name": "snow_casts",
-   "first": 54504,
-   "count": 10308,
+   "first": 56940,
+   "count": 15588,
    "casts": true,
    "show": "always"
   },
   {
    "name": "huts_casts",
-   "first": 64812,
+   "first": 72528,
    "count": 22560,
    "casts": true,
    "show": "always"
   },
   {
    "name": "deck_intact",
-   "first": 87372,
-   "count": 6840,
+   "first": 95088,
+   "count": 7188,
    "casts": true,
    "show": "intact",
    "side": 0
   },
   {
    "name": "obj:ice_anchor_l",
-   "first": 94212,
+   "first": 102276,
    "count": 1752,
    "casts": true,
    "show": "always",
@@ -87,7 +87,7 @@
   },
   {
    "name": "obj:ice_anchor_r",
-   "first": 95964,
+   "first": 104028,
    "count": 1752,
    "casts": true,
    "show": "always",
@@ -100,7 +100,7 @@
   },
   {
    "name": "obj:core_rack_l",
-   "first": 97716,
+   "first": 105780,
    "count": 2904,
    "casts": true,
    "show": "always",
@@ -113,7 +113,7 @@
   },
   {
    "name": "obj:core_rack_r",
-   "first": 100620,
+   "first": 108684,
    "count": 2904,
    "casts": true,
    "show": "always",
@@ -126,7 +126,7 @@
   },
   {
    "name": "obj:storm_shutter",
-   "first": 103524,
+   "first": 111588,
    "count": 1080,
    "casts": true,
    "show": "always",
@@ -139,35 +139,35 @@
   },
   {
    "name": "tower",
-   "first": 104604,
+   "first": 112668,
    "count": 9492,
    "casts": false,
    "show": "always"
   },
   {
    "name": "glacier",
-   "first": 114096,
-   "count": 5082,
+   "first": 122160,
+   "count": 12660,
    "casts": false,
    "show": "always"
   },
   {
    "name": "aurora",
-   "first": 119178,
+   "first": 134820,
    "count": 2592,
    "casts": false,
    "show": "always"
   },
   {
    "name": "sky",
-   "first": 121770,
+   "first": 137412,
    "count": 1728,
    "casts": false,
    "show": "always"
   },
   {
    "name": "deck_broken",
-   "first": 123498,
+   "first": 139140,
    "count": 5202,
    "casts": true,
    "show": "broken",

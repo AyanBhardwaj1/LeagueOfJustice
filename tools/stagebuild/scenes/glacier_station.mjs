@@ -32,7 +32,7 @@ function deck() {
     for (let z = ZB + 0.08; z < ZF - 0.04; z += 0.11) m.box([x0 + PW / 2, -0.03, z], [PW / 2 - 0.02, 0.03, 0.007], { color: vary(STEEL, 0.12, 1.4, z * 10), mat: 4, sub: 0.5, skip: ['ny', 'px', 'nx'] });
     for (let x = x0 + 0.15; x < x0 + PW - 0.05; x += 0.3) m.box([x, -0.012, 0], [0.006, 0.012, ZF - 0.04], { color: STEEL_D, mat: 4, sub: 0.5, skip: ['ny', 'pz', 'nz'] });
     for (const z of [ZB + 0.02, ZF - 0.02]) m.box([x0 + PW / 2, -0.045, z], [PW / 2, 0.045, 0.02], { color: STEEL_D, mat: 4, sub: 0.5, skip: ['ny'] });
-    m.box([x0 + 0.015, -0.045, 0], [0.015, 0.045, ZF], { color: STEEL_D, mat: 4, sub: 0.5, skip: ['ny'] });
+    for (const xe of [x0 + 0.015, x0 + PW - 0.015]) m.box([xe, -0.045, 0], [0.016, 0.045, ZF], { color: STEEL_D, mat: 4, sub: 0.5, skip: ['ny'] });
     if (pieces) for (let k = 0; k < 6; k++) {
       const z0 = ZB + k * (ZF - ZB) / 6, cz = z0 + (ZF - ZB) / 12;
       m.piece([x0 + PW / 2, -0.03, cz], [PW / 2 - 0.02, 0.03, (ZF - ZB) / 12 - 0.01], STEEL, 1 + ((k + (x0 < 0 ? 0 : 2)) % 4), 0, (k * 37 + x0 * 10) & 255);
@@ -65,8 +65,10 @@ function deck() {
   // ---- snow banks: the walls at ±6 and the drifts along the back
   m.range('snow_casts');
   for (const s of [-1, 1]) {
-    m.grid([s * 5.95, 0, s < 0 ? 2.8 : -3.4], [0, 0, s < 0 ? -6.2 : 6.2], [0, 1.7, 0], { disp: (p) => (fbm(p[1] * 0.8, p[2] * 0.9, s, 3) - 0.3) * 0.3 + Math.max(0, 0.6 - p[1]) * 0.5, color: snowCol(s), sub: 0.25 });
-    m.grid([s * 5.9, 1.68, s < 0 ? 2.8 : -3.4], [0, 0, s < 0 ? -6.2 : 6.2], [s * 3.5, 0.6, 0], { disp: (p) => (fbm(p[0] * 0.6, p[2] * 0.6, s + 3, 3) - 0.5) * 0.4, color: snowCol(s + 5), sub: 0.4 });
+    // a rounded drift: rises steeply from the deck edge and rolls over, lumpy, wind-scoured on the fight side
+    m.grid([s * 5.92, 0, s < 0 ? 2.9 : -3.6], [0, 0, s < 0 ? -6.5 : 6.5], [s * 4.5, 0, 0], {
+      disp: (p) => { const d = Math.max(0, Math.abs(p[0]) - 5.92); return 1.9 * (1 - Math.exp(-d * 2.6)) * (0.85 + 0.3 * fbm(p[2] * 0.5, s, 1, 2)) + (fbm(p[0] * 1.3, p[2] * 1.3, s + 3, 3) - 0.5) * 0.25 * Math.min(1, d * 2); },
+      color: snowCol(s), sub: 0.2, maxSeg: 40 });
   }
   m.grid([-16, 0, ZB - 0.25], [32, 0, 0], [0, 0, -12], { disp: (p) => (fbm(p[0] * 0.3, 2, p[2] * 0.3, 3) - 0.4) * 0.9 * Math.min(1, (-p[2] - 2.6) / 3), color: snowCol(9), sub: 0.6 });
 
@@ -118,7 +120,7 @@ function deck() {
   // ---- the glacier behind, the valley and Rimeholt below on the right, the aurora (far, key mask)
   m.range('glacier', { casts: false, far: true });
   {
-    m.grid([-60, -2, -14], [62, 0, 0], [0, 0, -50], { disp: (p) => Math.max(0, (-p[2] - 14) * 0.55 + (fbm(p[0] * 0.05, 1, p[2] * 0.05, 3) - 0.5) * 12) * Math.min(1, Math.max(0.15, (2 - p[0]) / 14)), color: (p, n) => mix(scale(ICE_D, 0.8), SNOW, Math.max(0, n[1]) * 0.8), sub: 3 });
+    m.grid([-60, -2, -14], [62, 0, 0], [0, 0, -50], { disp: (p) => Math.max(0, (-p[2] - 14) * 0.55 + (fbm(p[0] * 0.08, 1, p[2] * 0.08, 4) - 0.5) * 14 + Math.abs(Math.sin(p[0] * 0.35 + p[2] * 0.1)) * 1.5) * Math.min(1, Math.max(0.15, (2 - p[0]) / 14)), color: (p, n) => mix(scale(ICE_D, 0.6), scale(SNOW, 0.8), Math.pow(Math.max(0, n[1]), 2) * 0.85), sub: 1.4 });
     const base = m.vertexCount, n = 30;
     for (let i = 0; i <= n; i++) {
       const x = -150 + (300 * i) / n, h = 30 + Math.pow(fbm(x * 0.02, 4, 0, 3), 1.2) * 60;
@@ -211,13 +213,36 @@ function deck() {
   };
 }
 
+/** A faceted ice chunk: an oriented box with its corners jittered, flat-shaded faces (glass). */
+function chunk(m, c, h, r, seed, col, mat = 7) {
+  const q = rng(seed), C = [];
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+    const v = [sx * h[0] * (0.75 + q() * 0.4), sy * h[1] * (0.75 + q() * 0.4), sz * h[2] * (0.75 + q() * 0.4)];
+    const w = [r[0] * v[0] + r[1] * v[1] + r[2] * v[2], r[3] * v[0] + r[4] * v[1] + r[5] * v[2], r[6] * v[0] + r[7] * v[1] + r[8] * v[2]];
+    C.push([c[0] + w[0], c[1] + w[1], c[2] + w[2]]);
+  }
+  const at = (sx, sy, sz) => C[(sx > 0 ? 4 : 0) + (sy > 0 ? 2 : 0) + (sz > 0 ? 1 : 0)];
+  const faces = [
+    [at(1, -1, -1), at(1, 1, -1), at(1, 1, 1), at(1, -1, 1)], [at(-1, -1, 1), at(-1, 1, 1), at(-1, 1, -1), at(-1, -1, -1)],
+    [at(-1, 1, -1), at(-1, 1, 1), at(1, 1, 1), at(1, 1, -1)], [at(-1, -1, -1), at(1, -1, -1), at(1, -1, 1), at(-1, -1, 1)],
+    [at(-1, -1, 1), at(1, -1, 1), at(1, 1, 1), at(-1, 1, 1)], [at(1, -1, -1), at(-1, -1, -1), at(-1, 1, -1), at(1, 1, -1)],
+  ];
+  for (const f of faces) for (const [a, b, d] of [[f[0], f[1], f[2]], [f[0], f[2], f[3]]]) {
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+    let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n) || 1; n = n.map((x) => x / l);
+    const k = typeof col === 'function' ? col(a) : col;
+    const i0 = m.vert(a, n, k, mat, seed & 255, 0), i1 = m.vert(b, n, k, mat, seed & 255, 0), i2 = m.vert(d, n, k, mat, seed & 255, 0);
+    m.tri(i0, i1, i2);
+  }
+}
+
 // ---------------------------------------------------------------- the blue crevasse
 function crevasse() {
   const m = new Mesh();
   const ZB = -2.4, ZF = 3.4, HW = 4.8;
 
   m.range('floor');
-  m.grid([-6.2, 0, ZF + 1], [12.4, 0, 0], [0, 0, ZB - ZF - 1], { disp: (p) => (fbm(p[0] * 0.7, 0, p[2] * 0.7, 3) - 0.5) * 0.06, color: (p) => scale(mix(hex('#9ab8d4'), SNOW, fbm(p[0] * 0.9, 1, p[2] * 0.9, 2) * 0.7), 0.8), mat: 6, sub: 0.3 });
+  m.grid([-6.2, 0, ZF + 1], [12.4, 0, 0], [0, 0, ZB - ZF - 1], { disp: (p) => (fbm(p[0] * 0.7, 0, p[2] * 0.7, 3) - 0.5) * 0.06, color: (p) => scale(mix(hex('#6a8ab0'), hex('#a8c0dc'), fbm(p[0] * 0.9, 1, p[2] * 0.9, 2) * 0.8), 0.55), mat: 6, sub: 0.3 });
   // meltwater stream along the back in a shallow channel
   m.range('stream', { casts: false });
   m.quad([-6.2, -0.04, -1.55], [12.4, 0, 0], [0, 0, -0.5], { color: hex('#0a2a3a'), mat: 1, sub: 0.4 });
@@ -226,20 +251,27 @@ function crevasse() {
 
   // ---- blue ice walls leaning in toward a slit far above (glass material: glow from inside)
   m.range('walls_casts');
-  const wall = (o, u, v, seed) => m.grid(o, u, v, { disp: (p) => (fbm(p[0] * 0.5 + seed, p[1] * 0.6, p[2] * 0.5, 3) - 0.5) * 0.5 + Math.sin(p[1] * 2.2 + p[0] * 0.3) * 0.05, color: iceCol(1), mat: 7, sub: 0.4 });
+  const wallCol = (seed) => (p, n, d) => {
+    const band = Math.sin(p[1] * 1.3 + p[0] * 0.12 + fbm(p[0] * 0.3, seed, p[2] * 0.3, 2) * 2.5);
+    let c = mix(scale(ICE_DEEP, 1.2), ICE, 0.25 + fbm(p[0] * 0.4 + seed, p[1] * 0.5, p[2] * 0.4, 3) * 0.75);
+    c = mix(c, scale(hex('#3a4450'), 0.6), Math.max(0, band - 0.82) * 4);        // dirt layers in the glacier
+    c = mix(c, scale(ICE_DEEP, 0.35), Math.max(0, -(d || 0) - 0.18) * 3);        // deep fissures
+    return c;
+  };
+  const wall = (o, u, v, seed) => m.grid(o, u, v, { disp: (p) => (fbm(p[0] * 0.45 + seed, p[1] * 0.35, p[2] * 0.45, 4) - 0.5) * 1.0 + Math.sin(p[0] * 1.9 + seed + Math.sin(p[1] * 0.7) * 1.5) * 0.12, color: wallCol(seed), mat: 7, sub: 0.3 });
   wall([-6.2, 0, ZB], [12.4, 0, 0], [0, 11, 1.6], 1);
   for (const s of [-1, 1]) wall(s < 0 ? [-HW, 0, ZF] : [HW, 0, ZB], [0, 0, s < 0 ? ZB - ZF : ZF - ZB], [-s * 2.6, 11, 0], s + 4);
   // icicles under the bulges of the walls
   m.range('icicles', { casts: false });
   {
     const r = rng(3131);
-    for (let k = 0; k < 70; k++) {
+    for (let k = 0; k < 110; k++) {
       const side = k % 3, t = r();
       let p;
-      if (side === 0) p = [-5 + t * 10, 2.6 + r() * 5, ZB + 0.25 + (r() * 0.2)];
+      if (side === 0) p = [-5 + t * 10, 2.4 + r() * 3.5, ZB + 0.15 + (r() * 0.25) + 0.15 * 2.4];
       else { const s = side === 1 ? -1 : 1, y = 2.6 + r() * 5; p = [s * (HW - 0.2 - y * 0.2), y, -2 + t * 4]; }
-      const L = 0.2 + r() * 0.6;
-      m.cyl(p, [0, -L, 0], 0.03 + r() * 0.04, { seg: 5, rad1: 0.003, mat: 7, color: scale(hex('#cfe8ff'), 0.5), caps: false, seed: k });
+      const L = 0.3 + r() * 0.9;
+      m.cyl(p, [0, -L, 0], 0.04 + r() * 0.05, { seg: 6, rad1: 0.004, mat: 7, color: scale(hex('#cfe8ff'), 0.6), caps: false, seed: k });
     }
   }
   // the slit of sky and aurora far above
@@ -271,7 +303,7 @@ function crevasse() {
   }
   {
     const x = 2.7, y = 0.95, z = -1.9;
-    m.box([x, y / 2, z], [0.45, y / 2, 0.3], { color: iceCol(0.9), mat: 7, sub: 0.3, skip: ['ny'] });
+    chunk(m, [x, y / 2 - 0.02, z], [0.5, y / 2, 0.36], rot(0.2, 0, 0.03), 515, iceCol(0.9));
     m.cyl([x, y, z], [0, 0.05, 0], 0.08, { seg: 8, color: hex('#5a4a2a'), mat: 4 });
     m.cyl([x, y + 0.05, z], [0, 0.16, 0], 0.06, { seg: 8, color: scale(WARM, 0.5), mat: 5, seed: 12, caps: false });
     m.cyl([x, y + 0.21, z], [0, 0.06, 0], 0.075, { seg: 8, rad1: 0.03, color: hex('#5a4a2a'), mat: 4 });
@@ -282,15 +314,18 @@ function crevasse() {
   for (const s of [-1, 1]) {
     const id = s < 0 ? 'ice_ledge_l' : 'ice_ledge_r', x = s * 4.0, z = -1.2;
     m.range(`obj:${id}`, { object: id, pivot: [x, 1.0, z] });
-    m.box([s * 4.25, 0.95, z], [0.55, 0.12, 0.55], { rot: rot(0, 0, s * 0.06), color: iceCol(1.1), mat: 7, sub: 0.25 });
+    // a shelf of ice grown out of the wall, a slab under it, a fringe of icicles to snap
+    chunk(m, [s * 4.35, 0.98, z], [0.6, 0.13, 0.6], rot(0.15 * s, 0, s * 0.08), s > 0 ? 21 : 22, iceCol(1.3));
+    chunk(m, [s * 4.6, 0.45, z - 0.1], [0.35, 0.45, 0.5], rot(-0.2 * s, 0, s * 0.1), s > 0 ? 23 : 24, iceCol(0.9));
     const q = rng(s > 0 ? 7 : 70);
-    for (let k = 0; k < 7; k++) m.cyl([s * 4.25 + (q() - 0.5) * 0.9, 0.83, z + (q() - 0.5) * 0.9], [0, -(0.15 + q() * 0.35), 0], 0.025 + q() * 0.02, { seg: 5, rad1: 0.003, mat: 7, color: scale(hex('#cfe8ff'), 0.6), caps: false, seed: k * 9 });
+    for (let k = 0; k < 9; k++) m.cyl([s * (4.0 + q() * 0.8), 0.86, z - 0.45 + q() * 0.9], [0, -(0.15 + q() * 0.4), 0], 0.03 + q() * 0.025, { seg: 6, rad1: 0.003, mat: 7, color: scale(hex('#d8f0ff'), 0.7), caps: false, seed: k * 9 });
   }
   {
     m.range('obj:serac_slope', { object: 'serac_slope', pivot: [0, 0, -1.2] });
     // a fallen block: a smooth sloped face toward the fight, broken faces behind
-    m.box([0, 0.42, -1.45], [0.8, 0.5, 0.55], { rot: rot(0, 0.0, 0.55), color: iceCol(1.2), mat: 7, sub: 0.25 });
-    m.box([-0.1, 0.22, -1.1], [0.5, 0.22, 0.4], { rot: rot(0.3, 0, -0.2), color: iceCol(1.0), mat: 7, sub: 0.25 });
+    chunk(m, [0.05, 0.45, -1.5], [0.85, 0.5, 0.6], rot(0.12, 0, 0.5), 31, iceCol(1.25));
+    chunk(m, [-0.45, 0.25, -1.15], [0.45, 0.25, 0.4], rot(0.5, 0.1, -0.25), 32, iceCol(1.0));
+    chunk(m, [0.75, 0.18, -1.0], [0.25, 0.18, 0.25], rot(-0.4, 0, 0.3), 33, iceCol(1.1));
   }
 
   return {

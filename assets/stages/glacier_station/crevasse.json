@@ -3,14 +3,14 @@
  "stage": "glacier_station",
  "area": "crevasse",
  "bin": "crevasse.bin",
- "vertexCount": 6273,
- "indexCount": 26424,
- "triangles": 8808,
+ "vertexCount": 8762,
+ "indexCount": 37986,
+ "triangles": 12662,
  "bounds": [
   [
    -6.2,
-   -0.42,
-   -2.49
+   -0.27,
+   -2.76
   ],
   [
    6.2,
@@ -39,21 +39,21 @@
   {
    "name": "walls_casts",
    "first": 7308,
-   "count": 10428,
+   "count": 18696,
    "casts": true,
    "show": "always"
   },
   {
    "name": "relics_casts",
-   "first": 17736,
-   "count": 2442,
+   "first": 26004,
+   "count": 2202,
    "casts": true,
    "show": "always"
   },
   {
    "name": "obj:ice_ledge_l",
-   "first": 20178,
-   "count": 630,
+   "first": 28206,
+   "count": 396,
    "casts": true,
    "show": "always",
    "object": "ice_ledge_l",
@@ -65,8 +65,8 @@
   },
   {
    "name": "obj:ice_ledge_r",
-   "first": 20808,
-   "count": 630,
+   "first": 28602,
+   "count": 504,
    "casts": true,
    "show": "always",
    "object": "ice_ledge_r",
@@ -78,8 +78,8 @@
   },
   {
    "name": "obj:serac_slope",
-   "first": 21438,
-   "count": 1380,
+   "first": 29106,
+   "count": 108,
    "casts": true,
    "show": "always",
    "object": "serac_slope",
@@ -91,28 +91,28 @@
   },
   {
    "name": "stream",
-   "first": 22818,
+   "first": 29214,
    "count": 372,
    "casts": false,
    "show": "always"
   },
   {
    "name": "icicles",
-   "first": 23190,
-   "count": 3150,
+   "first": 29586,
+   "count": 8316,
    "casts": false,
    "show": "always"
   },
   {
    "name": "sky_slit",
-   "first": 26340,
+   "first": 37902,
    "count": 12,
    "casts": false,
    "show": "always"
   },
   {
    "name": "aurora_slit",
-   "first": 26352,
+   "first": 37914,
    "count": 72,
    "casts": false,
    "show": "always"

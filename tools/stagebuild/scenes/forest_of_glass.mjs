@@ -23,11 +23,11 @@ const hue = (h) => {
 };
 const groundCol = (seed = 0, glow = 1) => (p, n, d) => {
   const m = fbm(p[0] * 0.35 + seed, 0, p[2] * 0.5, 3);
-  let c = mix(scale(SAND, 1.2), scale(MOSS, 1.3), Math.max(0, Math.min(1, (m - 0.4) * 3)));
+  let c = mix(scale(SAND, 0.8), scale(MOSS, 0.75), Math.max(0, Math.min(1, (m - 0.4) * 3)));
   c = mix(c, MOSS_D, Math.max(0, -(d || 0)) * 6);
   const cs = fbm(p[0] * 2.2, seed, p[2] * 2.2, 2), ch = fbm(p[0] * 0.7, 3, p[2] * 0.7, 2);
-  const k = Math.max(0, cs - 0.62) * 2.2 * glow;
-  return mix(c, scale(hue(ch * 2.5), 0.5), k);
+  const k = Math.max(0, cs - 0.64) * 1.4 * glow;
+  return mix(c, mix(c, scale(hue(ch * 2.5), 0.35), 0.6), Math.min(1, k));
 };
 
 /** A glass tree: a bent, tapering trunk with root flares, two or three limbs, glass leaves near the crown. */
@@ -45,7 +45,7 @@ function tree(m, x, z, H, r0, seed, o = {}) {
   if (o.roots !== false) for (let k = 0; k < 4; k++) {
     const a = k * 1.6 + q() * 0.8, L = r0 * (2.4 + q() * 1.4);
     m.tube([[x, 0.5 * r0, z], [x + Math.cos(a) * L * 0.5, 0.08, z + Math.sin(a) * L * 0.4], [x + Math.cos(a) * L, -0.05, z + Math.sin(a) * L * 0.7]],
-      [r0 * 0.45, r0 * 0.25, r0 * 0.08], { seg: 6, mat: 7, color: () => scale(AMBER_D, 0.5) });
+      [r0 * 0.45, r0 * 0.28, r0 * 0.14], { seg: 6, color: (p) => mix(scale(BARK, 1.4), MOSS_D, fbm(p[0] * 3, p[1] * 3, p[2] * 3, 2)) });
   }
   // moss collar and fungus shelves at the foot (material 0 / dim 5)
   if (o.moss !== false) {
@@ -95,15 +95,19 @@ function grove() {
   // crust plates: fused glass, faintly glowing seams; pieces for render's debris
   m.range('crust_intact', { show: 'intact' });
   {
-    const r = rng(2024), cols = 6, rows = 5;
-    for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
-      const x0 = -1.5 + i * 0.5, z0 = ZB + j * (ZF - ZB) / rows, w = 0.5, d = (ZF - ZB) / rows;
-      const cx = x0 + w / 2 + (r() - 0.5) * 0.04, cz = z0 + d / 2, tilt = (r() - 0.5) * 0.03;
-      const c = mix(CRUST, CRUST_D, r() * 0.6);
-      m.box([cx, -0.03, cz], [w / 2 - 0.012, 0.03, d / 2 - 0.012], { rot: rot(r() * 0.1, tilt, tilt), color: (p) => mix(c, scale(hue(fbm(p[0] * 2, 1, p[2] * 2, 2) * 2), 0.4), 0.18), mat: 6, sub: 0.25, skip: ['ny'] });
-      m.piece([cx, -0.03, cz], [w / 2 - 0.012, 0.03, d / 2 - 0.012], c, 1 + Math.min(3, Math.floor((1.5 - Math.abs(cx)) / 0.4)), 0, (i * 9 + j * 31) & 255);
+    const r = rng(2024), zs = [ZB, -1.45, -0.6, 0.35, 1.25, ZF];
+    let n = 0;
+    for (let j = 0; j < zs.length - 1; j++) {
+      for (let x = -1.5; x < 1.45;) {
+        let w = 0.35 + r() * 0.45; if (x + w > 1.2) w = 1.5 - x;
+        const cx = x + w / 2, cz = (zs[j] + zs[j + 1]) / 2 + (r() - 0.5) * 0.05, hx = w / 2 - 0.008, hz = (zs[j + 1] - zs[j]) / 2 - 0.008;
+        const c = scale(mix(mix(SAND, CRUST, 0.45), CRUST_D, r() * 0.5), 0.75 + r() * 0.2);
+        m.box([cx, -0.03, cz], [hx, 0.03, hz], { rot: rot((r() - 0.5) * 0.12, (r() - 0.5) * 0.03, (r() - 0.5) * 0.03), color: (p) => mix(c, scale(hue(fbm(p[0] * 2, 1, p[2] * 2, 2) * 2), 0.25), 0.1), mat: 6, sub: 0.25, skip: ['ny'] });
+        m.piece([cx, -0.03, cz], [hx, 0.03, hz], c, 1 + Math.min(3, Math.floor((1.5 - Math.abs(cx)) / 0.4)), 0, (n++ * 29) & 255);
+        x += w;
+      }
     }
-    m.quad([-1.5, -0.062, ZF], [3, 0, 0], [0, 0, ZB - ZF], { color: scale(AMBER, 0.06), mat: 5, sub: 0.5, seed: 9 }); // the glow under the seams
+    m.quad([-1.5, -0.062, ZF], [3, 0, 0], [0, 0, ZB - ZF], { color: scale(AMBER, 0.035), mat: 5, sub: 0.5, seed: 9 }); // the glow under the seams
   }
   m.range('crust_broken', { show: 'broken' });
   {
@@ -128,8 +132,9 @@ function grove() {
   // the fused walls at ±6: three trunks grown together into one mass of glass, plus a buttress of fused sand
   m.range('walls_casts');
   for (const s of [-1, 1]) {
-    for (const [dx, dz, r] of [[0.35, -1.4, 0.42], [0.55, -0.2, 0.5], [0.4, 1.0, 0.38]]) tree(m, s * (6.0 + dx + r * 0.6), dz, 10, r, s > 0 ? 900 + dz * 10 : 800 + dz * 10, { limbs: false, roots: false, warm: 1.1 });
-    m.grid([s * 6.0, 0, s < 0 ? 1.8 : -2.2], [0, 0, s < 0 ? -4 : 4], [0, 1.4, 0], { disp: (p) => (fbm(p[1] * 2, p[2] * 1.5, s, 2) - 0.4) * 0.3, color: (p) => mix(CRUST_D, MOSS_D, fbm(p[1] * 3, p[2] * 3, 2, 2)), mat: 6, sub: 0.3 });
+    for (const [dx, dz, r] of [[0.3, -2.1, 0.4], [0.2, -1.2, 0.46], [0.35, -0.2, 0.52], [0.2, 0.8, 0.44], [0.45, 1.7, 0.4]]) tree(m, s * (6.0 + dx + r * 0.75), dz, 10, r, s > 0 ? 900 + dz * 10 : 800 + dz * 10, { limbs: false, roots: false, warm: 1.1, moss: false });
+    // a mound of fused glass where the trunks grew together: rounded, glowing faintly amber
+    m.grid([s * 5.95, 0, s < 0 ? 2.4 : -2.6], [0, 0, s < 0 ? -5 : 5], [s * 1.6, 0, 0], { disp: (p) => Math.max(0, Math.sin(Math.min(1, Math.abs(p[0] - s * 5.95) / 1.6) * Math.PI * 0.5)) * (0.9 + (fbm(p[2] * 0.9, 3, s, 2) - 0.5) * 0.6), color: (p) => mix(scale(AMBER_D, 0.35), scale(CRUST, 0.5), fbm(p[2] * 2, p[0] * 2, 5, 2)), mat: 7, sub: 0.25, seed: 60 });
   }
 
   // ---- the hanging curtain over the centre (the bell stump shatters it): leaves on threads from the canopy
@@ -155,8 +160,9 @@ function grove() {
     for (let k = 0; k < 60; k++) {
       const z = -16 - r() * 60, x = (r() - 0.5) * (30 + -z * 1.1), H = 10 + r() * 8, rr = 0.4 + r() * 0.5;
       if (Math.abs(x) < 4 && z > -22) continue;
-      m.cyl([x, -0.3, z], [0, H, 0], rr, { seg: 6, rad1: rr * 0.45, caps: false, mat: 7, color: mix(scale(AMBER, 0.25 * Math.exp(z / 40)), scale(TEAL, 0.15), 0.5), seed: k });
+      m.cyl([x, -0.3, z], [0, H, 0], rr, { seg: 6, rad1: rr * 0.7, caps: false, color: mix(FAR_TREE, scale(AMBER_D, 0.3), Math.exp(z / 25)), seed: k });
     }
+    m.quad([-130, -0.2, -13.8], [260, 0, 0], [0, 0, -80], { color: scale(MOSS_D, 0.5), sub: 10 });
     const base = m.vertexCount, n = 40;
     for (let i = 0; i <= n; i++) {
       const x = -120 + (240 * i) / n, h = 13 + fbm(x * 0.05, 2, 0, 3) * 12;
@@ -178,11 +184,11 @@ function grove() {
     m.range(`obj:${id}`, { object: id, pivot: [s * 5.4, 0, z] });
     // a young glass sapling bowed to the ground, tip pinned under a root
     const pts = [];
-    for (let k = 0; k <= 10; k++) { const a = (k / 10) * Math.PI * 0.92; pts.push([s * (5.4 - Math.sin(a) * 1.0), Math.sin(a * 0.55) * 1.35 * (1 - k / 14), z + Math.sin(a) * 0.1]); }
-    m.tube(pts, pts.map((_, k) => 0.07 * (1 - k / 12)), { seg: 8, mat: 7, color: trunkCol(1.2), seed: 120, cap: true });
+    for (let k = 0; k <= 14; k++) { const a = (k / 14) * Math.PI * 0.95; pts.push([s * (4.85 + Math.cos(a) * 0.6), -0.05 + Math.sin(a) * 1.45, z + Math.sin(a) * 0.08]); }
+    m.tube(pts, pts.map((_, k) => 0.095 * (1 - k / 18)), { seg: 8, mat: 7, color: trunkCol(1.4), seed: 120, cap: true });
     const q = rng(s > 0 ? 41 : 14);
-    for (let k = 3; k < 10; k++) leaf(m, [pts[k][0], pts[k][1] + 0.08, pts[k][2] + (q() - 0.5) * 0.2], 0.08, q() * 6.28, k * 11, k & 1 ? TEAL : VIOLET, 60);
-    m.tube([[x - s * 0.6, 0.02, z - 0.1], [x - s * 0.5, 0.12, z], [x - s * 0.4, 0.02, z + 0.12]], [0.05, 0.05, 0.03], { seg: 6, mat: 7, color: () => scale(AMBER_D, 0.5) });
+    for (let k = 4; k < 13; k++) leaf(m, [pts[k][0], pts[k][1] + 0.06, pts[k][2] + (q() - 0.5) * 0.16], 0.055, q() * 6.28, k * 11, k & 1 ? TEAL : VIOLET, 60);
+    m.tube([[s * 4.5, 0.0, z - 0.14], [s * 4.25, 0.13, z], [s * 4.0, 0.0, z + 0.14]], [0.05, 0.055, 0.04], { seg: 6, color: scale(BARK, 1.4) }); // the root pinning the tip
   }
   for (const s of [-1, 1]) {
     const id = s < 0 ? 'shard_drift_l' : 'shard_drift_r', x = s * 2.4, z = -1.25;
@@ -197,10 +203,16 @@ function grove() {
   {
     const x = 0, z = -1.35;
     m.range('obj:bell_stump', { object: 'bell_stump', pivot: [x, 0, z] });
-    m.cyl([x, 0, z], [0, 0.85, 0], 0.46, { seg: 16, rad1: 0.4, caps: false, mat: 7, color: (p) => mix(scale(AMBER, 0.5), scale(TEAL, 0.3), p[1] / 0.85), seed: 200, sub: 0.2 });
-    m.cyl([x, 0.85, z], [0, -0.8, 0], 0.36, { seg: 16, rad1: 0.38, caps: false, mat: 7, color: scale(AMBER, 0.7), seed: 201, sub: 0.3 });
-    m.torus([x, 0.85, z], [0, 1, 0], 0.41, 0.05, { seg: 20, side: 6, mat: 7, color: scale(TEAL, 0.5), seed: 202 });
-    m.cyl([x, 0.02, z], [0, 0.3, 0], 0.5, { seg: 16, rad1: 0.47, caps: false, color: (p) => mix(MOSS_D, MOSS, fbm(p[0] * 5, p[1] * 5, p[2] * 5, 2)) });
+    // a hollow glass stump with a broken, jagged rim: wall vertices pushed up and down around the top ring
+    const seg = 18, H = 1.05, base = m.vertexCount, rows = 6;
+    for (let j = 0; j <= rows; j++) for (let i = 0; i <= seg; i++) {
+      const a = (i / seg) * Math.PI * 2, t = j / rows, jag = j === rows ? (hash3(i % seg, 4, 4) - 0.5) * 0.35 : 0;
+      const rr = 0.5 - t * 0.08 + (j === 0 ? 0.06 : 0), y = t * H + jag;
+      m.vert([x + Math.cos(a) * rr, y, z + Math.sin(a) * rr], [Math.cos(a), 0.1, Math.sin(a)], mix(scale(AMBER, 0.55), scale(TEAL, 0.3), t), 7, 200, 0);
+    }
+    for (let j = 0; j < rows; j++) for (let i = 0; i < seg; i++) { const a0 = base + j * (seg + 1) + i, b0 = a0 + 1, c0 = a0 + seg + 1, d0 = c0 + 1; m.tri(a0, c0, d0); m.tri(a0, d0, b0); }
+    m.cyl([x, H - 0.1, z], [0, -H + 0.15, 0], 0.36, { seg: 16, rad1: 0.4, caps: false, mat: 7, color: scale(AMBER, 0.8), seed: 201, sub: 0.3 });
+    m.cyl([x, 0.0, z], [0, 0.22, 0], 0.6, { seg: 16, rad1: 0.53, caps: false, color: (p) => mix(MOSS_D, scale(MOSS, 0.6), fbm(p[0] * 5, p[1] * 5, p[2] * 5, 2)) });
   }
   return {
     area: 'grove', mesh: m,
@@ -237,13 +249,21 @@ function roots() {
   const ZB = -2.4, ZF = 3.4, TOP = 4.2;
 
   m.range('floor');
-  m.grid([-6.6, 0, ZF + 1], [13.2, 0, 0], [0, 0, ZB - ZF - 1], { disp: (p) => (fbm(p[0] * 0.9, 0, p[2] * 0.9, 3) - 0.55) * 0.1, color: (p, n, d) => mix(mix(scale(EARTH, 1.6), scale(MOSS, 1.2), fbm(p[0] * 0.6, 1, p[2] * 0.6, 2)), scale(hue(fbm(p[0], 2, p[2], 2) * 2.5), 0.4), Math.max(0, fbm(p[0] * 2.5, 3, p[2] * 2.5, 2) - 0.64) * 2), sub: 0.3 });
+  m.grid([-6.6, 0, ZF + 1], [13.2, 0, 0], [0, 0, ZB - ZF - 1], { disp: (p) => (fbm(p[0] * 0.9, 0, p[2] * 0.9, 3) - 0.55) * 0.1, color: (p, n, d) => { const c = mix(scale(EARTH, 2.0), scale(MOSS, 0.7), fbm(p[0] * 0.6, 1, p[2] * 0.6, 2) * 0.7); return mix(c, scale(hue(fbm(p[0], 2, p[2], 2) * 2.5), 0.25), Math.min(0.5, Math.max(0, fbm(p[0] * 2.5, 3, p[2] * 2.5, 2) - 0.66) * 1.5)); }, sub: 0.3 });
   // still pools behind the fight
   m.range('pools', { casts: false });
-  for (const s of [-1, 1]) m.quad([s * 1.6 - 1.0, 0.015, -1.4], [2.0, 0, 0], [0, 0, -0.9], { color: hex('#0a1a1c'), mat: 1, sub: 0.4 });
+  const pool = (cx, cz, rx, rz, seed) => {
+    const n = 20, c = m.vert([cx, 0.012, cz], [0, 1, 0], hex('#0a1a1c'), 1, seed, 0), ring = [];
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, w = 1 + (hash3(i, seed, 2) - 0.5) * 0.25; ring.push(m.vert([cx + Math.cos(a) * rx * w, 0.012, cz + Math.sin(a) * rz * w], [0, 1, 0], hex('#0a1a1c'), 1, seed, 0)); }
+    for (let i = 0; i < n; i++) m.tri(c, ring[(i + 1) % n], ring[i]);
+  };
+  pool(-1.7, -1.75, 1.0, 0.42, 3); pool(1.8, -1.8, 0.9, 0.38, 4);
   // rim stones of the pools
   m.range('floor');
-  for (const s of [-1, 1]) { const q = rng(s > 0 ? 3 : 4); for (let k = 0; k < 10; k++) m.box([s * 1.6 - 1.05 + k * 0.23, 0.03, -1.38 + (q() - 0.5) * 0.06], [0.1, 0.04, 0.06], { rot: rot(q(), 0, 0), color: scale(EARTH, 1.4), sub: 0.3 }); }
+  for (const [cx, cz, rx, rz, sd] of [[-1.7, -1.75, 1.0, 0.42, 3], [1.8, -1.8, 0.9, 0.38, 4]]) {
+    const q = rng(sd);
+    for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2 + q() * 0.2, r = 1.06 + q() * 0.08, sz = 0.04 + q() * 0.05; m.box([cx + Math.cos(a) * rx * r, sz * 0.5, cz + Math.sin(a) * rz * r], [sz * 1.3, sz * 0.6, sz], { rot: rot(q() * 3, 0, 0), color: mix(scale(EARTH, 2), scale(MOSS, 0.7), q()), sub: 0.3, skip: ['ny'] }); }
+  }
 
   // ---- earth walls and the ceiling (the crust's underside with the hole above the middle)
   m.range('walls_casts');
@@ -287,18 +307,21 @@ function roots() {
   // fungus shelves on the back wall, dim glow
   {
     const q = rng(919);
-    for (let k = 0; k < 18; k++) {
-      const x = (q() - 0.5) * 11, y = 0.4 + q() * 2.6, rr = 0.1 + q() * 0.14;
-      if (Math.abs(x) < 1.2 && y < 2) continue;
-      m.cyl([x, y, ZB + 0.12], [0, 0.03, 0], rr, { seg: 10, rad1: rr * 0.7, mat: 5, color: scale(FUNGUS, 0.08), seed: k * 13 });
+    for (let k = 0; k < 12; k++) {
+      const x = (q() - 0.5) * 11, y = 0.3 + q() * 1.4, rr = 0.06 + q() * 0.08;
+      if (Math.abs(x) < 1.6) continue;
+      // a half-disc bracket fungus pressed into the wall
+      const n = 8, c = m.vert([x, y, ZB - 0.15], [0, 1, 0], scale(FUNGUS, 0.06), 5, k * 13, 0), ring = [];
+      for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI; ring.push(m.vert([x + Math.cos(a) * rr, y + 0.01, ZB - 0.15 + Math.sin(a) * (rr + 0.18)], [0, 1, 0], scale(FUNGUS, 0.06), 5, k * 13, 0)); }
+      for (let i = 0; i < n; i++) m.tri(c, ring[i + 1], ring[i]);
     }
   }
   // the strand: a thread of white-gold light winding through the roots behind the fight
-  m.range('life:strand', { casts: false, pivot: [0, 2.0, -2.05] });
+  m.range('life:strand', { casts: false, pivot: [0, 3.0, -2.0] });
   {
     const pts = [];
-    for (let k = 0; k <= 40; k++) { const t = k / 40; pts.push([-5 + t * 10, 1.6 + Math.sin(t * 9) * 0.5 + Math.sin(t * 23) * 0.12, -2.05 + Math.sin(t * 13) * 0.08]); }
-    m.tube(pts, 0.012, { seg: 4, mat: 5, color: scale(STRAND, 0.35), seed: 77 });
+    for (let k = 0; k <= 48; k++) { const t = k / 48; pts.push([-5 + t * 10, 3.0 + Math.sin(t * 9) * 0.35 + Math.sin(t * 23) * 0.1, -2.0 + Math.sin(t * 13) * 0.08]); }
+    m.tube(pts, 0.008, { seg: 4, mat: 5, color: scale(STRAND, 0.2), seed: 77 });
   }
 
   // ---- objects
@@ -320,8 +343,7 @@ function roots() {
       for (let i = 0; i <= seg; i++) {
         const th = (i / seg) * Math.PI * 2, n = [Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th)];
         const p = [x + n[0] * R, cy + H / 2 + n[1] * H / 2 * (n[1] < 0 ? 0.5 : 1), z + n[2] * R];
-        const spot = hash3(i * 3, j * 5, 1) > 0.82 && j > 1 && j < 5;
-        m.vert(p, n, spot ? scale(hex('#d8ffb0'), 0.18) : scale(FUNGUS, 0.75), spot ? 5 : 0, (i * 7 + j) & 255, 0);
+        m.vert(p, n, scale(mix(FUNGUS, hex('#b8d8a8'), j / rings), 0.8), 0, (i * 7 + j) & 255, 0);
       }
     }
     for (let j = 0; j < rings; j++) for (let i = 0; i < seg; i++) {
@@ -338,7 +360,7 @@ function roots() {
       lights: [
         { kind: 'spot', pos: [0, 8.5, 0], axis: [0, -1, -0.05], color: hex('#9fe0d8'), range: 13, power: 50, cosIn: 0.96, cosOut: 0.84 },
         ...[[-2.9, -1.9], [2.9, -1.9], [-5.6, -0.6], [5.6, -0.6]].map(([x, z]) => ({ kind: 'point', pos: [x, 1.4, z + 0.3], color: AMBER, range: 6, power: 2.4 })),
-        { kind: 'point', pos: [0, 1.8, -1.9], color: STRAND, range: 5, power: 1.2 },
+        { kind: 'point', pos: [0, 3.0, -1.85], color: STRAND, range: 5, power: 0.8 },
       ],
     },
     moon: { dir: [0, -1, 0], size: 0.0, color: '#9fe0d8' },
@@ -348,7 +370,7 @@ function roots() {
     ],
     life: [
       { id: 'root_glow', emitter: 'glow', pos: [0, 2, -2], params: { material: 7, pulse: 1.1 } },
-      { id: 'strand', emitter: 'strand', pos: [0, 1.8, -2.05], params: { range: 'life:strand' } },
+      { id: 'strand', emitter: 'strand', pos: [0, 3.0, -2.0], params: { range: 'life:strand' } },
       { id: 'pools', emitter: 'ripples', pos: [0, 0.02, -1.85], params: { at: [[-1.6, -1.85], [1.6, -1.85]] } },
       { id: 'spores', emitter: 'motes', pos: [0, 1.2, 0], params: { spanX: 9, color: '#d8ffb0' } },
       { id: 'shard_drips', emitter: 'drips', pos: [0, TOP, 0], params: { spanX: 1.4, glass: true } },

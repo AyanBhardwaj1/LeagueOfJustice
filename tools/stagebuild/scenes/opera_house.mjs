@@ -551,7 +551,7 @@ function stageArea() {
     const r = rng(404);
     // flames in clusters: where the fire has taken hold (fbm along x), tall; elsewhere sparse and low
     const heat = (x) => clamp01((fbm(x * 0.22 + 7.3, 2.1, 0.4, 3) - 0.35) * 2.6);
-    for (const [z, k, y0, y1, step] of [[-7.6, 0.3, 2.6, 4.0, 0.5], [-6.4, 0.5, 2.9, 3.8, 0.4]]) {
+    for (const [z, k, y0, y1, step] of [[-7.6, 0.2, 2.6, 4.0, 0.5], [-6.4, 0.32, 2.9, 3.8, 0.4]]) {
       for (let x = -12; x < 12; x += step * (0.7 + 0.6 * r())) {
         const hx = heat(x);
         if (r() > 0.25 + 0.75 * hx) continue;

@@ -3,14 +3,14 @@
  "stage": "forest_of_glass",
  "area": "roots",
  "bin": "roots.bin",
- "vertexCount": 5405,
- "indexCount": 24372,
- "triangles": 8124,
+ "vertexCount": 4983,
+ "indexCount": 23136,
+ "triangles": 7712,
  "bounds": [
   [
    -6.6,
    -0.11,
-   -2.54
+   -2.55
   ],
   [
    6.6,
@@ -32,27 +32,27 @@
   {
    "name": "floor",
    "first": 0,
-   "count": 6792,
+   "count": 6912,
    "casts": true,
    "show": "always"
   },
   {
    "name": "walls_casts",
-   "first": 6792,
+   "first": 6912,
    "count": 6144,
    "casts": true,
    "show": "always"
   },
   {
    "name": "roots_casts",
-   "first": 12936,
-   "count": 5712,
+   "first": 13056,
+   "count": 4224,
    "casts": true,
    "show": "always"
   },
   {
    "name": "obj:root_loop_l",
-   "first": 18648,
+   "first": 17280,
    "count": 768,
    "casts": true,
    "show": "always",
@@ -65,7 +65,7 @@
   },
   {
    "name": "obj:root_loop_r",
-   "first": 19416,
+   "first": 18048,
    "count": 768,
    "casts": true,
    "show": "always",
@@ -78,7 +78,7 @@
   },
   {
    "name": "obj:puffball",
-   "first": 20184,
+   "first": 18816,
    "count": 816,
    "casts": true,
    "show": "always",
@@ -91,35 +91,35 @@
   },
   {
    "name": "pools",
-   "first": 21000,
-   "count": 180,
+   "first": 19632,
+   "count": 120,
    "casts": false,
    "show": "always"
   },
   {
    "name": "ceiling",
-   "first": 21180,
+   "first": 19752,
    "count": 2208,
    "casts": false,
    "show": "always"
   },
   {
    "name": "sky_hole",
-   "first": 23388,
+   "first": 21960,
    "count": 24,
    "casts": false,
    "show": "always"
   },
   {
    "name": "life:strand",
-   "first": 23412,
-   "count": 960,
+   "first": 21984,
+   "count": 1152,
    "casts": false,
    "show": "always",
    "pivot": [
     0,
-    2,
-    -2.05
+    3,
+    -2
    ]
   }
  ],
@@ -143,8 +143,8 @@
    "emitter": "strand",
    "pos": [
     0,
-    1.8,
-    -2.05
+    3,
+    -2
    ],
    "params": {
     "range": "life:strand"

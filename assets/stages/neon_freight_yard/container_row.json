@@ -3,9 +3,9 @@
  "stage": "neon_freight_yard",
  "area": "container_row",
  "bin": "container_row.bin",
- "vertexCount": 57305,
- "indexCount": 154884,
- "triangles": 51628,
+ "vertexCount": 58255,
+ "indexCount": 156408,
+ "triangles": 52136,
  "bounds": [
   [
    -220,
@@ -134,20 +134,20 @@
   {
    "name": "backdrop",
    "first": 89202,
-   "count": 26250,
+   "count": 27774,
    "casts": false,
    "show": "always"
   },
   {
    "name": "neon",
-   "first": 115452,
+   "first": 116976,
    "count": 8640,
    "casts": false,
    "show": "always"
   },
   {
    "name": "life:neon_die",
-   "first": 124092,
+   "first": 125616,
    "count": 810,
    "casts": false,
    "show": "always",
@@ -159,7 +159,7 @@
   },
   {
    "name": "life:yard_train",
-   "first": 124902,
+   "first": 126426,
    "count": 20370,
    "casts": false,
    "show": "always",
@@ -171,14 +171,14 @@
   },
   {
    "name": "sky",
-   "first": 145272,
+   "first": 146796,
    "count": 2160,
    "casts": false,
    "show": "always"
   },
   {
    "name": "burst_l",
-   "first": 147432,
+   "first": 148956,
    "count": 3726,
    "casts": true,
    "show": "broken",
@@ -186,7 +186,7 @@
   },
   {
    "name": "burst_r",
-   "first": 151158,
+   "first": 152682,
    "count": 3726,
    "casts": true,
    "show": "broken",
