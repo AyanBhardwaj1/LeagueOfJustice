@@ -199,7 +199,7 @@
           "damage": 550,
           "chip": 0,
           "guard": "mid",
-          "hitstun": 19,
+          "hitstun": 18,
           "blockstun": 14,
           "hitstop": 7,
           "push": [14, 18],
@@ -217,7 +217,7 @@
       "armor": [],
       "cost": 0,
       "projectile": null,
-      "onHit": 4,
+      "onHit": 3,
       "onBlock": -1,
       "anim": "knee",
       "tags": ["combo"],
@@ -2158,8 +2158,8 @@
           "damage": 700,
           "chip": 90,
           "guard": "mid",
-          "hitstun": 20,
-          "blockstun": 18,
+          "hitstun": 26,
+          "blockstun": 20,
           "hitstop": 11,
           "push": [20, 26],
           "knock": "none",
@@ -2169,8 +2169,8 @@
           "strength": 3
         }
       },
-      "onHit": -7,
-      "onBlock": -9,
+      "onHit": -1,
+      "onBlock": -7,
       "anim": "castForward",
       "tags": ["projectile"]
     },
@@ -2206,8 +2206,8 @@
           "damage": 700,
           "chip": 90,
           "guard": "mid",
-          "hitstun": 20,
-          "blockstun": 18,
+          "hitstun": 26,
+          "blockstun": 20,
           "hitstop": 11,
           "push": [20, 26],
           "knock": "none",
@@ -2217,8 +2217,8 @@
           "strength": 3
         }
       },
-      "onHit": -7,
-      "onBlock": -9,
+      "onHit": -1,
+      "onBlock": -7,
       "anim": "castForward",
       "tags": ["projectile"]
     },
@@ -2254,8 +2254,8 @@
           "damage": 700,
           "chip": 90,
           "guard": "mid",
-          "hitstun": 20,
-          "blockstun": 18,
+          "hitstun": 26,
+          "blockstun": 20,
           "hitstop": 11,
           "push": [20, 26],
           "knock": "none",
@@ -2265,8 +2265,8 @@
           "strength": 3
         }
       },
-      "onHit": -7,
-      "onBlock": -9,
+      "onHit": -1,
+      "onBlock": -7,
       "anim": "castForward",
       "tags": ["projectile"]
     },
@@ -3110,7 +3110,7 @@
       "active": 30,
       "recovery": 4,
       "until": "land",
-      "landing": 8,
+      "landing": 12,
       "hits": [
         {
           "at": 7,
@@ -3120,7 +3120,7 @@
           "chip": 40,
           "guard": "overhead",
           "hitstun": 18,
-          "blockstun": 15,
+          "blockstun": 13,
           "hitstop": 11,
           "push": [20, 26],
           "knock": "none",
@@ -3137,8 +3137,8 @@
       "armor": [],
       "cost": 0,
       "projectile": null,
-      "onHit": 10,
-      "onBlock": 7,
+      "onHit": 6,
+      "onBlock": 1,
       "anim": "diveKick",
       "tags": ["air"]
     },
@@ -3154,7 +3154,7 @@
       "active": 30,
       "recovery": 4,
       "until": "land",
-      "landing": 10,
+      "landing": 12,
       "hits": [
         {
           "at": 7,
@@ -3164,7 +3164,7 @@
           "chip": 40,
           "guard": "overhead",
           "hitstun": 18,
-          "blockstun": 15,
+          "blockstun": 13,
           "hitstop": 11,
           "push": [20, 26],
           "knock": "none",
@@ -3181,8 +3181,8 @@
       "armor": [],
       "cost": 0,
       "projectile": null,
-      "onHit": 8,
-      "onBlock": 5,
+      "onHit": 6,
+      "onBlock": 1,
       "anim": "diveKick",
       "tags": ["air"]
     },
@@ -3198,7 +3198,7 @@
       "active": 30,
       "recovery": 4,
       "until": "land",
-      "landing": 12,
+      "landing": 14,
       "hits": [
         {
           "at": 7,
@@ -3208,7 +3208,7 @@
           "chip": 40,
           "guard": "overhead",
           "hitstun": 18,
-          "blockstun": 15,
+          "blockstun": 13,
           "hitstop": 11,
           "push": [20, 26],
           "knock": "none",
@@ -3225,8 +3225,8 @@
       "armor": [],
       "cost": 0,
       "projectile": null,
-      "onHit": 6,
-      "onBlock": 3,
+      "onHit": 4,
+      "onBlock": -1,
       "anim": "diveKick",
       "tags": ["air"]
     },
@@ -3529,6 +3529,7 @@
       "the_regent": "You've never been in deep water, have you?",
       "meridian": "Two of us? Good. Twice the rescues."
     },
+    "super": ["Nobody stays down there!"],
     "source": "docs/story/fighters/meridian.md"
   }
 }

@@ -77,11 +77,8 @@
     "comboScaling": [100, 100, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20],
     "minimumPercent": { "normal": 10, "command": 10, "air": 10, "throw": 100, "special": 15, "oath": 20, "trait": 10, "super": 40, "vow": 100 },
     "starterPercent": [85, 95, 100, 100, 100],
-    "_starterNote": "Whole combo multiplied by this, picked by the strength of the first hit (light starters are weaker).",
-    "superMinTotalPercent": 30,
-    "throwStartsScaledCombo": 70,
-    "_throwNote": "Hits after a throw (OTG, follow-ups) start at index 2 of comboScaling or this percent, whichever is lower.",
-    "projectileFollowupIndex": 1
+    "_starterNote": "Every hit after the first is multiplied by this, picked by the strength of the first hit: combos that start with a light hit do less, a lone light hit does full damage.",
+    "_minimumNote": "minimumPercent is a floor on each hit's scale: a super's hits never drop below 40 percent, a special's below 15."
   },
 
   "counterHit": {
@@ -89,7 +86,7 @@
     "damagePercent": 120,
     "hitstunBonusByStrength": [2, 4, 6, 6, 0],
     "heavyCounterKnock": "spin",
-    "_heavyNote": "A strength 2 (heavy) grounded hit with knock 'none' becomes a 'spin' (crumple: 40 frames of hitstun, the defender sinks, juggleable, comboable) on counter hit.",
+    "_heavyNote": "A strength 2 (heavy) hit from a ground move (not an air attack) on a standing or crouching defender, with knock 'none', becomes a 'spin' (crumple: 40 frames of hitstun, the defender sinks, juggleable, comboable) on counter hit.",
     "spinHitstun": 40,
     "meterBonusPercent": 50,
     "announce": "Counter"
@@ -121,6 +118,7 @@
     "otg": false,
     "_otgNote": "Grey box: a fighter lying on the ground (knockdown) cannot be hit by anything. Throws end in their own damage; no off-the-ground follow-ups.",
     "comboTimeLimit": 300,
+    "_comboTimeNote": "Counted from the first hit. After 180 frames of combo every hit's hitstun is 1 frame shorter per 30 frames; at 300 frames the defender recovers at once (hard cap on any loop).",
     "comboTimeDecay": { "afterFrames": 180, "everyFrames": 30, "hitstunMinus": 1 }
   },
 
@@ -215,7 +213,7 @@
   },
 
   "meter": {
-    "_note": "Oath meter: 4 bars of 1000. Gain from the hit's meter [onHit, onBlock]; the defender gains defenderPercent of that. Oath specials cost 1 bar, Breakaway 2 bars, supers 4 bars.",
+    "_note": "Oath meter: 4 bars of 1000. Gain from the hit's meter [onHit, onBlock]; the defender gains defenderPercent of that. Oath specials cost 1 bar, Unbind 2 bars, supers 4 bars.",
     "max": 4000,
     "bar": 1000,
     "oathCost": 1000,
