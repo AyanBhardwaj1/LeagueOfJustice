@@ -79,6 +79,7 @@ The orange, boulder-skinned brute in blue shorts. Ours: half human, flat **layer
   "neck": 1.5,
   "hands": 1.35,
   "leg_length": 0.95,
+  "arm_length": 1.18,
   "mass": 1.65,
   "limbs": 1.02,
   "heads": 7.7,

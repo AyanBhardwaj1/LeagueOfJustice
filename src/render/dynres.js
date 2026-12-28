@@ -23,6 +23,7 @@ export function createDynRes(opts) {
     climbFactor: o.climbFactor || 1.18,
     dropFactor: o.dropFactor || 0.8,
     gpuBudgetMs: o.gpuBudgetMs || 10,
+    inDt: 0.5, inGpu: -0.5, inAspect: 1.5,              // this frame's inputs (dynResStep); fractions so the fields hold doubles
     fixed: !!o.fixed,                    // quality 'low'/'high': no dynamic changes
     pixels: 0,
     limit: 0,                            // canvas pixel count (cannot exceed)
@@ -51,6 +52,12 @@ function maxAllowed(D) { return D.limit > 0 ? Math.min(D.maxPixels, D.limit) : D
  * Returns 1 if the size climbed, -1 if it dropped, 0 otherwise.
  */
 export function dynResFrame(D, dt, gpuMs) {
+  D.inDt = dt; D.inGpu = gpuMs;
+  return dynResStep(D);
+}
+/** The same, reading dt and gpuMs from D.inDt and D.inGpu (per-frame callers: no double crosses the call). */
+export function dynResStep(D) {
+  const dt = D.inDt, gpuMs = D.inGpu;
   if (!(dt > 0) || dt > 0.25) return 0;
   // vsync period estimate: the smallest recent interval, re-estimated every 120 frames
   if (dt < D._pmin) D._pmin = dt;
@@ -92,6 +99,12 @@ function drop(D) {
 
 /** Internal width/height for a canvas aspect, keeping pixel count, within the allocated target. */
 export function sizeFor(D, aspect, maxW, maxH, out) {
+  D.inAspect = aspect;
+  sizeForQ(D, maxW, maxH, out);
+}
+/** sizeFor with the aspect read from D.inAspect (per-frame callers: no double crosses the call). */
+export function sizeForQ(D, maxW, maxH, out) {
+  const aspect = D.inAspect;
   let h = Math.sqrt(D.pixels / aspect);
   let w = h * aspect;
   if (w > maxW) { w = maxW; h = w / aspect; }

@@ -41,7 +41,7 @@ The bake **excludes the moving key light** (render adds key · N·L · shadow li
   "bin": "gate_walk.bin",
   "vertexCount": 61234, "indexCount": 290000, "triangles": 96667,
   "bounds": [[-300, -2, -400], [300, 80, 12]],          // metres, min and max
-  "moon": { "dir": [0.42, 0.33, -0.84], "size": 1.0, "color": "#dfe8ff" },   // toward the moon; size 1 = default disc
+  "moon": { "dir": [0.42, 0.33, -0.84], "size": 1.0, "color": "#dfe8ff" },   // toward the moon; size 1 = default disc; size 0 also means the default, so for no moon point dir below the horizon ([0, -1, 0])
   "detail": null,                                       // or the tiling texture for material 0
   "ranges": [
     { "name": "static_casts", "first": 0, "count": 120000, "casts": true,  "show": "always" },

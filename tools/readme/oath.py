@@ -1,7 +1,10 @@
 """Builds docs/readme/oath.svg: the four-bar Oath meter filling, then spent on a super.
 Costs from data/rules.json (meter.max 4000, bar 1000, oathCost 1000, breakawayCost 2000, superCost 4000).
 Run: python3 tools/readme/oath.py   Owner: readme."""
+import json, os
 from svgkit import T, glyph_defs, write, REDUCED, GOLD, EMBER
+
+MR = json.load(open(os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'rules.json')))['meter']
 
 W, H = 1280, 250
 DUR = 10.0
@@ -9,7 +12,8 @@ X0, Y0, SEGW, SEGH, GAP, SK = 236, 92, 200, 34, 14, 14
 p = []
 add = p.append
 add(T('THE OATH METER', 15, weight=800, tracking=0.28, x=40, y=44, fill=GOLD))
-add(T('Four bars, 0 to 4,000. Landing and blocking hits fill it (the defender gets half). It carries over between rounds.', 14, weight=500, font='text', x=40, y=68, fill='#8f97b8'))
+carry = ' It carries over between rounds.' if MR.get('roundStartCarry') else ''
+add(T('Four bars, 0 to %s. Hitting fills it; taking or blocking a hit gives %d%% as much.%s' % (format(MR['max'], ','), MR['defenderPercent'], carry), 14, weight=500, font='text', x=40, y=68, fill='#8f97b8'))
 
 # big counter 0..4 (stacked digits, one visible at a time)
 for n in range(5):

@@ -1,0 +1,35 @@
+{
+  "id": "tangent",
+  "archetype": "caster",
+  "notes": "Sorcerer of doors: neat and exact, rules straight lines in the air; light on her feet, open palms.",
+  "stance": {
+    "open": 0.8,
+    "width": 0.94
+  },
+  "idle": {
+    "hover": 0.0,
+    "sway": 0.6,
+    "breath": 0.8,
+    "breathRate": 1.05
+  },
+  "walk": {
+    "gait": "step",
+    "walkBob": 0.8
+  },
+  "attack": {
+    "windup": 0.95,
+    "snap": 1.2
+  },
+  "poses": {
+    "intro": "pointForward",
+    "win": "bow",
+    "lose": "kneel",
+    "winMotion": "turn",
+    "win2": "pointForward",
+    "winMotion2": "float"
+  },
+  "dash": {
+    "forward": "glide",
+    "back": "glide"
+  }
+}

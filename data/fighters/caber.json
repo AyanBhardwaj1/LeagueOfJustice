@@ -1960,7 +1960,7 @@
           "meter": [80, 40],
           "strength": 3
         },
-        "fx": {"name": "metal", "color": "#7a5636", "size": 2.2}
+        "fx": {"name": "log", "color": "#7a5636", "size": 1}
       },
       "onHit": 44,
       "onBlock": -9,
@@ -2012,7 +2012,7 @@
           "meter": [80, 40],
           "strength": 3
         },
-        "fx": {"name": "metal", "color": "#7a5636", "size": 2.2}
+        "fx": {"name": "log", "color": "#7a5636", "size": 1}
       },
       "onHit": 44,
       "onBlock": -9,
@@ -2064,7 +2064,7 @@
           "meter": [80, 40],
           "strength": 3
         },
-        "fx": {"name": "metal", "color": "#7a5636", "size": 2.2}
+        "fx": {"name": "log", "color": "#7a5636", "size": 1}
       },
       "onHit": 44,
       "onBlock": -9,
@@ -2118,7 +2118,7 @@
           "meter": [80, 40],
           "strength": 3
         },
-        "fx": {"name": "metal", "color": "#7a5636", "size": 2.2}
+        "fx": {"name": "log", "color": "#7a5636", "size": 1}
       },
       "onHit": 51,
       "onBlock": -9,
@@ -2532,7 +2532,7 @@
           "meter": [80, 40],
           "strength": 3
         },
-        "fx": {"name": "metal", "color": "#8a8a82", "size": 1.4}
+        "fx": {"name": "stone", "color": "#8a8a82", "size": 1}
       },
       "onHit": -1,
       "onBlock": -5,
@@ -2582,7 +2582,7 @@
           "meter": [80, 40],
           "strength": 3
         },
-        "fx": {"name": "metal", "color": "#8a8a82", "size": 1.4}
+        "fx": {"name": "stone", "color": "#8a8a82", "size": 1}
       },
       "onHit": -3,
       "onBlock": -7,
@@ -2632,7 +2632,7 @@
           "meter": [80, 40],
           "strength": 3
         },
-        "fx": {"name": "metal", "color": "#8a8a82", "size": 1.4}
+        "fx": {"name": "stone", "color": "#8a8a82", "size": 1}
       },
       "onHit": 40,
       "onBlock": -9,
@@ -2682,7 +2682,7 @@
           "meter": [80, 40],
           "strength": 3
         },
-        "fx": {"name": "metal", "color": "#8a8a82", "size": 1.4}
+        "fx": {"name": "stone", "color": "#8a8a82", "size": 1}
       },
       "onHit": 42,
       "onBlock": -7,
@@ -3052,7 +3052,7 @@
     },
     {
       "id": "236236H",
-      "name": "The Muir temper",
+      "name": "That's enough",
       "kind": "super",
       "input": "236236H",
       "from": ["stand"],

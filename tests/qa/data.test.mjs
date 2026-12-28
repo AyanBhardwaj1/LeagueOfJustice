@@ -164,7 +164,7 @@ function checkMove(f, m, problems, adv) {
   const throwMove = lastHit.guard === 'throw';
   const knock = lastHit.knock && lastHit.knock !== 'none';
   if (!throwMove && !knock) {
-    const want = derive(m, lastHit, lastHit.hitstun, atHit);
+    const want = derive(m, lastHit, Math.max(1, lastHit.hitstun), atHit); // a hitstun-0 hit still costs the hit frame (sim and framedata.mjs)
     adv.count++;
     if (!isNum(m.onHit)) p(`onHit is ${JSON.stringify(m.onHit)}, the numbers give ${want}`);
     else if (m.onHit !== want) p(`onHit ${m.onHit} but hitstun ${lastHit.hitstun} - ${how(atHit)} = ${want}`);

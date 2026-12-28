@@ -1,0 +1,634 @@
+{
+  "schema": 1,
+  "id": "forest_of_glass",
+  "name": "Forest of glass",
+  "subtitle": "at twilight",
+  "city": "Hollowglass",
+  "home": ["kiln", "understory"],
+  "status": "finished",
+  "music": "forest_of_glass",
+  "ambience": "forest_of_glass_twilight",
+  "startArea": "grove",
+  "_note": "The Ringing Grove at deep twilight: glass trees with amber light inside them. The fused glass crust over the hollow roots shatters into the cavern below. Design: docs/stages/forest_of_glass.md.",
+  "areas": [
+    {
+      "id": "grove",
+      "name": "The Ringing Grove",
+      "halfWidth": 600,
+      "walls": {
+        "left": { "material": "glass_trunk", "splat": true },
+        "right": { "material": "glass_trunk", "splat": true }
+      },
+      "spawn": [-150, 150],
+      "layouts": { "center": [-150, 150], "left": [-560, -460], "right": [460, 560] },
+      "break": {
+        "id": "glass_crust",
+        "part": "floor",
+        "zone": [-150, 150],
+        "hp": 4,
+        "points": [0, 0, 1, 1, 2],
+        "countBlocked": false,
+        "breakOn": ["hard", "bounce"],
+        "superBreaks": true,
+        "persist": "match",
+        "transition": {
+          "to": "roots",
+          "frames": 150,
+          "damage": 1000,
+          "meter": [100, 150],
+          "arrive": {
+            "attacker": { "x": -220, "state": "stand" },
+            "defender": { "x": 120, "state": "knockdown", "wakeup": 36 }
+          },
+          "cinematic": "forest_of_glass_crust_drop"
+        }
+      },
+      "objects": [
+        {
+          "id": "bent_sapling_l",
+          "kind": "bent_sapling",
+          "name": "Bent sapling",
+          "x": -490,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "hazard",
+              "startup": 12,
+              "active": 1,
+              "recovery": 22,
+              "projectile": {
+                "spawnAt": 14,
+                "origin": "object",
+                "offset": [110, 0],
+                "speed": 0,
+                "life": 12,
+                "box": [[-55, 0, 110, 200]],
+                "hit": {
+                  "damage": 650,
+                  "chip": 45,
+                  "guard": "mid",
+                  "hitstun": 28,
+                  "blockstun": 14,
+                  "hitstop": 9,
+                  "push": [20, 40],
+                  "knock": "spin",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [50, 25],
+                  "strength": 2
+                },
+                "hp": 99,
+                "hitsOwner": false
+              },
+              "cooldown": 600,
+              "uses": 0,
+              "anim": "obj_sapling_release",
+              "_note": "Let the bowed glass sapling go: it whips up 1.1 m in front of you. Mid, spinning knockdown, 10 s cooldown. A quick corner punish."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [8, 31],
+              "crossOver": true,
+              "motion": [[8, 19, 9.0, 15.0], [20, 31, 9.0, -15.0]],
+              "invuln": [[8, 28, "strike"]],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_sapling_fling",
+              "_note": "Grab the sapling and let it fling you over the opponent: the grove's corner escape."
+            }
+          },
+          "z": -60,
+          "model": "fg_bent_sapling",
+          "anim": { "idle": "sapling_quiver", "used": "sapling_whip" }
+        },
+        {
+          "id": "bent_sapling_r",
+          "kind": "bent_sapling",
+          "name": "Bent sapling",
+          "x": 490,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "hazard",
+              "startup": 12,
+              "active": 1,
+              "recovery": 22,
+              "projectile": {
+                "spawnAt": 14,
+                "origin": "object",
+                "offset": [110, 0],
+                "speed": 0,
+                "life": 12,
+                "box": [[-55, 0, 110, 200]],
+                "hit": {
+                  "damage": 650,
+                  "chip": 45,
+                  "guard": "mid",
+                  "hitstun": 28,
+                  "blockstun": 14,
+                  "hitstop": 9,
+                  "push": [20, 40],
+                  "knock": "spin",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [50, 25],
+                  "strength": 2
+                },
+                "hp": 99,
+                "hitsOwner": false
+              },
+              "cooldown": 600,
+              "uses": 0,
+              "anim": "obj_sapling_release",
+              "_note": "Let the bowed glass sapling go: it whips up 1.1 m in front of you. Mid, spinning knockdown, 10 s cooldown. A quick corner punish."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [8, 31],
+              "crossOver": true,
+              "motion": [[8, 19, 9.0, 15.0], [20, 31, 9.0, -15.0]],
+              "invuln": [[8, 28, "strike"]],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_sapling_fling",
+              "_note": "Grab the sapling and let it fling you over the opponent: the grove's corner escape."
+            }
+          },
+          "z": -60,
+          "model": "fg_bent_sapling",
+          "anim": { "idle": "sapling_quiver", "used": "sapling_whip" }
+        },
+        {
+          "id": "shard_drift_l",
+          "kind": "shard_drift",
+          "name": "Shard drift",
+          "x": -240,
+          "reach": 70,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 11,
+              "active": 1,
+              "recovery": 18,
+              "projectile": {
+                "spawnAt": 12,
+                "origin": "user",
+                "offset": [40, 40],
+                "speed": 11.0,
+                "vy": 3.0,
+                "gravity": 0.35,
+                "life": 30,
+                "box": [[-35, -20, 70, 45]],
+                "hit": {
+                  "damage": 450,
+                  "chip": 30,
+                  "guard": "mid",
+                  "hitstun": 18,
+                  "blockstun": 10,
+                  "hitstop": 7,
+                  "push": [25, 30],
+                  "knock": "none",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [40, 20],
+                  "strength": 1
+                },
+                "hp": 1,
+                "hitsOwner": false
+              },
+              "consume": true,
+              "respawn": 600,
+              "cooldown": 0,
+              "uses": 0,
+              "anim": "obj_kick_spray",
+              "_note": "Kick a spray of glass leaves in a fast low arc. Mid, short hitstun: a poke that leads into a dash. Back in 10 s."
+            }
+          },
+          "z": -30,
+          "model": "fg_shard_drift",
+          "anim": { "idle": "leaves_ring", "used": "leaves_scatter" }
+        },
+        {
+          "id": "shard_drift_r",
+          "kind": "shard_drift",
+          "name": "Shard drift",
+          "x": 240,
+          "reach": 70,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 11,
+              "active": 1,
+              "recovery": 18,
+              "projectile": {
+                "spawnAt": 12,
+                "origin": "user",
+                "offset": [40, 40],
+                "speed": 11.0,
+                "vy": 3.0,
+                "gravity": 0.35,
+                "life": 30,
+                "box": [[-35, -20, 70, 45]],
+                "hit": {
+                  "damage": 450,
+                  "chip": 30,
+                  "guard": "mid",
+                  "hitstun": 18,
+                  "blockstun": 10,
+                  "hitstop": 7,
+                  "push": [25, 30],
+                  "knock": "none",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [40, 20],
+                  "strength": 1
+                },
+                "hp": 1,
+                "hitsOwner": false
+              },
+              "consume": true,
+              "respawn": 600,
+              "cooldown": 0,
+              "uses": 0,
+              "anim": "obj_kick_spray",
+              "_note": "Kick a spray of glass leaves in a fast low arc. Mid, short hitstun: a poke that leads into a dash. Back in 10 s."
+            }
+          },
+          "z": -30,
+          "model": "fg_shard_drift",
+          "anim": { "idle": "leaves_ring", "used": "leaves_scatter" }
+        },
+        {
+          "id": "bell_stump",
+          "kind": "bell_stump",
+          "name": "Bell stump",
+          "x": 0,
+          "reach": 90,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "hazard",
+              "startup": 22,
+              "active": 1,
+              "recovery": 26,
+              "projectile": {
+                "spawnAt": 26,
+                "origin": "object",
+                "offset": [120, 0],
+                "speed": 0,
+                "life": 16,
+                "box": [[-60, 0, 120, 230]],
+                "hit": {
+                  "damage": 650,
+                  "chip": 45,
+                  "guard": "overhead",
+                  "hitstun": 30,
+                  "blockstun": 14,
+                  "hitstop": 9,
+                  "push": [10, 40],
+                  "knock": "down",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [50, 25],
+                  "strength": 2
+                },
+                "hp": 99,
+                "hitsOwner": false
+              },
+              "cooldown": 900,
+              "uses": 0,
+              "anim": "obj_stump_strike",
+              "_note": "Strike the hollow stump: the grove rings and a curtain of hanging leaves shatters down 1.2 m in front. Overhead, knockdown. 15 s shared cooldown."
+            }
+          },
+          "z": -110,
+          "model": "fg_bell_stump",
+          "anim": { "idle": "stump_hum", "used": "stump_ring" }
+        }
+      ],
+      "pull": { "kind": "none", "strength": 0 },
+      "origin": [0, 0, 0],
+      "camera": {
+        "bounds": { "x": [-780, 780], "y": [-20, 520] },
+        "fov": 30,
+        "distance": [560, 820],
+        "height": 140,
+        "lookY": 110,
+        "pitch": -3,
+        "superDistance": 300
+      },
+      "light": {
+        "key": { "dir": [-0.3, 0.85, 0.43], "color": "#bfeee6", "intensity": 0.95, "shadow": true },
+        "rim": { "dir": [0.35, 0.3, -0.89], "color": "#ffae4a", "intensity": 1.3 },
+        "ambient": { "sky": "#2a2a4a", "ground": "#16241a", "intensity": 0.5 },
+        "fog": { "color": "#1d2a34", "near": 1000, "far": 6000 },
+        "exposure": 0.0,
+        "bloom": 0.7
+      },
+      "scene": "assets/stages/forest_of_glass/grove.json",
+      "surface": "glass_sand",
+      "musicPart": "a",
+      "life": [
+        {
+          "id": "trunk_glow",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "amber light runs slowly up inside the trunks and fades at the crowns"
+        },
+        {
+          "id": "leaves",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "glass leaves turn in the wind and ring; louder and shivering on a heavy hit"
+        },
+        { "id": "leaf_chord", "where": "back", "on": "hit_heavy", "note": "the grove's chord swells and fades" },
+        {
+          "id": "fungus_pulse",
+          "where": "mid",
+          "on": "loop",
+          "period": 0,
+          "note": "pale fungus on the roots pulses faintly"
+        },
+        {
+          "id": "furnace_sparks",
+          "where": "far",
+          "on": "loop",
+          "period": 0,
+          "note": "Hollowglass's furnace chimneys glow over the treeline; sparks rise"
+        },
+        {
+          "id": "deer",
+          "where": "back",
+          "on": "random",
+          "period": [3000, 4200],
+          "note": "deer with frosted-glass antlers step between far trunks and bolt (also on a heavy hit)"
+        },
+        {
+          "id": "pollen",
+          "where": "front",
+          "on": "loop",
+          "period": 0,
+          "note": "motes of glowing pollen drift through the camera"
+        },
+        {
+          "id": "crust_cracks",
+          "where": "mid",
+          "on": "crack",
+          "note": "cracks spider through the crust with light inside; the ringing goes off-key"
+        },
+        { "id": "ko_ring", "where": "back", "on": "ko", "note": "the whole grove rings one long note" },
+        {
+          "id": "crust_shatter",
+          "where": "mid",
+          "on": "break",
+          "note": "the crust shatters like thin ice into a ringing rain of shards"
+        }
+      ]
+    },
+    {
+      "id": "roots",
+      "name": "The roots",
+      "halfWidth": 500,
+      "walls": {
+        "left": { "material": "glass_root", "splat": true },
+        "right": { "material": "glass_root", "splat": true }
+      },
+      "spawn": [-150, 150],
+      "layouts": { "center": [-150, 150], "left": [-460, -360], "right": [360, 460] },
+      "break": null,
+      "objects": [
+        {
+          "id": "root_loop_l",
+          "kind": "root_loop",
+          "name": "Root loop",
+          "x": -420,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "swing",
+              "startup": 20,
+              "active": 5,
+              "recovery": 20,
+              "air": [9, 25],
+              "motion": [[9, 13, 9.0, 8.0], [14, 21, 9.0, 0], [22, 25, 9.0, -8.0]],
+              "invuln": [[9, 17, "throw"]],
+              "hits": [
+                {
+                  "at": 21,
+                  "len": 5,
+                  "box": [[10, 30, 80, 90]],
+                  "damage": 700,
+                  "chip": 50,
+                  "guard": "mid",
+                  "hitstun": 30,
+                  "blockstun": 15,
+                  "hitstop": 10,
+                  "push": [20, 45],
+                  "knock": "down",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [60, 30],
+                  "strength": 2
+                }
+              ],
+              "cooldown": 420,
+              "uses": 0,
+              "anim": "obj_loop_swing",
+              "_note": "Swing from the hanging root feet first, about 1.8 m. Mid, knockdown, about -9 on block."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [8, 31],
+              "crossOver": true,
+              "motion": [[8, 19, 9.0, 14.0], [20, 31, 9.0, -14.0]],
+              "invuln": [[8, 28, "strike"]],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_loop_vault",
+              "_note": "Swing up on the root and over the opponent: the roots' corner escape."
+            }
+          },
+          "z": -70,
+          "model": "fg_root_loop",
+          "anim": { "idle": "loop_sway", "used": "loop_swing" }
+        },
+        {
+          "id": "root_loop_r",
+          "kind": "root_loop",
+          "name": "Root loop",
+          "x": 420,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "swing",
+              "startup": 20,
+              "active": 5,
+              "recovery": 20,
+              "air": [9, 25],
+              "motion": [[9, 13, 9.0, 8.0], [14, 21, 9.0, 0], [22, 25, 9.0, -8.0]],
+              "invuln": [[9, 17, "throw"]],
+              "hits": [
+                {
+                  "at": 21,
+                  "len": 5,
+                  "box": [[10, 30, 80, 90]],
+                  "damage": 700,
+                  "chip": 50,
+                  "guard": "mid",
+                  "hitstun": 30,
+                  "blockstun": 15,
+                  "hitstop": 10,
+                  "push": [20, 45],
+                  "knock": "down",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [60, 30],
+                  "strength": 2
+                }
+              ],
+              "cooldown": 420,
+              "uses": 0,
+              "anim": "obj_loop_swing",
+              "_note": "Swing from the hanging root feet first, about 1.8 m. Mid, knockdown, about -9 on block."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [8, 31],
+              "crossOver": true,
+              "motion": [[8, 19, 9.0, 14.0], [20, 31, 9.0, -14.0]],
+              "invuln": [[8, 28, "strike"]],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_loop_vault",
+              "_note": "Swing up on the root and over the opponent: the roots' corner escape."
+            }
+          },
+          "z": -70,
+          "model": "fg_root_loop",
+          "anim": { "idle": "loop_sway", "used": "loop_swing" }
+        },
+        {
+          "id": "puffball",
+          "kind": "puffball",
+          "name": "Puffball",
+          "x": 0,
+          "reach": 90,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "hazard",
+              "startup": 16,
+              "active": 1,
+              "recovery": 24,
+              "projectile": {
+                "spawnAt": 20,
+                "origin": "object",
+                "offset": [120, 0],
+                "speed": 0,
+                "life": 18,
+                "box": [[-65, 0, 130, 180]],
+                "hit": {
+                  "damage": 600,
+                  "chip": 40,
+                  "guard": "mid",
+                  "hitstun": 28,
+                  "blockstun": 14,
+                  "hitstop": 9,
+                  "push": [15, 40],
+                  "knock": "spin",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [50, 25],
+                  "strength": 2
+                },
+                "hp": 99,
+                "hitsOwner": false
+              },
+              "cooldown": 900,
+              "uses": 0,
+              "anim": "obj_puff_stamp",
+              "_note": "Stamp on the giant fungus: a cloud of glowing spores bursts 1.2 m in front. Mid, spinning knockdown. 15 s shared cooldown."
+            }
+          },
+          "z": -40,
+          "model": "fg_puffball",
+          "anim": { "idle": "puff_glow", "used": "puff_burst" }
+        }
+      ],
+      "pull": { "kind": "none", "strength": 0 },
+      "origin": [0, -400, 0],
+      "camera": {
+        "bounds": { "x": [-660, 660], "y": [-20, 440] },
+        "fov": 30,
+        "distance": [540, 780],
+        "height": 130,
+        "lookY": 105,
+        "pitch": -1,
+        "superDistance": 300
+      },
+      "light": {
+        "key": { "dir": [-0.2, 0.9, 0.39], "color": "#9fe0d8", "intensity": 0.8, "shadow": true },
+        "rim": { "dir": [0.3, 0.35, -0.89], "color": "#ffc070", "intensity": 1.4 },
+        "ambient": { "sky": "#1c2036", "ground": "#14201a", "intensity": 0.5 },
+        "fog": { "color": "#141c26", "near": 800, "far": 4500 },
+        "exposure": 0.0,
+        "bloom": 0.8
+      },
+      "scene": "assets/stages/forest_of_glass/roots.json",
+      "surface": "moss",
+      "musicPart": "b",
+      "life": [
+        {
+          "id": "root_glow",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "light pulses down the glass roots like a slow heartbeat"
+        },
+        {
+          "id": "strand",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "Hollowglass's strand winds through the roots behind the fight: the source of the singing"
+        },
+        {
+          "id": "pools",
+          "where": "mid",
+          "on": "loop",
+          "period": 0,
+          "note": "still pools reflect the roots; ripples on a heavy hit"
+        },
+        { "id": "spores", "where": "front", "on": "loop", "period": 0, "note": "glowing spores drift" },
+        {
+          "id": "shard_drips",
+          "where": "front",
+          "on": "random",
+          "period": [240, 600],
+          "note": "glass grains sift down from the broken crust above"
+        }
+      ]
+    }
+  ],
+  "budget": { "triangles": 170000, "drawCalls": 26, "textureMB": 16, "lightmaps": 0 }
+}

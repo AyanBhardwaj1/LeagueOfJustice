@@ -2749,7 +2749,7 @@
       "onHit": 51,
       "onBlock": -7,
       "anim": "chainSlam",
-      "tags": ["projectile", "low", "chain"]
+      "tags": ["projectile", "low"]
     },
     {
       "id": "22M",
@@ -2798,7 +2798,7 @@
       "onHit": 51,
       "onBlock": -7,
       "anim": "chainSlam",
-      "tags": ["projectile", "low", "chain"]
+      "tags": ["projectile", "low"]
     },
     {
       "id": "22H",
@@ -2847,7 +2847,7 @@
       "onHit": 51,
       "onBlock": -7,
       "anim": "chainSlam",
-      "tags": ["projectile", "low", "chain"]
+      "tags": ["projectile", "low"]
     },
     {
       "id": "22LM",
@@ -2897,7 +2897,7 @@
       "onHit": 62,
       "onBlock": -7,
       "anim": "chainSlam",
-      "tags": ["projectile", "low", "armor", "chain"]
+      "tags": ["projectile", "low", "armor"]
     },
     {
       "id": "214L",
@@ -3481,14 +3481,34 @@
     "start": {"fire": 1, "stokeT": 0},
     "max": {"fire": 3, "stokeT": 40},
     "params": {"stokeFrames": 40, "decayFrames": 300, "towTo": 70, "towFrames": 14},
+    "hits": {
+      "trail": {
+        "at": 1,
+        "len": 1,
+        "box": [[-30, 0, 60, 30]],
+        "damage": 120,
+        "chip": 0,
+        "guard": "low",
+        "hitstun": 18,
+        "blockstun": 12,
+        "hitstop": 5,
+        "push": [0, 0],
+        "knock": "none",
+        "launch": [0, 0],
+        "juggle": 1,
+        "meter": [10, 0],
+        "strength": 0
+      }
+    },
     "rules": {
       "trailFrom": ["chain"],
       "trailLife": 90,
       "trailWidth": 60,
       "trailPerMove": 1,
       "maxTrails": 3,
-      "trail": {"damage": 120, "chip": 0, "guard": "low", "hitstun": 18, "blockstun": 12, "hitstop": 5, "knock": "none", "juggle": 1},
-      "fireSpend": "A chain move that leaves a trail spends 1 fire; a landed command grab or Ride the Gull adds 1.",
+      "trailRehit": 30,
+      "fireSpend": "A chain move that leaves a trail spends 1 fire; a landed command grab (63214 any version) or Ride the Gull ([4]6 L/M/H/LM, on hit only) adds 1.",
+      "_note": "Trail (trait.hits.trail): a chain-tagged move with fire >= 1 leaves one 60 cm patch of green fire on the floor, centred under the far end of its first hitbox (where the hook strikes); for [4]6 the patch is under her on its last active frame. It hits the opponent only, only while they are on the ground, once on touch and again every trailRehit frames while they stand in it, and lasts trailLife frames. Fire decays by 1 after decayFrames with no fire gained (the timer restarts on any gain). Tow (T on hit): the opponent slides in a straight line to towTo cm in front of her over towFrames frames, ignoring pushback, still in hitstun; a wall stops the slide.",
       "bound": {
         "extraHit": {
           "damage": 120,

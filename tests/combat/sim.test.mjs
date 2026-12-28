@@ -20,7 +20,8 @@ if (!fs.existsSync(simPath)) {
   const stageFile = path.join(ROOT, 'data', 'stages', 'tidal_lock.json');
   const stage = fs.existsSync(stageFile) ? JSON.parse(fs.readFileSync(stageFile, 'utf8')) : null;
   // the combat desk's kits (slots 1-8) that exist; each attacks Meridian (Meridian attacks Gravel Saint)
-  const ids = ['meridian', 'gravel_saint', 'the_curfew', 'staccato', 'kiln', 'breaker_nine', 'understory', 'paper_tiger'].filter((id) => fs.existsSync(path.join(ROOT, 'data', 'fighters', id + '.json')));
+  const ids = ['meridian', 'gravel_saint', 'the_curfew', 'staccato', 'kiln', 'breaker_nine', 'understory', 'paper_tiger',
+    'ossuary', 'redline', 'tremolo', 'tin_prophet', 'svalla', 'mirrorjack', 'bramble_and_burr', 'the_regent'].filter((id) => fs.existsSync(path.join(ROOT, 'data', 'fighters', id + '.json')));
   const data = Object.fromEntries(ids.map((id) => [id, fighter(id)]));
 
   const dirBits = (digit, facing) => {

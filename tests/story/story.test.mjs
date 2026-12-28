@@ -251,7 +251,7 @@ for (const ch of chapters) {
     for (const k of ['writBound', 'mirror']) if (typeof it[k] !== 'boolean') p.push(w + ' ' + k + ' not boolean');
     if (it.onLose !== 'retry') p.push(w + ' onLose ' + it.onLose);
     if (!(it.hint === null || (typeof it.hint === 'string' && it.hint.length <= 100))) p.push(w + ' hint');
-    if (!(it.rules === null || (Array.isArray(it.rules) && it.rules.length >= 1 && it.rules.length <= 3 && it.rules.every((r) => r === null || REGENT_RULES.has(r))))) p.push(w + ' rules ' + JSON.stringify(it.rules));
+    if (!(it.rules === null || (Array.isArray(it.rules) && it.rules.length >= 1 && it.rules.length <= 3 && it.rules.every((r) => r === null || r === 'random' || REGENT_RULES.has(r))))) p.push(w + ' rules ' + JSON.stringify(it.rules));
     if (it.rules && it.p2 !== 'the_regent') p.push(w + ' has rules but is not against the Regent');
     // forceAreaChange is the round (1 to 3) at which the stage breaks from area 1 into area 2
     if (!(it.forceAreaChange === null || [1, 2, 3].includes(it.forceAreaChange))) p.push(w + ' forceAreaChange ' + it.forceAreaChange);

@@ -388,10 +388,43 @@ await test('traits: Gravel Saint gains, spends and quakes; Meridian ebbs and her
   const names = ctx.starts.map(x => nameOf.get(x.buffer));
   assert(names.includes('tide_draw') && names.includes('tide_loop'), `pull start: ${names.join(',')}`);
 });
+await test('Breaker Nine floor line buzzes while live; Caber temper speaks, then only roars', () => {
+  const subs = [];
+  const lines = JSON.parse(readFileSync(join(root, 'data/audio/lines.json'), 'utf8'));
+  const { ctx, audio, nameOf } = makeAudio({ lines, onSubtitle: (t) => subs.push(t), mock: { record: true } });
+  audio.setFighters(['breaker_nine', 'caber'], ['Breaker Nine', 'Caber']);
+  const v = fakeView(9000, 9000); v.stage = { area: 0 };
+  v.p[0].trait = new Int32Array(16); v.p[1].trait = new Int32Array(16);
+  const step = (n = 1) => { for (let i = 0; i < n; i++) { ctx.currentTime += 1 / 60; audio.update(v); } };
+  const buzz = () => ctx.starts.filter(x => nameOf.get(x.buffer) === 'line_buzz').length;
+  ctx.starts.length = 0;
+  v.p[0].trait[2] = 1; step(2);
+  assert(buzz() === 1, `one buzz loop: ${ctx.starts.map(x => nameOf.get(x.buffer)).join(',')}`);
+  step(30);
+  assert(buzz() === 1, 'the loop is not restarted each frame');
+  v.p[0].trait[2] = 0; step(2); v.p[0].trait[2] = 1; step(2);
+  assert(buzz() === 1, 'the same loop fades back in');
+  // Caber: temper steps 1 and 2 have their lines; at the top he roars and says nothing
+  ctx.currentTime += 10; subs.length = 0;
+  v.p[1].trait[1] = 1; step(5);
+  assert(subs.includes(`Caber: ${lines.fighters.caber.lines.temper1[0]}`), `step 1: ${JSON.stringify(subs)}`);
+  ctx.currentTime += 10; v.p[1].trait[1] = 2; step(5);
+  assert(subs.includes(`Caber: ${lines.fighters.caber.lines.temper2[0]}`), `step 2: ${JSON.stringify(subs)}`);
+  ctx.currentTime += 10; subs.length = 0; ctx.starts.length = 0;
+  v.p[1].trait[1] = 3; step(5);
+  assert(ctx.starts.some(x => !nameOf.get(x.buffer)), `a roar (a voice buffer): ${ctx.starts.map(x => nameOf.get(x.buffer)).join(',')}`);
+  ctx.currentTime += 10;
+  audio.events(ring([rec(EV.SUPER_FLASH, 1, 3, 40)]));
+  assert(!subs.some(t => t.startsWith('Caber:')), `no words at the top: ${JSON.stringify(subs)}`);
+  v.p[1].trait[1] = 1; step(2); ctx.currentTime += 30;
+  audio.events(ring([rec(EV.SUPER_FLASH, 1, 3, 40)]));
+  assert(subs.some(t => t.startsWith('Caber:')), `words again once the temper is spent: ${JSON.stringify(subs)}`);
+});
 await test('re-cast slots 3 to 8: each type has its own trait sound (and Kiln switches radiant and void)', () => {
   const { ctx, audio, nameOf } = makeAudio({ mock: { record: true } });
-  const want = { the_curfew: ['anchor_thunk', 'cable_thrum'], staccato: ['sticks_twirl', 'tempo_tick'], kiln: ['void_pull', 'radiant_rise'],
-    breaker_nine: ['magnet_hum', 'field_pulse'], understory: ['vine_creak', 'wet_pop'], paper_tiger: ['gag_pop', 'balloon_deflate'] };
+  // (no move list here: the press plays the type's signature; TRAIT code 1 is each trait's first effect)
+  const want = { the_curfew: ['anchor_thunk', 'anchor_thunk'], staccato: ['sticks_twirl', 'tempo_tick'], kiln: ['void_pull', 'radiant_rise'],
+    breaker_nine: ['magnet_hum', 'anchor_thunk'], understory: ['vine_creak', 'spore_puff'], paper_tiger: ['gag_pop', 'balloon_inflate'] };
   const play = (r) => { ctx.starts.length = 0; ctx.currentTime += 10; audio.events(ring([r])); return ctx.starts.map(x => nameOf.get(x.buffer)).filter(Boolean); };
   for (const [id, [press, effect]] of Object.entries(want)) {
     audio.setFighters([id, 'meridian']);
@@ -409,10 +442,15 @@ await test('move cues: the moves of each re-cast fighter carry their own sounds 
   const cases = [
     ['the_curfew', '236M', 'flare_pop', ''], ['the_curfew', '22L', 'caltrop_scatter', ''], ['the_curfew', '63214H', 'gadget_grapple', ''], ['the_curfew', '236236H', 'lights_out', ''],
     ['the_curfew', '2T', '', 'leather_slap'], ['staccato', '623M', 'cloth_flip', 'stick_clack'], ['staccato', 'c5L', '', 'stick_clack'],
-    ['kiln', '236L', 'sun_orb', ''], ['kiln', '214M', 'prism_chime', ''], ['kiln', 'T', 'void_pull', ''], ['kiln', 'T.r', 'radiant_rise', ''],
-    ['breaker_nine', '2T', 'mag_whine', ''], ['breaker_nine', '236M', 'magnet_hum', 'live_zap'], ['breaker_nine', 'c5H', '', 'metal_clang'],
+    ['kiln', '236L', 'sun_orb', ''], ['kiln', '214M', 'prism_chime', ''],
+    ['breaker_nine', '236M', 'magnet_hum', ''], ['breaker_nine', 'c5H', '', 'metal_clang'],
     ['understory', '236M', 'charm_chime', ''], ['understory', '2T', 'soil_churn', ''],
-    ['paper_tiger', '236M', 'party_popper', ''], ['paper_tiger', '236T', 'party_popper', 'dud_pfft'], ['paper_tiger', '22M', 'gas_hiss', ''], ['paper_tiger', 'T', 'balloon_inflate', ''],
+    ['paper_tiger', '236M', 'party_popper', ''], ['paper_tiger', '236T', 'party_popper', 'dud_pfft'], ['paper_tiger', '22M', 'gas_hiss', ''],
+    // slots 9 to 16
+    ['ninefold', '214L', 'tk_lift', ''], ['ninefold', '236236H', 'ninth_beat', ''], ['drydock', '[4]6L', 'bike_rev', ''], ['drydock', '236L', 'chain_rattle', 'chain_rattle'],
+    ['sable_choir', '236L', 'spear_whoosh', ''], ['sable_choir', '2T', 'war_horn', ''], ['ledger', '236L', 'door_whoosh', 'door_ring'], ['ledger', 'T', 'dial_click', ''],
+    ['tangent', '236L', 'chalk_scratch', 'pane_break'], ['tangent', '2T', 'door_slam', ''], ['caber', '22L', 'floor_crack', ''], ['caber', '214L', '', 'stone_thud'],
+    ['glasswing', 'T', 'rope_whirr', 'hand_bell'], ['velvet_hammer', '214L', 'claret_thunder', ''], ['velvet_hammer', '236236H', 'boxing_bell', ''],
   ];
   const jsons = {};
   for (const [id, mid, start, hit] of cases) {
@@ -425,9 +463,38 @@ await test('move cues: the moves of each re-cast fighter carry their own sounds 
     if (start) assert(a.includes(start), `${id} ${mid} start: ${a.join(',')}`);
     const h = play([rec(EV.HIT, 0, 500, 2, 0, 0, 120)]);
     if (hit) assert(h.includes(hit), `${id} ${mid} hit: ${h.join(',')}`);
-    else if (id !== 'staccato' && id !== 'breaker_nine') // (every Staccato and Breaker Nine hit has its clack or clang)
+    else if (!['staccato', 'breaker_nine', 'glasswing', 'drydock', 'ledger', 'caber', 'tangent'].includes(id)) // (these have a sound on every hit of the move family)
       for (const x of h) assert(!/stick_clack|metal_clang|dud_pfft|leather_slap|live_zap|mallet_bonk/.test(x), `${id} ${mid} hit has no cue: ${h.join(',')}`);
   }
+  // the trait effects, by the sim's TRAIT codes (src/sim/traits/<id>.js)
+  const tcases = [['the_curfew', 1, 0, 0, 'anchor_thunk'], ['the_curfew', 5, 0, 0, 'cable_thrum'], ['the_curfew', 3, 0, 1, 'gadget_snap'],
+    ['staccato', 1, 3, 30, 'tempo_tick'], ['staccato', 2, 1, 1, 'stick_clack'], ['staccato', 6, 300, 0, 'sticks_twirl'],
+    ['kiln', 1, 1, 0, 'void_pull'], ['kiln', 1, 0, 0, 'radiant_rise'], ['kiln', 4, 50, 0, 'radiant_rise'],
+    ['breaker_nine', 1, 0, 120, 'anchor_thunk'], ['breaker_nine', 7, 0, 0, 'mag_whine'], ['breaker_nine', 4, 1, 0, 'live_zap'],
+    ['understory', 1, 0, -80, 'spore_puff'], ['understory', 4, 0, 1, 'wet_pop'], ['understory', 5, 0, 0, 'soil_churn'],
+    ['paper_tiger', 1, 100, 0, 'balloon_inflate'], ['paper_tiger', 2, 0, 0, 'balloon_deflate'], ['paper_tiger', 5, 0, 0, 'decoy_pop'],
+    ['ninefold', 1, 200, 0, 'echo_ghost'], ['ninefold', 5, 0, 0, 'tk_throw'], ['drydock', 2, 0, 50, 'green_fire'], ['drydock', 5, 300, 0, 'chain_rattle'],
+    ['sable_choir', 1, 2, 1, 'bracer_clang'], ['sable_choir', 2, 120, 3, 'war_horn'], ['ledger', 3, 0, 0, 'dial_click'], ['ledger', 4, 1, 1, 'door_ring'], ['ledger', 7, 1, 0, 'vault_clunk']];
+  for (const [id, code, b, c, want] of tcases) {
+    audio.setFighters([jsons[id] || J(id), 'meridian']);
+    const t = play([rec(EV.TRAIT, 0, code, b, c)]);
+    assert(t.includes(want) && !t.includes('trait'), `${id} TRAIT ${code}: ${t.join(',')}`);
+  }
+  audio.setFighters([J('kiln'), 'meridian']);
+  const tk = play([rec(EV.MOVE_START, 0, idx(J('kiln'), 'T'), 0, EV.KIND_TRAIT)]);
+  assert(!tk.includes('void_pull') && !tk.includes('radiant_rise'), `Kiln's T sounds on the stance event, not the press: ${tk.join(',')}`);
+  // Ninefold's echo plays a copy: the move's own sound again, flat, with the ghost
+  const nf = J('ninefold'); audio.setFighters([nf, 'meridian']);
+  const echo = play([rec(EV.TRAIT, 0, 4, idx(nf, '236L'), 3)]);
+  assert(echo.includes('echo_ghost') && echo.includes('tk_throw'), `Ninefold echo copy: ${echo.join(',')}`);
+  // Carillon: a different bell note on each hit; Full peal rings seven
+  const cw = J('glasswing'); audio.setFighters([cw, 'meridian']);
+  play([rec(EV.MOVE_START, 0, idx(cw, '236L'), 2, EV.KIND_SPECIAL)]);
+  const rates = [];
+  for (let i = 0; i < 4; i++) { ctx.currentTime += 1; ctx.starts.length = 0; audio.events(ring([rec(EV.HIT, 0, 300, 2, 0, 0, 120)])); const st = ctx.starts.find(x => nameOf.get(x.buffer) === 'hand_bell'); assert(st, 'a bell on each hit'); rates.push(st.rate); }
+  assert(new Set(rates).size === 4, `four notes: ${rates.join(',')}`);
+  const peal = play([rec(EV.MOVE_START, 0, idx(cw, '236236H'), 4, EV.KIND_SUPER)]);
+  assert(peal.filter(x => x === 'hand_bell').length === 7, `seven bells: ${peal.join(',')}`);
   // a super's end: Staccato's crash, Paper Tiger's cake
   for (const [id, end] of [['staccato', 'curtain_crash'], ['paper_tiger', 'cake_boom']]) {
     const j = jsons[id]; audio.setFighters([j, 'meridian']);

@@ -1,0 +1,34 @@
+{
+  "id": "breaker_nine",
+  "archetype": "caster",
+  "notes": "Magnetism: drifts on his own field, hands open and spread; steel moves before he does.",
+  "stance": {
+    "open": 1,
+    "guardX": 0.04,
+    "guardY": -0.04
+  },
+  "idle": {
+    "hover": 0.06,
+    "sway": 0.7,
+    "breath": 0.8
+  },
+  "walk": {
+    "gait": "glide"
+  },
+  "attack": {
+    "windup": 1.1,
+    "follow": 1.05
+  },
+  "poses": {
+    "intro": "hoverArms",
+    "win": "decree",
+    "lose": "kneel",
+    "winMotion": "float",
+    "win2": "skyRaise",
+    "winMotion2": "float"
+  },
+  "dash": {
+    "forward": "glide",
+    "back": "glide"
+  }
+}

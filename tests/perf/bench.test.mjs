@@ -51,15 +51,18 @@ if (global.gc) {
     const stubR = { stats: { gpuMs: -1, drawCalls: 10, triangles: 1000, pixels: 900000, scale: 0.8 }, frame(vp, vn, a, ev) { this.stats.drawCalls = (vn.frame & 7) + 10; } };
     const stubU = { hud(v, ev) { if (v.p[0].health < 0) throw new Error('x'); } };
     const stubA = { events(r) { if (r.count < 0) throw new Error('x'); }, update(v) {} };
-    const run = B.createBenchRun({ parts, rules, fighters: [fa, fb], stage: st, level: 6, seed: 1, frames: 7000, pre: 200, now: () => performance.now(), renderer: stubR, ui: stubU, audio: stubA, countDraws: new Int32Array(2) });
+    // the clock is a counter (small integers): a real clock returns a boxed number per read, which is
+    // the measuring's own cost (documented in bench.js), not the loop's. Timestamps are integers for the same reason.
+    const CLOCK = new Int32Array(1);
+    const run = B.createBenchRun({ parts, rules, fighters: [fa, fb], stage: st, level: 6, seed: 1, frames: 20000, pre: 200, now: () => ++CLOCK[0], renderer: stubR, ui: stubU, audio: stubA, countDraws: new Int32Array(2) });
     let t = 0;
-    for (let i = 0; i < 4000; i++) { run.frame(t); t += 16.667; }   // warm-up (JIT tiers)
+    for (let i = 0; i < 12000; i++) { run.frame(t); t += 17; }   // warm-up (JIT tiers)
     const session = new Session(); session.connect();
     await session.post('HeapProfiler.enable');
     global.gc();
     await session.post('HeapProfiler.startSampling', { samplingInterval: 128, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
     const N = 2400;
-    for (let i = 0; i < N; i++) { run.frame(t); t += 16.667; }
+    for (let i = 0; i < N; i++) { run.frame(t); t += 17; }
     const { profile } = await session.post('HeapProfiler.stopSampling');
     session.disconnect();
     const sites = new Map();
@@ -115,12 +118,45 @@ async function browserRun() {
     const clicked = await page.evaluate(() => [...document.querySelectorAll('button')].some((b) => b.textContent === 'Copy results'));
     R.check(clicked, 'results card shows a Copy results button');
     console.log(res.text.split('\n').map((l) => '  | ' + l).join('\n'));
+    if (hooked && /speedTest/.test(mainSrc)) await inPlace(browser, port, errs);
+    else R.skip('bench started in place (Settings -> Speed test)', 'main.js has no ctx.speedTest yet');
   } catch (e) {
     R.fail('bench page in headless Chromium', (e && e.message) + (errs.length ? ' | ' + errs.slice(0, 3).join(' | ') : ''));
   } finally {
     await browser.close();
     server.close();
   }
+}
+
+// Settings -> Speed test path: the game is up, ctx.speedTest(options) starts the bench in place; Copy, then Back.
+async function inPlace(browser, port, errs) {
+  const ctxB = await browser.newContext({ viewport: { width: 960, height: 540 } });
+  try { await ctxB.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: `http://127.0.0.1:${port}` }); } catch (e) { /* older playwright */ }
+  const page = await ctxB.newPage();
+  const before = errs.length;
+  page.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
+  try {
+    await page.goto(`http://127.0.0.1:${port}/index.html?warm=0`);
+    await page.waitForFunction(() => window.__loj && window.__loj.ready && window.__loj.ctx && window.__loj.ctx.speedTest, null, { timeout: 60000 });
+    await page.evaluate(() => { window.__benchDone = window.__loj.ctx.speedTest({ frames: 90, pre: 10, auto: true, warm: false, probe: false }); });
+    await page.waitForFunction(() => window.__loj.bench && (window.__loj.bench.done || window.__loj.bench.error), null, { timeout: 180000, polling: 1000 });
+    const r = await page.evaluate(() => ({ error: window.__loj.bench.error, frames: window.__loj.bench.summary && window.__loj.bench.summary.frames }));
+    R.check(!r.error && r.frames === 90, 'bench started in place (Settings -> Speed test) finishes', JSON.stringify(r));
+    await page.getByText('Copy results').click();
+    await page.waitForTimeout(400);
+    const label = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /Cop|selected/.test(x.textContent)); return b ? b.textContent : ''; });
+    let clip = '';
+    try { clip = await page.evaluate(() => navigator.clipboard.readText()); } catch (e) { clip = ''; }
+    R.check(label === 'Copied' || /selected/.test(label), 'Copy results works from a click (' + label + ')', label);
+    if (clip) R.check(/Fight hash/.test(clip), 'clipboard holds the report');
+    await page.getByText('Back to the game').click();
+    await page.waitForTimeout(500);
+    const after = await page.evaluate(() => ({ card: [...document.querySelectorAll('button')].some((b) => b.textContent === 'Copy results'), screen: window.__loj.phase(), bench: window.__loj.state && window.__loj.state.bench }));
+    R.check(!after.card && !after.bench, 'Back to the game removes the card and hands the loop back (screen: ' + after.screen + ')', JSON.stringify(after));
+    R.check(errs.length === before, 'no page errors in the in-place run', errs.slice(before).join(' | '));
+  } catch (e) {
+    R.fail('bench started in place', e.message);
+  } finally { await ctxB.close(); }
 }
 
 function patchMain(src) {

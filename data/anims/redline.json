@@ -1,0 +1,35 @@
+{
+  "id": "redline",
+  "archetype": "speedster",
+  "notes": "Speedster: leans into everything, bounces on the toes, blurs on dashes; strikes are almost no wind-up.",
+  "stance": {
+    "lean": 0.16,
+    "width": 0.95
+  },
+  "idle": {
+    "bounce": 0.8,
+    "breathRate": 1.5,
+    "sway": 0.7
+  },
+  "walk": {
+    "walkLean": 0.1,
+    "stride": 1.1
+  },
+  "attack": {
+    "windup": 0.5,
+    "snap": 1.55,
+    "follow": 0.8
+  },
+  "poses": {
+    "intro": "runnerSet",
+    "win": "casual",
+    "lose": "winded",
+    "winMotion": "breathe",
+    "win2": "pointForward",
+    "winMotion2": "hold"
+  },
+  "dash": {
+    "forward": "blur",
+    "back": "hop"
+  }
+}

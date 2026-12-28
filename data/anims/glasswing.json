@@ -1,0 +1,40 @@
+{
+  "id": "glasswing",
+  "archetype": "acrobat",
+  "notes": "Line-swinging wall-crawler: crouched spider stance, hands near the floor; flips and springs everywhere.",
+  "stance": {
+    "crouch": 1.25,
+    "lowGuard": 0.3,
+    "lean": 0.1,
+    "width": 1.05
+  },
+  "idle": {
+    "bounce": 0.6,
+    "sway": 0.8,
+    "breathRate": 1.25
+  },
+  "walk": {
+    "gait": "prowl",
+    "lift": 1.2
+  },
+  "attack": {
+    "windup": 0.75,
+    "snap": 1.3,
+    "follow": 1.2
+  },
+  "jump": {
+    "jumpFlip": 1
+  },
+  "poses": {
+    "intro": "crouchWatch",
+    "win": "heroLanding",
+    "lose": "kneel",
+    "winMotion": "breathe",
+    "win2": "victoryV",
+    "winMotion2": "turn"
+  },
+  "dash": {
+    "forward": "run",
+    "back": "flip"
+  }
+}

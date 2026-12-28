@@ -25,6 +25,7 @@
   background: linear-gradient(180deg, rgba(30, 26, 52, 0.92), rgba(12, 10, 24, 0.92)); border: 1px solid var(--line-2);
   transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.2), border-color 0.15s, background 0.15s, box-shadow 0.2s;
 }
+.su-lv { transition: border-color 0.15s, background 0.15s, box-shadow 0.2s; }
 .su-card { position: relative; padding: 0 1.2em 1em; overflow: hidden; clip-path: polygon(1em 0, 100% 0, calc(100% - 1em) 100%, 0 100%); }
 .su-card:hover, .su-opp:hover, .su-lv:hover { border-color: rgba(243, 181, 74, 0.5); }
 .su-card.on, .su-opp.on {
@@ -58,7 +59,7 @@
 .su-lv-pips i.on { background: var(--p2); }
 .su-lv.on { border-color: var(--p2); background: linear-gradient(180deg, rgba(92, 200, 232, 0.22), rgba(16, 14, 30, 0.94)); box-shadow: inset 0 2px 0 var(--p2); }
 .su-lv.on .su-lv-n, .su-lv.on .su-lv-name { color: #fff; }
-.su-row.focus .su-lv.on { transform: translateY(-0.15em); }
+.su-row.focus .su-lv.on { box-shadow: inset 0 2px 0 var(--p2), 0 0.4em 1.2em rgba(0, 0, 0, 0.45); }
 .su-lv-say { min-width: 0; padding-left: 0.6em; }
 .su-lv-big { font-family: var(--display); font-weight: 900; font-size: calc(1.5em * var(--tx)); color: #fff; }
 .su-lv-line { color: var(--text-2); font-size: calc(0.88em * var(--tx)); line-height: 1.35; max-width: 24em; }

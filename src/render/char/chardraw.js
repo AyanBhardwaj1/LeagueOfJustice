@@ -9,7 +9,7 @@
 // No allocation in the per-frame calls. Format of model.bin/model.json: tools/charbuild/FORMAT.md.
 
 import { CHAR_VS, CHAR_FS, MAX_BONES } from './charshaders.js';
-import { createSkeleton, resetPose, setWorld, applyTable, addLocal, solve } from './skeleton.js';
+import { createSkeleton, resetPose, setWorld, applyTable, compileTable, applyRows, bendZ, solve } from './skeleton.js';
 import { retargetPuppet, boneMap } from './retarget.js';
 
 const SHADERS = ['skin', 'eye', 'mouth', 'haircap', 'strand', 'gear'];
@@ -32,7 +32,7 @@ function compile(gl, vs, fs, label) {
   const bi = gl.getUniformBlockIndex(p, 'Bones'); if (bi !== gl.INVALID_INDEX) gl.uniformBlockBinding(p, bi, 1);
   gl.useProgram(p);
   const u = (n) => gl.getUniformLocation(p, n);
-  const prog = { p, uBoxLo: u('uBoxLo'), uBoxSize: u('uBoxSize'), uSlot: u('uSlot'), uLightVP: u('uLightVP'), uIris: u('uIris'), uRing: u('uRing'), uHair: u('uHair') };
+  const prog = { p, uBoxLo: u('uBoxLo'), uBoxSize: u('uBoxSize'), uSlot: u('uSlot'), uLightVP: u('uLightVP'), uIris: u('uIris'), uRing: u('uRing'), uHair: u('uHair'), uHair2: u('uHair2'), uHair3: u('uHair3'), uTint: u('uTint'), uVein: u('uVein') };
   const sm = u('uShadowMap'); if (sm) gl.uniform1i(sm, 0);
   const a = u('uMapA'); if (a) gl.uniform1i(a, 1);
   const b = u('uMapB'); if (b) gl.uniform1i(b, 2);
@@ -87,35 +87,56 @@ export function createCharRenderer(gl) {
       return { vao, vb, ib, type: wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, isz: wide ? 4 : 2, subs: L.submeshes, triangles: L.triangles };
     });
     const mats = {}; for (const m of json.materials) mats[m.id] = m;
-    const col = new Float32Array(9);
-    const eye = json.materials.find((m) => m.shader === 'eye'), hair = json.materials.find((m) => m.shader === 'haircap');
+    // draw batches: neighbouring submeshes with the same shader and maps are one drawElements (all gear materials share
+    // the gear program and atlas); the shadow pass merges neighbouring casters the same way
+    for (const L of lods) {
+      L.batches = []; L.shadowBatches = [];
+      const subs = L.subs.slice().sort((a, b) => a.first - b.first);
+      for (const sm of subs) {
+        const mat = mats[sm.material]; const shader = mat ? mat.shader : 'gear'; const mapA = mat && mat.maps ? mat.maps[0] : null, mapB = mat && mat.maps ? mat.maps[1] : null;
+        const last = L.batches[L.batches.length - 1];
+        if (last && last.shader === shader && last.mapA === mapA && last.mapB === mapB && last.first + last.count === sm.first) last.count += sm.count;
+        else L.batches.push({ shader, mapA, mapB, first: sm.first, count: sm.count, twoSided: shader === 'mouth' || shader === 'strand' || shader === 'gear', blend: shader === 'strand' });
+        if (shader === 'strand' || shader === 'mouth' || shader === 'eye') continue;
+        const ls = L.shadowBatches[L.shadowBatches.length - 1];
+        if (ls && ls.first + ls.count === sm.first) ls.count += sm.count; else L.shadowBatches.push({ first: sm.first, count: sm.count });
+      }
+      L.batches.sort((a, b) => (a.blend ? 1 : 0) - (b.blend ? 1 : 0));   // blended strands last
+    }
+    const col = new Float32Array(15);
+    const eye = json.materials.find((m) => m.shader === 'eye'), hair = json.materials.find((m) => m.shader === 'haircap'), strand = json.materials.find((m) => m.shader === 'strand');
     hexLin(eye && eye.iris, col, 0); hexLin(eye && eye.ring, col, 3); hexLin(hair && hair.color, col, 6);
+    hexLin((strand && strand.color2) || (hair && hair.color), col, 9);   // facial hair, when it differs from the head's
+    hexLin((strand && strand.color3) || (hair && hair.color), col, 12);  // brows and lashes
     return { json, lods, tex, mats, lo: new Float32Array(lo), size: new Float32Array([hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]]), col };
   }
 
   function createInstance(model, slot = 0) {
     const sk = createSkeleton(model.json);
     const ubo = gl.createBuffer(); gl.bindBuffer(gl.UNIFORM_BUFFER, ubo); gl.bufferData(gl.UNIFORM_BUFFER, MAX_BONES * 48, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.UNIFORM_BUFFER, null);
-    const map = boneMap(sk);
-    return { model, sk, ubo, slot, lod: 0, face: new Float32Array(FACES.length), map, flip: false, dirty: true, fist: new Float32Array(2), tmp: new Float32Array(64) };
+    const map = boneMap(sk, model.json);
+    const E = model.json.expressions || {}; const exprRows = FACES.map((f) => compileTable(sk, E[f]));
+    return { model, sk, ubo, slot, lod: 0, face: new Float32Array(FACES.length), map, exprRows, look: new Float32Array([1, 1, 1, 1, 0]), flip: false, dirty: true, fist: new Float32Array(2), tmp: new Float32Array(64) };
   }
 
   // ------------------------------------------------------------ posing
   function setFace(inst, w) { for (let i = 0; i < FACES.length; i++) { const v = w[FACES[i]]; if (v !== undefined) inst.face[i] = v; } }
 
   function finishPose(inst) {
-    const sk = inst.sk, E = inst.model.json.expressions;
-    for (let i = 0; i < FACES.length; i++) if (inst.face[i] > 0) applyTable(sk, E[FACES[i]], inst.face[i]);
+    const sk = inst.sk, X = inst.exprRows;
+    for (let i = 0; i < FACES.length; i++) if (inst.face[i] > 0) applyRows(sk, X[i], inst.face, i);
     for (let s = 0; s < 2; s++) {
       const k = inst.fist[s];
       const fs = inst.map.fingers[s];
-      for (let j = 0; j < fs.length; j++) { const ch = fs[j]; FR[2] = 12 + 70 * k; addLocal(sk, ch[0], FR, null, 1); FR[2] = 16 + 82 * k; addLocal(sk, ch[1], FR, null, 1); FR[2] = 10 + 55 * k; addLocal(sk, ch[2], FR, null, 1); }
-      const th = inst.map.thumb[s]; FR[2] = 6 + 22 * k; addLocal(sk, th[0], FR, null, 1); FR[2] = 8 + 38 * k; addLocal(sk, th[1], FR, null, 1); FR[2] = 6 + 42 * k; addLocal(sk, th[2], FR, null, 1);
+      for (let j = 0; j < fs.length; j++) {           // an open hand rests in a cascade: index straightest, little finger most curled
+        const ch = fs[j], c = (1 - k) * j;
+        FR[0] = 10 + 6 * c + 72 * k; FR[1] = 14 + 6 * c + 84 * k; FR[2] = 8 + 2.5 * c + 57 * k; bendZ(sk, ch[0], FR, 0); bendZ(sk, ch[1], FR, 1); bendZ(sk, ch[2], FR, 2);
+      }
+      const th = inst.map.thumb[s]; FR[0] = 6 + 22 * k; FR[1] = 8 + 38 * k; FR[2] = 6 + 42 * k; bendZ(sk, th[0], FR, 0); bendZ(sk, th[1], FR, 1); bendZ(sk, th[2], FR, 2);
     }
-    FR[2] = 0;
     solve(sk); inst.dirty = true;
   }
-  const FR = [0, 0, 0];
+  const FR = new Float64Array(3);
 
   /** Named pose from model.json (or a pose table), in the model's own space; world = model (viewer) unless set. */
   function setPose(inst, pose, fist = 0, world = null) {
@@ -143,28 +164,35 @@ export function createCharRenderer(gl) {
     gl.bindBufferBase(gl.UNIFORM_BUFFER, 1, inst.ubo);
     gl.bindVertexArray(L.vao);
     gl.frontFace(inst.flip ? gl.CW : gl.CCW);
-    let blended = false;
-    for (let pass = 0; pass < 2; pass++) {
-      for (const s of L.subs) {
-        const mat = M.mats[s.material]; const shader = mat ? mat.shader : 'gear';
-        if ((shader === 'strand') !== (pass === 1)) continue;
-        const pr = progs[shader]; gl.useProgram(pr.p);
+    let blended = false, prog = null, texA = null, texB = null, cull = -1;
+    const B = L.batches;
+    for (let i = 0; i < B.length; i++) {
+      const s = B[i]; const pr = progs[s.shader];
+      if (pr !== prog) {                                   // per-instance uniforms once per program switch
+        prog = pr; gl.useProgram(pr.p);
         gl.uniform3fv(pr.uBoxLo, M.lo); gl.uniform3fv(pr.uBoxSize, M.size); gl.uniform1i(pr.uSlot, inst.slot);
         if (pr.uIris) { gl.uniform3f(pr.uIris, M.col[0], M.col[1], M.col[2]); gl.uniform3f(pr.uRing, M.col[3], M.col[4], M.col[5]); }
         if (pr.uHair) gl.uniform3f(pr.uHair, M.col[6], M.col[7], M.col[8]);
-        if (mat && mat.maps) {
-          gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, M.tex[mat.maps[0]]);
-          gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, M.tex[mat.maps[1]]);
-        }
-        const twoSided = shader === 'mouth' || shader === 'strand' || shader === 'gear';
-        if (twoSided) gl.disable(gl.CULL_FACE); else gl.enable(gl.CULL_FACE);
-        if (pass === 1 && !blended) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); blended = true; }
-        gl.drawElements(gl.TRIANGLES, s.count, L.type, s.first * L.isz);
+        if (pr.uHair2) gl.uniform3f(pr.uHair2, M.col[9], M.col[10], M.col[11]);
+        if (pr.uHair3) gl.uniform3f(pr.uHair3, M.col[12], M.col[13], M.col[14]);
+        if (pr.uTint) { const t = inst.look; gl.uniform3f(pr.uTint, t[1], t[2], t[3]); gl.uniform1f(pr.uVein, t[4]); }
       }
+      if (s.mapA) {
+        const a = M.tex[s.mapA], b = M.tex[s.mapB];
+        if (a !== texA) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, a); texA = a; }
+        if (b !== texB) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, b); texB = b; }
+      }
+      const c = s.twoSided ? 0 : 1;
+      if (c !== cull) { if (c) gl.enable(gl.CULL_FACE); else gl.disable(gl.CULL_FACE); cull = c; }
+      if (s.blend && !blended) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); blended = true; }
+      gl.drawElements(gl.TRIANGLES, s.count, L.type, s.first * L.isz);
     }
     // leave the state as render expects it
-    gl.disable(gl.BLEND); gl.depthMask(true); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.frontFace(gl.CCW);
-    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0);
+    if (blended) { gl.disable(gl.BLEND); gl.depthMask(true); }
+    gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.frontFace(gl.CCW);
+    if (texB) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, null); }
+    if (texA) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); }
+    gl.activeTexture(gl.TEXTURE0);
     gl.bindVertexArray(null);
   }
   function drawShadow(inst, lightVP) {
@@ -174,11 +202,8 @@ export function createCharRenderer(gl) {
     gl.uniform3fv(shadowProg.uBoxLo, M.lo); gl.uniform3fv(shadowProg.uBoxSize, M.size);
     gl.bindBufferBase(gl.UNIFORM_BUFFER, 1, inst.ubo);
     gl.bindVertexArray(L.vao); gl.disable(gl.CULL_FACE);
-    for (const s of L.subs) {
-      const mat = M.mats[s.material]; const sh = mat ? mat.shader : 'gear';
-      if (sh === 'strand' || sh === 'mouth' || sh === 'eye') continue;
-      gl.drawElements(gl.TRIANGLES, s.count, L.type, s.first * L.isz);
-    }
+    const SB = L.shadowBatches;
+    for (let i = 0; i < SB.length; i++) gl.drawElements(gl.TRIANGLES, SB[i].count, L.type, SB[i].first * L.isz);
     gl.enable(gl.CULL_FACE); gl.bindVertexArray(null);
   }
   /** World-space position of a bone (e.g. 'head' for camera framing, 'hand_R' for hit sparks). out: Float32Array(3). */

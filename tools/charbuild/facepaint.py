@@ -41,7 +41,11 @@ def paint(F, P, k):
     lu, ld = F.lidline(X, 1), F.lidline(X, 0); inx = ss(-16.5, -14.2, X)*ss(17, 14.6, X); ln = np.maximum(gs((Y-lu)/1.0, 1), gs((Y-ld)/.8, 1)*.7)*inx*f; mul(ln*k.get('liner', .5), (.45, .38, .36)); wet = ss(.2, -.6, np.maximum(Y-lu, ld-Y))*inx*f; C += (V(.34, .135, .11)*(.5+.6*lum)-C)*(wet*.8)[..., None]
     # lips
     m, u, d = F.mouthline(x), F.lipup(x), F.lipdn(x); w = c['mouthw']; e = .55+.5*np.clip(n3, -1, 1)*.4; lip = ss(.8*e, -2.2*e, np.maximum(y-u, d-y))*ss(w+.6, w-1.6, x)*(z > 50); up = (y > m); L = V(*k['lip']); L2 = L*np.where(dark > .5, V(1.25, 1.1, 1.08), V(1.06, 1.0, 1.0))
-    lc = np.where(up[..., None], L*.88, L2)*(1+.10*n2[..., None]); C += (lc-C)*(lip*k.get('lipa', .85))[..., None]; seam = gs((y-m)/.9, 1)*ss(w+1.5, w-1, x)*(z > 50); mul(seam, (.60, .46, .46)); mul(gs(np.hypot((x-w-1)/3, (y-m)/3), 1)*(z > 45)*.6, (.80, .72, .72))
+    lc = np.where(up[..., None], L*.88, L2)*(1+.10*n2[..., None])
+    if 'lipc' in k:                                                  # the wet centre of each lip is lighter and redder than its edge
+        mid = np.where(up, (m+u)*.5, (m+d)*.5); hh = np.maximum(np.abs(np.where(up, u-m, m-d))*.5, .8)
+        cen = gs(x/(w*.62), 1)*gs((y-mid)/hh, 1)*np.where(up, .55, 1.); lc = lc*(1-cen[..., None])+V(*k['lipc'])*(1+.08*n2[..., None])*cen[..., None]
+    C += (lc-C)*(lip*k.get('lipa', .85))[..., None]; seam = gs((y-m)/.9, 1)*ss(w+1.5, w-1, x)*(z > 50); mul(seam, (.60, .46, .46)); mul(gs(np.hypot((x-w-1)/3, (y-m)/3), 1)*(z > 45)*.6, (.80, .72, .72))
     H = np.zeros(P.shape[:-1]); ll = np.sin(P[..., 0]*4.6+1.6*n2+2.2*noise(P*V(1, .15, 0), 1.7)); H += lip*(.055*ll+.03*n3)+(1-lip)*(.050*noise(P, 1.9, 3)+.035*noise(P, 1.0, 5)+.05*n3)*ss(-20, 20, z); mul(lip*np.clip(-ll, 0, 1)*.35, (.86, .82, .82))
     # nostrils, folds
     nq = length((np.stack([x, y, z], -1)-V(6.9*c['nosew'], -42.6-c['nosel']*.8+c['tip']*.5, 90.5+(c['nose']-1)*7))/V(3.5*c['nosew'], 5., 6.6)); C += (tone*V(.16, .07, .06)-C)*(ss(1.12, .84, nq)*.95)[..., None]; fx = 18+(-34-y)*.50; fold = gs((x-fx-.4)/1.7, 1)*ss(-72, -58, y)*ss(-31, -40, y)*f; mul(fold*(.25+.5*age), (.86, .78, .76)); H -= fold*(.10+.30*age)

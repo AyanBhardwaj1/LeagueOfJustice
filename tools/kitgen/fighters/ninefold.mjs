@@ -67,9 +67,9 @@ add(one('j.8H', 'Overhead orbit', 'air', 'j.8H', A, [9, 5, 15], [680, 'mid', 19,
 // 236: Survey plate, a telekinetic throw. L slow (to walk behind), H fast.
 const plate = (b) => b === 'O'
   ? m('236LM', 'Survey plate, oath', 'oath', '236LM', S, 11, 2, 20, [], {
-    projectile: { spawnAt: 12, speed: 11, life: 70, offset: [50, 115], box: [[-34, -20, 68, 40]], hp: 2, count: 2, spread: [0, -40],
+    projectile: { spawnAt: 12, speed: 11, life: 70, offset: [50, 115], box: [[-34, -20, 68, 40]], hp: 2, count: 2, spread: [0, -1.5],
       hit: h(1, 1, [-34, -20, 68, 40], 450, 'mid', 26, 18, { s: 3, chip: 50, knock: 'launch', launch: [2, 8], juggle: 1 }) },
-    cancel: ['super'], anim: 'tkHurl', tags: ['projectile'], note: 'Two plates, one at chest and one at knee height.' })
+    cancel: ['super'], anim: 'tkHurl', tags: ['projectile'], note: 'Two plates: one straight at chest height, one dipping toward knee height as it flies (55 cm up at 40 frames).' })
   : m('236' + b, 'Survey plate', 'special', '236' + b, S, { L: 12, M: 13, H: 14 }[b], 2, { L: 20, M: 21, H: 22 }[b], [], {
     projectile: { spawnAt: { L: 13, M: 14, H: 15 }[b], speed: { L: 5, M: 8.5, H: 12 }[b], life: 90, offset: [50, 115], box: [[-34, -20, 68, 40]], hp: 1,
       hit: h(1, 1, [-34, -20, 68, 40], 600, 'mid', 24, 18, { s: 3, chip: 60 }) },

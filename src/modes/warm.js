@@ -8,6 +8,7 @@
 // same function, so warming a throwaway instance warms the real one.
 
 import { createVersus } from './versus.js';
+import { createTag } from './tag.js';
 
 export const WARM_FRAMES = 6000;
 const SLICE_MS = 6;
@@ -32,9 +33,23 @@ export function createWarmup(game, now, onError) {
       const IN = new Int32Array(2);
       const NONE = [0, 0];
       let seed = 1;
+      // matches alternate: versus, then 2 vs 2 tag (its own sim paths: tags, assists, partner frames;
+      // the tag CPU presses TAG and ASSIST itself), so both are optimized before the first real fight
+      let round = 0;
       function fresh() {
-        mode = createVersus(fake);
-        m = mode.begin({ mode: 'versus', fighters, stage, cpu: [6, 6], seed: seed++, ids: [fighters[0].id, fighters[1].id], stageId: stage.id });
+        const a = fighters[0], b = fighters[1];
+        if (round++ % 2 === 0) {
+          mode = createVersus(fake);
+          m = mode.begin({ mode: 'versus', fighters, stage, cpu: [6, 6], seed: seed++, ids: [a.id, b.id], stageId: stage.id });
+        } else {
+          mode = createTag(fake);
+          try {
+            m = mode.begin({ mode: 'tag', teams: [[a, b], [b, a]], fighters: [a, b], stage, cpu: [6, 6], seed: seed++ });
+          } catch (e) {   // a sim without tag: keep warming versus
+            mode = createVersus(fake);
+            m = mode.begin({ mode: 'versus', fighters, stage, cpu: [6, 6], seed: seed++, ids: [a.id, b.id], stageId: stage.id });
+          }
+        }
         P.sim.fillView(m, vA); P.sim.fillView(m, vB);
       }
       try {
@@ -53,7 +68,8 @@ export function createWarmup(game, now, onError) {
             P.sim.fillView(m, vB);
             mode.afterStep(vB, m.events);
             w.frames++;
-            if (vB.phase === 'matchEnd') fresh();
+            // a new match at matchEnd, and halfway through, so the tag match gets its share
+            if (vB.phase === 'matchEnd' || (round === 1 && w.frames === WARM_FRAMES >> 1)) fresh();
           }
         } catch (e) {
           w.error = e; w.running = false; w.done = true;

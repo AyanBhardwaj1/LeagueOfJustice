@@ -41,7 +41,7 @@ def proportions(spec):
     H = spec.get('height_cm', spec.get('height', 175))/100.; fem = spec.get('sex', 'female') == 'female'; b = spec.get('build', {})
     g = lambda k, d=1.: float(b.get(k, d))
     return dict(H=H, fem=fem, muscle=g('muscle', .5), fat=g('fat', .3), shoulders=g('shoulders'), chest=g('chest'), waist=g('waist'), hips=g('hips'),
-                arms=g('arms'), legs=g('legs'), neck=g('neck'), hands=g('hands'), leglen=g('leg_length'), mass=g('mass'), limbs=g('limbs'))
+                arms=g('arms'), legs=g('legs'), neck=g('neck'), hands=g('hands'), leglen=g('leg_length'), mass=g('mass'), limbs=g('limbs'), armlen=g('arm_length'))
 
 def skeleton(P):
     """Joint centres of the bind pose (left side; the right is the mirror)."""
@@ -54,7 +54,7 @@ def skeleton(P):
     J['hip'] = V(.088*s*hp, yh, .004*s); J['knee'] = V(.100*s*hp, yk, .014*s); J['ankle'] = V(.112*s*hp, ya, -.010*s)
     J['ball'] = J['ankle']+V(.012, -.058*s, .150*s); J['toe'] = J['ball']+V(.004, -.012*s, .060*s); J['heel'] = J['ankle']+V(-.002, -.065*s, -.058*s)
     J['clav'] = V(.020*s, .812*H, .034*s); J['shoulder'] = V(.170*s*sw**.7, .8045*H, -.006*s)
-    up = .186*H*1.0; fo = .144*H; a = np.radians(45); fwd = np.radians(9)
+    al = P.get('armlen', 1.); up = .186*H*al; fo = .144*H*al; a = np.radians(45); fwd = np.radians(9)     # sheet build.arm_length scales the arm bones
     du = nrm(V(np.cos(a)*np.cos(fwd), -np.sin(a)*np.cos(fwd), np.sin(fwd)))
     df = nrm(du+V(0, 0, np.tan(np.radians(14)))-V(0, .03, 0)); J['elbow'] = J['shoulder']+du*up; J['wrist'] = J['elbow']+df*fo
     J['_du'], J['_df'] = du, df
@@ -100,6 +100,8 @@ def build(spec, head_face=None):
              (y(.512), 150, y(.035), 35, .010), (y(.495), 160, y(.025), 25, .008),        # glutes
              (y(.805), 0, y(.012), 12, -.004), (y(.818), 0, y(.010), 30, .002),           # sternal notch
              (y(.826), 150, y(.03), 25, .006*m)]                         # trapezius behind the neck
+    if not fem:                                                         # a man's ribcage: deeper front to back with a big chest (barrel)
+        cd = 1+.55*(ch-1); lev = [(a, b_, f_*(cd if y(.665) < a < y(.80) else 1.), k_*(cd**.6 if y(.665) < a < y(.80) else 1.), q_) for a, b_, f_, k_, q_ in lev]
     torso = Torso(lev, bumps)
     side = []
     # ---- breasts (or pectorals); under a wetsuit they sit high and compressed
@@ -107,8 +109,15 @@ def build(spec, head_face=None):
         c = V(.080*s, y(.716), .078*s); bs = ch*spec.get('_bust', .86)
         side.append(Ellipsoid(c, (.056*s*bs, .052*s*bs, .036*s*bs), (-.12, .38, .08)))
         side.append(Ellipsoid(V(.072*s, y(.752), .070*s), (.068*s, .036*s, .022*s), (.0, .25, -.25)))       # upper pec shelf
-    else:
-        side.append(Ellipsoid(V(.072*s, y(.728), .086*s), (.085*s*ch, .060*s*ch, .030*s*ch*(.6+.6*m)), (.05, .30, -.10)))
+    else:                                                               # pectorals: broad flat plates with a crisp lower edge, not mounds
+        cd = 1+.55*(ch-1)
+        side.append(Ellipsoid(V(.070*s, y(.733), .080*s*cd), (.082*s*ch**.7, .050*s, .018*s*(.6+.8*m)), (.05, .30, -.18)))
+        if ch > 1.15:                                                   # a big man: one hard barrel from the pecs to the belly, no crease under the pecs
+            bb = (ch-1.15)/.25
+            side.append(Ellipsoid(V(.030*s, y(.690), .070*s*cd), (.090*s*ch**.5, .070*s, .022*s*min(bb, 1.5)), (0, .15, 0)))
+    if fat > .3:                                                        # a belly: hard and round in front of the abdomen, more on men
+        bk = (fat-.3)*(1.7 if not fem else .9); bc = V(0, y(.598), .060*s+.010*s*bk)
+        side.append(Ellipsoid(bc, (.135*s*wa**.8, .115*s*(1+.2*bk), .060*s*bk*wa**.5), (0, 0, 0)))
     # ---- shoulder girdle
     sh, el, wr, cl = J['shoulder'], J['elbow'], J['wrist'], J['clav']; du = J['_du']
     acro = sh+V(.014*s, .030*s, -.002*s)
@@ -134,7 +143,7 @@ def build(spec, head_face=None):
         name='arm', cap0=.02, cap1='flat')
     side.append(arm)
     # ---- hand
-    hf, hj, nails = H_.hand(L=.108*H*P['hands'], width=1., girth=(.92 if fem else 1.0)*P['hands'])
+    hf, hj, nails = H_.hand(L=.1043*H*P['hands'], width=1., girth=(.92 if fem else 1.0)*P['hands'])     # Meridian (hands 1.06) gets a 19.6 cm hand
     Rh = hand_frame(J); side.append(Transformed(hf, wr, Rh))
     G1 = len(side)
     # ---- leg
@@ -164,5 +173,15 @@ def build(spec, head_face=None):
     legg = Mirror(Union(side[G1:], k=.012*s, reach=.03)); dl = Mirror(Union(deltoid, k=.020*s))
     upper = Union([torso, girdle], k=.020*s, reach=.05); upper = Union([upper, dl], k=.030*s, reach=.06); upper = Union([upper, armg], k=.028*s, reach=.06)
     body = Union([upper, legg], k=.040*s, reach=.08); body = Union([body, head], k=.024*s, reach=.06)
+    asym = str(spec.get('build', {}).get('asymmetry', '') or '').lower()
+    if 'arm' in asym and ('larger' in asym or 'bigger' in asym or 'heavier' in asym):   # one arm built up by work: thicker, not longer
+        sd = -1. if 'right' in asym else 1.; pts = [V(abs(j_[0])*sd, j_[1], j_[2]) for j_ in (sh, el, wr)]; grow = .14*.044*a; base_ = body
+        def f_asym(p, base_=base_, pts=pts, sd=sd, grow=grow):
+            best = np.full(len(p), 9.); tt = np.zeros(len(p))
+            for i in range(2):
+                A_, B_ = pts[i], pts[i+1]; d_ = B_-A_; t_ = np.clip(((p-A_)@d_)/(d_@d_), 0, 1); q_ = length(p-A_-t_[:, None]*d_); m_ = q_ < best; best[m_] = q_[m_]; tt[m_] = i+t_[m_]
+            w = ss(.13, .08, best)*ss(.05, .25, tt)*ss(2.0, 1.85, tt)*ss(.02, .10, p[:, 0]*sd)
+            return base_(p)-grow*w
+        body = Fn(f_asym, base_.box()[0], base_.box()[1])
     # the arms and legs join the torso with a larger blend than the parts among themselves
     return dict(field=body, J=J, P=P, face=F, head=head, hand=(hf, hj, nails, Rh), torso=torso, arm=arm, leg=leg)

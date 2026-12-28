@@ -11,7 +11,7 @@
 // save() and restore() each under 1 ms.
 import { createReport, args, loadEngine, loadFighterJson, loadRules, loadStage, xorshift, fillRandomInputs, prepare, now, percentile, errText } from './lib.mjs';
 
-const A = args({ rounds: 6, frames: 12000, seed: 1, saves: 8, replay: 180, quiet: false });
+const A = args({ rounds: 8, frames: 12000, seed: 1, saves: 8, replay: 180, quiet: false, tag: true });
 const R = createReport();
 
 const engine = await loadEngine();
@@ -37,7 +37,11 @@ async function run() {
   } catch (e) { R.fail('compileRules / compileFighter / compileStage', errText(e)); return; }
   const ids = fightersJson.map((f) => f.json.id);
   const N = A.frames;
-  const make = (pair, seed) => createMatch({ fighters: [compiled[pair[0]], compiled[pair[1]]], rules, stage, seed, mode: 'versus' });
+  // pairs of two are 1v1; pairs of four are 2v2 tag (team 1: pair[0] + pair[2], team 2: pair[1] + pair[3])
+  const make = (pair, seed) => pair.length === 4
+    ? createMatch({ fighters: [[compiled[pair[0]], compiled[pair[2]]], [compiled[pair[1]], compiled[pair[3]]]], rules, stage, seed, mode: 'tag' })
+    : createMatch({ fighters: [compiled[pair[0]], compiled[pair[1]]], rules, stage, seed, mode: 'versus' });
+  const TAG_BITS = [1 << 12, 1 << 13]; // tag, assist (contract section 11)
 
   let m0;
   try { m0 = make([0, Math.min(1, compiled.length - 1)], A.seed); } catch (e) { R.fail('createMatch', errText(e)); return; }
@@ -48,7 +52,7 @@ async function run() {
   R.check(ev && ev.data instanceof Int32Array && ev.data.length === 8 * 64 && Number.isInteger(ev.count), 'm.events is { count, data: Int32Array(8*64) }', () => `got ${ev && ev.data && ev.data.length}`);
 
   // ---- buffers, allocated once
-  const in1 = new Uint16Array(N), in2 = new Uint16Array(N), c1 = new Uint16Array(N), c2 = new Uint16Array(N);
+  const in1 = new Uint16Array(N), in2 = new Uint16Array(N), c1 = new Uint16Array(N), c2 = new Uint16Array(N); // 16 bits hold TAG (1<<12) and ASSIST (1<<13)
   const hA = new Int32Array(N), eA = new Int32Array(N);
   const hInit = new Int32Array(1);
   const saves = Array.from({ length: A.saves }, () => new Int32Array(size));
@@ -71,17 +75,22 @@ async function run() {
   const disarm = () => { Math.random = realRandom; Date.now = realDateNow; performance.now = realPerfNow; };
 
   let mismatch = null, evMismatch = null, restoreFresh = null, restoreInPlace = null, restoreExact = null, thrown = null;
-  let replayed = 0, savePoints = 0, roundsDone = 0, flat = 0;
+  let replayed = 0, savePoints = 0, roundsDone = 0, flat = 0, tagRounds = 0, tagsSeen = 0;
+  const TAG_EV = engine.events && typeof engine.events.TAG_IN === 'number' ? engine.events.TAG_IN : -1;
   const t0 = now();
   for (let r = 0; r < A.rounds && !thrown; r++) {
     const seed = (A.seed + r * 7919) | 0;
-    const pair = [r % ids.length, (r * 7 + 1) % ids.length];
+    const tag = A.tag && r % 2 === 1 && ids.length >= 4;
+    const pair = tag ? [r % ids.length, (r * 7 + 1) % ids.length, (r * 3 + 2) % ids.length, (r * 5 + 3) % ids.length] : [r % ids.length, (r * 7 + 1) % ids.length];
     const rng = xorshift(seed ^ 0x5bd1e995);
     fillRandomInputs(in1, rng); fillRandomInputs(in2, rng);
     fillRandomInputs(c1, rng); fillRandomInputs(c2, rng);
+    // tag rounds: press tag or assist now and then
+    if (tag) for (const arr of [in1, in2]) for (let f = 0; f < N; f++) if (rng.chance(0.01)) { const b = TAG_BITS[rng.int(2)]; for (let k = 0; k < 3 && f + k < N; k++) arr[f + k] |= b; }
     for (let j = 0; j < A.saves; j++) saveAt[j] = rng.int(N);
     saveAt.sort();
-    const repro = `round ${r} (${ids[pair[0]]} vs ${ids[pair[1]]}, seed ${seed}); repeat with --seed ${A.seed} --rounds ${r + 1} --frames ${N}`;
+    const repro = `round ${r} (${tag ? `tag ${ids[pair[0]]}+${ids[pair[2]]} vs ${ids[pair[1]]}+${ids[pair[3]]}` : `${ids[pair[0]]} vs ${ids[pair[1]]}`}, seed ${seed}); repeat with --seed ${A.seed} --rounds ${r + 1} --frames ${N}`;
+    if (tag) tagRounds++;
     try {
       // run A
       arm();
@@ -93,12 +102,13 @@ async function run() {
         while (sj < A.saves && saveAt[sj] === f) { save(m, saves[sj]); sj++; }
         step(m, in1[f], in2[f]);
         hA[f] = hash(m); eA[f] = evDigest(m);
+        if (tag && TAG_EV >= 0) for (let k = 0; k < m.events.count; k++) if (m.events.data[k * 8] === TAG_EV) tagsSeen++;
         if (f < 1200 && distinct.size < 200) distinct.add(hA[f]);
       }
       if (distinct.size < 50) flat++;
       // run B with an unrelated match C stepping alongside
       const m2 = make(pair, seed);
-      const m3 = make([pair[1], pair[0]], seed ^ 0x2468ace);
+      const m3 = make(pair.length === 4 ? [pair[1], pair[0], pair[3], pair[2]] : [pair[1], pair[0]], seed ^ 0x2468ace);
       if (hash(m2) !== hInit[0] && !mismatch) mismatch = `${repro}: the new match hashes differently before any step`;
       for (let f = 0; f < N; f++) {
         step(m3, c1[f], c2[f]);
@@ -140,7 +150,8 @@ async function run() {
   }
   const secs = ((now() - t0) / 1000).toFixed(1);
   if (thrown) R.fail('step() runs random rounds without throwing', thrown);
-  else R.ok(`step() runs random rounds without throwing (${roundsDone} rounds x ${N} frames, ${secs} s)`);
+  else R.ok(`step() runs random rounds without throwing (${roundsDone} rounds x ${N} frames, ${tagRounds} of them 2v2 tag, ${secs} s)`);
+  if (tagRounds) R.check(TAG_EV < 0 || tagsSeen > 0, `the 2v2 tag rounds really tag (${tagsSeen} TAG_IN events)`, 'random TAG presses never brought a partner in');
   R.check(!mismatch, `same seed and inputs give the same hash every frame (${roundsDone} rounds)`, mismatch);
   R.check(!evMismatch, 'same seed and inputs give the same events every frame', evMismatch);
   R.check(!restoreExact, 'restore() copies the save into m.S exactly', restoreExact);

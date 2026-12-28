@@ -64,6 +64,11 @@ if (!RUN) { console.log('skip smoke/menu-fight opens a browser: run with QA_BROW
     const failedBoot = await ev(() => window.__lojBootFailed || '');
     if (failedBoot) throw new Error('boot failed: ' + failedBoot);
     check(await screen() === 'title', 'title screen', await screen());
+    // record every screen the page shows (polled in the page every 40 ms, so a quick one is not missed)
+    await ev(() => {
+      const list = window.__screens = [];
+      setInterval(() => { const s = window.__loj.phase(); if (list[list.length - 1] !== s) list.push(s); }, 40);
+    });
 
     // ---- through the menus with Enter (and Right once on the setup screen for tag)
     const seen = [];
@@ -82,10 +87,14 @@ if (!RUN) { console.log('skip smoke/menu-fight opens a browser: run with QA_BROW
       await page.keyboard.press('Enter');
       await page.waitForTimeout(450);
     }
-    console.log('   screens: ' + seen.join(' -> '));
+    const pageSeen = (await ev(() => window.__screens.slice())) || [];
+    for (const s of pageSeen) if (!seen.includes(s)) seen.push(s);
+    const order = pageSeen.length ? pageSeen : seen;
+    console.log('   screens: ' + order.join(' -> '));
     const mode = await ev(() => window.__loj.state.mode && window.__loj.state.mode.name);
     check(mode === (TAG ? 'tag' : 'versus'), 'the menus start a ' + (TAG ? 'tag' : 'versus') + ' fight', 'mode ' + mode + ' via ' + seen.join(' > '));
-    check(seen.includes('menu') && seen.includes('select') && seen.includes('stage'), 'went through menu, select and stage', seen.join(' > '));
+    check(order.includes('menu') && order.includes('setup') && order.includes('select') && order.includes('stage') && order.indexOf('select') < order.indexOf('stage'),
+      'went through menu, setup, select and stage', order.join(' > '));
     const who = await ev(() => ({ cpu: window.__loj.state.lastSetup && window.__loj.state.lastSetup.cpu, ids: window.__loj.state.lastSetup && (window.__loj.state.lastSetup.teamIds || window.__loj.state.lastSetup.ids), stage: window.__loj.state.lastSetup && window.__loj.state.lastSetup.stageId }));
     check(!!who && who.cpu && who.cpu[0] === 0 && who.cpu[1] > 0, 'player 1 against the computer', who ? 'cpu ' + JSON.stringify(who.cpu) + ', ' + JSON.stringify(who.ids) + ' on ' + who.stage : '?');
 
@@ -107,19 +116,19 @@ if (!RUN) { console.log('skip smoke/menu-fight opens a browser: run with QA_BROW
     if (res) {
       await page.waitForTimeout(800);
       await snap('menu-fight' + tag + '-results.png');
-      // the results screen's last item is Main menu: Escape (back) or pick it
-      const before = await screen();
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(800);
-      let after = await screen();
-      if (after === before) {   // back does nothing on results: walk to the last item and pick it
-        for (let i = 0; i < 3; i++) { await page.keyboard.press('ArrowDown'); await page.waitForTimeout(250); }
+      // move the focus to "Main menu" (checking the focused row's text) and pick it
+      const focused = () => ev(() => { const r = document.querySelector('.screen.active .focus') || document.querySelector('.focus'); return r ? r.textContent.trim() : ''; });
+      const items = await ev(() => [...document.querySelectorAll('.screen.active .focus, .screen.active [class*="row"]')].map((r) => r.textContent.trim()).slice(0, 8));
+      let f = await focused();
+      for (let i = 0; i < 6 && !/^main menu/i.test(f); i++) { await page.keyboard.press('ArrowDown'); await page.waitForTimeout(300); f = await focused(); }
+      check(/^main menu/i.test(f), 'the results screen offers Main menu', 'focused "' + f + '"; rows ' + JSON.stringify(items));
+      if (/^main menu/i.test(f)) {
         await page.keyboard.press('Enter');
-        await page.waitForFunction(() => window.__loj.phase() !== 'results', null, { timeout: 30000, polling: 250 }).catch(() => {});
-        after = await screen();
+        await page.waitForFunction(() => window.__loj.phase() === 'menu', null, { timeout: 30000, polling: 250 }).catch(() => {});
       }
-      const gone = await ev(() => window.__loj.state.mode === null);
-      check(after !== 'results' && after !== 'fight' && gone, 'leaving the results ends the session', 'screen ' + after + ', session ended ' + gone);
+      const after = await screen();
+      const gone = await ev(() => window.__loj.state.mode === null && !window.__loj.state.running);
+      check(after === 'menu' && gone, 'Main menu from the results ends the session', 'screen ' + after + ', session ended ' + gone);
     }
     const errs = await ev(() => window.__loj.errors.map((e) => e.where + ': ' + e.msg.split('\n')[0]));
     check((errs || []).length === 0 && errorsSeen.length === 0, 'no errors from menu to results', (errs || []).concat(errorsSeen).slice(0, 4).join(' | '));

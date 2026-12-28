@@ -15,7 +15,7 @@ class Painter:
         s.B, s.S, s.spec = B, S, spec; sk = spec.get('skin', {}); s.tone = lin(sk.get('tone', '#6b4330'))*1.12; s.red = 1.0 if sk.get('undertone', 'warm') == 'warm' else .7
         s.F = B['face']; s.hd = B['head']; hf, s.hj, s.nails, s.Rh = B['hand']; s.wr = B['J']['wrist']
         s.hk = dict(spec.get('_paint', {})); s.hk.setdefault('tone', tuple(s.tone)); s.hk.setdefault('red', .7*s.red); s.hk.setdefault('age', sk.get('age_lines', .15)); s.hk.setdefault('lip', tuple(s.tone*V(.62, .55, .55)))
-        hc = lin(spec.get('hair', {}).get('color', '#140e0c')); s.hk.setdefault('hair', tuple(hc)); bc = lin(spec.get('face', {}).get('brows', {}).get('color', '#120c0a')) if isinstance(spec.get('face', {}).get('brows', {}), dict) else hc
+        hc = lin((spec.get('hair') or {}).get('color', '#140e0c')); s.hk.setdefault('hair', tuple(hc)); bc = lin(spec.get('face', {}).get('brows', {}).get('color', '#120c0a')) if isinstance(spec.get('face', {}).get('brows', {}), dict) else hc
         s.hk.setdefault('browc', tuple(bc)); s.hk.setdefault('brow', dict(th=3.8, arch=4.5)); s.hk.setdefault('stubble', 0); s.hk.setdefault('scalp', spec.get('_scalp', lambda p: np.zeros(p.shape[:-1])))
         s.hk.setdefault('liner', .35); s.hk.setdefault('gloss', .7)
         s.dark = 1-ss(.05, .30, s.tone@V(.3, .6, .1))
@@ -82,4 +82,65 @@ class Painter:
             rf = .50+.05*np.clip(jaw, 0, 1)-.15*np.maximum(fore, nose)-.05*cheek; rf = rf*(1-lips)+.30*lips; rf = np.clip(rf-.04*pore if np.ndim(pore) else rf, .25, .7)
             Cf = Cf*(1-.10)+(Cf@V(.3, .6, .1))[:, None]*.10                  # a touch less saturated: warmth comes from the light
             w = wh[m][:, None]; C[m] = C[m]*(1-w)+Cf*w; H[m] = H[m]*(1-w[:, 0])+Hf*1e-3*s.hd.s*w[:, 0]; rough[m] = rough[m]*(1-w[:, 0])+rf*w[:, 0]
+        s.marks(p, q, C, H, rough)
+        s.body_hair(p, C, H, rough)
         return dict(albedo=C, height=H, rough=rough, ao=ao)
+
+    def body_hair(s, p, C, H, rough):
+        """Sheet build.body_hair (0..1): chest, belly line and forearm hair, as a dark directional stipple (the texels are
+        about 2 mm, so it reads as shading, not single hairs)."""
+        bh = float((s.spec.get('build') or {}).get('body_hair', 0) or 0)
+        if bh <= 0: return
+        h_ = s.spec.get('hair') or {}; fac = h_.get('facial') if isinstance(h_.get('facial'), dict) else {}
+        hc = lin(fac.get('color') or h_.get('color', '#2a1e16'))*.8; J = s.B['J']; S = s.S
+        x, y, z = p[:, 0], p[:, 1], p[:, 2]; mm = p*1000.
+        ych = S.P('spine3')[1]; yna = J.get('navel', S.P('spine1'))[1] if isinstance(J, dict) else S.P('spine1')[1]
+        chest = gs(np.hypot(x/.10, (y-(ych-.03))/.09), 1)*ss(-.02, .04, z-S.P('spine3')[2])
+        line = gs(x/.018, 1)*ss(yna-.10, yna-.02, y)*ss(ych-.02, ych-.10, y)*(z > S.P('spine1')[2])
+        arm = np.zeros(len(p))
+        for sd in ('L', 'R'):
+            a_, b_ = S.P('forearm_'+sd), S.P('hand_'+sd); d_ = b_-a_; t_ = np.clip(((p-a_)@d_)/(d_@d_), 0, 1); r_ = length(p-a_-t_[:, None]*d_)
+            arm = np.maximum(arm, ss(.10, .06, r_)*ss(.10, .35, t_)*ss(1.0, .85, t_))
+        reg = np.clip(np.maximum.reduce([chest, line*.8, arm*.7]), 0, 1)*bh
+        if not (reg > .01).any(): return
+        streak = ss(.15, .65, noise(mm*V(1., .30, 1.), .55, 21)*.5+.5+.35*noise(mm, 1.6, 22))   # hairs lie down the body
+        k_ = np.clip(reg*(.35+.65*streak), 0, 1)[:, None]*.75
+        C[:] = C*(1-k_)+hc*k_; rough[:] = np.clip(rough+.12*k_[:, 0], 0, 1); H += .02e-3*k_[:, 0]*streak
+
+    def marks(s, p, q, C, H, rough):
+        """Sheet skin marks that change the surface: slate plates, broken veins."""
+        for mk in s.spec.get('skin', {}).get('marks', []):
+            what = str(mk.get('what', '')).lower(); where = str(mk.get('where', '')).lower()
+            if 'slate' in what or 'stone' in what:
+                side = -1. if 'right' in where else 1.; X = q[:, 0]*side; Y, Z = q[:, 1], q[:, 2]; mm = p*1000.
+                reg = np.zeros(len(p))
+                if 'temple' in where: reg = np.maximum(reg, gs(np.hypot((X-62)/16, (Y-22)/22), 1))
+                if 'cheek' in where: reg = np.maximum(reg, gs(np.hypot((X-56)/17, (Y+12)/14), 1)*ss(0, 30, Z))
+                if 'jaw' in where: reg = np.maximum(reg, gs(np.hypot((X-58)/16, (Y+70)/22), 1))
+                if 'neck' in where: reg = np.maximum(reg, gs(np.hypot((X-42)/24, (Y+150)/48), 1)*ss(-40, -5, Z))
+                if 'shoulder' in where: reg = np.maximum(reg, gs(np.hypot((X-170)/70, (Y+250)/60), 1))          # head mm: the shoulder top
+                if 'upper back' in where: reg = np.maximum(reg, gs(np.hypot((X-75)/85, (Y+330)/95), 1)*ss(-30, -80, Z))
+                reg = np.clip(reg*1.6+.45*noise(mm, 3.0, 11)-.25, 0, 1)
+                isle = (noise(mm, 1.2, 12) > .55)*ss(.0, .15, reg+.2)*(reg < .5)            # small plates floating ahead of the edge
+                plate = np.maximum(ss(.45, .6, reg), isle)
+                from facepaint import fbm as _f
+                cellh = np.floor((noise(mm, 1.6, 13)*.5+.5)*3)/3; edge = ss(.06, 0, np.abs(((noise(mm, 1.6, 13)*.5+.5)*3) % 1-.5)-.44)
+                col = lin(mk.get('color', '#4a5560'))*(.85+.3*cellh[:, None])*(1-.0*edge[:, None])+lin('#9aa4ac')*edge[:, None]*.6
+                rim = ss(.2, .45, reg)*(1-plate); C *= (1+rim[:, None]*V(.25, -.05, -.08))          # skin reddened round the edge
+                C[:] = C*(1-plate[:, None])+col*plate[:, None]; H += plate*(.25e-3+.20e-3*cellh)-rim*.03e-3*np.abs(noise(mm, .3, 14)); rough[:] = rough*(1-plate)+.74*plate
+            if ('spot' in what or 'mole' in what or 'papul' in what) and 'cheek' in where:   # small dark raised spots (DPN)
+                rng = np.random.default_rng(17); n_ = int(mk.get('count', 6)); X, Y, Z = q[:, 0], q[:, 1], q[:, 2]
+                both = 'cheekbones' in where or 'both' in where; sgn = -1. if ('right' in where and not both) else 1.
+                for i in range(n_):
+                    sd = (1. if i % 2 == 0 else -1.) if both else sgn
+                    cx, cy = sd*rng.uniform(28, 56), rng.uniform(-16, -2)+.12*(rng.uniform(28, 56)-40); r_ = rng.uniform(.9, 1.6)
+                    dd = np.hypot(X-cx, Y-cy)*(Z > 35); sp = ss(r_+.5, r_-.4, dd)*(Z > 35)
+                    C *= (1-sp[:, None]*V(.55, .60, .60)); H += sp*.12e-3; rough[:] = rough*(1-sp)+.45*sp
+            if 'mask' in what and ('line' in what or 'pressure' in what):          # a dive mask's pressure line: bridge and under the eyes
+                X, Y, Z = q[:, 0], q[:, 1], q[:, 2]; ax_ = np.abs(X)
+                yl = np.where(ax_ < 14, 4.-.02*ax_*ax_, 4.-.02*196-(ax_-14)*.55+.004*(ax_-14)**2)
+                ln = gs((Y-yl)/1.3, 1)*ss(62, 48, ax_)*(Z > 30)*.6
+                C *= (1+ln[:, None]*V(.05, -.06, -.06)); H -= ln*.035e-3
+            if 'vein' in what and 'cheek' in where:
+                X = np.abs(q[:, 0]); v_ = gs(np.hypot((X-46)/16, (q[:, 1]+20)/12), 1)*ss(.55, .85, np.abs(noise(p*1000, .9, 15)))*ss(10, 40, q[:, 2])
+                C *= (1+v_[:, None]*V(.35, -.15, -.10))

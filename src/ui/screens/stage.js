@@ -53,6 +53,16 @@ export function createStageSelect(ui) {
     cur = k;
     ui.sound('move');
     refresh();
+    warm();
+  }
+
+  // let audio build the highlighted stage's theme ahead (cse: ctx.prepareStage), once the cursor rests
+  let warmTimer = 0;
+  function warm() {
+    clearTimeout(warmTimer);
+    const s = stages[cur];
+    if (!s || !s.selectable || !ui.ctx.prepareStage) return;
+    warmTimer = setTimeout(() => { try { ui.ctx.prepareStage(s.id); } catch (err) { /* optional */ } }, 350);
   }
 
   function pick() {
@@ -60,7 +70,8 @@ export function createStageSelect(ui) {
     if (!s.selectable) { ui.sound('deny'); ui.toast(s.name + ' is coming in a later build.'); return; }
     if (busy) return;
     busy = true;
-    ui.sound('start');
+    clearTimeout(warmTimer);
+    ui.sound('stage');
     const req = { mode: args.mode || 'versus', fighters: args.fighters, cpu: args.cpu || [0, 0], stage: s.id };
     ui.lastStart = req;      // pause and results go back to select with the same mode
     let promise = null;
@@ -83,6 +94,7 @@ export function createStageSelect(ui) {
       const nm = (x) => (Array.isArray(x) ? x.map(nm).join(' & ') : ui.nameById.get(x) || x);
       matchup.textContent = args.fighters ? args.fighters.map(nm).join('  vs  ') : '';
       refresh();
+      warm();
     },
     leave() {},
     nav(e) {

@@ -1,0 +1,39 @@
+{
+  "id": "ossuary",
+  "archetype": "feral",
+  "notes": "Clawed berserker: hunched and coiled, claws out, breathing hard; lunges and rakes with the whole body.",
+  "stance": {
+    "crouch": 1.15,
+    "lean": 0.2,
+    "open": 1,
+    "lowGuard": 0.5
+  },
+  "idle": {
+    "breath": 1.4,
+    "breathRate": 1.25,
+    "heave": 0.5
+  },
+  "walk": {
+    "gait": "prowl"
+  },
+  "attack": {
+    "windup": 0.85,
+    "snap": 1.25,
+    "follow": 1.35
+  },
+  "react": {
+    "hitReact": 0.85
+  },
+  "poses": {
+    "intro": "clawsSpread",
+    "win": "roar",
+    "lose": "winded",
+    "winMotion": "breathe",
+    "win2": "crouchWatch",
+    "winMotion2": "breathe"
+  },
+  "dash": {
+    "forward": "run",
+    "back": "hop"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "paper_tiger",
+  "archetype": "trickster",
+  "notes": "Chaos trickster: loose, bouncy, all elbows; sways like a cartoon, big comic wind-ups.",
+  "stance": {
+    "open": 0.5
+  },
+  "idle": {
+    "sway": 1.6,
+    "bounce": 0.4,
+    "breathRate": 1.15
+  },
+  "walk": {
+    "gait": "bounce",
+    "walkBob": 1.4
+  },
+  "attack": {
+    "windup": 1.2,
+    "follow": 1.25
+  },
+  "poses": {
+    "intro": "bow",
+    "win": "shrug",
+    "lose": "stagger",
+    "winMotion": "turn",
+    "win2": "victoryV",
+    "winMotion2": "turn"
+  },
+  "dash": {
+    "forward": "run",
+    "back": "hop"
+  }
+}

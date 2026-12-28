@@ -100,7 +100,7 @@ export function createMenu(items, opts = {}) {
     if (v === value(r)) return;
     it.set && it.set(v);
     render(r);
-    opts.sound && opts.sound('tick');
+    opts.sound && opts.sound(r.kind === 'toggle' ? 'toggle' : 'tick');
   }
 
   function change(r, dir) {
@@ -152,7 +152,7 @@ export function createMenu(items, opts = {}) {
       if (!rows[i].it.skip) break;
     }
     focus(i);
-    opts.sound && opts.sound('move');
+    opts.sound && opts.sound(opts.moveSound || 'move');
   }
 
   function nav(e) {

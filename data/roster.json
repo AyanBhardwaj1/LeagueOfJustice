@@ -108,7 +108,7 @@
       "style": "Setup; telekinetic throws, a mind echo, a burning overload super",
       "city": "spindle",
       "stage": "orbital_elevator",
-      "status": "planned"
+      "status": "greybox"
     },
     {
       "id": "drydock",
@@ -120,7 +120,7 @@
       "style": "Heavy; burning chain pulls, fire trails, a motorbike charge",
       "city": "saltmarrow",
       "stage": "tidal_lock",
-      "status": "planned"
+      "status": "greybox"
     },
     {
       "id": "sable_choir",
@@ -132,7 +132,7 @@
       "style": "Warrior; spear reach, bracer deflects, leaping slams, war cry",
       "city": "vesperine",
       "stage": "opera_house",
-      "status": "planned"
+      "status": "greybox"
     },
     {
       "id": "ledger",
@@ -144,7 +144,7 @@
       "style": "Shield fighter; thrown vault-door shield that rebounds, block counters",
       "city": "vellum",
       "stage": "paper_city",
-      "status": "planned"
+      "status": "greybox"
     },
     {
       "id": "tangent",
@@ -156,7 +156,7 @@
       "style": "Sorcerer; doorways, binding lines, mirror shards",
       "city": "spindle",
       "stage": "orbital_elevator",
-      "status": "planned"
+      "status": "greybox"
     },
     {
       "id": "caber",
@@ -168,7 +168,7 @@
       "style": "Rage giant; the more he is hit, the bigger and harder he hits",
       "city": "cairnmoor",
       "stage": "highland_bridge",
-      "status": "planned"
+      "status": "greybox"
     },
     {
       "id": "glasswing",
@@ -204,7 +204,7 @@
       "style": "Flying powerhouse; flight, heat note, frost note, huge throws",
       "city": "cairnmoor",
       "stage": "highland_bridge",
-      "status": "planned"
+      "status": "greybox"
     },
     {
       "id": "svalla",
@@ -216,7 +216,7 @@
       "style": "Frost elemental; ice floors, slides, ice armour",
       "city": "rimeholt",
       "stage": "glacier_station",
-      "status": "planned"
+      "status": "greybox"
     },
     {
       "id": "mirrorjack",
@@ -228,7 +228,7 @@
       "style": "Shape-shifter; copies moves and looks, stretch strikes",
       "city": "vesperine",
       "stage": "drowned_crypt",
-      "status": "planned"
+      "status": "greybox"
     },
     {
       "id": "tin_prophet",
@@ -240,7 +240,7 @@
       "style": "Armoured; palm blasts, flight, swappable arm modules",
       "city": "orison",
       "stage": "bronze_cathedral",
-      "status": "planned"
+      "status": "greybox"
     },
     {
       "id": "ossuary",
@@ -252,7 +252,7 @@
       "style": "Berserker; bone claw flurries, healing that makes him reckless",
       "city": "orison",
       "stage": "drowned_crypt",
-      "status": "planned"
+      "status": "greybox"
     },
     {
       "id": "redline",
@@ -264,7 +264,7 @@
       "style": "Speedster; the fastest in the game, afterimages, heat-streak dash",
       "city": "halogen",
       "stage": "neon_freight_yard",
-      "status": "planned"
+      "status": "greybox"
     },
     {
       "id": "bramble_and_burr",
@@ -276,7 +276,7 @@
       "style": "Pair; trick arrows while the hawk dives and harries",
       "city": "spindle",
       "stage": "slate_quarry",
-      "status": "planned"
+      "status": "greybox"
     },
     {
       "id": "the_regent",
@@ -288,7 +288,7 @@
       "style": "Final boss; changes one rule of the match each round",
       "city": null,
       "stage": "regents_court",
-      "status": "planned"
+      "status": "greybox"
     }
   ],
   "cities": [

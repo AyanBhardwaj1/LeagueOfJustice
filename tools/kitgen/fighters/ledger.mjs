@@ -145,10 +145,10 @@ for (const [g, f] of [['cast', cast], ['bank', bank], ['bolt', bolt], ['breach',
 // ---------- supers ----------
 add(m('236236H', 'Paid in full', 'super', '236236H', S, 9, 2, 40, [], {
   invuln: [[1, 12, 'all']],
-  projectile: { spawnAt: 10, speed: 12, life: 70, offset: [50, 100], box: [[-50, -60, 100, 120]], hp: 9, max: 3, hitsMax: 6, hitEvery: 6,
-    hit: h(1, 1, [-50, -60, 100, 120], 520, 'mid', 40, 24, { s: 4, chip: 100, knock: 'none', juggle: 0, meter: [0, 0] }) },
+  projectile: { spawnAt: 10, speed: 8, life: 110, offset: [20, 100], box: [[-70, -60, 140, 120]], hp: 9, max: 3, hitsMax: 6, hitEvery: 3,
+    hit: h(1, 1, [-70, -60, 140, 120], 520, 'mid', 40, 24, { s: 4, chip: 100, knock: 'none', juggle: 0, meter: [0, 0], push: [8, 8] }) },
   cancel: [], anim: 'superPaidInFull', tags: ['super', 'projectile'],
-  note: 'If the door is out, it is recalled first. He throws it as hard as he can: it rebounds between them, the walls and the floor, six hits, and comes home. The last hit knocks down (trait code).' }));
+  note: 'If the door is out, it is recalled first. He hurls it end over end: it grinds into them and keeps going, six hits (it moves with them, slower than his normal throw), then comes home. The sixth and last hit knocks down (trait.hits.paidLast).' }));
 {
   const hits = [h(8, 3, [10, 50, 80, 120], 500, 'mid', 60, 26, { s: 4, chip: 120, juggle: 0, meter: [0, 0] })];
   for (let i = 0; i < 5; i++) hits.push(h(14 + i * 5, 2, [-40, 0, 160, 200], 180 + i * 60, 'unblockable', 60, 0, { s: 4, juggle: 0, meter: [0, 0], push: [0, 0] }));
@@ -189,14 +189,15 @@ export default {
     name: 'The vault door',
     desc: 'Your shield is thrown and always comes back, hitting again on the way home. While it is out, its moves are gone: down+Trait calls it home. Every hit you block banks credit; Trait spends it on a shove, even out of blockstun.',
     vars: { shield: 0, credit: 1, outT: 2 }, start: { shield: 1, credit: 0, outT: 0 }, max: { shield: 1, credit: 3, outT: 120 },
-    params: { returnSpeed: 14, maxOut: 120, creditPerBlock: 1 },
+    params: { returnSpeed: 14, maxOut: 180, creditPerBlock: 1, returnHeight: 110 },
     hits: {
       returnHit: { at: 1, len: 1, box: [[-34, -34, 68, 68]], damage: 300, chip: 30, guard: 'mid', hitstun: 16, blockstun: 14, hitstop: 7, push: [10, 14], knock: 'launch', launch: [1, 6], juggle: 1, meter: [30, 15], strength: 3 },
       recallHit: { at: 1, len: 1, box: [[-34, -34, 68, 68]], damage: 450, chip: 40, guard: 'mid', hitstun: 22, blockstun: 14, hitstop: 8, push: [10, 14], knock: 'none', launch: [0, 0], juggle: 1, meter: [40, 20], strength: 3 },
+      paidLast: { at: 1, len: 1, box: [[-70, -60, 140, 120]], damage: 520, chip: 100, guard: 'mid', hitstun: 40, blockstun: 24, hitstop: 14, push: [30, 40], knock: 'hard', launch: [6, 8], juggle: 0, meter: [0, 0], strength: 4 },
     },
     rules: {
       shieldMoves: ['236', '214', 'j.236', '22'],
-      _note: 'A thrown door (shield 0) flies its course, then turns and flies back to him at returnSpeed; on the way back it can hit once (trait.hits.returnHit). It is caught when it reaches him (shield 1). After maxOut frames it returns on its own. 2T sends it straight home (recallHit). A door hit by a strength 3+ strike or projectile drops and slides back along the floor (no hit). Guard cancel: T pressed during blockstun with credit >= 1 and the door in hand starts T on the next frame.',
+      _note: 'A thrown door (shield 0) flies its course, then turns and flies back to him at returnSpeed; on the way back it can hit once (trait.hits.returnHit). It is caught when it reaches him (shield 1). After maxOut frames it returns on its own. 2T sends it straight home (recallHit). A door hit by a strength 3+ strike or projectile drops and slides back along the floor (no hit). Guard cancel: T pressed during blockstun with credit >= 1 and the door in hand starts T on the next frame. The shove itself is T\'s own hit record (box 10 to 80 cm ahead, 40 to 170 cm up, push 110, no damage): no trait code needed for it. The door flies home to his hand height (returnHeight). 236236H: its projectile\'s sixth hit uses trait.hits.paidLast in place of its own hit record (same numbers, but a hard knockdown).',
       bound: { extraHit: { damage: 300, chip: 0, guard: 'mid', hitstun: 16, blockstun: 14, hitstop: 7, push: [0, 0], knock: 'launch', launch: [1, 6], juggle: 1, meter: [0, 0], strength: 1, box: [[-34, 76, 68, 68]] } },
     },
   },

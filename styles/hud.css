@@ -267,3 +267,164 @@
 .hud-mate.out .mate-outtag { display: block; }
 .hud-mate.out .mate-assist { visibility: hidden; }
 .reduce-flash .mate-assist.ready .assist-ready { animation: none; }
+
+/* ---------- in-fight presentation (round call, Fight call, KO, round wins, combo tiers, super card)
+   Timings follow data/rules.json: intro 90 frames (1.5 s), Fight call 50 frames, KO slow 60 frames. */
+
+/* round call: slides in, holds, and is gone just before the Fight call */
+.hud-banner.k-round { animation: round-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1) both, round-out 0.2s ease-in 1.28s forwards; }
+.hud-banner.k-round .banner-main { letter-spacing: 0.06em; }
+.hud-banner.k-round .banner-sub { animation: sub-in 0.4s ease-out 0.28s both; }
+@keyframes round-in { from { opacity: 0; transform: translateX(-1.6em) skewX(-8deg); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes round-out { to { opacity: 0; transform: translateX(1.2em) skewX(-6deg); filter: blur(4px); } }
+@keyframes sub-in { from { opacity: 0; transform: translateY(0.5em); } }
+
+/* the Fight call: slams in, a ring goes out, then it rushes past the camera */
+.hud-banner.k-go { animation: go-in 0.2s cubic-bezier(0.1, 0.9, 0.3, 1.25) both, go-out 0.24s ease-in 0.6s forwards; }
+.hud-banner.k-go .banner-main { font-size: 7.6em; background: linear-gradient(180deg, #fff 10%, #ffe7a3 45%, var(--ember) 100%); -webkit-background-clip: text; background-clip: text; }
+.hud-banner.k-go .banner-rule { width: 44em; animation: rule-in 0.24s ease-out both; }
+.hud-banner.k-go::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 12em; height: 12em; margin: -6em 0 0 -6em; border-radius: 50%;
+  border: 0.3em solid rgba(255, 220, 150, 0.85); animation: go-ring 0.5s ease-out 0.05s both; pointer-events: none;
+}
+@keyframes go-in { from { opacity: 0; transform: scale(2.4); filter: blur(10px); } to { opacity: 1; transform: scale(1); filter: none; } }
+@keyframes go-out { to { opacity: 0; transform: scale(1.6); filter: blur(8px); } }
+@keyframes go-ring { from { transform: scale(0.3); opacity: 1; } to { transform: scale(4); opacity: 0; } }
+
+/* KO: hard slam, a crack for the rule, then a slow push in while the fight runs at 35 % speed */
+.hud-banner.k-ko { animation: ko-in 0.18s cubic-bezier(0.1, 0.9, 0.3, 1.3) both, ko-drift 2.4s ease-out 0.18s both; }
+.hud-banner.k-ko .banner-main { font-size: 8em; background: linear-gradient(180deg, #fff 8%, #ffd2a8 40%, #ff5a2a 78%, #7a1606 100%); -webkit-background-clip: text; background-clip: text; }
+.hud-banner.k-ko .banner-rule {
+  width: 40em; height: 0.5em; background: linear-gradient(90deg, rgba(255, 120, 60, 0), #fff2d8 50%, rgba(255, 120, 60, 0));
+  clip-path: polygon(0 50%, 12% 30%, 24% 64%, 37% 22%, 50% 70%, 63% 26%, 76% 62%, 88% 34%, 100% 50%, 88% 48%, 76% 74%, 63% 38%, 50% 86%, 37% 36%, 24% 78%, 12% 44%);
+  animation: crack 0.3s ease-out 0.08s both;
+}
+.hud-banner.k-ko .banner-sub { animation: sub-in 0.45s ease-out 0.5s both; }
+@keyframes ko-in { from { opacity: 0; transform: scale(3); filter: blur(12px); } to { opacity: 1; transform: scale(1); filter: none; } }
+@keyframes ko-drift { from { transform: scale(1); } to { transform: scale(1.07); } }
+@keyframes crack { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
+
+/* match end: the winner's line rises with a warm glow */
+.hud-banner.k-end { animation: end-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.hud-banner.k-end .banner-main { font-size: 5.6em; }
+.hud-banner.k-end::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 60em; height: 16em; margin: -8em 0 0 -30em; z-index: -1;
+  background: radial-gradient(ellipse at center, rgba(255, 190, 90, 0.35), rgba(255, 190, 90, 0) 65%);
+  animation: sub-in 0.8s ease-out both;
+}
+@keyframes end-in { from { opacity: 0; transform: translateY(1em) scale(0.94); } }
+.hud-banner.k-vow { animation: round-in 0.35s ease-out both; }
+
+/* letterbox bars for KO and match end */
+.hud-cine { position: absolute; inset: 0; pointer-events: none; }
+.hud-cine i { position: absolute; left: 0; right: 0; height: 9vh; background: #000; transform: scaleY(0); transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.hud-cine .cine-top { top: 0; transform-origin: 50% 0; }
+.hud-cine .cine-bot { bottom: 0; transform-origin: 50% 100%; }
+.hud-cine.show i { transform: scaleY(1); }
+
+/* one white flash on KO */
+.hud-flash { position: absolute; inset: 0; pointer-events: none; background: #fff; opacity: 0; }
+.hud-flash.on-a { animation: flash-a 0.22s ease-out; }
+.hud-flash.on-b { animation: flash-b 0.22s ease-out; }
+@keyframes flash-a { from { opacity: 0.75; } to { opacity: 0; } }
+@keyframes flash-b { from { opacity: 0.75; } to { opacity: 0; } }
+.reduce-flash .hud-flash { display: none; }
+
+/* a round won: the seal stamps down */
+.seal.stamp { animation: seal-stamp 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.seal.stamp::after {
+  content: ''; position: absolute; inset: -0.4em; border-radius: 50%; border: 0.12em solid var(--gold-hi);
+  animation: go-ring 0.6s ease-out 0.12s both; pointer-events: none;
+}
+.seal { position: relative; }
+@keyframes seal-stamp { 0% { transform: scale(2.6) rotate(-25deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: scale(1) rotate(0); } }
+
+/* combo tiers: 5 hits grows a size, 10 hits heats to white and ember */
+.hud-combo.t1 .combo-hits b { font-size: 6.2em; }
+.hud-combo.t2 .combo-hits b {
+  font-size: 7em; background: linear-gradient(180deg, #ffffff 5%, #ffe0a0 35%, var(--ember) 75%, #a01a06 100%);
+  -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(0 0.04em 0 #3a0804) drop-shadow(0 0 0.35em rgba(255, 110, 40, 0.55));
+}
+.hud-combo.t2 .combo-hits span { color: #ffd9b0; }
+
+/* super name card: a band slides across the attacker's half with a streak, the move's name and a portrait */
+.hud-super { position: absolute; top: 40%; width: 44em; height: 7.4em; display: none; pointer-events: none; }
+.hud-super.p1 { left: 0; }
+.hud-super.p2 { right: 0; }
+.hud-super.show { display: block; }
+.super-band {
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(6, 4, 14, 0.92) 55%, rgba(6, 4, 14, 0));
+  border-top: 0.14em solid var(--pc, var(--gold)); border-bottom: 0.14em solid var(--pc, var(--gold));
+  clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%);
+}
+.hud-super.p2 .super-band { background: linear-gradient(270deg, rgba(6, 4, 14, 0.92) 55%, rgba(6, 4, 14, 0)); clip-path: polygon(0 0, 100% 0, 100% 100%, 8% 100%); }
+.hud-super.p1 { --pc: var(--p1); }
+.hud-super.p2 { --pc: var(--p2); }
+.super-streak {
+  position: absolute; top: 46%; height: 0.24em; width: 60%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff, rgba(255, 255, 255, 0));
+}
+.super-face {
+  position: absolute; top: -1.4em; width: 9.4em; height: 9.4em; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, var(--pc), rgba(0, 0, 0, 0) 72%);
+}
+.hud-super.p1 .super-face { left: 2.4em; }
+.hud-super.p2 .super-face { right: 2.4em; }
+.super-sil { display: none; position: absolute; inset: 0; }
+.super-sil.on { display: block; }
+.super-sil .sil { width: 100%; height: 100%; fill: #05030a; filter: drop-shadow(0 0 0.15em rgba(255, 255, 255, 0.6)); }
+.super-text { position: absolute; top: 0.9em; display: flex; flex-direction: column; }
+.hud-super.p1 .super-text { left: 13em; align-items: flex-start; }
+.hud-super.p2 .super-text { right: 13em; align-items: flex-end; }
+.super-k { font-family: var(--display); font-weight: 800; font-size: 1em; letter-spacing: 0.3em; text-transform: uppercase; color: var(--pc); }
+.super-name {
+  font-family: var(--display); font-weight: 900; font-size: 3.4em; line-height: 1; white-space: nowrap;
+  background: linear-gradient(180deg, #fff 20%, var(--gold-hi) 55%, var(--pc) 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0.04em 0 #000);
+}
+.super-who { font-weight: 700; font-size: 0.95em; color: var(--text-2); letter-spacing: 0.06em; }
+.hud-super.pop-a, .hud-super.pop-b { animation: super-in-l 0.26s cubic-bezier(0.15, 0.9, 0.3, 1) both, super-out 0.22s ease-in 0.95s forwards; }
+.hud-super.p2.pop-a, .hud-super.p2.pop-b { animation-name: super-in-r, super-out; }
+.hud-super.show .super-streak { animation: streak 0.5s ease-out 0.08s both; }
+.hud-super.p1 .super-streak { left: 0; }
+.hud-super.p2 .super-streak { right: 0; }
+.hud-super.show .super-name { animation: sub-in 0.3s ease-out 0.12s both; }
+@keyframes super-in-l { from { transform: translateX(-60%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes super-in-r { from { transform: translateX(60%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes super-out { to { opacity: 0; transform: translateY(-0.6em); } }
+@keyframes streak { from { transform: scaleX(0); opacity: 1; } to { transform: scaleX(1.4); opacity: 0; } }
+.hud-super.p2 .super-streak { transform-origin: 100% 50%; }
+.hud-super.p1 .super-streak { transform-origin: 0 50%; }
+
+/* Less flashing: calmer versions */
+.reduce-flash .hud-banner.k-go::before, .reduce-flash .seal.stamp::after, .reduce-flash .hud-super.show .super-streak { display: none; }
+.reduce-flash .hud-banner.k-ko { animation: soft-in 0.3s both; }
+.reduce-flash .hud-banner.k-go { animation: soft-in 0.2s both, go-out 0.24s ease-in 0.6s forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .hud-banner.k-round, .hud-banner.k-go, .hud-banner.k-ko, .hud-banner.k-end, .hud-super.pop-a, .hud-super.pop-b, .seal.stamp { animation-duration: 0.01s; animation-delay: 0s; }
+}
+
+/* ---------- the Regent's decree: a gold proclamation under the clock, then a small tag while it holds */
+.hud-decree {
+  position: absolute; left: 50%; top: 7.6em; transform: translateX(-50%); display: none; flex-direction: column; align-items: center; text-align: center;
+  padding: 0.6em 2.4em 0.7em; min-width: 22em; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 0%, rgba(80, 56, 8, 0.92), rgba(10, 6, 2, 0.82) 70%);
+  border-top: 1px solid #ffd76a; border-bottom: 1px solid rgba(255, 215, 106, 0.4);
+}
+.hud-decree.show { display: flex; }
+.dc-k { font-size: calc(0.74em * var(--tx)); font-weight: 800; letter-spacing: 0.32em; text-transform: uppercase; color: #ffd76a; }
+.dc-name { font-family: var(--display); font-weight: 900; font-size: calc(2.2em * var(--tx)); line-height: 1; color: #fff4d0; text-shadow: 0 0 0.4em rgba(255, 200, 80, 0.7); }
+.dc-line { font-style: italic; font-size: calc(0.9em * var(--tx)); color: #f1dca4; margin-top: 0.15em; }
+.dc-line:empty { display: none; }
+.hud-decree.pop-a, .hud-decree.pop-b { animation: dc-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.hud-decree.pop-b { animation-name: dc-in-b; }
+@keyframes dc-in { from { opacity: 0; transform: translate(-50%, -0.8em) scale(1.1); filter: blur(4px); } to { opacity: 1; transform: translate(-50%, 0); filter: none; } }
+@keyframes dc-in-b { from { opacity: 0; transform: translate(-50%, -0.8em) scale(1.1); filter: blur(4px); } to { opacity: 1; transform: translate(-50%, 0); filter: none; } }
+.hud-decree.pin { min-width: 0; padding: 0.2em 1em 0.25em; top: 5.4em; background: rgba(40, 28, 4, 0.8); animation: dc-pin 0.4s ease-out both; }
+.hud-decree.pin .dc-k { font-size: 0.6em; letter-spacing: 0.2em; }
+.hud-decree.pin .dc-name { font-size: 1.05em; text-shadow: none; }
+.hud-decree.pin .dc-line { display: none; }
+@keyframes dc-pin { from { opacity: 0; } }

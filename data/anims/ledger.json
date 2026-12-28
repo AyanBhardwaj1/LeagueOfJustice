@@ -1,0 +1,34 @@
+{
+  "id": "ledger",
+  "archetype": "soldier",
+  "notes": "Super-soldier: square and drilled behind the shield, chin down; short, exact strikes, steady breathing.",
+  "stance": {
+    "width": 1.02,
+    "upright": 0.25,
+    "guardY": 0.02
+  },
+  "idle": {
+    "breath": 0.8,
+    "sway": 0.45
+  },
+  "walk": {
+    "walkBob": 0.8
+  },
+  "attack": {
+    "windup": 0.85,
+    "snap": 1.15,
+    "follow": 0.95
+  },
+  "poses": {
+    "intro": "shieldReady",
+    "win": "fistRaised",
+    "lose": "kneel",
+    "winMotion": "hold",
+    "win2": "salute",
+    "winMotion2": "hold"
+  },
+  "dash": {
+    "forward": "run",
+    "back": "hop"
+  }
+}

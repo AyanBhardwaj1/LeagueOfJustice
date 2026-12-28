@@ -96,7 +96,7 @@ def weights(S, B, v, region=None):
     hand_c = L('hand'); fingers = {f: [L(f'{f}1'), L(f'{f}2'), L(f'{f}3'), S.tips['L'+f]] for f in FINGERS}
     # arm membership: outside the torso and close to the arm chain
     sh = L('upperarm'); arm_side = (va[:, 0] > sh[0]-.035-np.clip((sh[1]-y)*.0, 0, 1)) | (da < .055) & (ta > .6)
-    is_arm = (da < ds*1.15) & (ta > .45) & ((y > P('pelvis')[1]+.05) | (da < .07)) | arm_side & (da < .09) & (ta > .5)
+    is_arm = (da < ds*1.15) & (ta > .45) & ((y > P('pelvis')[1]+.05) | (da < .07)) | arm_side & (da < .09) & (ta > .5) | (da < np.minimum(ds, dl)*.8) & (ta > .8) & (da < .13)
     is_leg = (~is_arm) & (y < P('pelvis')[1]+.02) & (dl < .16)
     is_head = (~is_arm) & (y > P('neck2')[1]-.01)
     is_torso = ~(is_arm | is_leg | is_head)
@@ -126,7 +126,9 @@ def weights(S, B, v, region=None):
     if inhand.any():
         q = va[inhand]; best = np.full(len(q), np.inf); fid = np.zeros(len(q), int); fk = np.zeros(len(q))
         for j, fn in enumerate(FINGERS):
-            t, d = _chain_t(q, fingers[fn]); d = d*(1.0 if fn != 'thumb' else .92); m = d < best; best[m], fid[m], fk[m] = d[m], j, t[m]
+            t, d = _chain_t(q, fingers[fn]); d = d*(1.0 if fn != 'thumb' else .92)
+            a_, b_ = fingers[fn][0], fingers[fn][1]; ab = b_-a_; t0 = ((q-a_)@ab)/max(ab@ab, 1e-12); t = np.where(t < .5, np.minimum(t, t0), t)   # behind the knuckle: negative, so the palm stays on the hand
+            m = d < best; best[m], fid[m], fk[m] = d[m], j, t[m]
         hp = hpos[inhand]; palm_dist = np.maximum(.0, 0)
         out = np.zeros((len(q), len(S.names))); hb = np.where(side[inhand] == 'L', S['hand_L'], S['hand_R'])
         for j, fn in enumerate(FINGERS):

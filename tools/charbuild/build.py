@@ -13,23 +13,46 @@ import anatomy, rig, qem, uv as UV, bake as BK, pack, costume as CO, headparts a
 from sdf import V, length, nrm, ss, gs, Fn
 from mesher import band_mesh, keep_big, vnormals, compact
 from bodypaint import Painter, lin
-from costume import SKIN, EYE, MOUTH, HAIRCAP, STRAND, TEAR, CLOTH, LEATHER, METAL, NACRE, ROPE, RUBBER, STONE, FABRIC, GLOW
+from costume import SKIN, EYE, MOUTH, HAIRCAP, STRAND, TEAR, CLOTH, LEATHER, METAL, NACRE, ROPE, RUBBER, STONE, FABRIC, GLOW, HAIRVOL
 from PIL import Image
 
 T0 = time.time()
 def log(*a): print(f'[{time.time()-T0:6.1f}s]', *a, flush=True)
 
 def load_spec(fid):
-    md = open(os.path.join(ROOT, 'docs', 'art', 'fighters', fid+'.md')).read(); m = re.findall(r'```json\s*(\{.*?\})\s*```', md, re.S); return json.loads(m[-1])
+    md = open(os.path.join(ROOT, 'docs', 'art', 'fighters', fid+'.md')).read(); m = re.findall(r'```json\s*(\{.*?\})\s*```', md, re.S); return clean_spec(json.loads(m[-1]))
+
+def clean_spec(spec):
+    """Sheets may say null or a word where the builder wants a block or a number (a featureless tin face, ears 'covered'):
+    blocks become {}, the numbers the builder reads become their defaults. The original sheet values are kept under '_raw'."""
+    import copy
+    raw = copy.deepcopy(spec)
+    for k in ('face', 'hair', 'skin', 'build', 'costume'):
+        if not isinstance(spec.get(k), dict): spec[k] = {}
+    fc = spec['face']
+    for k in ('nose', 'lips', 'eyes', 'brows'):
+        if not isinstance(fc.get(k), dict): fc[k] = {}
+    nums = dict(cheekbones=.5, jaw=0., chin=0., brow_ridge=0., ears=1.)
+    for k, d in nums.items():
+        if k in fc: fc[k] = _num(fc[k], d)
+    for blk, keys in ((fc['nose'], dict(width=1., length=1., bridge=.5, tip=1.)), (fc['lips'], dict(full=1., width=1.)), (fc['eyes'], dict(size=1., tilt_deg=1.8, depth=.5)),
+                      (fc['brows'], dict(thickness=.5, arch=.4)), (spec['build'], dict(muscle=.5, fat=.3))):
+        for k, d in keys.items():
+            if k in blk: blk[k] = _num(blk[k], d)
+    for k, v in list(spec['build'].items()):
+        if k not in ('posture', 'asymmetry', 'parts') and not isinstance(v, (int, float)): spec['build'][k] = _num(v, 1.)
+    if spec.get('age') is None or not isinstance(spec.get('age'), (int, float)): spec['age'] = _num(spec.get('age'), 28.)
+    spec['_raw'] = raw
+    return spec
 
 def face_params(spec):
     """Fighter sheet face block -> face.py parameters."""
     fc = spec.get('face', {}); n = fc.get('nose', {}); l = fc.get('lips', {}); e = fc.get('eyes', {}); fem = spec.get('sex') == 'female'
     shape = fc.get('shape', 'oval'); long_ = 'long' in shape; sq = 'square' in shape or 'block' in shape; rnd = 'round' in shape; age = float(spec.get('age', 28))
     p = dict(width=.96 if long_ else 1.05 if sq else 1.02 if rnd else 1., height=1.04 if long_ else .99 if sq else 1., cheekout=4.*fc.get('cheekbones', .5)-.2, cheek=2.*fc.get('cheekbones', .5)-.3, jaw=4.*fc.get('jaw', 0)-.5, chin=2.*fc.get('chin', 0),
-             brow=3.*fc.get('brow_ridge', 0), orbit=2.*e.get('depth', .5)-.2, full=-.6, nose=.96, nosew=n.get('width', 1.), flare=1+.6*(n.get('width', 1.)-1), nosel=3*(n.get('length', 1.)-1),
+             brow=3.*fc.get('brow_ridge', 0), orbit=2.*e.get('depth', .5)-.2, full=-.6-2.*(fc.get('cheekbones', .5)-.5), nose=.96, nosew=n.get('width', 1.), flare=1+.6*(n.get('width', 1.)-1), nosel=3*(n.get('length', 1.)-1),
              bridge=-3*(.5-n.get('bridge', .5)), bridgew=1+.6*(n.get('width', 1.)-1), tipr=n.get('tip', 1.), mouthw=25.6*l.get('width', 1.), upper=1.0+1.6*(l.get('full', 1.)-1)+.08, lower=1.0+1.9*(l.get('full', 1.)-1)+.10,
-             lipz=1+.9*(l.get('full', 1.)-1), eyew=1.02*e.get('size', 1.), eyeh=1.03*e.get('size', 1.), lid=-.5, tilt=e.get('tilt_deg', 1.8), crease=1. if e.get('lids', 'crease') == 'crease' else .5, ear=fc.get('ears', 1.),
+             lipz=1+.9*(l.get('full', 1.)-1), eyew=1.02*e.get('size', 1.), eyeh=1.03*e.get('size', 1.), lid=-.5, tilt=e.get('tilt_deg', 1.8), crease=1. if e.get('lids', 'crease') == 'crease' else .5, ear=_num(fc.get('ears'), 1.),
              neck=1.0*spec.get('build', {}).get('neck', 1.)**.5, scm=1.1, adam=0. if fem else 1.5)
     lids = str(e.get('lids', '')).lower()
     if 'hood' in lids: p.update(hood=1.0, lid=.1, crease=.5)
@@ -41,28 +64,53 @@ def face_params(spec):
     if bend: p['_nosebend'] = 1. if 'left' in bend else -1.
     return p
 
+def _num(v, d=1.):
+    """A sheet value that should be a number: words ('covered'), dicts ({'left': 'cauliflower', 'right': 1.0}) give the
+    first number inside, else the default."""
+    if isinstance(v, (int, float)) and not isinstance(v, bool): return float(v)
+    if isinstance(v, dict):
+        for x in v.values():
+            if isinstance(x, (int, float)) and not isinstance(x, bool): return float(x)
+    return d
+
 def paint_params(spec, F):
     sk = spec.get('skin', {}); tone = lin(sk.get('tone', '#6b4330')); lum = tone@V(.3, .6, .1)
     t = tone*1.0                                               # the sheet's cheek colour is the albedo
-    br = spec.get('face', {}).get('brows', {})
-    return dict(tone=tuple(t), red=.45 if sk.get('undertone') == 'warm' else .3, age=sk.get('age_lines', .15), lip=tuple(lin('#4a2824')), lipa=.9,
+    br = spec.get('face', {}).get('brows', {}); lp = spec.get('face', {}).get('lips', {}) or {}
+    th = sk.get('tone', '#6b4330').lstrip('#'); ts = np.array([int(th[i:i+2], 16)/255 for i in (0, 2, 4)])
+    hx = lambda c: '#'+''.join(f'{int(np.clip(v, 0, 1)*255):02x}' for v in c)
+    lip_e = lp.get('color') or hx(ts*V(.69, .65, .89)); lip_c = lp.get('centre') or lp.get('center') or hx(ts*V(1.18, 1.12, 1.44))   # Meridian: #3e2220 edges, #6a3a34 wet centre
+    return dict(tone=tuple(t), red=.45 if sk.get('undertone') == 'warm' else .3, age=sk.get('age_lines', .15), lip=tuple(lin(lip_e)), lipc=tuple(lin(lip_c)), lipa=.9,
                 brow=dict(th=4.2+3.0*br.get('thickness', .5), arch=1.0+6*br.get('arch', .4), y=.3, slope=.6, drop=2.0), liner=.45, gloss=.62 if sk.get('spec') == 'high' else .45,
                 moles=(), stubble=hair_look(spec)['stubble'], hair=tuple(lin(hair_look(spec)['facial_color'])))
 
 def hair_look(spec):
     """Sheet hair block -> how the cap is built. Coils (4C, afro) stand off the head; straight or wavy short hair lies down."""
-    h = spec.get('hair', {}); st = (str(h.get('style', ''))+' '+str(h.get('texture', ''))).lower(); L = 10.*float(h.get('length_cm', 3.))
+    h = spec.get('hair') or {}; st = (str(h.get('style', ''))+' '+str(h.get('texture', ''))).lower(); L = 10.*float(h.get('length_cm', 3.) or 0.)
     coils = any(w in st for w in ('4c', 'coil', 'afro', 'kink', 'tight curl')); rec = 'reced' in st
     fac = h.get('facial') or {}; fst = str(fac.get('style', '') if isinstance(fac, dict) else fac).lower()
     look = dict(coils=coils, front=-7. if rec else -2., recede=10. if rec else 1.5, grey=float(h.get('grey', 0.)), color=h.get('color', '#140e0c'),
                 moustache=('moustache' in fst or 'mustache' in fst), walrus='walrus' in fst, beard='beard' in fst and 'no beard' not in fst,
                 stubble=.75 if 'stubble' in fst else 0., facial_color=(fac.get('color') if isinstance(fac, dict) else None) or h.get('color', '#140e0c'),
                 facial_len=10.*float(fac.get('length_cm', 1.5)) if isinstance(fac, dict) else 15.)
+    look['bald'] = any(w in st for w in ('bald', 'shaved head', 'shaven head', 'clean-shaven head')) and 'balding' not in st
+    look['bun'] = 'bun' in st and 'top' not in st
+    look['cap_color'] = h.get('roots') or look['color']           # a shaved head shows the roots, not the bleached knot
     if coils: look.update(top=23., side=6.8, base=2.2)
+    elif any(w in st for w in ('shaved', 'shaven', 'buzz')): look.update(top=.3, side=.1, base=.7)
+    elif look['bun'] or any(w in st for w in ('pulled back', 'pulled hard back', 'slicked', 'scraped', 'ponytail', 'plait', 'braid', 'bob', 'long', 'puff', 'knot', 'bandana', 'tied', 'cap', 'hat', 'beanie', 'hood')):
+        look.update(top=2.4, side=.8, base=1.4)                 # a thin cap under the costume module's hair shapes (HAIRVOL parts) or headwear
     else:
         top = float(np.clip(L*.30, 2.5, 13.)); side = 2.2 if any(w in st for w in ('crop', 'fade', 'short', 'buzz', 'clipped')) else top*.7
         look.update(top=top-side, side=side-1.2, base=1.2)
     return look
+
+def posture(spec):
+    """Sheet build.posture ('stooped 18 deg') -> what the game's retarget adds on top of the puppet's pose."""
+    import re
+    t = str((spec.get('build') or {}).get('posture', '') or '').lower(); m = re.search(r'(-?\d+(?:\.\d+)?)\s*(?:deg|°)', t)
+    st = float(m.group(1)) if m and ('stoop' in t or 'hunch' in t or 'lean' in t) else 0.
+    return dict(stoop_deg=st)
 
 def to_head(hd, p): return hd.to_head(p)
 def to_body(hd, q): return hd.o+np.asarray(q)*hd.s/1000.
@@ -91,6 +139,7 @@ def main(fid, fast=False):
     # ------------------------------------------------------------ head
     HL = hair_look(spec); hairc = dict(hairline=dict(front=HL['front'], recede=HL['recede']))
     line = HG.scalp(hairc, **hairc['hairline'])
+    if HL['bald']: line = lambda p: np.zeros(np.shape(p)[:-1])
     v, t = band_mesh(Fn(fh), (-104, -240, -122), (104, 128, 122), 1.3 if fast else 1.1); log('head mc', len(t))
     X = np.abs(v[:, 0]); y, z = v[:, 1], v[:, 2]; sc = line(v)
     fine = np.clip(gs(np.hypot((X-F.E[0]-1)/22, (y+1)/14), 1)*1.25+gs(np.hypot(X/31, (y+64)/13), 1)*1.2, 0, 1)*ss(38, 55, z); mid = np.clip(gs(np.hypot(X/22, (y+34)/16), 1)*ss(60, 75, z)+ss(67, 73, X)*gs((y+8)/40, 1)*ss(16, 4, z)*ss(-48, -36, z), 0, 1); face = ss(5, 45, z)*ss(-128, -105, y)
@@ -133,30 +182,54 @@ def main(fid, fast=False):
         for u_ in (True, False):
             ql = HG.lashes(F, rng, u_, L=(6.8 if u_ else 3.4)); ql = {**ql, 'p': ql['p']*V(s_, 1, 1), 'up': ql['up']*V(s_, 1, 1), 'shade': ql['shade']*.02}; strands.append(('lashU' if u_ else 'lashL', s_, ql))
     # ------------------------------------------------------------ hair: a cap of tight coils, faded at the sides and back, fuzz at the hairline
-    sc6 = HG.scalp(hairc, **hairc['hairline'], soft=(-1., 8.))
+    sc6 = HG.scalp(hairc, **hairc['hairline'], soft=(-1., 8.)); deep6 = HG.scalp(hairc, **hairc['hairline'], soft=(1., 24.))
     def hair_h(p):                                             # 3-4 cm on top, 1 cm at the sides and back over a 3 cm fade, flat-ish top
         x, y, z = np.abs(p[..., 0]), p[..., 1], p[..., 2]; top = ss(40, 74, y+.15*z); side = ss(-12, 26, y+.10*z)
-        th = HL['base']+HL['side']*side+HL['top']*top; c = sc6(p)
+        th = HL['base']+(HL['side']*side+HL['top']*top)*deep6(p); c = sc6(p)                 # thin at the hairline, full 2 cm in
         bump = (.9*FP.noise(p, 2.6)+.6*FP.noise(p, 1.3, 2)) if HL['coils'] else (.35*FP.noise(p*V(1, 1, .35), 2.0)+.15*FP.noise(p, 1.0, 2))
         return (th+bump*(.35+.65*top))*c-.9
-    capf = lambda p: F.base(p)-hair_h(p)
-    hv_, ht_ = band_mesh(Fn(capf), (-104, -96, -140), (104, 158, 112), 1.6 if fast else 1.3); keepc = F.base(hv_)[ht_].max(1) > -.6; ht_ = ht_[keepc]
-    hv_, ht_ = compact(hv_, ht_); hv_, ht_, _ = qem.simplify(hv_, ht_, 2600, klen=1e-3); hv_ = fit_to(capf, hv_, 1.); hairn = sgrad(capf, hv_, 1.2)
-    edge = ss(-.1, .75, F.base(hv_)); hair = dict(q=hv_, t=ht_, n=hairn, edge=edge); log('hair cap', len(ht_))
-    fz = HG.fringe_fuzz(F, rng, line, 520, up=.6 if HL['coils'] else .25, L=(2.5, 5.) if HL['coils'] else (3., 7.)); strands.append(('fuzz', 0, fz))
+    if HL['bun']:                                              # a tight low bun at the back of the head
+        from sdf import Ellipsoid as _El
+        _bun = _El(V(0, 2, -98), (27., 23., 21.), np.eye(3)); capf = lambda p: np.minimum(F.base(p)-hair_h(p), _bun(p.reshape(-1, 3)).reshape(p.shape[:-1]))
+    else: capf = lambda p: F.base(p)-hair_h(p)
+    if HL['bald']: capf = lambda p: F.base(p)+1.5                # nothing: the cap below comes out empty
+    if HL['bald']: hair = None; log('hair cap: bald')
+    else:
+        hv_, ht_ = band_mesh(Fn(capf), (-104, -96, -140), (104, 158, 112), 1.6 if fast else 1.3); keepc = F.base(hv_)[ht_].max(1) > -.6; ht_ = ht_[keepc]
+        hv_, ht_ = compact(hv_, ht_); hv_, ht_, _ = qem.simplify(hv_, ht_, 2600, klen=1e-3); hv_ = fit_to(capf, hv_, 1.); hairn = sgrad(capf, hv_, 1.2)
+        edge = ss(-.1, .75, F.base(hv_)); hair = dict(q=hv_, t=ht_, n=hairn, edge=edge); log('hair cap', len(ht_))
+        fz = HG.fringe_fuzz(F, rng, line, 520, up=.6 if HL['coils'] else .25, L=(2.5, 5.) if HL['coils'] else (3., 7.)); strands.append(('fuzz', 0, fz))
     if HL['moustache']:
-        mo = HG.moustache(F, rng, 1100 if HL['walrus'] else 600, L=(.75*HL['facial_len'], 1.05*HL['facial_len']) if HL['walrus'] else (6, 10), walrus=HL['walrus']); strands.append(('moustache', 0, mo))
-    if HL['beard']: strands.append(('beard', 0, HG.beard(F, rng, 1900, L=(.5*HL['facial_len'], HL['facial_len']))))
+        mo = HG.moustache(F, rng, 720 if HL['walrus'] else 420, L=(.75*HL['facial_len'], 1.05*HL['facial_len']) if HL['walrus'] else (6, 10), walrus=HL['walrus']); strands.append(('moustache', 0, mo))
+    if HL['beard']:                                            # strands for the first 6 cm; a longer beard's bulk is a HAIRVOL costume part
+        bl = min(HL['facial_len'], 60.); strands.append(('beard', 0, HG.beard(F, rng, 1100, L=(.5*bl, bl))))
     # ------------------------------------------------------------ costume meshes
+    used = len(head['t'])+sum(len(p_['t']) for p_ in inner)+sum(len(p_['t']) for p_ in mouth)+len(bodyskin['t'])+sum(len(e['t']) for e in eyes)+(len(hair['t']) if hair else 0)
+    used += sum(2*Sd['p'].shape[0]*(Sd['p'].shape[1]-1) for _, _, Sd in strands); want = sum(P_.tris for P_ in parts)
+    cscale = min(1., (44800-used)/max(want, 1)); log('triangles without costume', used, '; costume asks', want, '; scale', round(cscale, 3))   # LOD0 budget 45k
     cmesh = []
     for P_ in parts:
         tt = time.time(); v, t = band_mesh(P_.field, P_.lo, P_.hi, P_.h*(1.25 if fast else 1.))
         if len(t) == 0: log('  empty', P_.name); continue
         if P_.keep is not None: kk = P_.keep(v); t = t[kk[t].any(1)]
+        hid_ = info.get('hides', {}).get(P_.name)                 # a layer under another (a shirt under a waistcoat): drop what can't show
+        if hid_ is not None: inn = hid_(v) < -.010; t = t[~inn[t].all(1)]
         v, t = compact(v, t); v, t = keep_big(v, t, 60)
-        if len(t) > P_.tris: v, t, _ = qem.simplify(v, t, P_.tris, klen=1e-3)
+        tgt = max(int(P_.tris*cscale), 40)
+        if len(t) > tgt: v, t, _ = qem.simplify(v, t, tgt, klen=1e-3)
         g = BK.gradf(P_.field, v, 2e-4); v = v-g*P_.field(v)[:, None]; g = BK.gradf(P_.field, v, 2e-4)
-        cmesh.append(dict(name=P_.name, v=v, t=t, n=g, mat=P_.mat, rigid=P_.rigid, field=P_.field)); log(' ', P_.name, len(t), f'{time.time()-tt:.1f}s')
+        cmesh.append(dict(name=P_.name, v=v, t=t, n=g, mat=P_.mat, rigid=P_.rigid, field=P_.field, weights=getattr(P_, 'weights', None))); log(' ', P_.name, len(t), f'{time.time()-tt:.1f}s')
+    tot = used+sum(len(c['t']) for c in cmesh)                 # qem can stop short of a target: trim the big parts to fit
+    if tot > 44900:
+        big = [c for c in cmesh if len(c['t']) > 600]; cut_ = (tot-44900)/max(sum(len(c['t']) for c in big), 1)
+        for c in big:
+            v, t, _ = qem.simplify(c['v'], c['t'], int(len(c['t'])*(1-cut_*1.05)), klen=1e-3); g = BK.gradf(c['field'], v, 2e-4); c['v'] = v-g*c['field'](v)[:, None]; c['t'] = t; c['n'] = BK.gradf(c['field'], c['v'], 2e-4)
+        tot = used+sum(len(c['t']) for c in cmesh); log('trimmed costume to', tot)
+    if tot > 44900:                                            # parts that will not reduce further (open edges): take it from the hidden-most skin
+        tb = max(len(bodyskin['t'])-(tot-44900)-60, 5000); bv = bodyskin['v']
+        dh = np.minimum(length(bv-S.P('hand_L')), length(bv-S.P('hand_R'))); v2, t2, _ = qem.simplify(bv, bodyskin['t'], tb, weight=1+14*(dh < .12), klen=1e-3)
+        v2 = v2-BK.gradf(body, v2)*body(v2)[:, None]; used += len(t2)-len(bodyskin['t']); bodyskin = dict(v=v2, t=t2, n=BK.gradf(body, v2))
+        log('body skin cut to', len(t2), 'to fit: LOD0 about', used+sum(len(c['t']) for c in cmesh))
     # ------------------------------------------------------------ weights
     Wb, _ = rig.weights(S, B, bodyskin['v']); Wb = rig.smooth_weights(Wb, bodyskin['t'], 3, .5)
     Wh, _ = rig.weights(S, B, head['v']); Wh = rig.smooth_weights(Wh, head['t'], 1, .3)
@@ -190,7 +263,7 @@ def main(fid, fast=False):
     SKW, SKH = (1024, 512) if fast else (2048, 1024)
     src, uvs, nt, scale, chv = UV.unwrap(sk_v, sk_t, ch, charts, (SKW, SKH), pad=4); log('skin charts', len(charts), 'texels/m', round(scale))
     V_ = sk_v[src]; N_ = sk_n[src]; W_ = sk_W[src]; tan, sgn = BK.tangents(V_, N_, uvs, nt)
-    painter = Painter(B, S, dict(spec, _paint=paint_params(spec, F), _scalp=HG.scalp(hairc, **hairc['hairline'], soft=(-6, 9))))
+    painter = Painter(B, S, dict(spec, _paint=paint_params(spec, F), _scalp=(lambda p: np.zeros(np.shape(p)[:-1])) if HL['bald'] else HG.scalp(hairc, **hairc['hairline'], soft=(-6, 9))))
     A, Bm, M = BK.bake(body, V_, N_, tan, sgn, uvs, nt, (SKW, SKH), painter, chunk=60000)
     Image.fromarray(A, 'RGBA').save(os.path.join(out_dir, 'skin_a.png')); Image.fromarray(Bm, 'RGBA').save(os.path.join(out_dir, 'skin_b.png'))
     skin_lod0 = dict(v=V_, t=nt, n=N_, W=W_, uv=uvs, tan=tan, sgn=sgn)
@@ -212,35 +285,48 @@ def main(fid, fast=False):
     for i, c in enumerate(cmesh):
         m = CPv == i
         if c['rigid']: CW_[np.where(m)[0], S[c['rigid']]] = 1
+        elif c.get('weights') is not None:                    # a part's own weights: dense (n, bones) or {bone name: (n,)}
+            Wc = c['weights'](CV[m])
+            if isinstance(Wc, dict):
+                D = np.zeros((m.sum(), nb))
+                for bn_, w_ in Wc.items(): D[:, S[bn_]] += np.broadcast_to(np.asarray(w_, float), m.sum())
+                Wc = D
+            CW_[m] = Wc/np.maximum(Wc.sum(1, keepdims=True), 1e-9)
         else:
             Wc, _ = rig.weights(S, B, CV[m]); CW_[m] = Wc
     # ------------------------------------------------------------ hair cap texture (coils)
-    log('hair'); HV = hm(hair['q']); hch, hcharts = UV.make_charts(HV, hair['t'], np.zeros(len(hair['t']), int), {0: np.eye(3)}, {0: 1.}, min_tris=20)
-    HWsz = 256 if fast else 512; hsrc, huv, hnt, hscale, _ = UV.unwrap(HV, hair['t'], hch, hcharts, (HWsz, HWsz), pad=3)
-    HVv = HV[hsrc]; HN = hair['n'][hsrc]; htan, hsgn = BK.tangents(HVv, HN, huv, hnt); hcol = lin(spec.get('hair', {}).get('color', '#140e0c'))
-    capm = Fn(lambda p: capf(hq(p))*mm2m)
-    def hpaint(P, N, tri):
-        q = hq(P); dep = ss(0., 1., HG.scalp(hairc, **hairc['hairline'], soft=(-1, 10))(q))
-        if HL['coils']: c1 = FP.noise(q, .95, 1); c2 = FP.noise(q, .5, 2); c3 = FP.fbm(q, 6.)
-        else:                                                   # lying hair: streaks combed back on top, down at the sides
-            fl = q*V(1.0, 1.0, .22)*(q[:, 1:2] > 30)+q*V(.6, .25, 1.0)*(q[:, 1:2] <= 30); c1 = FP.noise(fl, .55, 1); c2 = FP.noise(fl, .30, 2); c3 = FP.fbm(q*V(1, 1, .3), 6.)
-        coil = np.clip(.5+.5*c1+.35*c2, 0, 1)
-        col = hcol*(.75+.6*coil[:, None])*(1+.25*c3[:, None]); col = col*dep[:, None]+(1-dep[:, None])*col*.85
-        if HL['grey'] > 0:                                      # grey hair is white hairs among the dark ones: the dark ones show as flecks
-            dk = ss(.45, .75, FP.noise(q, .22, 5))*(1-HL['grey']*.75); col = col*(1-dk[:, None])+lin('#2a2420')*dk[:, None]
-        return dict(albedo=np.clip(col, 0, 1), height=(coil*.7e-3+.2e-3*c2)*mm2m, rough=.82-.30*np.clip(c3-.3, 0, 1)*spec.get('hair', {}).get('wet', .5), ao=.45+.55*coil)
-    HA, HB_, _ = BK.bake(capm, HVv, HN, htan, hsgn, huv, hnt, (HWsz, HWsz), hpaint, chunk=60000)
-    Image.fromarray(HA, 'RGBA').save(os.path.join(out_dir, 'hair_a.png')); Image.fromarray(HB_, 'RGBA').save(os.path.join(out_dir, 'hair_b.png'))
-    HWt = transfer(HVv)*0; HWt[:, S['head']] = 1
+    if hair is None:
+        for nm_ in ('hair_a', 'hair_b'): Image.fromarray(np.full((4, 4, 4), 128, np.uint8), 'RGBA').save(os.path.join(out_dir, nm_+'.png'))
+    else:
+        log('hair'); HV = hm(hair['q']); hch, hcharts = UV.make_charts(HV, hair['t'], np.zeros(len(hair['t']), int), {0: np.eye(3)}, {0: 1.}, min_tris=20)
+        HWsz = 256 if fast else 512; hsrc, huv, hnt, hscale, _ = UV.unwrap(HV, hair['t'], hch, hcharts, (HWsz, HWsz), pad=3)
+        HVv = HV[hsrc]; HN = hair['n'][hsrc]; htan, hsgn = BK.tangents(HVv, HN, huv, hnt); hcol = lin(HL['cap_color'])
+        capm = Fn(lambda p: capf(hq(p))*mm2m)
+        def hpaint(P, N, tri):
+            q = hq(P); dep = ss(0., 1., HG.scalp(hairc, **hairc['hairline'], soft=(-1, 10))(q))
+            if HL['coils']: c1 = FP.noise(q, .95, 1); c2 = FP.noise(q, .5, 2); c3 = FP.fbm(q, 6.)
+            else:                                                   # lying hair: streaks combed back on top, down at the sides
+                fl = q*V(1.0, 1.0, .22)*(q[:, 1:2] > 30)+q*V(.6, .25, 1.0)*(q[:, 1:2] <= 30); c1 = FP.noise(fl, .55, 1); c2 = FP.noise(fl, .30, 2); c3 = FP.fbm(q*V(1, 1, .3), 6.)
+            coil = np.clip(.5+.5*c1+.35*c2, 0, 1)
+            col = hcol*(.75+.6*coil[:, None])*(1+.25*c3[:, None]); col = col*dep[:, None]+(1-dep[:, None])*col*.85
+            if HL['grey'] > 0:                                      # grey hair is white hairs among the dark ones: the dark ones show as flecks
+                dk = ss(.45, .75, FP.noise(q, .22, 5))*(1-HL['grey']*.75); col = col*(1-dk[:, None])+lin('#2a2420')*dk[:, None]
+            return dict(albedo=np.clip(col, 0, 1), height=(coil*.7e-3+.2e-3*c2)*mm2m, rough=.82-.30*np.clip(c3-.3, 0, 1)*(spec.get('hair') or {}).get('wet', .5), ao=.45+.55*coil)
+        HA, HB_, _ = BK.bake(capm, HVv, HN, htan, hsgn, huv, hnt, (HWsz, HWsz), hpaint, chunk=60000)
+        Image.fromarray(HA, 'RGBA').save(os.path.join(out_dir, 'hair_a.png')); Image.fromarray(HB_, 'RGBA').save(os.path.join(out_dir, 'hair_b.png'))
+        HWt = transfer(HVv)*0; HWt[:, S['head']] = 1
     # ------------------------------------------------------------ assemble LOD0
     log('assemble')
     L0 = pack.Mesh(); tp = lambda W: rig.top4(W)
-    bi, bw = tp(skin_lod0['W']); L0.add(SKIN, skin_lod0['v'], skin_lod0['t'], skin_lod0['n'], bi, bw, skin_lod0['uv'], skin_lod0['tan'], skin_lod0['sgn'])
+    bi, bw = tp(skin_lod0['W'])
+    vb_ = [S[b_] for b_ in ('neck', 'neck2', 'forearm_L', 'forearm_R', 'forearmTw_L', 'forearmTw_R', 'hand_L', 'hand_R', 'upperarm_L', 'upperarm_R') if b_ in S.idx]
+    vy_ = to_head(B['head'], skin_lod0['v'])[:, 1]; vm_ = np.clip(skin_lod0['W'][:, vb_].sum(1), 0, 1)*ss(-40, -80, vy_)   # extra.x: where veins can show (neck, arms, backs of hands)
+    L0.add(SKIN, skin_lod0['v'], skin_lod0['t'], skin_lod0['n'], bi, bw, skin_lod0['uv'], skin_lod0['tan'], skin_lod0['sgn'], extra=np.c_[vm_, np.zeros((len(vm_), 3))])
     bi, bw = tp(CW_); L0.add_mat = None
     for mt in np.unique(CM):                                     # one part per material keeps submeshes per shader
         vm = CM == mt; tm = vm[cnt].all(1); idx = np.where(vm)[0]; remap = np.full(len(CV), -1); remap[idx] = np.arange(len(idx))
         L0.add(int(mt), CV[idx], remap[cnt[tm]], CN[idx], bi[idx], bw[idx], cuv[idx], ctan[idx], csgn[idx])
-    bi, bw = tp(HWt); L0.add(HAIRCAP, HVv, hnt, HN, bi, bw, huv, htan, hsgn, extra=np.c_[ss(-.1, .75, F.base(hq(HVv))), np.zeros((len(HVv), 3))])
+    if hair is not None: bi, bw = tp(HWt); L0.add(HAIRCAP, HVv, hnt, HN, bi, bw, huv, htan, hsgn, extra=np.c_[ss(-.1, .75, F.base(hq(HVv))), np.zeros((len(HVv), 3))])
     # eyes: uv = direction from the eye centre, extra.x = side
     for e in eyes:
         bidx = S['eye_L' if e['side'] > 0 else 'eye_R']; p = hm(e['q']); k = len(p); L0.add(EYE, p, e['t'], nrm(e['d']), np.full((k, 1), bidx), np.ones((k, 1)), e['d'][:, :2]*.5+.5, extra=np.c_[np.full(k, e['side'] > 0), np.zeros((k, 3))])
@@ -265,8 +351,9 @@ def main(fid, fast=False):
         elif kind in ('moustache', 'beard'):
             jw = rig.jaw_weight(F, P0/mm2m*0+hq(P0)) if kind == 'beard' else np.zeros(k); lu = .55*(1-jw) if kind == 'moustache' else 0*jw
             bi = np.c_[np.full(k, S['jaw']), np.full(k, S['lipU']), np.full(k, hb_)]; bw = np.c_[jw, lu, 1-jw-lu]; kk = .45
+            L0.add(STRAND, v_, t_, n_, bi, bw, uv_, T_, np.ones(k), extra=np.c_[sh_, np.full(k, kk), np.ones(k), np.zeros(k)]); continue
         else: bi = np.full((k, 1), hb_); bw = np.ones((k, 1)); kk = .6
-        L0.add(STRAND, v_, t_, n_, bi, bw, uv_, T_, np.ones(k), extra=np.c_[sh_, np.full(k, kk), np.zeros(k), np.zeros(k)])
+        L0.add(STRAND, v_, t_, n_, bi, bw, uv_, T_, np.ones(k), extra=np.c_[sh_, np.full(k, kk), np.full(k, 2. if kk < .4 else 0.), np.zeros(k)])   # z: 0 head hair, 1 facial, 2 brows and lashes
     log('LOD0 triangles', L0.tris())
     # ------------------------------------------------------------ LOD1: decimate the big parts, drop the small ones
     L1 = pack.Mesh()
@@ -274,7 +361,7 @@ def main(fid, fast=False):
         mt = p_['mat']; k = len(p_['t'])
         if mt in (STRAND, TEAR): continue
         if mt == MOUTH and k < 300: continue
-        target = dict({SKIN: 5200, HAIRCAP: 700, EYE: 140, MOUTH: 120, CLOTH: 1600, LEATHER: 900, METAL: 900, NACRE: 120, ROPE: 400, RUBBER: 500, STONE: 700, FABRIC: 1600, GLOW: 300}).get(mt, k//4)
+        target = dict({SKIN: 5200, HAIRCAP: 700, EYE: 140, MOUTH: 120, CLOTH: 1600, LEATHER: 900, METAL: 900, NACRE: 120, ROPE: 400, RUBBER: 500, STONE: 700, FABRIC: 1600, GLOW: 300, HAIRVOL: 900}).get(mt, k//4)
         if mt == EYE: target = 160
         if k <= target: L1.parts.append(p_); continue
         lock = None; v_, t_, mp = qem.simplify(p_['v'], p_['t'], target, klen=1e-3)
@@ -286,17 +373,17 @@ def main(fid, fast=False):
         im = Image.open(os.path.join(out_dir, nm+'.png')); im.save(os.path.join(out_dir, nm+'.webp'), 'WEBP', quality=90 if nm.endswith('_a') else 92, method=4, exact=True)
         os.remove(os.path.join(out_dir, nm+'.png')); tex[nm] = dict(file=nm+'.webp', width=im.size[0], height=im.size[1], srgb=nm.endswith('_a') and False)
     mats = [dict(id=SKIN, name='skin', shader='skin', maps=['skin_a', 'skin_b']), dict(id=EYE, name='eye', shader='eye', iris=spec['face']['eyes'].get('color', '#3b2416'), ring=spec['face']['eyes'].get('ring', '#8a5a24')),
-            dict(id=MOUTH, name='mouth', shader='mouth'), dict(id=HAIRCAP, name='hair', shader='haircap', maps=['hair_a', 'hair_b'], color=spec.get('hair', {}).get('color')),
-            dict(id=STRAND, name='strand', shader='strand', color=spec.get('hair', {}).get('color'), blend=True),
+            dict(id=MOUTH, name='mouth', shader='mouth'), dict(id=HAIRCAP, name='hair', shader='haircap', maps=['hair_a', 'hair_b'], color=HL['cap_color']),
+            dict(id=STRAND, name='strand', shader='strand', color=HL['cap_color'], color2=HL['facial_color'], color3=(spec.get('face') or {}).get('brows', {}).get('color') or HL['cap_color'], blend=True),
             dict(id=CLOTH, name='neoprene', shader='gear', maps=['gear_a', 'gear_b'], sheen=.35), dict(id=LEATHER, name='leather', shader='gear', maps=['gear_a', 'gear_b']),
             dict(id=METAL, name='metal', shader='gear', maps=['gear_a', 'gear_b'], metal=1), dict(id=NACRE, name='nacre', shader='gear', maps=['gear_a', 'gear_b'], iridescent=1),
             dict(id=ROPE, name='rope', shader='gear', maps=['gear_a', 'gear_b']), dict(id=RUBBER, name='rubber', shader='gear', maps=['gear_a', 'gear_b']),
             dict(id=STONE, name='stone', shader='gear', maps=['gear_a', 'gear_b']), dict(id=FABRIC, name='fabric', shader='gear', maps=['gear_a', 'gear_b']),
-            dict(id=GLOW, name='glow', shader='gear', maps=['gear_a', 'gear_b'], emissive=1)]
+            dict(id=GLOW, name='glow', shader='gear', maps=['gear_a', 'gear_b'], emissive=1), dict(id=HAIRVOL, name='hairvol', shader='gear', maps=['gear_a', 'gear_b'])]
     expr = expressions(S)
     meta = dict(name=spec.get('name', fid), height=spec.get('height_cm', 175)/100, eyes=dict(L=S.P('eye_L').tolist(), R=S.P('eye_R').tolist(), radius=F_EYER(F)*mm2m),
-                expressions=expr, poses=poses(S), slots=dict(head=S['head'], handL=S['hand_L'], handR=S['hand_R'], jaw=S['jaw']), skin=dict(tone=spec.get('skin', {}).get('tone')),
-                memory=None)
+                expressions=expr, poses=poses(S, posture(spec)['stoop_deg']), slots=dict(head=S['head'], handL=S['hand_L'], handR=S['hand_R'], jaw=S['jaw']), skin=dict(tone=spec.get('skin', {}).get('tone')),
+                posture=posture(spec), memory=None)
     js = pack.write(out_dir, fid, [L0, L1], S, mats, tex, meta)
     gpu = sum(t_['width']*t_['height']*4*4/3 for t_ in tex.values()); vb = sum(l['vertexCount']*32+l['indexCount']*(4 if l['indexType'] == 'uint32' else 2) for l in js['lods'])
     js['memory'] = dict(textures_bytes=int(gpu), buffers_bytes=int(vb)); json.dump(js, open(os.path.join(out_dir, 'model.json'), 'w'), indent=1)
@@ -351,13 +438,25 @@ def expressions(S):
     E['blink'] = sym(dict(lidU_L=dict(r=(0, 0, 46)), lidL_L=dict(r=(0, 0, -6))))
     return {k: loc(v) for k, v in E.items()}
 
-def poses(S):
+def poses(S, stoop=0.):
     """A few body poses: degrees about bone-local x, y, z. Local z flexes (elbow, knee, finger, spine forward; thigh forward
-    is -z); local y swings the upper arm in and out (left arm down = -y, right arm down = +y); pelvis/spine x twists."""
+    is -z); local y swings the upper arm in and out (left arm down = -y, right arm down = +y); pelvis/spine x twists.
+    stoop (degrees, from the sheet's posture) bends spine1 and spine2 forward and lifts the head back level, as the game does."""
     P = {'bind': {}}
+    if stoop:
+        out = poses(S)
+        for nm, T in out.items():
+            if nm == 'bind': continue
+            for b, d in (('spine1', .35*stoop), ('spine2', .65*stoop), ('neck2', -stoop)):
+                e = dict(T.get(b, {})); r = list(e.get('r', (0, 0, 0))); r[2] = r[2]+d; e['r'] = tuple(r); T[b] = e
+        return out
     curl = lambda a, b, c: {f'{f_}{i}_{sd}': dict(r=(0, 0, (a, b, c)[i-1])) for f_ in ('index', 'middle', 'ring', 'pinky') for i in (1, 2, 3) for sd in 'LR'}
-    P['relaxed'] = dict(upperarm_L=dict(r=(0, -37, 6)), upperarm_R=dict(r=(0, 37, 6)), forearm_L=dict(r=(0, 0, 12)), forearm_R=dict(r=(0, 0, 12)), **curl(14, 20, 12),
-                        thumb1_L=dict(r=(0, 0, 8)), thumb1_R=dict(r=(0, 0, 8)))
+    cascade = {}                                               # a resting hand: on top of the game's open hand (chardraw finishPose, which already cascades)
+    for f_, (a, b, c) in dict(index=(6, 8, 4), middle=(6, 10, 4.5), ring=(6, 12, 5), pinky=(6, 12, 6.5)).items():
+        for i, d in ((1, a), (2, b), (3, c)):
+            for sd in 'LR': cascade[f'{f_}{i}_{sd}'] = dict(r=(0, 0, d))
+    P['relaxed'] = dict(upperarm_L=dict(r=(0, -37, 6)), upperarm_R=dict(r=(0, 37, 6)), forearm_L=dict(r=(0, 0, 14)), forearm_R=dict(r=(0, 0, 14)), **cascade,
+                        hand_L=dict(r=(0, 0, 6)), hand_R=dict(r=(0, 0, 6)), thumb1_L=dict(r=(0, 0, 10)), thumb1_R=dict(r=(0, 0, 10)), thumb2_L=dict(r=(0, 0, 8)), thumb2_R=dict(r=(0, 0, 8)))
     guard = dict(pelvis=dict(r=(14, 0, 0)), spine1=dict(r=(-4, 0, 6)), spine2=dict(r=(-6, 0, 6)), spine3=dict(r=(-2, 0, 2)), neck=dict(r=(-2, 0, -6)), head=dict(r=(0, 0, -6)),
                  clavicle_L=dict(r=(0, -6, 4)), clavicle_R=dict(r=(0, 6, 4)),
                  upperarm_L=dict(r=(0, -26, 62)), forearm_L=dict(r=(0, 0, 108)), hand_L=dict(r=(0, 0, 8)),

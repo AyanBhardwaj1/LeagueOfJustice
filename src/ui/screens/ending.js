@@ -54,6 +54,7 @@ export function createEnding(ui) {
     if (b.card) { card.textContent = b.card; card.classList.add('show'); }
     else if (b.line) {
       who.textContent = b.speaker || '';
+      if (b.how) who.appendChild(h('span.en-how', b.how));
       line.textContent = b.line;
       face.innerHTML = portrait(b.speaker, b.castKey);
       // each speaker keeps a side: first one left, the next right

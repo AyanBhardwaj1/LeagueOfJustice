@@ -322,3 +322,19 @@
 .cap-ring { width: 1.4em; height: 1.4em; border-radius: 50%; border: 0.2em solid var(--gold); border-right-color: transparent; animation: bd-turn 0.9s linear infinite; }
 .st-presets { display: flex; gap: 0.8em; align-items: center; flex-wrap: wrap; }
 .st-presets p { margin: 0 0.6em 0 0; color: var(--text-2); }
+
+/* title: Quick fight under the press line */
+.title-press { opacity: 0.55; transition: opacity 0.2s; }
+.title-press.focus { opacity: 1; }
+.title-quick {
+  margin-top: 1.4em; display: flex; flex-direction: column; align-items: center; gap: 0.15em;
+  padding: 0.5em 2.2em 0.55em; background: rgba(8, 6, 18, 0.5); border: 1px solid rgba(243, 181, 74, 0.25);
+  color: var(--text-2); cursor: pointer; font: inherit;
+  clip-path: polygon(0.8em 0, 100% 0, calc(100% - 0.8em) 100%, 0 100%);
+  transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
+}
+.tq-k { font-family: var(--display); font-weight: 800; font-size: calc(1.35em * var(--tx)); letter-spacing: 0.1em; }
+.tq-sub { font-size: calc(0.8em * var(--tx)); color: var(--muted); }
+.title-quick.focus { background: linear-gradient(180deg, rgba(243, 181, 74, 0.28), rgba(243, 181, 74, 0.08)); border-color: var(--gold); color: var(--gold-hi); transform: scale(1.04); }
+.scr-title.active .title-quick.focus { animation: press 1.8s ease-in-out infinite; }
+.scr-title.active .title-press:not(.focus) { animation: none; }

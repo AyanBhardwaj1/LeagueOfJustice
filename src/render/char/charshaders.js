@@ -35,7 +35,7 @@ export const CHAR_VS = (shadow) => HEADER + (shadow ? '#define SHADOW_PASS\n' : 
 #ifdef SHADOW_PASS
 uniform mat4 uLightVP;
 #else
-out vec3 vP; out vec3 vN; out vec3 vT; out float vTs; out vec2 vUV; out vec4 vX; flat out uint vMat; out vec3 vEyeV;
+out vec3 vP; out vec3 vN; out vec3 vT; out float vTs; out vec2 vUV; out vec4 vX; flat out uint vMat; out vec3 vEyeV; out vec3 vB;
 #endif
 void main() {
   vec3 p = uBoxLo + aPos * uBoxSize;
@@ -46,7 +46,7 @@ void main() {
 #else
   mat3 R = mat3(M);   // rows; v * R applies the rotation part
   vec3 n = octDec(aNrm), t = octDec(aTan);
-  vP = P; vN = normalize(n * R); vT = normalize(t * R); vTs = aTs; vUV = aUV; vX = aX; vMat = aMat;
+  vP = P; vN = normalize(n * R); vT = normalize(t * R); vTs = aTs; vUV = aUV; vX = aX; vMat = aMat; vB = p;
   // view direction in the bind space of the part (eyes: the iris parallax works there)
   vEyeV = normalize(R * (uCamPos.xyz - P));
   gl_Position = uViewProj * vec4(P, 1.0);
@@ -55,7 +55,7 @@ void main() {
 `;
 
 const FS_HEAD = `
-in vec3 vP; in vec3 vN; in vec3 vT; in float vTs; in vec2 vUV; in vec4 vX; flat in uint vMat; in vec3 vEyeV;
+in vec3 vP; in vec3 vN; in vec3 vT; in float vTs; in vec2 vUV; in vec4 vX; flat in uint vMat; in vec3 vEyeV; in vec3 vB;
 uniform int uSlot;
 uniform sampler2D uMapA; uniform sampler2D uMapB;
 out vec4 fragColor;
@@ -86,16 +86,26 @@ vec3 sampleN(vec4 b) { vec2 xy = b.xy * 2.0 - 1.0; return vec3(xy, sqrt(max(1.0 
 `;
 
 const SKIN_FS = `
+uniform vec3 uTint; uniform float uVein;     // per fighter: a tint on the skin albedo, and raised veins (extra.x masks where)
+float h3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float n3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y),
+             mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
 void main() {
   vec4 a = texture(uMapA, vUV), b = texture(uMapB, vUV);
-  vec3 alb = a.rgb; float thin = a.a; float rough = clamp(b.z, 0.32, 0.9); float ao = b.w;
+  vec3 alb = a.rgb * uTint; float thin = a.a; float rough = clamp(b.z, 0.40, 0.9); float ao = b.w;
+  if (uVein > 0.001 && vX.x > 0.001) {             // ridged noise in the bind pose: lines about 2 cm apart that stay on the skin
+    float r = 1.0 - abs(n3(vB * vec3(55.0, 24.0, 55.0)) * 2.0 - 1.0), r2 = 1.0 - abs(n3(vB * vec3(110.0, 50.0, 110.0) + 7.0) * 2.0 - 1.0);
+    float vein = max(smoothstep(0.90, 0.975, r), smoothstep(0.93, 0.985, r2) * 0.6) * uVein * vX.x;
+    alb = mix(alb, alb * vec3(0.60, 0.40, 0.52), vein); rough = mix(rough, 0.35, vein * 0.5);
+  }
   vec3 aoc = ao * mix(vec3(1.0, 0.55, 0.42), vec3(1.0), ao);          // occlusion goes red-brown, never grey
   vec3 N = tbn(sampleN(b)); vec3 Ng = normalize(vN);
   vec3 V = normalize(uCamPos.xyz - vP); vec3 L = uKeyDir.xyz; vec3 H = normalize(L + V);
   float sh = lojShadow(vP, Ng);
   float ndl = dot(N, L), ndv = max(dot(N, V), 1e-3);
   // light scatters under the skin: red wraps furthest round the terminator, blue least
-  vec3 w = vec3(0.50, 0.24, 0.16);
+  vec3 w = vec3(0.42, 0.20, 0.13);
   vec3 diff = clamp((vec3(ndl) + w) / (1.0 + w), 0.0, 1.0); diff *= diff;
   vec3 shc = vec3(pow(sh, 0.8), pow(sh, 1.1), pow(sh, 1.25));   // the shadow edge stays a little red
   vec3 col = alb * (ambient(N) * aoc + uKeyColor.rgb * diff * shc * mix(vec3(1.0), aoc, 0.5));
@@ -105,12 +115,13 @@ void main() {
   // two specular lobes: a broad sheen and a tight wet highlight
   float ndl1 = max(ndl, 0.0), ndh = max(dot(N, H), 0.0), vh = max(dot(V, H), 0.0);
   vec3 F = F_Schlick(vec3(0.028), vh);
-  float r1 = rough * rough, r2 = max(rough * 0.42, 0.06); r2 *= r2;
-  float spec = D_GGX(ndh, r1) * V_SmithJ(ndv, ndl1, r1) * 0.72 + D_GGX(ndh, r2) * V_SmithJ(ndv, ndl1, r2) * 0.28;
+  // skin's two lobes (oil film and skin surface): a broad one and a tighter one, never a mirror
+  float r1 = rough * rough, r2 = max(rough * 0.62, 0.20); r2 *= r2;
+  float spec = D_GGX(ndh, r1) * V_SmithJ(ndv, ndl1, r1) * 0.85 + D_GGX(ndh, r2) * V_SmithJ(ndv, ndl1, r2) * 0.15;
   col += uKeyColor.rgb * F * spec * ndl1 * sh * ao;
-  vec3 R = reflect(-V, N); vec3 Fe = vec3(0.028) + (1.0 - 0.028) * pow(1.0 - ndv, 5.0) * (1.0 - rough) * 0.6;
-  col += envSpec(R, rough) * Fe * ao;
-  col += rim(N, V, 1.0) * mix(vec3(1.0), alb * 4.0 + 0.2, 0.35) * (0.6 + 0.4 * (1.0 - rough));
+  vec3 R = reflect(-V, N); vec3 Fe = vec3(0.028) + (1.0 - 0.028) * pow(1.0 - ndv, 5.0) * (1.0 - rough) * 0.35;
+  col += envSpec(R, max(rough, 0.5)) * Fe * ao;
+  col += rim(N, V, 0.55) * mix(vec3(1.0), alb * 4.0 + 0.2, 0.45) * (0.6 + 0.4 * (1.0 - rough));
   fragColor = vec4(lojFinish(col, vP), 1.0);
 }
 `;
@@ -130,11 +141,11 @@ void main() {
   float IR = 0.484, PR = 0.143;          // iris 11.8 mm, pupil 3.5 mm on a 12.2 mm ball
   // iris: fibres running out from the pupil, an amber ring round it, a dark limbal edge
   float fib = vnoise(vec2(ang * 22.0, r * 9.0)) * 0.6 + vnoise(vec2(ang * 61.0, r * 25.0)) * 0.4;
-  vec3 iris = uIris * (0.65 + 0.7 * fib);
-  iris = mix(iris, uRing * (0.75 + 0.5 * fib), smoothstep(0.255, 0.215, r) * smoothstep(PR - 0.005, PR + 0.03, r) * 0.8);
+  vec3 iris = uIris * (0.45 + 0.55 * fib);
+  iris = mix(iris, uRing * (0.75 + 0.5 * fib), smoothstep(0.215, 0.180, r) * smoothstep(PR - 0.005, PR + 0.02, r) * 0.7);   // a thin amber ring round the pupil
   iris = mix(iris, vec3(0.010, 0.0048, 0.0031), smoothstep(IR - 0.07, IR - 0.005, r));   // dark outer ring
   vec3 pupil = vec3(0.003);
-  vec3 sclera = vec3(0.62, 0.53, 0.43);                                   // warm off-white, never white
+  vec3 sclera = vec3(0.70, 0.60, 0.50);                                   // #e6d9c9 less a little: warm off-white, never white
   float ax = abs(d.x);
   sclera = mix(sclera, vec3(0.50, 0.38, 0.28), smoothstep(0.55, 0.95, ax));   // browner toward the corners
   sclera = mix(sclera, vec3(0.36, 0.22, 0.13), smoothstep(0.20, 0.0, abs(d.y)) * smoothstep(0.62, 0.50, r0) * smoothstep(IR, IR + 0.06, r0) * 0.45);  // pigment at 3 and 9
@@ -154,7 +165,12 @@ void main() {
   vec3 Hh = normalize(L + V); float ndh = max(dot(N, Hh), 0.0); float ndv = max(dot(N, V), 0.0);
   // the lids hide the grazing edge of the ball, so no Fresnel ring there: reflections only on the open middle
   float F = (0.03 + 0.25 * pow(1.0 - ndv, 5.0)) * smoothstep(0.85, 0.45, r0);
-  col += (uKeyColor.rgb * pow(ndh, 900.0) * 9.0 + uKeyColor.rgb * pow(ndh, 90.0) * 0.10) * sh * smoothstep(0.8, 0.4, r0) * mix(1.0, 0.5, smoothstep(0.1, 0.5, d.y));
+  float open_ = smoothstep(0.8, 0.4, r0) * mix(1.0, 0.4, smoothstep(0.1, 0.5, d.y));
+  col += (uKeyColor.rgb * pow(ndh, 900.0) * 4.0 + uKeyColor.rgb * pow(ndh, 90.0) * 0.08) * sh * open_;
+  // the catchlight: a soft box up and to the left of the camera, so it reads at 10 o'clock from any stage light
+  vec3 cup = vec3(0.0, 1.0, 0.0); vec3 cr = normalize(cross(-V, cup)); vec3 cu = cross(cr, -V);
+  vec3 Lc = normalize(V + 0.55 * (-0.5 * cr + 0.866 * cu)); float ndc = max(dot(N, normalize(Lc + V)), 0.0);
+  col += vec3(1.0, 0.98, 0.95) * smoothstep(0.9945, 0.9970, ndc) * 1.4 * open_;   // about 0.5 mm across
   col += envSpec(reflect(-V, N), 0.05) * F * lid * 1.2;
   col += rim(N, V, 0.4);
   fragColor = vec4(lojFinish(col, vP), 1.0);
@@ -192,9 +208,9 @@ void main() {
 `;
 
 const STRAND_FS = `
-uniform vec3 uHair;
+uniform vec3 uHair; uniform vec3 uHair2; uniform vec3 uHair3;
 void main() {
-  float u = vUV.x, t = vUV.y; float shade = vX.x;
+  float u = vUV.x, t = vUV.y; float shade = vX.x; float kind = vX.y;
   float across = 1.0 - abs(u * 2.0 - 1.0);
   float alpha = smoothstep(0.0, 0.55, across) * (1.0 - smoothstep(0.55, 1.0, t)) * mix(0.9, 1.0, shade);
   if (alpha < 0.02) discard;
@@ -202,7 +218,9 @@ void main() {
   float sh = lojShadow(vP, N);
   float tl = dot(T, L), tv = dot(T, V); float sl = sqrt(max(1.0 - tl * tl, 0.0)), sv = sqrt(max(1.0 - tv * tv, 0.0));
   float kk = pow(max(sl * sv - tl * tv, 0.0), 60.0);
-  vec3 alb = uHair * mix(0.6, 1.25, shade);
+  vec3 hc = vX.z < 0.5 ? uHair : (vX.z < 1.5 ? uHair2 : uHair3);  // extra.z: 0 head hair, 1 moustache and beard, 2 brows and lashes
+  if (kind > 0.2 && kind < 0.4) hc = hc * 0.35 + vec3(0.004, 0.003, 0.003);   // lashes darker than the brows
+  vec3 alb = hc * mix(0.6, 1.25, shade);
   vec3 col = alb * (ambient(N) * 0.8 + uKeyColor.rgb * (0.35 + 0.65 * max(dot(N, L), 0.0)) * sh) + uKeyColor.rgb * kk * 0.18 * sh + rim(N, V, 0.5) * 0.5;
   fragColor = vec4(lojFinish(col, vP) * alpha, alpha);
 }
@@ -213,7 +231,7 @@ void main() {
   vec4 a = texture(uMapA, vUV), b = texture(uMapB, vUV);
   vec3 alb = a.rgb; float rough = clamp(b.z, 0.05, 1.0); float ao = b.w;
   uint m = vMat;
-  bool metal = m == 8u; bool nacre = m == 9u; bool cloth = m == 6u || m == 11u; bool woven = m == 13u; bool glow = m == 14u;
+  bool metal = m == 8u; bool nacre = m == 9u; bool cloth = m == 6u || m == 11u; bool woven = m == 13u; bool glow = m == 14u; bool hairv = m == 15u;
   vec3 N = tbn(sampleN(b)); vec3 V = normalize(uCamPos.xyz - vP); vec3 L = uKeyDir.xyz; vec3 H = normalize(L + V);
   float sh = lojShadow(vP, normalize(vN));
   float ndl = dot(N, L), ndv = max(dot(N, V), 1e-3), ndh = max(dot(N, H), 0.0), vh = max(dot(V, H), 0.0);
@@ -231,6 +249,7 @@ void main() {
   if (cloth) col += alb * ambient(N) * pow(1.0 - ndv, 3.0) * 0.6 * ao;   // soft sheen of stretched neoprene
   if (woven) col += alb * (ambient(N) + uKeyColor.rgb * max(ndl, 0.0) * sh) * pow(1.0 - ndv, 4.0) * 0.35 * ao;   // fibres catch the light at grazing angles
   if (glow) col = alb * 2.2 + col * 0.25;                                 // self-lit: lamps, runes, screens
+  if (hairv) col += alb * (ambient(N) * 0.5 + uKeyColor.rgb * sh * 0.35) * pow(1.0 - ndv, 2.0) * ao;   // light through the outer hairs
   col += rim(N, V, metal ? 1.2 : 0.8) * (metal ? alb * 1.5 + 0.1 : vec3(0.5 + 0.5 * (1.0 - rough)));
   fragColor = vec4(lojFinish(col, vP), 1.0);
 }

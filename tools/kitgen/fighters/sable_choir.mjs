@@ -151,7 +151,7 @@ for (const [g, f] of [['lunge', lunge], ['slam', slam], ['aria', aria], ['vault'
 
 // ---------- trait ----------
 add(m('T', 'Bracers up', 'trait', 'T', S, 1, 12, 14, [], {
-  counter: { window: [2, 12], strikesOnly: false, delay: 2, recovery: 12,
+  counter: { window: [2, 12], strikesOnly: false, notLows: true, delay: 2, recovery: 12,
     hit: h(1, 3, [10, 60, 70, 110], 300, 'mid', 24, 14, { s: 1, juggle: 1, push: [10, 14], meter: [40, 0] }) },
   cancel: [], anim: 'traitBracers', tags: ['trait', 'counter', 'deflect'],
   note: 'Crossed bracers. A strike that meets them on frames 2 to 12 is knocked aside and she answers 2 frames later with a bracer smash (300, a combo starter). A projectile that meets them flies back the way it came, hers now. Throws and lows beat it. Each deflect adds 1 valor.' }));
@@ -179,6 +179,7 @@ export default {
     rules: {
       deflect: { projectiles: 'reflect', reflectSpeedPercent: 120, strikes: 'answer', notLows: true, notThrows: true, valorPerDeflect: 1 },
       valorFrom: ['214L', '214M', '214H', '214LM'], valorOnHit: 1,
+      _note: 'War cry (2T, spends all valor): on its first active frame (11) the opponent is pushed cryPush cm away as a pushback slide (half if airborne) and the buff starts: cryT = cryBase + cryPerValor x valor spent. While cryT > 0 her damage is cryDamagePercent% and each special or oath move has cryArmorHits hit of armour from frame 1 to its first active frame.',
       bound: { damagePercent: 10, counterHit: true },
     },
   },

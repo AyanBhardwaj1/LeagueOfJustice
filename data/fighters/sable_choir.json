@@ -3326,6 +3326,7 @@
       "counter": {
         "window": [2, 12],
         "strikesOnly": false,
+        "notLows": true,
         "delay": 2,
         "recovery": 12,
         "hit": {
@@ -3520,6 +3521,7 @@
       },
       "valorFrom": ["214L", "214M", "214H", "214LM"],
       "valorOnHit": 1,
+      "_note": "War cry (2T, spends all valor): on its first active frame (11) the opponent is pushed cryPush cm away as a pushback slide (half if airborne) and the buff starts: cryT = cryBase + cryPerValor x valor spent. While cryT > 0 her damage is cryDamagePercent% and each special or oath move has cryArmorHits hit of armour from frame 1 to its first active frame.",
       "bound": {"damagePercent": 10, "counterHit": true}
     }
   },

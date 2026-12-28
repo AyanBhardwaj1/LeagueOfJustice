@@ -64,7 +64,7 @@ add(one('j.8M', 'Upward flail', 'air', 'j.8M', A, [6, 5, 12], [450, 'mid', 17, 1
 // ---------- specials ----------
 const note = (b) => b === 'O'
   ? m('236LM', 'Party popper, oath', 'oath', '236LM', S, 10, 2, 22, [], {
-    projectile: { spawnAt: 11, speed: 8, life: 80, offset: [50, 100], count: 3, spread: 30, box: [[-22, -10, 44, 20]], hp: 1,
+    projectile: { spawnAt: 11, speed: 8, life: 80, offset: [50, 100], count: 3, spread: [-2, 0, 2], box: [[-22, -10, 44, 20]], hp: 1,
       hit: h(1, 1, [-22, -10, 44, 20], 350, 'mid', 24, 18, { s: 3, chip: 40, knock: 'launch', launch: [2, 7], juggle: 1 }) },
     cancel: ['super'], anim: 'partyPopper', tags: ['projectile'] })
   : m('236' + b, 'Party popper', 'special', '236' + b, S, 12, 2, 24, [], {

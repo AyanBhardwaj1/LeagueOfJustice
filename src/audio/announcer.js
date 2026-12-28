@@ -27,9 +27,9 @@ const MAX_ROUND_N = 9;
 
 // Fighters' own short lines (data/audio/lines.json): situations, how often each may come
 // (seconds between) and how much they matter against the announcer (who speaks at 1 to 3).
-export const LINE_SITUATIONS = ['super', 'trait', 'trait_spend', 'throw', 'heavy', 'counter', 'hurt_heavy', 'knockdown', 'ko', 'perfect_guard', 'taunt'];
-const SIT_COOLDOWN = { super: 0, trait: 6, trait_spend: 3, throw: 5, heavy: 8, counter: 10, hurt_heavy: 12, knockdown: 10, ko: 0, perfect_guard: 4, taunt: 5 };
-const SIT_PRI = { super: 2, ko: 2, perfect_guard: 2, trait_spend: 2, taunt: 2 };
+export const LINE_SITUATIONS = ['super', 'trait', 'trait_spend', 'throw', 'heavy', 'counter', 'hurt_heavy', 'knockdown', 'ko', 'perfect_guard', 'taunt', 'temper1', 'temper2'];
+const SIT_COOLDOWN = { super: 0, trait: 6, trait_spend: 3, throw: 5, heavy: 8, counter: 10, hurt_heavy: 12, knockdown: 10, ko: 0, perfect_guard: 4, taunt: 5, temper1: 0, temper2: 0 };
+const SIT_PRI = { super: 2, ko: 2, perfect_guard: 2, trait_spend: 2, taunt: 2, temper1: 2, temper2: 2 };
 const FEMALE = /female|woman|zira|hazel|samantha|karen|moira|fiona|tessa|victoria|susan|serena|kate|libby|sonia|aria|jenny|catherine|veena/i;
 const MALE = /\bmale|\bman\b|david|george|daniel|alex|fred|rishi|mark|guy|ryan|thomas|oliver|arthur|gordon|aaron|lee/i;
 
@@ -147,9 +147,10 @@ export function createAnnouncer({ data = DEFAULT_LINES, onSubtitle = null, getVo
   }
   // Say a fighter's line for a situation (variants take turns). delay > 0 queues it (one slot),
   // for lines that should follow the announcer. Returns true if it was said or queued.
+  const quiet = new Uint8Array(2); // a side whose fighter has no words just now (Caber at top temper)
   function sayLine(p, sit, delay = 0) {
     const f = p === 0 || p === 1 ? fl[point[p]] : null;
-    if (f === null) return false;
+    if (f === null || quiet[p] === 1) return false;
     const e = f.sits[sit];
     if (e === undefined) return false;
     const t = now();
@@ -216,6 +217,7 @@ export function createAnnouncer({ data = DEFAULT_LINES, onSubtitle = null, getVo
   return {
     say, sayRound, setFighterLines, sayLine, tick,
     // tag: which slot speaks for a side (0/1 its first fighter, 2/3 its partner)
+    setQuiet: (side, on) => { if (side === 0 || side === 1) quiet[side] = on ? 1 : 0; },
     setPoint: (side, slot) => { if ((side === 0 || side === 1) && slot >= 0 && slot <= 3) point[side] = slot; },
     hasLine: (p, sit) => { const f = fl[point[p & 1]]; return !!(f && f.sits[sit]); },
     lineText: (p, sit, k = 0) => { const f = fl[point[p & 1]], e = f && f.sits[sit]; return e ? e.subs[k % e.subs.length] : ''; },

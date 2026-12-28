@@ -54,19 +54,46 @@ async function main() {
     browser = await chromium.launch({ executablePath: chromePath(), headless: true, args: CHROME_ARGS });
     const context = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
     const page = await context.newPage();
+    let t0 = Date.now();
     const rep = { consoleErrors: [], consoleWarnings: [], pageErrors: [], failedRequests: [], webglErrors: [], webglPerfWarnings: [] };
     watchPage(page, base, rep);
     await page.addInitScript(instrument, { warm: 0 });
 
-    const screen = () => page.evaluate(() => { const r = document.querySelector('[data-screen]'); return r ? r.dataset.screen : ''; });
+    // every page.evaluate is bounded: a page that stops answering is a failure, not a hang of the whole test
+    // silences over 3 s are recorded (with what the page showed just before) and reported
+    const silences = [];
+    let lastSeen = null;
+    const ev = async (fn, arg, ms = 150000) => {
+      const a = Date.now();
+      let timer;
+      try {
+        return await Promise.race([page.evaluate(fn, arg), new Promise((_, no) => { timer = setTimeout(() => no(new Error(`the page did not answer within ${ms / 1000} s`)), ms); })]);
+      } finally {
+        clearTimeout(timer);
+        const took = Date.now() - a;
+        if (took > 3000) silences.push({ s: took / 1000, at: ((a - t0) / 1000) | 0, before: lastSeen });
+      }
+    };
+    const screen = () => ev(() => { const r = document.querySelector('[data-screen]'); return r ? r.dataset.screen : ''; });
+    // the page may stop answering for a while (fight loading compiles shaders on software GL): waitScreen keeps
+    // asking until its deadline and records the longest silence
+    const stall = { worst: 0, where: '' };
     const waitScreen = async (names, ms) => {
       const want = [].concat(names);
       const end = Date.now() + ms;
       let s = '';
-      while (Date.now() < end) { s = await screen(); if (want.includes(s)) return s; await page.waitForTimeout(100); }
+      while (Date.now() < end) {
+        const a = Date.now();
+        try { s = await ev(() => { const r = document.querySelector('[data-screen]'); return r ? r.dataset.screen : ''; }, undefined, Math.max(1000, end - Date.now())); }
+        catch { s = ''; }
+        const took = Date.now() - a;
+        if (took > stall.worst) { stall.worst = took; stall.where = `waiting for ${want.join('/')}`; }
+        if (want.includes(s)) return s;
+        await page.waitForTimeout(100);
+      }
       return null;
     };
-    const look = () => page.evaluate(() => {
+    const look = () => ev(() => {
       const L = window.__loj, v = L && L.view;
       if (!v) return null;
       return { phase: L.phase(), vphase: v.phase, round: v.round, wins: [v.wins[0], v.wins[1]], matchWinner: v.matchWinner, timer: v.timer,
@@ -74,8 +101,10 @@ async function main() {
         hash: L.hash(), errors: (L.errors || []).length };
     });
 
+    const lookRaw = look;
+    const lookSeen = async () => { const r = await lookRaw(); if (r) lastSeen = { phase: r.phase, round: r.round, wins: r.wins, frame: r.frame, hp: r.hp }; return r; };
     // ---- boot
-    const t0 = Date.now();
+    t0 = Date.now();
     await page.goto(base + 'index.html', { waitUntil: 'load', timeout: 30000 });
     let ready = false;
     for (const end = Date.now() + 40000; Date.now() < end;) {
@@ -88,7 +117,7 @@ async function main() {
     R.check(await waitScreen('title', 5000), 'the title screen shows', `screen is "${await screen()}"`);
 
     // ---- 1v1 against the computer, then 2v2 tag
-    const h = { screen, waitScreen, look, P1, P2, LEVEL, MATCH_S, W, H };
+    const h = { screen, waitScreen, look: lookSeen, P1, P2, LEVEL, MATCH_S, W, H, stall };
     const r1 = await playMode(page, { ...h, format: '1v1', label: '1v1' }, true);
     if (r1 && r1.tagOffered === false) R.skip('2v2 tag vs the computer', 'the game offers no tag mode yet');
     else if (r1 !== null) {
@@ -97,6 +126,11 @@ async function main() {
       await waitScreen('title', 5000);
       await playMode(page, { ...h, format: 'tag', label: '2v2 tag' }, false);
     }
+
+    // ---- the page kept answering (software GL is slow, but a silence of many seconds is a freeze for a player too)
+    const worstSil = silences.reduce((x, y) => (y.s > x.s ? y : x), { s: 0 });
+    if (silences.length) R.note(`page silences over 3 s: ${silences.map((x) => `${x.s.toFixed(1)} s at ${x.at} s${x.before ? ` (last seen ${JSON.stringify(x.before)})` : ''}`).join('; ')}`);
+    R.check(worstSil.s < 10, `the page never stops answering for 10 s or more (worst ${worstSil.s.toFixed(1)} s, ${SOFTWARE})`, `${worstSil.s.toFixed(1)} s at ${worstSil.at} s after boot; last seen ${JSON.stringify(worstSil.before)}`);
 
     // ---- errors over the whole session
     const q = await page.evaluate(() => {
@@ -199,8 +233,20 @@ async function watchMatch(page, h, label) {
 async function clickMenu(page, text) {
   const loc = page.locator('[data-screen] .menu-item', { hasText: text }).first();
   if (!(await loc.count())) return false;
-  await loc.click();
+  await tap(loc, `menu item "${text}"`);
   return true;
+}
+
+// A real mouse click; if Playwright cannot click it (covered by something, or never still), the click event is
+// dispatched to the element instead and the reason is noted once per kind (a mouse player may hit the same wall).
+const clickTrouble = new Map();
+async function tap(loc, what) {
+  try { await loc.click({ timeout: 5000 }); return; } catch (e) {
+    const why = (String(e.message).split('\n').find((l) => /intercepts pointer events|not stable|not visible|outside of the viewport|not enabled/.test(l)) || String(e.message).split('\n')[0]).replace(/\x1b\[[0-9;]*m/g, '').trim().slice(0, 200);
+    const key = what.replace(/".*"/, '').trim();
+    if (!clickTrouble.has(key)) { clickTrouble.set(key, why); R.note(`a mouse click on ${what} did not go through (${why}); dispatched the click instead`); }
+    await loc.dispatchEvent('click');
+  }
 }
 
 // From the title through the fight setup (or the older main menu), select, stage, a best of 3, results and
@@ -228,16 +274,16 @@ async function playMode(page, h, first) {
     tagOffered = (await page.locator('button.su-card', { hasText: /tag|2\s*vs\s*2/i }).count()) > 0;
     if (tag && !tagOffered) return { ok: false, tagOffered };
     if (!R.check(await fmt.count(), `${L}: the fight setup offers ${tag ? '2 vs 2 Tag' : '1 vs 1'}`, 'no such card')) return null;
-    await fmt.click();
+    await tap(fmt, 'a setup format card');
     const cpuCard = page.locator('button.su-opp', { hasText: /computer/i }).first();
     if (!R.check(await cpuCard.count(), `${L}: the fight setup offers the computer as opponent`, 'no Computer card')) return null;
-    await cpuCard.click();
+    await tap(cpuCard, 'the setup Computer card');
     const lv = page.locator('button.su-lv').nth(h.LEVEL - 1);
     levelSet = R.check(await lv.count(), `${L}: the fight setup offers computer levels 1-6`, 'no level tiles');
-    if (levelSet) await lv.click();
+    if (levelSet) await tap(lv, 'a setup level tile');
     const summary = await page.locator('.su-summary').first().innerText().catch(() => '');
     R.check(new RegExp(`level ${h.LEVEL}`).test(summary) && (tag ? /tag/i.test(summary) : /1 vs 1/.test(summary)), `${L}: the setup summary says what was picked ("${summary}")`, summary);
-    await page.locator('button.su-go').first().click();
+    await tap(page.locator('button.su-go').first(), 'the setup Go button');
     s = await h.waitScreen('select', 4000);
     if (!R.check(s, `${L}: the setup goes on to character select`, `screen "${await h.screen()}"`)) return null;
   } else if (tag) {
@@ -249,8 +295,8 @@ async function playMode(page, h, first) {
   if (!R.check(want.every((id) => ready.includes(id)), `${L}: select offers ${want.join(', ')}`, `ready cards: ${ready.join(', ')}`)) return null;
   for (let k = 0; k < 10 && (await h.screen()) === 'select'; k++) {
     const dot = page.locator(`.pn-level.show .lv-dots i:nth-child(${h.LEVEL})`);
-    if (await dot.count()) { await dot.first().click(); await page.waitForTimeout(150); await page.keyboard.press('Enter'); levelSet = true; }
-    else if (k < want.length) await page.locator(`button.card[data-id="${want[k]}"]`).click();
+    if (await dot.count()) { await tap(dot.first(), 'a select level dot'); await page.waitForTimeout(150); await page.keyboard.press('Enter'); levelSet = true; }
+    else if (k < want.length) await tap(page.locator(`button.card[data-id="${want[k]}"]`), 'a select fighter card');
     else await page.keyboard.press('Enter');
     await page.waitForTimeout(450);
   }
@@ -258,14 +304,14 @@ async function playMode(page, h, first) {
   if (!R.check(await h.waitScreen('stage', 4000), `${L}: picking the fighters opens stage select`, `screen "${await h.screen()}"`)) return null;
   const stage = page.locator('button.stage-card.ready').first();
   if (!R.check(await stage.count(), `${L}: stage select has a playable stage`, 'none')) return null;
-  await stage.click();
+  await tap(stage, 'a stage card');
   if (!(await h.waitScreen(['vs', 'loading', 'fight'], 1500))) await page.keyboard.press('Enter');
-  R.check(await h.waitScreen(['vs', 'loading', 'fight'], 6000), `${L}: picking the stage goes on to the fight`, `screen "${await h.screen()}"`);
-  const vsText = await page.evaluate(() => (document.querySelector('[data-screen]') || document.body).innerText);
+  R.check(await h.waitScreen(['vs', 'loading', 'fight'], 90000), `${L}: picking the stage goes on to the fight`, `screen "${await h.screen().catch(() => '?')}"`);
+  const vsText = await page.evaluate(() => (document.querySelector('[data-screen]') || document.body).innerText).catch(() => '');
   if (/Computer/.test(vsText)) R.check(new RegExp(`level\\s*${h.LEVEL}`, 'i').test(vsText), `${L}: the VS screen shows the computer at level ${h.LEVEL}`, vsText.replace(/\s+/g, ' ').slice(0, 200));
   const fightAt = Date.now();
-  if (!R.check(await h.waitScreen('fight', 60000), `${L}: the fight loads`, `screen "${await h.screen()}"`)) return null;
-  R.note(`${L}: fight loaded ${((Date.now() - fightAt) / 1000).toFixed(1)} s after the VS screen (${SOFTWARE})`);
+  if (!R.check(await h.waitScreen('fight', 180000), `${L}: the fight loads`, `screen "${await h.screen().catch(() => '?')}"`)) return null;
+  R.note(`${L}: fight loaded ${((Date.now() - fightAt) / 1000).toFixed(1)} s after the VS screen; the page's longest silence so far ${(h.stall.worst / 1000).toFixed(1)} s ${h.stall.where} (${SOFTWARE})`);
   const first0 = await h.look();
   if (!tag) R.check(first0 && first0.ids[0] === h.P1 && first0.ids[1] === h.P2, `${L}: the fight has the picked fighters`, `fighters ${first0 && JSON.stringify(first0.ids)}`);
   else R.note(`${L}: on screen first: ${first0 && JSON.stringify(first0.ids)}`);

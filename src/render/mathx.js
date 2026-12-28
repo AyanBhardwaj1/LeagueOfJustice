@@ -76,6 +76,22 @@ export function mat4Ortho(o, l, r, b, t, n, f) {
   return o;
 }
 
+/** mat4LookAt reading eye, target, up from a[0..8] (no boxed double arguments). */
+export function mat4LookAtA(o, a) {
+  const ex = a[0], ey = a[1], ez = a[2], ux = a[6], uy = a[7], uz = a[8];
+  let zx = ex - a[3], zy = ey - a[4], zz = ez - a[5];
+  let l = Math.sqrt(zx * zx + zy * zy + zz * zz) || 1; zx /= l; zy /= l; zz /= l;
+  let xx = uy * zz - uz * zy, xy = uz * zx - ux * zz, xz = ux * zy - uy * zx;
+  l = Math.sqrt(xx * xx + xy * xy + xz * xz) || 1; xx /= l; xy /= l; xz /= l;
+  const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+  o[0] = xx; o[1] = yx; o[2] = zx; o[3] = 0;
+  o[4] = xy; o[5] = yy; o[6] = zy; o[7] = 0;
+  o[8] = xz; o[9] = yz; o[10] = zz; o[11] = 0;
+  o[12] = -(xx * ex + xy * ey + xz * ez);
+  o[13] = -(yx * ex + yy * ey + yz * ez);
+  o[14] = -(zx * ex + zy * ey + zz * ez);
+  o[15] = 1;
+}
 export function mat4LookAt(o, ex, ey, ez, cx, cy, cz, ux, uy, uz) {
   let zx = ex - cx, zy = ey - cy, zz = ez - cz;
   let l = Math.sqrt(zx * zx + zy * zy + zz * zz) || 1; zx /= l; zy /= l; zz /= l;
@@ -127,6 +143,20 @@ export function m3Euler(o, yaw, pitch, roll) {
   o[3] = a01 * cr + a02 * sr; o[4] = a11 * cr + a12 * sr; o[5] = a21 * cr + a22 * sr;
   o[6] = -a01 * sr + a02 * cr; o[7] = -a11 * sr + a12 * cr; o[8] = -a21 * sr + a22 * cr;
   return o;
+}
+/** m3Euler with yaw, pitch, roll read from a[i..i+2] (no boxed double arguments on hot paths). */
+export function m3EulerA(o, a, i) {
+  const yaw = a[i], pitch = a[i + 1], roll = a[i + 2];
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const cr = Math.cos(roll), sr = Math.sin(roll);
+  // same as m3Euler
+  const a00 = cy * cp, a01 = cy * sp, a02 = sy;
+  const a10 = -sp, a11 = cp, a12 = 0;
+  const a20 = -sy * cp, a21 = -sy * sp, a22 = cy;
+  o[0] = a00; o[1] = a10; o[2] = a20;
+  o[3] = a01 * cr + a02 * sr; o[4] = a11 * cr + a12 * sr; o[5] = a21 * cr + a22 * sr;
+  o[6] = -a01 * sr + a02 * cr; o[7] = -a11 * sr + a12 * cr; o[8] = -a21 * sr + a22 * cr;
 }
 /** out[oi..oi+2] = m * v */
 export function m3MulVec(out, oi, m, x, y, z) {

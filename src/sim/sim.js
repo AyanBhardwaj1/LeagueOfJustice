@@ -67,7 +67,7 @@ const {
   OS_READY, OS_BUSY, OS_COOLDOWN, OS_GONE, NONE, pOff, eOff, oOff,
 } = L;
 const {
-  P_MEMBER, P_PRESENT, P_PT, P_PT_T, P_PT_HIT, P_OUT, P_ASSIST_CD, P_TAG_INV, P_TAG_CD, P_OFF_T, P_GUARD_HOLD, P_TAG_BUF, P_TAG_BUF_T, P_CTR_T, P_FEINTED,
+  P_MEMBER, P_PRESENT, P_PT, P_PT_T, P_PT_HIT, P_OUT, P_ASSIST_CD, P_TAG_INV, P_TAG_CD, P_OFF_T, P_GUARD_HOLD, P_TAG_BUF, P_TAG_BUF_T, P_CTR_T, P_FEINTED, P_SIZE_PCT, P_FLY,
   G_TAG, G_TAGKO_T0, ST_TAG_LEAVE, ST_OFF,
 } = L;
 const NOHOOKS = {};
@@ -276,6 +276,7 @@ function resetFighter(m, p, x) {
   const S = m.S, o = pOff(p), F = m.F[p];
   const meter = S[o + P_METER];
   S.fill(0, o, o + P_SIZE);
+  S[o + P_SIZE_PCT] = 100;
   S[o + P_X] = x;
   S[o + P_FACING] = (p & 1) === 0 ? 1 : -1;
   S[o + P_HEALTH] = F.health;
@@ -611,6 +612,7 @@ function think(m, p, live) {
       if (S[o + P_STATE_T] >= m.F[p].prejump) startJump(m, p);
       return;
     case ST_JUMP:
+      if (S[o + P_FLY]) flyControl(m, p);
       if (live && !S[o + P_HELPLESS]) tryBuffered(m, p, CTX_AIR);
       return;
     case ST_LAND:
@@ -723,6 +725,40 @@ function setState(m, p, st) {
   const S = m.S, o = pOff(p);
   S[o + P_STATE] = st;
   S[o + P_STATE_T] = 0;
+  // a clean hit, a throw or a KO ends flight: from there it is a normal juggle or fall
+  if (S[o + P_FLY] && (st === ST_HIT_AIR || st === ST_HIT_HIGH || st === ST_HIT_LOW || st === ST_HIT_CROUCH ||
+    st === ST_THROWN || st === ST_KO || st === ST_CRUMPLE || st === ST_WALL_SPLAT)) S[o + P_FLY] = 0;
+}
+
+// flight: no gravity, the stick moves the fighter 8 ways, it rises to the hover height and stays under the ceiling
+function flyControl(m, p) {
+  const S = m.S, o = pOff(p), F = m.F[p];
+  const b = S[o + P_BITS];
+  const sx = (b & B_RIGHT) ? 1 : ((b & B_LEFT) ? -1 : 0);
+  S[o + P_VX] = ((sx * F.flySpeed * walkPct(m, p)) / 100) | 0;
+  if (S[o + P_Y] < F.flyHover) S[o + P_VY] = F.flyHover - S[o + P_Y] < F.flyUp ? F.flyHover - S[o + P_Y] : F.flyUp;
+  else S[o + P_VY] = (b & B_UP) ? F.flyUp : ((b & B_DOWN) ? 0 - F.flySpeed : 0);
+  S[o + P_GRAV] = 0; S[o + P_HELPLESS] = 0; S[o + P_AIRLOCK] = 0; S[o + P_LAND_T] = 0;
+  const ex = S[pOff(opp(p)) + P_X];
+  if (ex !== S[o + P_X]) S[o + P_FACING] = ex > S[o + P_X] ? 1 : -1;
+}
+
+/** traits: start (on 1) or end (on 0) flight for p. Ending it gives back normal gravity: p falls and lands. */
+function traitFly(m, p, on) {
+  const S = m.S, o = pOff(p);
+  if (on) {
+    S[o + P_FLY] = 1;
+    S[o + P_AIR] = 1;
+    if (S[o + P_Y] <= 0) S[o + P_Y] = 1;
+    S[o + P_GRAV] = 0; S[o + P_HELPLESS] = 0; S[o + P_AIRLOCK] = 0;
+    const st = S[o + P_STATE];
+    if (st !== ST_ATTACK && st !== ST_BLOCK && st !== ST_BLOCK_CROUCH) { S[o + P_MOVE] = -1; setState(m, p, ST_JUMP); }
+    if (S[o + P_VY] < 0) S[o + P_VY] = 0;
+  } else if (S[o + P_FLY]) {
+    S[o + P_FLY] = 0;
+    S[o + P_GRAV] = m.F[p].jumpG;
+  }
+  return 1;
 }
 
 // The fighter regains control (move over, stun over, landing over, wake-up over).
@@ -847,6 +883,8 @@ function startJump(m, p) {
   S[o + P_AIR] = 1;
   S[o + P_VY] = F.jumpVy;
   S[o + P_VX] = fx > 0 ? F.jumpF * S[o + P_FACING] : (fx < 0 ? -F.jumpB * S[o + P_FACING] : 0);
+  const jp = jumpPct(m, p);
+  if (jp !== 100) S[o + P_VX] = ((S[o + P_VX] * jp) / 100) | 0;
   const tg = m.traits[p];
   S[o + P_GRAV] = tg.gravityPercent ? ((F.jumpG * tg.gravityPercent(m, p, p)) / 100) | 0 : F.jumpG;
   S[o + P_HELPLESS] = 0;
@@ -861,6 +899,15 @@ function walkPct(m, p) {
   const t0 = m.traits[0], t1 = m.traits[1];
   if (t0.walkPercent) v = ((v * t0.walkPercent(m, 0, p)) / 100) | 0;
   if (t1.walkPercent) v = ((v * t1.walkPercent(m, 1, p)) / 100) | 0;
+  return v;
+}
+
+// a jump's horizontal speed percent: both traits may change it (as walkPct)
+function jumpPct(m, p) {
+  let v = 100;
+  const t0 = m.traits[0], t1 = m.traits[1];
+  if (t0.jumpPercent) v = ((v * t0.jumpPercent(m, 0, p)) / 100) | 0;
+  if (t1.jumpPercent) v = ((v * t1.jumpPercent(m, 1, p)) / 100) | 0;
   return v;
 }
 
@@ -1071,6 +1118,7 @@ function startMove(m, p, i, isCancel) {
   const rv = mv[io + MV_REQ_VAR];
   if (rv >= 0 && mv[io + MV_REQ_SPEND]) S[o + P_TRAIT + rv] -= mv[io + MV_REQ_SPEND];
   if (!S[o + P_AIR]) S[o + P_VX] = 0;
+  else if (S[o + P_FLY]) S[o + P_VY] = 0;
   S[o + P_LAST_STARTUP] = mv[io + MV_STARTUP];
   S[o + P_LAST_MOVE] = i;
   if (kind === KIND_SPECIAL || kind === KIND_OATH) gainMeter(m, p, R.whiffSpecialMeter);
@@ -1200,12 +1248,12 @@ function endMove(m, p, live) {
     return;
   }
   if (S[o + P_AIR]) {
-    // one air action per jump; the move's landing recovery waits for the ground
-    S[o + P_LAND_T] = mv[io + MV_LANDREC];
+    // one air action per jump; the move's landing recovery waits for the ground (in flight: fly on)
+    S[o + P_LAND_T] = S[o + P_FLY] ? 0 : mv[io + MV_LANDREC];
     S[o + P_MOVE] = -1;
     setState(m, p, ST_JUMP);
-    S[o + P_HELPLESS] = 1;
-    S[o + P_GRAV] = F.jumpG;
+    S[o + P_HELPLESS] = S[o + P_FLY] ? 0 : 1;
+    S[o + P_GRAV] = S[o + P_FLY] ? 0 : F.jumpG;
     S[o + P_OBJ] = 0;
     return;
   }
@@ -1383,6 +1431,11 @@ function physics(m, p) {
   }
   S[o + P_X] += S[o + P_VX];
   S[o + P_Y] += S[o + P_VY];
+  if (S[o + P_FLY]) {
+    const F = m.F[p];
+    if (S[o + P_Y] > F.flyCeiling) { S[o + P_Y] = F.flyCeiling; if (S[o + P_VY] > 0) S[o + P_VY] = 0; }
+    else if (S[o + P_Y] < F.flyHover && S[o + P_VY] < 0) { S[o + P_Y] = F.flyHover; S[o + P_VY] = 0; }
+  }
   if (S[o + P_Y] > 0) {
     S[o + P_AIR] = 1;
   } else if (S[o + P_AIR] || S[o + P_Y] < 0) {
@@ -1459,8 +1512,17 @@ function land(m, p) {
 }
 
 function pushHalf(m, p) {
-  const P = m.F[p].push;
-  return (P[2] - P[0]) >> 1;
+  const P = m.F[p].push, sz = m.S[pOff(p) + P_SIZE_PCT];
+  const h = (P[2] - P[0]) >> 1;
+  return sz > 0 && sz !== 100 ? ((h * sz) / 100) | 0 : h;
+}
+// a body size percent (P_SIZE_PCT, 0 = 100) applied to a box offset
+function sized(v, sz) { return sz > 0 && sz !== 100 ? ((v * sz) / 100) | 0 : v; }
+// world box c[k..k+3] of a fighter at px, py scaled around its feet
+function sizeBox(c, k, px, py, sz) {
+  if (sz <= 0 || sz === 100) return;
+  c[k] = px + (((c[k] - px) * sz / 100) | 0); c[k + 2] = px + (((c[k + 2] - px) * sz / 100) | 0);
+  c[k + 1] = py + (((c[k + 1] - py) * sz / 100) | 0); c[k + 3] = py + (((c[k + 3] - py) * sz / 100) | 0);
 }
 
 function startPush(m, p, total, xfer) {
@@ -1499,12 +1561,12 @@ function pushSlide(m, p) {
 function pushOverlap(m) {
   const S = m.S, o0 = pOff(0), o1 = pOff(1);
   if (pushOff(m, 0) || pushOff(m, 1)) return 0;
-  const P0 = m.F[0].push, P1 = m.F[1].push;
+  const P0 = m.F[0].push, P1 = m.F[1].push, z0 = S[o0 + P_SIZE_PCT], z1 = S[o1 + P_SIZE_PCT];
   const s0 = pushStance(m, 0), s1 = pushStance(m, 1);
-  const y00 = S[o0 + P_Y] + P0[s0 + 1], y01 = S[o0 + P_Y] + P0[s0 + 3];
-  const y10 = S[o1 + P_Y] + P1[s1 + 1], y11 = S[o1 + P_Y] + P1[s1 + 3];
+  const y00 = S[o0 + P_Y] + sized(P0[s0 + 1], z0), y01 = S[o0 + P_Y] + sized(P0[s0 + 3], z0);
+  const y10 = S[o1 + P_Y] + sized(P1[s1 + 1], z1), y11 = S[o1 + P_Y] + sized(P1[s1 + 3], z1);
   if (!(y00 < y11 && y10 < y01)) return 0;
-  const need = ((P0[s0 + 2] - P0[s0]) >> 1) + ((P1[s1 + 2] - P1[s1]) >> 1);
+  const need = sized((P0[s0 + 2] - P0[s0]) >> 1, z0) + sized((P1[s1 + 2] - P1[s1]) >> 1, z1);
   const dx = S[o1 + P_X] - S[o0 + P_X];
   const adx = dx < 0 ? 0 - dx : dx;
   if (adx >= need) return 0;
@@ -1766,9 +1828,10 @@ function hurtOverlap(m, d, c, k) {
   else if (isCrouching(m, d) || st === ST_KNOCKDOWN || st === ST_KO) B = F.hurtCrouch;
   else B = F.hurtStand;
   const n = B.length >> 2;
-  const px = S[o + P_X], py = S[o + P_Y], f = S[o + P_FACING];
+  const px = S[o + P_X], py = S[o + P_Y], f = S[o + P_FACING], sz = S[o + P_SIZE_PCT];
   for (let j = 0; j < n; j++) {
     worldBox(px, py, f, B, j * 4, c, 4);
+    sizeBox(c, 4, px, py, sz);
     if (c[k] < c[6] && c[4] < c[k + 2] && c[k + 1] < c[7] && c[5] < c[k + 3]) { contact(c, k); return true; }
   }
   if (st === ST_ATTACK) {
@@ -1780,6 +1843,7 @@ function hurtOverlap(m, d, c, k) {
       if (f > 0) { c[4] = px + T.hurts[ho + 2]; c[6] = px + T.hurts[ho + 4]; }
       else { c[4] = px - T.hurts[ho + 4]; c[6] = px - T.hurts[ho + 2]; }
       c[5] = py + T.hurts[ho + 3]; c[7] = py + T.hurts[ho + 5];
+      sizeBox(c, 4, px, py, sz);
       if (c[k] < c[6] && c[4] < c[k + 2] && c[k + 1] < c[7] && c[5] < c[k + 3]) { contact(c, k); return true; }
     }
   }
@@ -2430,7 +2494,7 @@ function applyStrike(m, a, d, h, ent, cx, cy) {
       if (body && S[oa + P_CONTACT] === 0) S[oa + P_CONTACT] = 2;
       else if (isProj && !ghost && own) projContact(m, a, i, 2, stop);
       advStart(m, a, !body || a > 1 || d > 1);
-      if (td.onBlocked) td.onBlocked(m, d, a);
+      if (td.onBlocked) td.onBlocked(m, d, a, h, ent);
       if (ta.onBlockHit) ta.onBlockHit(m, a, d, h, ent);
       const area = m.stage.areas[S[G_AREA]];
       if (area.brk && area.brk.countBlocked) addCracks(m, d, str);
@@ -2896,7 +2960,7 @@ function traitHitIndex(m, p, name) {
   return i === undefined ? -1 : T.mv[i * MV_SIZE + MV_HIT0];
 }
 function traitStartMove(m, p, i, isCancel) { startMove(m, p, i, isCancel ? 1 : 0); }
-export const traitApi = { touches: traitTouches, hit: traitHit, hitIndex: traitHitIndex, ghost, startMove: traitStartMove, splat: traitSplat, reflect: traitReflect };
+export const traitApi = { touches: traitTouches, hit: traitHit, hitIndex: traitHitIndex, ghost, startMove: traitStartMove, splat: traitSplat, reflect: traitReflect, fly: traitFly };
 
 // strong strikes destroy enemy projectiles they touch
 function strikeProjectiles(m, a, h) {

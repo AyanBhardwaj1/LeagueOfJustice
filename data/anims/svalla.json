@@ -1,0 +1,32 @@
+{
+  "id": "svalla",
+  "archetype": "elemental",
+  "notes": "Frost: glides on ice instead of stepping, cool and still; open hands, slow breath that mists.",
+  "stance": {
+    "open": 0.8
+  },
+  "idle": {
+    "sway": 0.7,
+    "breath": 0.7,
+    "breathRate": 0.75
+  },
+  "walk": {
+    "gait": "glide"
+  },
+  "attack": {
+    "windup": 1.0,
+    "follow": 1.05
+  },
+  "poses": {
+    "intro": "meditate",
+    "win": "decree",
+    "lose": "kneel",
+    "winMotion": "breathe",
+    "win2": "spearPlant",
+    "winMotion2": "breathe"
+  },
+  "dash": {
+    "forward": "glide",
+    "back": "glide"
+  }
+}

@@ -1,0 +1,106 @@
+// Sim hooks for trait authors (docs/combat/traits.md, slots 13-24): body size (P_SIZE_PCT), jumpPercent,
+// onBlocked(m, d, a, h, ent), and the slot 17-24 hooks as they land. Owner: sim.
+//   node tests/sim/hooks.test.mjs
+import { createMatch, step, resetPositions, traitApi } from '../../src/sim/sim.js';
+import { createView, fillView } from '../../src/sim/view.js';
+import * as E from '../../src/sim/events.js';
+import * as Lay from '../../src/sim/layout.js';
+import { R, FIGHTERS, STAGES, makeChecker, dirBits, L, M, H, UP, DOWN, RIGHT } from './_lib.mjs';
+
+const { check, done } = makeChecker();
+const view = createView();
+const mk = (traits) => {
+  const m = createMatch({ fighters: [FIGHTERS.meridian, FIGHTERS.gravel_saint], rules: R, stage: STAGES.greybox, seed: 1, mode: 'training' });
+  if (traits) for (const p of [0, 1]) if (traits[p]) m.traits[p] = traits[p];
+  for (let i = 0; i < 30; i++) step(m, 0, 0);
+  return m;
+};
+const o1 = Lay.pOff(1), o0 = Lay.pOff(0);
+const hits = (m, n, b1) => { let c = 0; for (let f = 0; f < n; f++) { step(m, f === 0 ? b1 : 0, 0); for (let k = 0; k < m.events.count; k++) if (m.events.data[k * 8] === E.HIT && m.events.data[k * 8 + 2] === 0) c++; } return c; };
+
+// ---- body size
+{
+  const m = mk();
+  fillView(m, view);
+  check(view.p[1].size === 100 && m.S[o1 + Lay.P_SIZE_PCT] === 100, 'size starts at 100%');
+  const w0 = view.p[1].hurt[2] - view.p[1].hurt[0], h0 = view.p[1].hurt[3] - view.p[1].hurt[1], pw0 = view.p[1].push[2] - view.p[1].push[0];
+  m.S[o1 + Lay.P_SIZE_PCT] = 130;
+  fillView(m, view);
+  const w1 = view.p[1].hurt[2] - view.p[1].hurt[0], h1 = view.p[1].hurt[3] - view.p[1].hurt[1], pw1 = view.p[1].push[2] - view.p[1].push[0];
+  check(view.p[1].size === 130 && Math.abs(w1 / w0 - 1.3) < 0.02 && Math.abs(h1 / h0 - 1.3) < 0.02 && Math.abs(pw1 / pw0 - 1.3) < 0.02,
+    'P_SIZE_PCT 130: view hurt and push boxes are 30% bigger, view.p[].size is 130', JSON.stringify({ w0, w1, h0, h1, pw0, pw1 }));
+  check(Math.abs(view.p[1].hurt[1] - view.p[1].y) < 0.02, 'boxes grow up from the feet (the floor stays the floor)');
+  // standing distance (pushboxes touching) grows with the size
+  resetPositions(m, 'close'); m.S[o1 + Lay.P_SIZE_PCT] = 100; for (let i = 0; i < 20; i++) step(m, 0, 0);
+  const d0 = m.S[o1 + Lay.P_X] - m.S[o0 + Lay.P_X];
+  m.S[o1 + Lay.P_SIZE_PCT] = 150; for (let i = 0; i < 20; i++) step(m, 0, 0);
+  const d1 = m.S[o1 + Lay.P_X] - m.S[o0 + Lay.P_X];
+  check(d1 > d0, 'a bigger pushbox pushes the two apart', `${d0} -> ${d1}`);
+}
+// a jab that just misses a 100% body hits a 140% body at the same spacing
+{
+  const at = (sz, dx) => {
+    const m = mk();
+    resetPositions(m, [0, dx]);
+    m.S[o1 + Lay.P_SIZE_PCT] = sz;
+    for (let i = 0; i < 5; i++) step(m, 0, 0);
+    return hits(m, 20, L);
+  };
+  let miss = -1;
+  for (let dx = 60; dx < 300; dx += 4) if (!at(100, dx)) { miss = dx; break; }   // layout in cm
+  check(miss > 0 && at(140, miss) > 0, `5L whiffs a 100% body at ${miss} cm but hits a 140% body there`, `${miss}`);
+}
+// ---- jumpPercent: both traits asked, scales the jump's horizontal speed
+{
+  const slow = { jumpPercent: (m, self, p) => (p !== self ? 70 : 100) };
+  const run9 = (traits) => { const m = mk(traits); resetPositions(m, 'center'); for (let i = 0; i < 10; i++) step(m, 0, 0); step(m, dirBits(9, 1), 0); for (let i = 0; i < 6; i++) step(m, dirBits(9, 1), 0); return m.S[o0 + Lay.P_VX]; };
+  const v0 = run9(null), v1 = run9([null, slow]);
+  check(v0 > 0 && Math.abs(v1 - ((v0 * 70 / 100) | 0)) <= 1, "the opponent's jumpPercent 70 slows a forward jump to 70%", `${v0} -> ${v1}`);
+}
+// ---- onBlocked(m, d, a, h, ent)
+{
+  let got = null;
+  const m = mk([null, { onBlocked: (mm, d, a, h, ent) => { got = [d, a, h, ent]; } }]);
+  resetPositions(m, 'close'); for (let i = 0; i < 5; i++) step(m, 0, 0);
+  for (let f = 0; f < 20; f++) step(m, f === 0 ? M : 0, dirBits(4, -1));
+  check(got && got[0] === 1 && got[1] === 0 && got[2] >= 0 && got[3] === -1, 'onBlocked gets (m, d, a, h, ent) like onBlockHit', JSON.stringify(got));
+}
+// ---- flight (traitApi.fly): no gravity, 8-way control between hover and ceiling, air normals, ends on hit
+{
+  const F = FIGHTERS.meridian, hover = F.flyHover, ceil = F.flyCeiling;
+  const m = mk();
+  resetPositions(m, 'center'); for (let i = 0; i < 5; i++) step(m, 0, 0);
+  traitApi.fly(m, 0, 1);
+  const log = [];
+  const run = (n, b1, b2 = 0) => { for (let i = 0; i < n; i++) { step(m, b1, b2); for (let k = 0; k < m.events.count; k++) log.push(Array.from(m.events.data.subarray(k * 8, k * 8 + 8))); } };
+  run(40, 0);
+  fillView(m, view);
+  check(view.p[0].flying && view.p[0].state === 'jump' && m.S[o0 + Lay.P_Y] === hover, `fly: rises to the hover height (${hover / 100} cm) and stays there`, `${m.S[o0 + Lay.P_Y]} ${view.p[0].state}`);
+  run(200, 0);
+  check(!log.some((e) => e[0] === E.LAND && e[2] === 0) && m.S[o0 + Lay.P_AIR] === 1, 'no gravity: it does not land on its own');
+  run(120, UP);
+  check(m.S[o0 + Lay.P_Y] === ceil, `holding up rises to the ceiling (${ceil / 100} cm) and stops`, `${m.S[o0 + Lay.P_Y]}`);
+  const x0 = m.S[o0 + Lay.P_X]; run(10, RIGHT);
+  check(m.S[o0 + Lay.P_X] - x0 === 10 * F.flySpeed, 'holding right flies at flySpeed', `${m.S[o0 + Lay.P_X] - x0} vs ${10 * F.flySpeed}`);
+  run(200, DOWN);
+  check(m.S[o0 + Lay.P_Y] === hover && m.S[o0 + Lay.P_AIR] === 1, 'holding down comes back to the hover height, not the floor', `${m.S[o0 + Lay.P_Y]}`);
+  // air normals in flight, one after another
+  const starts = () => log.filter((e) => e[0] === E.MOVE_START && e[2] === 0).length;
+  const n0 = starts(); run(1, L); run(40, 0); run(1, L); run(40, 0);
+  fillView(m, view);
+  check(starts() - n0 === 2 && view.p[0].flying && view.p[0].state === 'jump', 'two air normals in one flight, flying on after each', `${starts() - n0} ${view.p[0].state}`);
+  // ending flight: it falls and lands
+  traitApi.fly(m, 0, 0); log.length = 0; run(120, 0);
+  check(log.some((e) => e[0] === E.LAND && e[2] === 0) && !m.S[o0 + Lay.P_FLY], 'traitApi.fly(m, p, 0): normal gravity again, it lands');
+}
+{
+  // a clean hit ends flight (it falls as a juggled fighter); a blocked hit does not
+  const m = mk();
+  resetPositions(m, 'close'); for (let i = 0; i < 5; i++) step(m, 0, 0);
+  traitApi.fly(m, 1, 1);
+  for (let i = 0; i < 6; i++) step(m, 0, 0);   // just off the floor, still in range of a standing jab
+  let hit = false;
+  for (let f = 0; f < 20 && !hit; f++) { step(m, f === 0 ? L : 0, 0); for (let k = 0; k < m.events.count; k++) if (m.events.data[k * 8] === E.HIT) hit = true; }
+  check(hit && !m.S[o1 + Lay.P_FLY], 'a clean hit ends flight', `hit ${hit} fly ${m.S[o1 + Lay.P_FLY]}`);
+}
+done();

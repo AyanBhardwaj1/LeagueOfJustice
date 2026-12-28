@@ -112,7 +112,7 @@ const click = (b) => {
 const cymbal = (b) => {
   const ang = { L: [6, -8], M: [8, -6], H: [10, -4], O: [9, -6] }[b];
   if (b === 'O') return m('j.214LM', 'Stick throw, oath', 'oath', 'j.214LM', A, 7, 2, 14, [], {
-    projectile: { spawnAt: 8, speed: ang[0], vy: ang[1], life: 50, offset: [30, -20], count: 2, spread: 40, box: [[-18, -10, 36, 20]], hp: 1,
+    projectile: { spawnAt: 8, speed: ang[0], vy: ang[1], life: 50, offset: [30, -20], count: 2, spread: [ang[1] - 2, ang[1] + 2], box: [[-18, -10, 36, 20]], hp: 1,
       hit: h(1, 1, [-18, -10, 36, 20], 400, 'mid', 22, 14, { s: 3, chip: 40, knock: 'down', launch: [2, 4], juggle: 1 }) },
     landing: 8, cancel: ['super'], anim: 'airStickThrow', tags: ['projectile', 'air'] });
   return m('j.214' + b, 'Stick throw', 'special', 'j.214' + b, A, 9, 2, 16, [], {

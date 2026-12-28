@@ -297,6 +297,7 @@ export function createSelect(ui) {
   function maybeDone() {
     if (!done()) return;
     clearTimeout(leaving);
+    ui.sound('ready');
     if (mode === 'ladder') { leaving = setTimeout(() => ui.show('ladder', { push: true, fighter: roster[picks[0][0]].id, fresh: true }), 420); return; }
     el.classList.remove('all-set'); void el.offsetWidth; el.classList.add('all-set');
     leaving = setTimeout(() => {

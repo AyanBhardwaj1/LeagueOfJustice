@@ -48,7 +48,9 @@
     "roundSeconds": 120,
     "roundFrames": 7200,
     "timeout": "higherTeamHealthPercent",
-    "duoSuperCost": 2000,
+    "duoSuperCost": 0,
+    "_duoNote": "A tag super already spends all 4 bars and meter does not grow during your own super, so the hand-over into the partner's super (TAG once the super has hit) is free. The second super is scaled as part of the combo (super minimum 40%), so a duo is about 1.5 supers of damage for 4 bars.",
+    "cancelStunPad": 2,
     "_advantage": "A neutral tag gives the opponent a window: the entering fighter is invulnerable until fully on screen but the outgoing one leaves over 24 frames and can be hit. A tag cancel from a hit costs 1 bar and the entry attack (the fighter's tag.entry move, its dash attack) arrives while the defender is still in hit stun, so it combos; from block it is a 1-bar reset. Assists cost nothing but deal 80% damage, give half meter and can be punished: a hit assist leaves on the spot and doubles the cooldown (600 frames)."
   },
   "health": {

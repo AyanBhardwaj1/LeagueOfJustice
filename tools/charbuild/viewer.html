@@ -55,13 +55,13 @@ gl.bindBuffer(gl.UNIFORM_BUFFER, frameU); gl.bufferData(gl.UNIFORM_BUFFER, frame
 const key = nrm3([-0.45, 0.62, 0.64]);
 function setLights(t) {
   frame.set(key, 52); frame[55] = 1.0;                    // toward the key, shadow strength
-  frame.set([2.3, 2.15, 2.0], 56); frame[59] = +Q.get('exp') || 1.0;   // key colour, exposure
-  frame.set([0.24, 0.30, 0.38], 60); frame[63] = 0.0;      // sky, fog density
+  frame.set([2.13, 2.07, 1.92], 56); frame[59] = +Q.get("exp") || 1.25;   // key colour, exposure: the game's own (renderer.js prepLight, Tidal Lock key #f2efe8)
+  frame.set([0.13, 0.145, 0.165], 60); frame[63] = 0.0;      // sky (the game: ambient #8d939c * 0.495), fog density
   frame.set([0.09, 0.075, 0.065], 64); frame[67] = 30;     // ground, fog start
   frame.set([0.05, 0.07, 0.09], 68); frame[71] = 0.0;      // fog colour
-  frame.set(nrm3([0.75, 0.35, -0.55]), 72); frame[75] = 0.8;   // rim slot 0
-  frame.set(nrm3([-0.75, 0.35, -0.55]), 76); frame[79] = 1.0;  // rim slot 1
-  frame.set([0.40, 1.05, 0.95], 80); frame.set([0.40, 1.05, 0.95], 84);   // rim colours (her water: #5fe0c3)
+  frame.set(nrm3([0.75, 0.35, -0.55]), 72); frame[75] = 1.1;   // rim slot 0 (the game: rim intensity * 1.1)
+  frame.set(nrm3([-0.75, 0.35, -0.55]), 76); frame[79] = 0.6;  // rim slot 1
+  frame.set([0.47, 0.56, 0.75], 80); frame.set([0.47, 0.56, 0.75], 84);   // rim colours: the game's #cfe0ff * 0.75 + accent * 0.12
   frame.set([0, 0, 0, 0], 88);                             // flash
   frame.set(nrm3([0.6, 0.15, 0.8]), 96); frame.set([0.10, 0.085, 0.075], 100);   // fill
 }

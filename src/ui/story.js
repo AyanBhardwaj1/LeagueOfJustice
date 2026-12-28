@@ -70,8 +70,11 @@ export function parseEnding(md) {
     for (const lineRaw of para.split('\n')) {
       const line = lineRaw.trim();
       if (!line) continue;
+      // **NAME:** text, **NAME**: text, or **NAME** *(how)*: text
       const sp = /^\*\*(.+?):\*\*\s*(.*)$/.exec(line) || /^\*\*(.+?)\*\*:\s*(.*)$/.exec(line);
       if (sp) { beats.push({ speaker: speakerName(sp[1]), line: sp[2].trim() }); continue; }
+      const sh = /^\*\*(.+?)\*\*\s*\*?\(([^)]*)\)\*?\s*:\s*(.*)$/.exec(line);
+      if (sh) { beats.push({ speaker: speakerName(sh[1]), how: sh[2].trim(), line: sh[3].trim() }); continue; }
       const it = /^\*(.+)\*$/.exec(line);
       const inner = (it ? it[1] : line).trim();
       const card = /^Title:\s*(.*)$/i.exec(inner);

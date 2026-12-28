@@ -426,6 +426,167 @@ void main() {
 }
 `;
 
+// ---------------------------------------------------------------- ribbons (kitfx.js segments)
+// One instanced quad per segment A->B. Camera-facing with round caps, or flat on the floor (style >= 32).
+export const SEG_VS = HEADER + FRAME_UBO + `
+layout(location=0) in vec4 iA;   // xyz, half width at A (m)
+layout(location=1) in vec4 iB;   // xyz, half width at B
+layout(location=2) in vec4 iCol; // rgb linear intensity, alpha
+layout(location=3) in vec4 iS;   // style, seed, u at A, u at B
+out vec4 vCol; out vec4 vQ; out float vW; out vec3 vP; flat out int vStyle; flat out float vSeed;
+void main() {
+  int id = gl_VertexID;
+  float t = float(id & 1);
+  float s = float((id >> 1) & 1) * 2.0 - 1.0;
+  int style = int(iS.x + 0.5);
+  vec3 d = iB.xyz - iA.xyz;
+  float L = length(d);
+  vec3 dn = L > 1e-5 ? d / L : vec3(1.0, 0.0, 0.0);
+  float w = mix(iA.w, iB.w, t);
+  vec3 side = vec3(0.0, 0.0, 1.0);
+  float cap = 0.0;
+  if (style < 32) {
+    vec3 toC = uCamPos.xyz - mix(iA.xyz, iB.xyz, 0.5);
+    side = cross(dn, toC);
+    float ls = length(side);
+    side = ls > 1e-5 ? side / ls : vec3(0.0, 1.0, 0.0);
+    cap = style == 9 || style == 10 ? 0.0 : w;
+  }
+  float e = (t * 2.0 - 1.0) * cap;
+  vec3 P = mix(iA.xyz, iB.xyz, t) + dn * e + side * (w * s);
+  vCol = iCol;
+  // x: metres along from A (caps go past 0 and L), y: across -1..1, z: length, w: u coordinate
+  vQ = vec4(t * L + e, s, L, mix(iS.z, iS.w, t));
+  vW = max(w, 1e-4); vP = P; vStyle = style; vSeed = iS.y;
+  gl_Position = uViewProj * vec4(P, 1.0);
+}
+`;
+
+export const SEG_FS = HEADER + FRAME_UBO + `
+in vec4 vCol; in vec4 vQ; in float vW; in vec3 vP; flat in int vStyle; flat in float vSeed;
+out vec4 fragColor;
+float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+void main() {
+  float tm = uCamPos.w;
+  float along = vQ.x, L = vQ.z, u = vQ.w;
+  float ov = max(max(-along, along - L), 0.0) / vW;   // past the ends, in widths (round caps)
+  float dc = sqrt(ov * ov + vQ.y * vQ.y);             // 0 centre .. 1 edge
+  vec3 c = vCol.rgb;
+  float a = 0.0;
+  int st = vStyle;
+  if (st == 0) {            // beam: hot core and glow, energy running along it
+    float flow = 0.78 + 0.22 * sin(u * 14.0 - tm * 50.0 + vSeed);
+    a = exp(-dc * dc * 3.5) * flow;
+    c += vec3(1.6) * exp(-dc * dc * 30.0);
+  } else if (st == 1) {     // lightning
+    a = exp(-dc * dc * 5.0) * 0.75;
+    c += vec3(2.0) * exp(-dc * dc * 60.0);
+  } else if (st == 2) {     // rope / line (alpha): lit stripe and a twist
+    a = smoothstep(1.0, 0.6, dc);
+    c *= (0.85 + 0.15 * sin(u * 60.0)) * (1.0 + 0.7 * smoothstep(0.2, -0.7, vQ.y));
+  } else if (st == 3) {     // slash mark
+    a = exp(-dc * dc * 6.0);
+    c += vec3(1.5) * exp(-dc * dc * 40.0);
+  } else if (st == 4) {     // vine (alpha): ribbed, lit edge
+    a = smoothstep(1.0, 0.75, dc);
+    c *= 0.6 + 0.55 * smoothstep(0.5, -0.8, vQ.y) + 0.15 * sin(u * 26.0 + vSeed);
+  } else if (st == 5) {     // field line: dashes flowing along
+    float k = fract(u * 2.5 - tm * 1.8 + vSeed);
+    a = exp(-dc * dc * 4.0) * (0.25 + smoothstep(0.1, 0.4, k) * smoothstep(0.95, 0.6, k));
+  } else if (st == 6) {     // afterimage limb
+    a = exp(-dc * dc * 2.5);
+  } else if (st == 7) {     // chain (alpha): oval links
+    float k = abs(fract(u * 9.0) - 0.5) * 2.0;
+    float ring = abs(length(vec2(k * 1.25, vQ.y)) - 0.68);
+    a = smoothstep(0.3, 0.16, ring);
+    c *= 0.6 + 0.9 * smoothstep(0.4, -0.6, vQ.y);
+  } else if (st == 8) {     // trail
+    a = exp(-dc * dc * 3.0);
+  } else if (st == 9) {     // portal ring (billboard oval)
+    vec2 q = vec2(along / max(L, 1e-5) * 2.0 - 1.0, vQ.y);
+    float r = length(q);
+    float ang = atan(q.y, q.x);
+    float sw = 0.6 + 0.4 * sin(ang * 7.0 - tm * 9.0 + r * 10.0 + vSeed);
+    float rr = (r - 0.82) / 0.09;
+    a = exp(-rr * rr) * (0.7 + 0.5 * sw) + smoothstep(0.85, 0.0, r) * 0.3 * sw;
+    float r2 = (r - 0.82) / 0.035;
+    c += vec3(1.2) * exp(-r2 * r2);
+  } else if (st == 10) {    // door (billboard rectangle): straight frame, mullions and a level light sweep, right angles only
+    vec2 q = vec2(along / max(L, 1e-5) * 2.0 - 1.0, vQ.y);
+    vec2 aq = abs(q);
+    float d = max(aq.x, aq.y);
+    float fr = smoothstep(0.07, 0.025, abs(d - 0.86));
+    float inside = 1.0 - smoothstep(0.82, 0.84, d);
+    float mul = max(smoothstep(0.028, 0.0, aq.x), smoothstep(0.028, 0.0, abs(aq.y - 0.32))) * inside;
+    float sw = fract(q.y * 0.35 - tm * 0.8 + vSeed * 0.13);
+    float band = smoothstep(0.0, 0.1, sw) * (1.0 - smoothstep(0.1, 0.26, sw));
+    a = fr + inside * (0.12 + 0.3 * band) + mul * 0.5;
+    c += vec3(1.3) * (1.0 - smoothstep(0.0, 0.03, abs(d - 0.86)));
+  } else if (st == 36) {    // floor square (door glyph): a square line with corner ticks
+    vec2 q = vec2(along / max(L, 1e-5) * 2.0 - 1.0, vQ.y);
+    vec2 aq = abs(q);
+    float d = max(aq.x, aq.y);
+    float ln = (1.0 - smoothstep(0.03, 0.08, abs(d - 0.8))) * (0.75 + 0.25 * sin(tm * 6.0 + vSeed));
+    float tick = step(0.86, d) * step(d, 0.97) * step(0.8, min(aq.x, aq.y));
+    a = ln + tick * 0.8 + (1.0 - step(0.76, d)) * 0.1;
+  } else if (st == 37) {    // resin snare (alpha): glossy amber puddle with drawn strands
+    vec2 q = vec2(along / max(L, 1e-5) * 2.0 - 1.0, vQ.y);
+    float r = length(q);
+    float ang = atan(q.y, q.x);
+    float lobe = 0.86 + 0.1 * sin(ang * 5.0 + vSeed) + 0.05 * sin(ang * 11.0 + vSeed * 2.0);
+    float body = 1.0 - smoothstep(lobe - 0.08, lobe, r);
+    float strands = (1.0 - smoothstep(0.0, 0.05, abs(fract(ang * 1.59 + vSeed) - 0.5))) * smoothstep(0.2, 0.7, r) * body;
+    float sheen = pow(max(0.0, 1.0 - length(q - vec2(-0.3, 0.25)) * 1.8), 3.0);
+    c = c * (0.55 + 0.6 * smoothstep(1.0, 0.2, r)) + vec3(1.6, 1.3, 0.8) * (sheen * 0.8 + strands * 0.3);
+    a = body * 0.88;
+  } else if (st == 32) {    // ice sheet on the floor (alpha): frost, cracks, glints
+    float edge = smoothstep(0.0, 0.35, along) * smoothstep(0.0, 0.35, L - along) * smoothstep(1.0, 0.55, abs(vQ.y));
+    vec2 g = vP.xz * 3.2;
+    vec2 ip = floor(g), fp = fract(g);
+    float d1 = 9.0, d2 = 9.0;
+    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+      vec2 o = vec2(float(i), float(j));
+      vec2 pt = o + vec2(h21(ip + o), h21(ip + o + 17.0)) - fp;
+      float dd = dot(pt, pt);
+      if (dd < d1) { d2 = d1; d1 = dd; } else if (dd < d2) d2 = dd;
+    }
+    float crack = 1.0 - smoothstep(0.0, 0.06, sqrt(d2) - sqrt(d1));
+    float glint = step(0.992, h21(floor(vP.xz * 40.0) + floor(tm * 5.0)));
+    float sheen = pow(max(0.0, 1.0 - abs(vP.x - uCamPos.x) * 0.25), 3.0) * 0.4;
+    c = c * (0.7 + 0.45 * crack + sheen) + vec3(3.0) * glint;
+    a = edge * (0.5 + 0.35 * crack);
+  } else if (st == 34) {    // void pool (alpha): a hole of dark with a violet lip and a slow swirl
+    vec2 q = vec2(along / max(L, 1e-5) * 2.0 - 1.0, vQ.y);
+    float r = length(q), ang = atan(q.y, q.x);
+    float sw = 0.5 + 0.5 * sin(ang * 3.0 + r * 9.0 - tm * 2.5 + vSeed);
+    float lip = (r - 0.86) / 0.07;
+    float rim = exp(-lip * lip);
+    c = mix(vec3(0.015, 0.008, 0.025), c * (1.4 + 0.8 * sw), rim + 0.25 * sw * smoothstep(0.9, 0.2, r));
+    a = smoothstep(1.0, 0.9, r) * (0.92 + 0.08 * sw);
+  } else if (st == 35) {    // moss / spore bed (alpha): soft patchy carpet with pale caps
+    vec2 q = vec2(along / max(L, 1e-5) * 2.0 - 1.0, vQ.y);
+    float r = length(q);
+    vec2 g = vP.xz * 11.0;
+    float n1 = h21(floor(g)), n2 = h21(floor(g * 2.3) + 5.0);
+    float edge = smoothstep(1.0, 0.55 + 0.35 * n1, r);
+    float caps = step(0.86, n2) * smoothstep(0.8, 0.3, r);
+    c = c * (0.65 + 0.7 * n1) + vec3(0.9, 0.85, 0.6) * caps;
+    a = edge * (0.75 + 0.25 * n1);
+  } else {                  // 33: floor ring (hover downwash, portal glyph)
+    vec2 q = vec2(along / max(L, 1e-5) * 2.0 - 1.0, vQ.y);
+    float r = length(q);
+    float rr = (r - 0.75) / 0.12;
+    a = exp(-rr * rr) * (0.7 + 0.3 * sin(atan(q.y, q.x) * 10.0 + tm * 6.0)) + exp(-r * r * 4.0) * 0.3;
+    a *= smoothstep(1.0, 0.9, r);
+  }
+  a *= vCol.a;
+  if (a < 0.003) discard;
+  c *= uKeyColor.w;
+  c = c / (1.0 + c * 0.25);
+  fragColor = vec4(pow(clamp(c, 0.0, 8.0), vec3(1.0 / 2.2)), clamp(a, 0.0, 1.0));
+}
+`;
+
 // ---------------------------------------------------------------- hit/hurt box overlay
 export const BOX_VS = HEADER + FRAME_UBO + `
 layout(location=0) in vec4 iR;   // x0, y0, x1, y1 (world m)

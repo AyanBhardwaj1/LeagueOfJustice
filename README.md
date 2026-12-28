@@ -34,9 +34,11 @@ One on one, or two on two with tags and assists, against a friend or the compute
 ## ✦ The story
 
 > *Nine cities once swore an oath that kept their powers in balance.*
-> *For three hundred years it held. Tonight, somebody broke it.*
+> *For three hundred years it held.*
+> *On the night of the three-hundredth Weighing, somebody cut it.*
+> *Now a diver, a quarryman, a drummer and a retired boxer have to decide what a promise is worth.*
 
-The oath was more than words: it was a pull, a tide, a weight that kept every power in its place. With it broken, a rescue diver comes back from the deep carrying the sea. A quarry foreman's skin turns to slate. A night detective with no powers at all goes looking for whoever did it. And at the top of it sits **The Regent**, crowned in slow-turning satellites, the one who broke the first oath and who now changes the rules of every fight.
+For three hundred years the world's powers slept, braided into the oath like the strands of a rope. When the rope is cut, its nine strands fall on the nine cities as **nine falling lights**, and the power pours into people where their hearts already were: a harbour rescue diver in the water, a drummer mid-beat, a quarry foreman in the stone. Most people get a small, strange gift. A few dozen get something enormous. And high above the cities, in a court that hangs in the sky, **The Regent** opens his eyes. He swore the first oath, ruled for forty years and never gave the power back, and around his head the nine iron moons of his crown flicker back to life.
 
 Twelve chapters, written. Cutscenes will run in the game engine and cut straight into the fights.
 
@@ -138,6 +140,10 @@ Twelve chapters, written. Cutscenes will run in the game engine and cut straight
 | **Lessons** | Real fighting-game basics, then combo trials. | 🟡 sample lessons |
 | **Story** | 12 chapters, about three hours, playing as 12 fighters. | ⚪ written, later |
 | **Weekly gauntlets · Collection** | Changed rules each week; costumes and colours earned by playing. No purchases, ever. | ⚪ later |
+
+<div align="center">
+<img src="docs/readme/tag.svg" alt="2 vs 2 tag: the fighter on point takes hits, half the damage turns red, a tag swaps the two and the resting fighter wins the red health back; cards for assist, tag, tag cancel and knockout" width="100%"/>
+</div>
 
 **Computer opponents.** Six levels, named in the menu: *Learning, Easy, Steady, Sharp, Hard, Relentless*. The computer watches the screen like a person does, late: it reads the fight as it was 30 frames ago at level 1 and 13 frames ago at level 6 (a fast human), plus a little jitter. It never reads the other player's buttons. Low levels drop combos and mash; level 6 punishes, anti-airs, perfect-guards and learns your habits.
 
@@ -314,6 +320,20 @@ One 16-bit word per player per frame: `L M H T X G I` buttons, four directions, 
 
 Every sound is synthesised by our own code at load time (impacts, cloth, rooms, effort voices, the announcer, stage music in stems), in small slices so the page never stalls. Playing a sound takes a pre-made node from a pool, so a round makes no garbage. The music rises with the state of the match. Master, music, effects and voice have separate volumes. Nothing plays before your first click or key press.
 
+### How the clips on this page are made
+
+They are the real game, recorded by `tools/readme/`. A headless Chromium runs the page with a virtual clock put in before the game loads, so the game cannot tell it is not running live, and every tick is exactly one sim step:
+
+```js
+// tools/readme/capture.cjs, injected into the page before any game code runs
+const STEP = 1000 / 60 + 1e-4; let now = 0; let q = [];
+performance.now = () => now;
+window.requestAnimationFrame = (cb) => { q.push(cb); return q.length; };
+window.__vc = { tick(n) { for (let i = 0; i < n; i++) { now += STEP; const run = q; q = []; for (const cb of run) cb(now); } } };
+```
+
+Software WebGL is slow on this machine, so the recorder skips drawing to get to the moment it wants (the sim does not care whether anything is drawn), then draws and screenshots one frame at a time. For the training and tag clips, a Node script first searches the headless sim for the exact frame to press each button (`combo.mjs`, `tagcombo.mjs`), then the recorder presses real keys on those frames. Node and the browser agree: both report the training combo as 6 hits for 2,148 damage. The SVG diagrams are drawn by small Python scripts with the game's own fonts turned into outlines; the meter and tag diagrams take their numbers from `data/rules.json` and the lineup from `data/roster.json`.
+
 <details>
 <summary><b>Repository layout</b></summary>
 
@@ -423,7 +443,7 @@ node tools/combosearch.mjs         # search for combos that do too much
 node tools/balance.mjs             # computer against computer, every pairing
 ```
 
-The clips and diagrams on this page are built by `tools/readme/`: `capture.cjs` drives the real game in headless Chromium under a virtual clock, one frame at a time, and the SVGs are drawn by small Python scripts with the game's own fonts turned into outlines.
+The clips and diagrams on this page are rebuilt by `tools/readme/` ([how](#how-the-clips-on-this-page-are-made)); `python3 tools/readme/sync.py` refreshes the roster and stage tables and the counts from the data.
 
 </details>
 

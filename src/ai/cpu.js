@@ -20,9 +20,9 @@
 import { bitsOfDir, L, M, H, X, G, TAG, ASSIST } from '../core/input-bits.js';
 import { STATE_NAMES } from '../sim/layout.js';
 import {
-  buildKnowledge, MAX_HITS, MAX_SEQ, K_SUPER, K_THROW, K_VOW,
+  buildKnowledge, MAX_HITS, MAX_SEQ, K_NORMAL, K_COMMAND, K_SPECIAL, K_SUPER, K_THROW, K_VOW,
   GD_HIGH, GD_LOW, GD_OVERHEAD, GD_UNBLOCKABLE, GD_THROW, startsAt,
-  MO_SEQ, MO_CHARGE_B, MO_CHARGE_D, TG_REVERSAL,
+  MO_SEQ, MO_CHARGE_B, MO_CHARGE_D, TG_REVERSAL, CC_SUPER,
 } from './know.js';
 import { buildRoutes, MAXLEN, LK_CHAIN, LK_CANCEL, LK_LINK } from './routes.js';
 import { levelInts } from './levels.js';
@@ -53,6 +53,7 @@ const F_X = 0, F_Y = 1, F_VX = 2, F_VY = 3, F_FACE = 4, F_HP = 5, F_METER = 6, F
   F_PROJY = 25, F_CDMG = 26, F_HPMAX = 27, F_PHASE = 28, F_TIMER = 29, F_HALFW = 30, F_VALID = 31;
 
 const ACT_IDLE = 0, ACT_TAPE = 1, ACT_COMBO = 2;
+const P_PREDICT_LEVEL = 4;   // from this level on, punishes come from frame data, not from seeing the recovery
 const IN_FOOTSIE = 0, IN_APPROACH = 1, IN_RETREAT = 2, IN_TURTLE = 3, IN_ZONE = 4, IN_JUMPIN = 5,
   IN_DASHIN = 6, IN_THROW = 7, IN_POKE = 8, IN_LOWSTART = 9;
 const INTENT_NAMES = ['footsies', 'approach', 'retreat', 'turtle', 'zoning', 'jump in', 'dash in', 'throw', 'poke', 'low', 'random special'];
@@ -185,6 +186,7 @@ export function createCpu(opts) {
   const myStyles = myList.map((f, i) => styleFor(archetypeOf(f, myKs[i])));
   const myIds = myList.map((f) => (typeof f.id === 'string' ? f.id : '')), opIds = opList.map((f) => (typeof f.id === 'string' ? f.id : ''));
   const nMine = myKs.length, nTheirs = opKs.length;
+  const myJumpH = Int32Array.from(myKs, (k) => Math.round(k.jumpH || 150)), myJumpT = Int32Array.from(myKs, (k) => Math.round(k.jumpFrames || 42));
   let myIdx = 0, opIdx = 0;
   let K = myKs[0], OK = opKs[0], RT = myRTs[0], SY = myStyles[0];
 
@@ -201,10 +203,11 @@ export function createCpu(opts) {
   const chargeFrames = (RR.input && RR.input.chargeFrames) || 40;
   const pgWindow = (RR.perfectGuard && RR.perfectGuard.window) || 4;
   const superCost = (RR.meter && RR.meter.superCost) || 4000;
+  const cancelGrace = (RR.cancel && RR.cancel.cancelGrace) || 2;
   const motionStep = level <= 2 ? 2 : 1;
-  let jumpReach = 0, oppPokeR = 0, myPokeR = 0, myThrowR = 0, oppThrowR = 0, fastReach = 70;
+  let jumpReach = 0, oppPokeR = 0, myPokeR = 0, myThrowR = 0, oppThrowR = 0, fastReach = 70, jumpH = 150, jumpT = 42;
   function derive() {   // numbers that follow the fighters on point
-    jumpReach = K.jumpDist | 0;
+    jumpReach = K.jumpDist | 0; jumpH = myJumpH[myIdx]; jumpT = myJumpT[myIdx];
     oppPokeR = OK.maxPokeReach | 0; myPokeR = K.maxPokeReach | 0;
     myThrowR = K.throwRangeCm | 0; oppThrowR = OK.throwRangeCm | 0;
     fastReach = K.fastest >= 0 ? K.reach[K.fastest] : 70;
@@ -212,7 +215,7 @@ export function createCpu(opts) {
   derive();
   // tag rules (contract 11)
   const TR = RR.tag || {};
-  const tagCancelCost = TR.tagCancelCost || 1000, tagCooldownF = TR.tagCooldown || 90;
+  const tagCancelCost = TR.tagCancelCost || 1000, tagCooldownF = TR.tagCooldown || 90, duoCost = TR.duoSuperCost || 2000;
 
   // ---- integer helpers ----
   // Inside think() every intermediate value stays a small integer (|v| < 2^30, never -0, never a fraction):
@@ -264,7 +267,7 @@ export function createCpu(opts) {
   // ---- memory, all preallocated ----
   const snap = new Int32Array(RING * 2 * NF);
   const HB = new Int32Array(HB_N);
-  let halfWNow = 0;
+  let halfWNow = 0, areaNow = -1;
   const mvCacheK = new Int32Array(2 * MOVE_CACHE);
   const mvCacheId = new Array(2 * MOVE_CACHE).fill('');   // strings only (the view's own ids)
   const tapeDir = new Int8Array(40), tapeBtn = new Int16Array(40), tapeLen = new Int8Array(40);
@@ -275,17 +278,17 @@ export function createCpu(opts) {
   let intent = IN_FOOTSIE, intentUntil = 0, intentArg = 5, intentStep = 0, footTarget = 150;
   let preStance = 1, preStanceUntil = 0;
   let oppInst = 0, prevOm = -1, prevOf = 0, oppJumpInst = 0, comboSeen = 0;
-  let thr = 0, thrGuard = 1, thrT = 0, thrHit = 0, thrKey = -1, thrStance = 1, thrMiss = 0, thrMash = 0, pgAt = -1, thrJump = 0;
+  let thr = 0, thrGuard = 1, thrT = 0, thrHit = 0, thrKey = -1, thrStance = 1, thrMiss = 0, thrMash = 0, pgAt = -1, thrJump = 0, thrArmor = -1;
   let punInst = -1, aaInst = -1, aaGo = 0, aaErr = 0, aaMove = -1, pokeInst = -1;
   let cR = -1, cStep = 0, cPressed = 0, cWait = 0, cContact = -1, cFirstContact = -1, cMotion = 0, cJit = 0,
-    cPressTick = 0, cLinkLead = 2, cPrevMove = -1;
+    cPressTick = 0, cLinkLead = 2, cPrevMove = -1, cExtra = -1;
   let kdTick = -1, wkAct = 0, wkRise = 0, wkPressed = 0, wkSeenWake = -1, wkEnd = -1, wkMove = -1;
   let okiInst = -1, okiPlan = OK_MEATY, okiEnd = -1, okiStart = -1, okiDone = 0, okiMove = -1, okiWait = 0;
   let prInst = -1, prChoice = PR_BLOCK, prTick = 0, prMove = -1, prWait = 0;
   let lastMyMove = -1, lastMyMoveEnd = -1, lastMyContact = 0, myMovePrev = -1, myContactNow = 0;
-  let bstunPrev = 0, techAt = -1;
+  let bstunPrev = 0, techAt = -1, blockedOm = -1, blockEnd = -100;
   let grdNext = 0, grdOn = 0, grdJump = -1, grdJumpOn = 0, closeSeen = 0;
-  let thrownAt = -1, thrownTech = 0, myComboN = 0, tagNext = 0, lastTagTick = -10000, asNext = 0, asComboInst = -1, tagComboInst = -1, asApproachInst = -1, asProjInst = -1, asOkiInst = -1;
+  let duoInst = -1, thrownAt = -1, thrownTech = 0, myComboN = 0, tagNext = 0, lastTagTick = -10000, asNext = 0, asComboInst = -1, tagComboInst = -1, asApproachInst = -1, asProjInst = -1, asOkiInst = -1;
   let jinMove = -1, jinPressed = 0;
   let bkInst = -1, bkGo = 0, bkAt = 3, breakUsed = 0;
   let vowUsed = 0, vowEnter = -1, vowStake = 0, vowPressAt = -1, vowInit = 0, lastVowTick = -1000, fightTicks = 0, vowChoice = 0, vowSeenResult = 0;
@@ -310,7 +313,8 @@ export function createCpu(opts) {
   // to a function, so optimised code keeps them unboxed (a call with a double argument boxes it).
   function record(view) {
     const ph = PH.get(view.phase);
-    if ((tick & 31) === 1 || halfWNow === 0) halfWNow = halfWidthCm(view.stage);   // changes only between areas
+    const st = view.stage, area = st ? st.area | 0 : 0;
+    if (halfWNow === 0 || area !== areaNow) { halfWNow = halfWidthCm(st); areaNow = area; }   // changes only between areas
     const halfW = halfWNow;
     const ents = view.ents;
     const timer = view.timer | 0;
@@ -484,15 +488,44 @@ export function createCpu(opts) {
       const p = thr >= 2 ? (P.pg * 3) >> 1 : P.pg;
       if (ch(p)) pgAt = tick + thrT - rint(0, pgWindow - 1) + rint(0 - P.pgErr, P.pgErr);
     }
-    // jump over a projectile seen from far
+    // jump over a fireball in flight, only when the jump arc clears it (neutral jump: height at arrival)
     const d = feetDist();
-    if (thr >= 2 && thrT > K.jumpPre + 8 && d > 160 && d < jumpReach + 60 && ch(P.antiAir >> 2)) thrJump = 1;
+    if (thr === 3 && d > 160 && ch(P.antiAir >> 2)) {
+      const t = thrT - (K.jumpPre | 0);
+      if (t >= 6 && t <= jumpT - 6 && md(4 * jumpH * t, jumpT - t, jumpT * jumpT) > po(F_PROJY) + 70) thrJump = 1;
+    }
+    // an armoured move through the attack (heavies and grapplers more): their remaining hits fit in the armour
+    thrArmor = -1;
+    if (P.armorUse > 0 && thr <= 2 && thrT >= 2) {
+      const pa = md(P.armorUse, SY.armor, 100);
+      if (ch(pa > 4000 ? 4000 : pa)) thrArmor = pickArmor();
+    }
+  }
+  function armorLag(i) { return (K.motion[i] === MO_SEQ ? (K.seqLen[i] - 1) * motionStep : 0) + 1; }
+  function pickArmor() {
+    const om = po(F_MOVE);
+    if (om < 0 || OK.kind[om] === K_SUPER || (OK.guardMask[om] & ((1 << GD_UNBLOCKABLE) | (1 << GD_THROW))) !== 0) return -1;
+    const left = OK.nHits[om] - thrHit;
+    const gap = gapToOpp();
+    let best = -1;
+    for (let i = 0; i < K.n; i++) {
+      if (K.armorHits[i] < left || K.armorTo[i] <= 0 || K.nHits[i] <= 0 || !canStart(i)) continue;
+      if (K.motion[i] === MO_CHARGE_B || K.motion[i] === MO_CHARGE_D || K.reach[i] + 5 < gap) continue;
+      if (thrT - armorLag(i) < K.armorFrom[i]) continue;   // too late to have the armour up in time
+      if (best < 0 || K.damage[i] > K.damage[best]) best = i;
+    }
+    return best;
   }
   function guardBits(stance, face) { return bitsOfDir(stance === 2 ? 1 : 4, face); }
   function respondThreat(face) {
     if (thrMiss !== 0) return -1;
     if (thrJump !== 0 && cur(F_BSTUN) === 0) { thrJump = 0; return doJump(9, pickJumpIn()); }
     if (thrMash !== 0 && K.fastest >= 0 && cur(F_BSTUN) === 0) { thrMash = 0; return doMove(K.fastest, 'mash'); }
+    if (thrArmor >= 0 && cur(F_BSTUN) === 0 && cur(F_MOVE) < 0) {
+      const f = thrT - armorLag(thrArmor);   // my move frame when their hit lands, if I start now
+      if (f < K.armorFrom[thrArmor] || !canStart(thrArmor)) thrArmor = -1;
+      else if (f <= K.armorTo[thrArmor] - 1) { const a = thrArmor; thrArmor = -1; return doMove(a, 'armour through'); }
+    }
     if (thrStance < 1) thrStance = preStance;
     const b = guardBits(thrStance, face);
     if (pgAt >= 0) {
@@ -536,7 +569,8 @@ export function createCpu(opts) {
       if (firstActive(s) > window) continue;
       if (K.reach[s] + 5 < gap || RT.gap[r] + 10 < gap) continue;
       if (K.nHits[s] > 0 && K.reachNear[s] > gap + 40 && K.proj[s] === 0) continue;
-      let sc = RT.dmg[r] - ((RT.cost[r] * 3) >> 3);
+      // a full bar is there to be spent: a super costs little score from level 3 up
+      let sc = RT.dmg[r] - (RT.cost[r] >= superCost && level >= 3 ? RT.cost[r] >> 4 : (RT.cost[r] * 3) >> 3);
       if (RT.dmg[r] >= oppHp) sc += 4000;
       if (purpose === 1 && RT.endBlock[r] < -6) sc -= 300;
       sc += rint(0, noise) - (noise >> 1);
@@ -561,9 +595,33 @@ export function createCpu(opts) {
   function startCombo(r, wait, why) {
     myComboN++;
     act = ACT_COMBO; cR = r; cStep = 0; cPressed = 0; cWait = wait > 0 ? wait : 0; cContact = -1; cFirstContact = -1;
-    cMotion = 0; cPrevMove = -1; tapeClear(); dbgLast = why;
+    cMotion = 0; cPrevMove = -1; cExtra = -1; tapeClear(); dbgLast = why;
   }
-  function comboAbort() { if (act === ACT_COMBO) act = ACT_IDLE; cR = -1; tapeClear(); }
+  function comboAbort() { if (act === ACT_COMBO) act = ACT_IDLE; cR = -1; cExtra = -1; tapeClear(); }
+  // ---- supers ----
+  function fullBar() { return K.supers.length > 0 && cur(F_METER) >= superCost; }
+  // a super that cancels from my move p and still combos after its last hit (frame data), or -1
+  function superTail(p) {
+    if ((K.cancel[p] & CC_SUPER) === 0 || K.nHits[p] <= 0) return -1;
+    const stun = K.hitStun[p * MAX_HITS + K.nHits[p] - 1];
+    const gap = gapToOpp();
+    let best = -1;
+    for (let k = 0; k < K.supers.length; k++) {
+      const s = K.supers[k];
+      if (!canUse(s) || K.motion[s] === MO_CHARGE_B || K.motion[s] === MO_CHARGE_D) continue;
+      if (firstActive(s) > stun + 2 || K.reach[s] + 5 < gap) continue;
+      if (best < 0 || K.damage[s] > K.damage[best]) best = s;
+    }
+    return best;
+  }
+  function superReversal() {   // an invincible super to get up with
+    for (let k = 0; k < K.reversals.length; k++) { const r = K.reversals[k]; if (K.kind[r] === K_SUPER && canUse(r)) return r; }
+    return -1;
+  }
+  function superAntiAir() {
+    for (let k = 0; k < K.antiAirs.length; k++) { const a = K.antiAirs[k]; if (K.kind[a] === K_SUPER && canStart(a)) return a; }
+    return -1;
+  }
   function pressNext(m, face) {
     tapeClear();
     if (lastOut & K.buttons[m]) tapePush(K.dir[m], 0, 1);
@@ -576,7 +634,8 @@ export function createCpu(opts) {
   function comboThink(face) {
     if (cR < 0) { act = ACT_IDLE; return -1; }
     const base = cR * MAXLEN;
-    const m = RT.mv[base + cStep];
+    const rl = RT.len[cR];
+    const m = cStep < rl ? RT.mv[base + cStep] : cExtra;   // past the route: the super added on a confirm
     const myMove = cur(F_MOVE);
     if (cPressed === 0) {
       if (cStep === 0) {
@@ -586,7 +645,7 @@ export function createCpu(opts) {
         return b < 0 ? 0 : b;
       }
       const p = RT.mv[base + cStep - 1];
-      const link = RT.link[base + cStep];
+      const link = cStep < rl ? RT.link[base + cStep] : LK_CANCEL;
       if (myMove !== p && !(link === LK_LINK && myMove < 0 && cPrevMove === p)) { comboAbort(); return -1; }
       const fr = cur(F_MFRAME);
       if (link === LK_CHAIN || link === LK_CANCEL) {
@@ -605,10 +664,13 @@ export function createCpu(opts) {
         let b = tapeStep(face);
         if (b < 0) b = bitsOfDir(K.motion[m] === MO_SEQ ? K.dir[m] : 5, face);
         if (cContact >= 0 && tick >= cContact + cJit && tapePos >= tapeN) {
-          // hit confirm before committing to an unsafe part
-          if (cStep === RT.confirm[cR] && level >= 3) {
-            if (pTick >= cFirstContact + 1 && ch(P.confirm)) {
-              if (po(F_BSTUN) > 0 && po(F_HSTUN) === 0) { comboAbort(); dbgLast = 'blocked, stop'; return guardBits(preStance, face); }
+          // hit confirm before committing to an unsafe part or a super: the hit (or block) is noticed about a
+          // reaction time after the first contact; while the cancel window is still open a good player waits for it
+          if ((cStep === RT.confirm[cR] || cStep === rl) && level >= 3) {
+            const seen = tick - cFirstContact >= delayNow - 3;
+            if (!seen && cur(F_HSTOP) > 0 && fr < K.lastActive[p] + cancelGrace - 1 && tick - cContact < 10) return b;   // hit stop: waiting is free
+            if (seen && ch(P.confirm)) {
+              if (cur(F_COMBO) === 0) { comboAbort(); dbgLast = 'blocked, stop'; return guardBits(preStance, face); }
             } else if (!ch(P.commitUnsafe)) { comboAbort(); dbgLast = 'no confirm, stop'; return guardBits(preStance, face); }
           }
           return pressNext(m, face);
@@ -640,7 +702,12 @@ export function createCpu(opts) {
     const b = tapeStep(face);
     if (myMove === m && tick > cPressTick) {
       cStep++; cPressed = 0; cContact = -1; cMotion = 0; cPrevMove = m;
-      if (cStep >= RT.len[cR]) { act = ACT_IDLE; cR = -1; return b < 0 ? guardBits(preStance, face) : b; }
+      // a full bar: the combo ends in a super once the hit is confirmed (the confirm runs at that step)
+      if (cStep === rl && cExtra < 0 && level >= 2 && fullBar()) {
+        const sp = superTail(m);
+        if (sp >= 0 && ch(P.superConfirm)) { cExtra = sp; return b < 0 ? bitsOfDir(5, face) : b; }
+      }
+      if (cStep >= rl + (cExtra >= 0 ? 1 : 0)) { act = ACT_IDLE; cR = -1; cExtra = -1; return b < 0 ? guardBits(preStance, face) : b; }
       return b < 0 ? bitsOfDir(5, face) : b;
     }
     if (tick > cPressTick + 14) { comboAbort(); return -1; }
@@ -651,14 +718,16 @@ export function createCpu(opts) {
   function punishThink() {
     if (pTick < 0) return -1;
     const om = po(F_MOVE), ph = po(F_MPHASE);
-    if (om < 0 || ph < 2 || punInst === oppInst) return -1;
+    if (om < 0 || ph < 1 || punInst === oppInst) return -1;
     if (po(F_AIR) !== 0 && OK.airborneMove[om] === 0) return -1;
     const fNow = po(F_MFRAME) + lag;
-    if (ph === 2) {
-      for (let k = 0; k < OK.nHits[om]; k++) {
-        const q = om * MAX_HITS + k;
-        if (OK.hitAt[q] + OK.hitLen[q] - 1 >= fNow && OK.hitReach[q] + 20 >= gapToMe()) return -1;
-      }
+    // A player who saw the move start knows its frame data: once every hit that could reach is over, the rest
+    // of it is recovery, before that recovery is on screen. Levels 1-3 wait until they see it (phase 2 or 3).
+    if (ph === 1 && (level < P_PREDICT_LEVEL || OK.nHits[om] === 0)) return -1;
+    for (let k = 0; k < OK.nHits[om]; k++) {
+      const q = om * MAX_HITS + k;
+      // a hit still to come: wait, unless it is seen out and cannot reach (a move only seen starting may still travel)
+      if (OK.hitAt[q] + OK.hitLen[q] - 1 >= fNow && (ph === 1 || OK.hitReach[q] + 20 >= gapToMe())) return -1;
     }
     const len = po(F_MLEN) > 0 ? po(F_MLEN) : OK.total[om] + OK.landing[om];
     const rem = len - fNow;
@@ -711,6 +780,7 @@ export function createCpu(opts) {
       aaErr = rint(0 - P.aaErr, P.aaErr);
       aaMove = -1;
       for (let k = 0; k < K.antiAirs.length; k++) { const a = K.antiAirs[k]; if (canStart(a)) { aaMove = a; break; } }
+      if (fullBar() && ch(P.superRev)) { const sa = superAntiAir(); if (sa >= 0) aaMove = sa; }
       if (aaGo !== 0) HB[HB_AA]++;
     }
     if (aaGo === 0 || aaMove < 0) return -1;
@@ -719,6 +789,8 @@ export function createCpu(opts) {
     const ovx = po(F_VX);
     if (adx > 320 || (((ovx > 0 && dx > 0) || (ovx < 0 && dx < 0)) && adx > 60)) return -1;   // not coming at me (no product: -0)
     if (aaWillHit(aaMove, aaErr)) { aaGo = 0; return doMove(aaMove, 'anti-air'); }
+    // coming down on me with no anti-air timing left (or the attack already out): block it standing
+    if (adx < 170 && (po(F_VY) < 0 || po(F_MOVE) >= 0)) { dbgLast = 'guard jump-in'; return guardBits(1, face); }
     dbgLast = 'wait to anti-air';
     return bitsOfDir(5, face);   // do not walk under it
   }
@@ -773,6 +845,8 @@ export function createCpu(opts) {
       }
       let rev = -1;
       for (let k = 0; k < K.reversals.length; k++) if (canUse(K.reversals[k])) { rev = K.reversals[k]; break; }
+      // a full bar: an invincible super to get up with, more often the higher the level
+      if (fullBar() && P.superRev > 0) { const sr = superReversal(); if (sr >= 0 && ch(P.superRev)) { rev = sr; wr += P.superRev >> 1; } }
       if (rev < 0) { wb += wr; wr = 0; }
       if (K.dashBFrames <= 0) { wb += wd; wd = 0; }
       W[0] = wb; W[1] = wr; W[2] = wd; W[3] = wt; W[4] = wj; W[5] = wm;
@@ -792,7 +866,10 @@ export function createCpu(opts) {
     dbgLast = 'wake-up';
     if (wkAct === WK_REVERSAL) {
       const rv = wkMove;
-      if (rv >= 0 && wkPressed === 0 && left <= 3 + K.seqLen[rv]) { wkPressed = 1; return doMove(rv, 'reversal'); }
+      // a super only when they are there to be hit
+      if (rv >= 0 && wkPressed === 0 && left <= 3 + K.seqLen[rv] && (K.kind[rv] !== K_SUPER || gapToOpp() <= K.reach[rv] + 25)) {
+        wkPressed = 1; return doMove(rv, K.kind[rv] === K_SUPER ? 'super reversal' : 'reversal');
+      }
       return guardBits(preStance, face);
     }
     if (wkAct === WK_MASH) return left <= 6 && (tick & 3) === 0 ? L : 0;
@@ -910,6 +987,18 @@ export function createCpu(opts) {
       const i = K.pokes[k];
       if (!canUse(i) || K.closeWithin[i] !== 0) continue;
       const s = K.active[i] * 30 + K.onBlock[i] * 20 + (K.damage[i] >> 4) - K.firstHit[i] * 3;
+      if (s > bs) { bs = s; best = i; }
+    }
+    return best;
+  }
+  function pickArmorPoke(gap) {
+    let best = -1, bs = -1000000;
+    const d = feetDist();
+    for (let i = 0; i < K.n; i++) {
+      const k = K.kind[i];
+      if (K.armorTo[i] <= 0 || K.nHits[i] <= 0 || K.cost[i] > 0 || K.proj[i] !== 0 || (k !== K_NORMAL && k !== K_COMMAND && k !== K_SPECIAL)) continue;
+      if (!canUse(i) || !startsAt(K, i, d) || K.reach[i] + 3 < gap || K.reachNear[i] > gap + 40) continue;
+      const s = (K.armorTo[i] - K.armorFrom[i]) * 4 - K.armorFrom[i] * 6 + K.onBlock[i] * 3 + rint(0, 20);
       if (s > bs) { bs = s; best = i; }
     }
     return best;
@@ -1034,6 +1123,10 @@ export function createCpu(opts) {
       wT = md(wT, SY.throw, 100); wG = md(wG, SY.grab, 100);
       if (adv < -3) { wB += 2000; wK += 600; wT >>= 2; wJ >>= 1; wG >>= 2; }
       else if (adv >= 1) { wJ += 500; wT += 300; }
+      // just blocked a move that leaves them ahead (frame data): pressing now loses to their next button
+      if (level >= 4 && tick - blockEnd <= 3 && blockedOm >= 0 && OK.onBlock[blockedOm] >= 0) {
+        wB += 1500 + (P.pressure >> 1); wJ >>= 2; wL >>= 2; wO >>= 2; wP >>= 2; wT >>= 1;
+      }
       if (P.adapt > 0) {
         const lowR = blockLowRate(), tr = techRate(), pk = oppPokeRate();
         const pkc = pk > 8192 ? 8192 : pk;
@@ -1186,6 +1279,11 @@ export function createCpu(opts) {
       return doMove(K.throwF, 'throw');
     }
     if (intent === IN_POKE) {
+      // heavies and grapplers poke with armour now and then, to walk through the other player's pokes
+      if (SY.armor > 100 && P.armorUse > 0 && ch(md(P.armorUse, SY.armor - 100, 200))) {
+        const ap = pickArmorPoke(gap);
+        if (ap >= 0) { intentUntil = tick + 8; return doMove(ap, 'armour poke'); }
+      }
       const p2 = pickPoke(gap);
       if (p2 < 0) return bitsOfDir(gap > myPokeR ? 6 : 5, face);
       intentUntil = tick + 8;
@@ -1279,7 +1377,7 @@ export function createCpu(opts) {
     for (let k = 0; k < MOVE_CACHE; k++) mvCacheId[co + k] = '';
     for (let t = 0; t < RING; t++) snap[(t * 2 + p) * NF + F_MOVE] = -1;   // move numbers of the old fighter mean nothing now
     if (p === me) { act = ACT_IDLE; tapeClear(); cR = -1; myMovePrev = -1; lastMyMove = -1; lastTagTick = tick; }
-    intentUntil = 0; prInst = -1; okiInst = -1; punInst = -1;
+    intentUntil = 0; prInst = -1; okiInst = -1; punInst = -1; blockedOm = -1; thrArmor = -1; thrKey = -1;
   }
   function partnerMax(id) {
     for (let k = 0; k < nMine; k++) if (k !== myIdx && myIds[k] === id) return myKs[k].health;
@@ -1304,6 +1402,12 @@ export function createCpu(opts) {
     const oppDown = pTick >= 0 && (po(F_KD) > 0 || po(F_STATE) === S_KD);
     const iAmFree = act !== ACT_COMBO && cur(F_MOVE) < 0 && cur(F_AIR) === 0 && cur(F_HSTUN) === 0 && cur(F_BSTUN) === 0 &&
       st !== S_KD && st !== S_WAKE && st !== S_THROWN;
+    // duo super: my super has hit and the bar still holds the duo cost, so the partner follows with theirs
+    const mvNow = cur(F_MOVE);
+    if (mvNow >= 0 && K.kind[mvNow] === K_SUPER && myContactNow === 1 && cur(F_METER) >= duoCost && duoInst !== myComboN && pt.present !== true) {
+      duoInst = myComboN;
+      if (ch(P.tagCombo)) { dbgLast = 'duo super'; return TAG; }
+    }
     // tag cancel: my hit just landed in a combo and the bar is there; the entry attack carries it on
     if (tagReady && myContactNow === 1 && cur(F_METER) >= tagCancelCost && tagComboInst !== myComboN && view.p[me].cancelable &&
         tick - lastTagTick > tagCooldownF && pt.present !== true) {
@@ -1427,18 +1531,21 @@ export function createCpu(opts) {
     if (st === S_DASHF || st === S_DASHB || st === S_LAND || st === S_PREJUMP) return bitsOfDir(5, face);
     if (cur(F_BSTUN) > 0 || st === S_BLOCK || st === S_BLOCKC) {
       bstunPrev = 1;
+      if (pTick >= 0 && po(F_MOVE) >= 0) blockedOm = po(F_MOVE);   // what I am blocking, as seen
       if (threatEval() !== 0) { const b = respondThreat(face); if (b >= 0) return b; }
       const pb = punishThink();
       if (pb >= 0) return pb;
       return guardBits(thr !== 0 ? thrStance : preStance, face);
     }
     if (bstunPrev !== 0) {
-      bstunPrev = 0;
-      // just out of blockstun with them close: guess a throw tech sometimes
-      if (pTick >= 0 && gapToMe() < oppThrowR + 25) {
+      bstunPrev = 0; blockEnd = tick;
+      // just out of blockstun with them close: guess a throw tech sometimes (only in my own throw range, where
+      // the press is a real throw if they did not grab; a whiffed throw is a free punish)
+      if (pTick >= 0 && gapToMe() < oppThrowR + 25 && gapToOpp() <= myThrowR - 5) {
         let p = P.tech;
         if (P.adapt > 0) p = mix(p, 1024 + ((4096 - techRate()) >> 1) + (HB[HB_THROWS] > 3 ? 1024 : 0));
-        if (ch(p >> 1)) techAt = tick + rint(0, 3);
+        p >>= 1;
+        if (ch(p > 1300 ? 1300 : p)) techAt = tick + rint(0, 3);
       }
     }
     if (techAt >= 0 && tick >= techAt) { techAt = -1; if ((lastOut & X) === 0) { dbgLast = 'throw tech guess'; return bitsOfDir(4, face) | X; } }
@@ -1456,10 +1563,10 @@ export function createCpu(opts) {
     lastOut = 0; act = ACT_IDLE; tapeClear(); cR = -1; intentUntil = 0; preStanceUntil = 0;
     prevOm = -1; prevOf = 0; thrKey = -1; punInst = -1; aaInst = -1; pokeInst = -1;
     kdTick = -1; okiInst = -1; prInst = -1; lastMyMove = -1; lastMyMoveEnd = -1; myMovePrev = -1; myContactNow = 0;
-    bstunPrev = 0; techAt = -1; thrownAt = -1; thrownTech = 0; closeSeen = 0; tagNext = 0; lastTagTick = -10000; asNext = 0; asComboInst = -1; tagComboInst = -1;
+    bstunPrev = 0; techAt = -1; blockedOm = -1; blockEnd = -100; duoInst = -1; thrownAt = -1; thrownTech = 0; closeSeen = 0; tagNext = 0; lastTagTick = -10000; asNext = 0; asComboInst = -1; tagComboInst = -1;
     asApproachInst = -1; asProjInst = -1; asOkiInst = -1; grdNext = 0; grdOn = 0; grdJump = -1; jinMove = -1; bkInst = -1; vowEnter = -1; phasePrev = -1; fightTicks = 0; breakUsed = 0;
     chargeB = 0; chargeD = 0; wwDone = 1; owDone = 1; roundCheck = 1;
-    snap.fill(0); halfWNow = 0;
+    snap.fill(0); halfWNow = 0; areaNow = -1;
   }
   reset();
 

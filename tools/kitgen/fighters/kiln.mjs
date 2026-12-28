@@ -89,7 +89,7 @@ add(one('j.2H', 'Meteor drop', 'air', 'j.2H', A, [11, 20, 4], [850, 'overhead', 
 // ---------- specials ----------
 const lob = (b) => b === 'O'
   ? m('236LM', 'Sun orb, oath', 'oath', '236LM', S, 13, 2, 22, [], {
-    projectile: { spawnAt: 14, speed: 4, vy: 8, gravity: 0.5, life: 90, offset: [60, 140], count: 3, spread: 70, box: [[-24, -24, 48, 48]], hp: 1,
+    projectile: { spawnAt: 14, speed: 4, vy: 8, gravity: 0.5, life: 90, offset: [60, 140], count: 3, spread: [6, 8, 10], box: [[-24, -24, 48, 48]], hp: 1,
       hit: h(1, 1, [-24, -24, 48, 48], 450, 'mid', 26, 18, { s: 3, chip: 50, knock: 'launch', launch: [0, 8], juggle: 1 }) },
     cancel: ['super'], anim: 'castOrb', tags: ['projectile', 'arc'] })
   : m('236' + b, 'Sun orb', 'special', '236' + b, S, 15, 2, 24, [], {
@@ -98,11 +98,11 @@ const lob = (b) => b === 'O'
     cancel: ['super'], anim: 'castOrb', tags: ['projectile', 'arc'] });
 const spray = (b) => b === 'O'
   ? m('214LM', 'Prism burst, oath', 'oath', '214LM', S, 9, 2, 22, [], {
-    projectile: { spawnAt: 10, speed: 12, life: 12, offset: [50, 90], count: 5, spread: 24, box: [[-14, -10, 28, 20]], hp: 1,
+    projectile: { spawnAt: 10, speed: 12, life: 12, offset: [50, 90], count: 5, spread: [-4, -2, 0, 2, 4], box: [[-14, -10, 28, 20]], hp: 1,
       hit: h(1, 1, [-14, -10, 28, 20], 220, 'mid', 26, 16, { s: 3, chip: 30, knock: 'down', launch: [3, 5], juggle: 1 }) },
     cancel: ['super'], anim: 'prismBurst', tags: ['projectile', 'short'] })
   : m('214' + b, 'Prism burst', 'special', '214' + b, S, { L: 10, M: 12, H: 14 }[b], 2, 22, [], {
-    projectile: { spawnAt: { L: 11, M: 13, H: 15 }[b], speed: 10, life: { L: 8, M: 11, H: 14 }[b], offset: [50, 90], count: 3, spread: 30, box: [[-14, -10, 28, 20]], hp: 1,
+    projectile: { spawnAt: { L: 11, M: 13, H: 15 }[b], speed: 10, life: { L: 8, M: 11, H: 14 }[b], offset: [50, 90], count: 3, spread: [-3, 0, 3], box: [[-14, -10, 28, 20]], hp: 1,
       hit: h(1, 1, [-14, -10, 28, 20], 280, 'mid', 17, 14, { s: 3, chip: 30 }) }, // 17: short-range shards stay below a c5H link even after travel
     cancel: ['super'], anim: 'prismBurst', tags: ['projectile', 'short'] });
 const door = (b) => {

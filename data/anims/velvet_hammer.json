@@ -1,0 +1,30 @@
+{
+  "id": "velvet_hammer",
+  "archetype": "thunder",
+  "notes": "Thunder god: proud and upright, the hammer arm always loaded; big arcs, lightning on the big ones.",
+  "stance": {
+    "width": 1.06,
+    "upright": 0.2
+  },
+  "idle": {
+    "breath": 1.0,
+    "sway": 0.6
+  },
+  "attack": {
+    "windup": 1.15,
+    "follow": 1.2,
+    "weight": 1.15
+  },
+  "poses": {
+    "intro": "skyRaise",
+    "win": "skyRaise",
+    "lose": "kneel",
+    "winMotion": "hold",
+    "win2": "gloveTouch",
+    "winMotion2": "pump"
+  },
+  "dash": {
+    "forward": "fly",
+    "back": "hop"
+  }
+}

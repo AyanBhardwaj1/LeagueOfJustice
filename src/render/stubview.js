@@ -19,7 +19,7 @@ function makePlayer() {
 
 export function createStubView() {
   const ents = [];
-  for (let i = 0; i < 16; i++) ents.push({ active: false, kind: 0, owner: 0, x: 0, y: 0, vx: 0, facing: 1, frame: 0 });
+  for (let i = 0; i < 16; i++) ents.push({ active: false, kind: 0, owner: 0, move: '', fake: false, x: 0, y: 0, vx: 0, vy: 0, facing: 1, frame: 0, life: 0 });
   return {
     frame: 0, phase: 'intro', round: 1, timer: 99, wins: new Int32Array(2), hitstop: 0, superBy: -1,
     vow: { active: false, stakes: new Int32Array(2), winner: -1 },
@@ -210,9 +210,11 @@ export function directorStep(D, view) {
   // projectile
   if (D.proj) {
     const pr = D.proj, e = view.ents[0];
-    pr.x += pr.vx; e.active = true; e.x = pr.x; e.y = pr.y; e.vx = pr.vx; e.owner = pr.owner; e.facing = pr.vx > 0 ? 1 : -1; e.frame++;
+    pr.x += pr.vx; pr.life--; e.active = true; e.x = pr.x; e.y = pr.y; e.vx = pr.vx; e.owner = pr.owner; e.move = pr.move || ''; e.fake = !!pr.fake; e.facing = pr.vx >= 0 ? 1 : -1; e.frame++;
+    e.life = pr.life;
     const tgt = P[1 - pr.owner];
-    if (Math.abs(tgt.x - pr.x) < 0.35) {
+    if (pr.life <= 0) { e.active = false; D.proj = null; }
+    else if (!pr.hang && Math.abs(tgt.x - pr.x) < 0.35) {
       ev(D, EV_PROJ_HIT, pr.owner, 0, 2, 0, pr.x * 100, pr.y * 100);
       ev(D, EV_HIT, pr.owner, 600, 2, 32, pr.x * 100, pr.y * 100);
       setReact(tgt, 'hitHigh', 20); tgt.hitstopSelf = 8;
@@ -247,7 +249,12 @@ function attackFrame(D, view, A, atk, def) {
   const hit = m.hits && m.hits[0];
   if (f === S + 1) {
     if (m.projectile || A.result === 'proj') {
-      D.proj = { x: atk.x + atk.facing * 0.6, y: atk.y + 1.25, vx: atk.facing * 0.14, owner: A.who };
+      const pj = m.projectile || {};
+      // speed is cm per frame (contract §2), the view wants m; 0 = it hangs where it was thrown for its life
+      const sp = pj.speed != null ? pj.speed / 100 : 0.14, life = pj.life != null ? pj.life | 0 : 999;
+      D.proj = { x: atk.x + atk.facing * 0.6, y: (pj.ground || m.anim === 'stomp') ? 0.05 : atk.y + 1.25, vx: atk.facing * sp, owner: A.who, life,
+        // like the sim: a fake carries the looked-like move's id and fake = true
+        move: pj.fake && pj.looksLike ? pj.looksLike : m.id, fake: !!pj.fake, hang: sp === 0 };
       ev(D, EV_PROJ_SPAWN, A.who, 0, 0, 0, D.proj.x * 100, D.proj.y * 100);
     } else if (hit && hit.box && hit.box[0]) {
       const b = hit.box[0];
@@ -311,7 +318,9 @@ function nextBeat(D, view) {
     view.stage.area = 0; view.stage.wallBroken = false; ev(D, EV_ROUND_START, -1, 1);
   }
   const spec = D.plan[D.beat];
-  const [name, arg] = spec.split(':');
+  // 'fx:<effect>:<result>' names a showcase move (kitfx.showcaseMoves) whose id is 'fx:<effect>'
+  const parts = spec.split(':');
+  const name = parts[0] === 'fx' ? 'fx:' + parts[1] : parts[0], arg = parts[0] === 'fx' ? parts[2] : parts[1];
   const who = D.swap ? (D.beat + D.lap) & 1 : 0;
   D.who = who;
   D.gapExtra = 0;
@@ -325,6 +334,7 @@ function nextBeat(D, view) {
   const lunge = m.anim === 'rushPunch' || m.anim === 'shoulderCharge' || m.anim === 'slide' ? 0.03 : 0;
   if (m.anim === 'superWave' || m.kind === 'super') D.gapExtra = 0.25;
   if (m.projectile) D.gapExtra = 1.4;
+  else if (m.fx) D.gapExtra = 0.9;
   if (air) D.act = { kind: 'jumpAttack', who, t: 0, dir: 1, move: m, result: arg || 'hit', mt: 0, started: false };
   else if (m.kind === 'throw') D.act = { kind: 'throw', who, t: 0, move: m };
   else D.act = { kind: 'attack', who, t: 0, move: m, result: arg || 'hit', mt: 0, lunge, counter: arg === 'counter' };

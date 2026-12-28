@@ -66,8 +66,8 @@ add(one('j.8H', 'Pane overhead', 'air', 'j.8H', A, [9, 6, 15], [660, 'mid', 18, 
 // 236: Pane break: a pane of hard light that breaks into shards. L one, M two, H three.
 const pane = (b) => {
   if (b === 'O') return m('236LM', 'Pane break, oath', 'oath', '236LM', S, 11, 2, 22, [], {
-    projectile: { spawnAt: 12, speed: 7, life: 60, offset: [56, 100], box: [[-30, -60, 60, 120]], hp: 4, hitsMax: 3, hitEvery: 7,
-      hit: h(1, 1, [-30, -60, 60, 120], 330, 'mid', 24, 16, { s: 3, chip: 40, knock: 'launch', launch: [2, 8], juggle: 1 }) },
+    projectile: { spawnAt: 12, speed: 7, life: 90, offset: [20, 100], box: [[-40, -60, 80, 120]], hp: 4, hitsMax: 3, hitEvery: 7,
+      hit: h(1, 1, [-40, -60, 80, 120], 330, 'mid', 24, 16, { s: 3, chip: 40, knock: 'launch', launch: [2, 8], juggle: 1 }) },
     cancel: ['super'], anim: 'paneDraw', tags: ['projectile'], note: 'A whole window, standing tall: it walks forward, eats projectiles and hits three times.' });
   const n = { L: 1, M: 2, H: 3 }[b];
   return m('236' + b, 'Pane break', 'special', '236' + b, S, { L: 12, M: 13, H: 14 }[b], 2, { L: 20, M: 22, H: 24 }[b], [], {
@@ -139,10 +139,10 @@ for (const [g, f] of [['pane', pane], ['bind', bind], ['key', key], ['door', doo
 // ---------- supers ----------
 add(m('236236H', 'Every door at once', 'super', '236236H', S, 10, 2, 42, [], {
   invuln: [[1, 12, 'all']],
-  projectile: { spawnAt: 11, speed: 16, life: 60, offset: [60, 100], box: [[-60, -100, 120, 200]], hp: 9, max: 3, hitsMax: 7, hitEvery: 5,
-    hit: h(1, 1, [-60, -100, 120, 200], 470, 'mid', 40, 24, { s: 4, chip: 90, knock: 'none', juggle: 0, meter: [0, 0] }) },
+  projectile: { spawnAt: 11, speed: 7, life: 120, offset: [20, 100], box: [[-80, -100, 160, 200]], hp: 9, max: 3, hitsMax: 7, hitEvery: 3,
+    hit: h(1, 1, [-80, -100, 160, 200], 470, 'mid', 40, 24, { s: 4, chip: 90, knock: 'none', juggle: 0, meter: [0, 0], push: [6, 6] }) },
   cancel: [], anim: 'superEveryDoor', tags: ['super', 'projectile'],
-  note: 'Doors open all across the screen and a storm of shards pours out of every one: seven hits, the last knocks down (trait code).' }));
+  note: 'Doors open all across the screen and a storm of shards pours out of every one: seven hits as the storm grinds along with them; the seventh knocks down (trait.hits.lastDoor).' }));
 {
   const hits = [h(13, 3, [60, 0, 150, 30], 400, 'low', 60, 22, { s: 4, chip: 80, juggle: 0, meter: [0, 0] })];
   for (let i = 0; i < 6; i++) hits.push(h(20 + i * 4, 2, [-60, 0, 340, 240], 160 + i * 40, 'unblockable', 60, 0, { s: 4, juggle: 0, meter: [0, 0], push: [0, 0] }));
@@ -164,13 +164,13 @@ add(vow('Squared vow', { startup: 16, box: [10, 90, 70, 60], anim: 'vowTangent' 
 add(...throws(['Shown the door', 'Wrong way out'], ['doorThrowForward', 'doorThrowBack'], { damage: 1150, forward: [9, 6], back: [-9, 6] }));
 
 applyFx(moves, [
-  [/^236236H$/, [{ name: 'portal', color: '#7fe9ff', life: 1 }], { name: 'glass', color: '#e8fbff', size: 1.4 }],
-  [/^214214H$/, [{ name: 'portal', color: '#7fe9ff', to: 'target', life: 1.2 }], null],
+  [/^236236H$/, [{ name: 'door', color: '#7fe9ff', life: 1 }], { name: 'glass', color: '#e8fbff', size: 1.4 }],
+  [/^214214H$/, [{ name: 'door', color: '#7fe9ff', to: 'target', life: 1.2 }], null],
   [/^(236|j\.236)/, null, { name: 'shard', color: '#7fe9ff' }],
   [/^214/, null, { name: 'shard', color: '#bff4ff', size: 0.6 }],
   [/^41236/, { name: 'energyBeam', color: '#7fe9ff', size: 0.45 }, null],
-  [/^22/, { name: 'portal', color: '#7fe9ff', to: 'target' }, null],
-  [/^2?T$/, { name: 'portal', color: '#7fe9ff', life: 0.6 }, null],
+  [/^22/, { name: 'door', color: '#7fe9ff', to: 'target' }, null],
+  [/^2?T$/, { name: 'door', color: '#7fe9ff', life: 0.6 }, null],
 ]);
 
 const b = body(H, 21);
@@ -187,9 +187,12 @@ export default {
     desc: 'Trait draws a doorway (two at most). Down+Trait steps through one and out of the other. Your shards and bindings that fly into a door come out of the other one, still flying.',
     vars: { doors: 0, doorA: 1, doorB: 2 }, start: { doors: 0, doorA: 0, doorB: 0 }, max: { doors: 2, doorA: 100000, doorB: 100000 },
     params: { secondDoorAhead: 240, doorLife: 600, doorWidth: 60, doorHeight: 150 },
+    hits: {
+      lastDoor: { at: 1, len: 1, box: [[-80, -100, 160, 200]], damage: 470, chip: 90, guard: 'mid', hitstun: 40, blockstun: 24, hitstop: 14, push: [30, 40], knock: 'hard', launch: [4, 9], juggle: 0, meter: [0, 0], strength: 4 },
+    },
     rules: {
       passThrough: ['236', '214', 'j.236', '236236H'],
-      _note: 'doorA/doorB hold the door x positions in cm (stage space). Doors last doorLife frames, then fade (doors -1). Her own projectiles (passThrough inputs) whose box enters a door rectangle leave from the other door with the same speed and direction; each projectile passes once. 2T moves her centre to the far door on frame 6 (from the nearer door to the other; with one door, to it) and turns her to face the opponent. Doors cannot be hit and block nothing. Opponent projectiles are not affected.',
+      _note: 'doorA/doorB hold the door x positions in cm (stage space). Doors last doorLife frames, then fade (doors -1). Her own projectiles (passThrough inputs) whose box enters a door rectangle leave from the other door with the same speed and direction; each projectile passes once. 2T moves her centre to the far door on frame 6 (from the nearer door to the other; with one door, to it) and turns her to face the opponent. Doors cannot be hit and block nothing. Opponent projectiles are not affected. 236236H: its projectile\'s seventh (last) hit uses trait.hits.lastDoor in place of its own hit record (a hard knockdown).',
       bound: { extraHit: { damage: 260, chip: 0, guard: 'mid', hitstun: 14, blockstun: 12, hitstop: 7, push: [0, 0], knock: 'none', launch: [0, 0], juggle: 1, meter: [0, 0], strength: 3, box: [[-16, 94, 32, 32]] } },
     },
   },

@@ -1,0 +1,35 @@
+{
+  "id": "understory",
+  "archetype": "elemental",
+  "notes": "Plant controller: low and rooted, moves like something growing; open hands, slow breathing.",
+  "stance": {
+    "crouch": 1.12,
+    "lean": 0.08,
+    "open": 0.7
+  },
+  "idle": {
+    "sway": 1.1,
+    "breath": 1.0,
+    "breathRate": 0.8
+  },
+  "walk": {
+    "gait": "prowl",
+    "stride": 0.95
+  },
+  "attack": {
+    "windup": 1.0,
+    "follow": 1.15
+  },
+  "poses": {
+    "intro": "crouchWatch",
+    "win": "skyRaise",
+    "lose": "kneel",
+    "winMotion": "breathe",
+    "win2": "meditate",
+    "winMotion2": "breathe"
+  },
+  "dash": {
+    "forward": "run",
+    "back": "hop"
+  }
+}

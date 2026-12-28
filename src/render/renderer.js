@@ -9,18 +9,21 @@ import {
   drawElementsInstanced, drawElements, drawArrays, drawArraysInstanced, createProgram, createBuffer, attribs,
   createSceneTarget, createShadowTarget, BLEND_OFF, BLEND_ALPHA, BLEND_ADD,
 } from './gl.js';
-import { BLOB_VS, CAPS_VS, BODY_FS, DEPTH_FS, STAGE_VS, STAGE_FS, FX_VS, FX_FS, BOX_VS, BOX_FS, POST_VS, POST_FS } from './shaders.js';
+import { BLOB_VS, CAPS_VS, BODY_FS, DEPTH_FS, STAGE_VS, STAGE_FS, FX_VS, FX_FS, SEG_VS, SEG_FS, BOX_VS, BOX_FS, POST_VS, POST_FS } from './shaders.js';
+import { createKitFx, compileKit, clearKit, updateKit, swapKitSlots, SEG_FLOATS } from './kitfx.js';
+import { TRAIT_VARS } from '../sim/traits/index.js';   // names of each fighter's trait vars (read only)
+import { createPartnerView, stepPartnerView } from './tagrig.js';
 import { buildBlobMesh, buildCapsuleMesh } from './meshes.js';
 import { createBatch, pushBox, pushBlob, BLOB_FLOATS, CAPS_FLOATS } from './inst.js';
-import { createDynRes, setLimit, dynResFrame, sizeFor } from './dynres.js';
+import { createDynRes, setLimit, dynResStep, sizeForQ } from './dynres.js';
 import { createCamera, updateCamera, cameraHit, cameraShake, cameraDrop } from './camera.js';
 import { createAnimator, updateAnimator, emitAnimator, animHit, animConnect } from './animator.js';
+import * as ANIM from './animator.js';
 import { buildStage, hexLin, SV_FLOATS } from './stage.js';
 import {
-  createFx, updateFx, clearFx, hitSpark, blockSpark, perfectRing, dust, sweat, burst, trail, chips, debris, updateDebris,
-  FX_FLOATS, rand,
-} from './fx.js';
-import { clamp, damp, mat4LookAt, mat4Ortho, mat4Mul } from './mathx.js';
+  createFx, updateFx, clearFx, hitSpark, blockSpark, perfectRing, dust, sweat, burst, chips, debris, updateDebris,
+  FX_FLOATS, rand, warmFx } from './fx.js';
+import { clamp, damp, mat4LookAt, mat4LookAtA, mat4Ortho, mat4Mul } from './mathx.js';
 
 // event types (src/sim/events.js; duplicated as numbers so the renderer loads without the sim)
 const EV_HIT = 1, EV_BLOCK = 2, EV_PERFECT = 3, EV_THROW = 6, EV_BREAKAWAY = 8, EV_KO = 9, EV_ROUND_START = 10,
@@ -43,10 +46,11 @@ const QUALITY = {
 export function createRenderer(canvas, opts) {
   const o = opts || {};
   const stats = {
-    fps: 0, cpuMs: 0, gpuMs: -1, drawCalls: 0, triangles: 0, pixels: 0, scale: 1, dpr: 1,
+    fps: 0, cpuMs: 0.5, gpuMs: -1.5, drawCalls: 0, triangles: 0, pixels: 0, scale: 1, dpr: 1,
     gpuName: '', timerQuery: false, internalW: 0, internalH: 0, quality: 'auto', samples: 0, shadowSize: 0,
-    targetMB: 0, error: '',
+    targetMB: 0, error: '', fxSegs: 0, kit: [0, 0],
   };
+  stats.cpuMs = 0; stats.gpuMs = -1;   // (made with fractions above so the two fields keep a double representation)
   const S = createGL(canvas);
   if (!S) {
     stats.error = 'WebGL2 is not available';
@@ -56,7 +60,7 @@ export function createRenderer(canvas, opts) {
   stats.gpuName = S.ext.dbg ? gl.getParameter(S.ext.dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
   stats.timerQuery = !!S.ext.timer;
 
-  const options = { reduceFlash: false, reduceShake: false, showBoxes: false, colorBlind: false, models: o.models !== false };
+  const options = { reduceFlash: false, reduceShake: false, showBoxes: false, colorBlind: false, models: o.models !== false, fixedDt: 0 };
   let qname = QUALITY[o.quality] ? o.quality : 'auto';
   let Q = QUALITY[qname];
 
@@ -69,6 +73,7 @@ export function createRenderer(canvas, opts) {
     stage: createProgram(S, 'stage', STAGE_VS(false), STAGE_FS),
     stageSh: createProgram(S, 'stageShadow', STAGE_VS(true), DEPTH_FS),
     fx: createProgram(S, 'fx', FX_VS, FX_FS),
+    seg: createProgram(S, 'seg', SEG_VS, SEG_FS),
     box: createProgram(S, 'box', BOX_VS, BOX_FS),
     post: createProgram(S, 'post', POST_VS, POST_FS),
   };
@@ -99,6 +104,7 @@ export function createRenderer(canvas, opts) {
   attribs(S, capsInst, 80, [[2, 4, F32, false, 0], [3, 4, F32, false, 16], [4, 4, F32, false, 32], [5, 4, F32, false, 48], [6, 4, F32, false, 64]], 1);
 
   const fx = createFx();
+  warmFx();   // get the event-rate emitters optimized before the first fight (no boxing on hits)
   function fxVAO(maxN) {
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
@@ -107,6 +113,20 @@ export function createRenderer(canvas, opts) {
     return { vao, buf };
   }
   const fxAdd = fxVAO(fx.add.max), fxAlpha = fxVAO(fx.alpha.max);
+  // kit effects (beams, bolts, lines, vines, ...): two ribbon pools, one instanced draw each
+  const kit = createKitFx();
+  function segVAO(maxN) {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const buf = createBuffer(S, gl.ARRAY_BUFFER, maxN * SEG_FLOATS * 4, gl.DYNAMIC_DRAW);
+    attribs(S, buf, 64, [[0, 4, F32, false, 0], [1, 4, F32, false, 16], [2, 4, F32, false, 32], [3, 4, F32, false, 48]], 1);
+    return { vao, buf };
+  }
+  const segAdd = segVAO(kit.add.max), segAlpha = segVAO(kit.alpha.max);
+  const kitCtx = {
+    vn: null, anims: null, floorY: 0, wallL: -6, wallR: 6, ox: 0, oy: 0, oz: 0, dt: 0, t: 0, advanced: false,
+    frozen0: false, frozen1: false, fx, Bb: null, Cb: null, events: null,
+  };
   const boxData = new Float32Array(MAX_BOXES * 8);
   const boxVAO = gl.createVertexArray();
   gl.bindVertexArray(boxVAO);
@@ -215,7 +235,12 @@ export function createRenderer(canvas, opts) {
 
   // ------------------------------------------------------------ fighters
   let anims = [createAnimator(null, 0), createAnimator(null, 1)];
-  const accent = [new Float32Array([1.6, 0.9, 0.4]), new Float32Array([0.5, 0.9, 1.6])];
+  const accent = [new Float32Array([1.6, 0.9, 0.4]), new Float32Array([0.5, 0.9, 1.6]), new Float32Array(3), new Float32Array(3)];
+  // tag (2v2): member animators per side ([side][member]); anims[side] is the one on point. A partner on screen
+  // (entering, leaving, assisting) is posed from a small view filled from view.team[side].partner.
+  let mem = null, memChar = [[null, null], [null, null]], pointOf = new Int32Array(2), tagMode = false;
+  const partnerV = [createPartnerView(), createPartnerView()], partnerP = [createPartnerView(), createPartnerView()];
+  const partnerOn = new Int32Array(2);
   function setAccent(i, json) {
     const cols = json && json.body && json.body.colors;
     const c = accent[i];
@@ -225,71 +250,129 @@ export function createRenderer(canvas, opts) {
   }
   setAccent(0, null); setAccent(1, null);
 
+  // load(): everything the fight needs to be drawn (puppets, kit effects, the procedural room, camera and
+  // effect resets) is set up before the first await, so frame() may run at once. Then the stage's scene
+  // files are awaited (the promise resolves when they are in) and the skinned models stream in behind it
+  // (stats.streaming counts what is still coming; loadDone() resolves when the models are in as well).
+  // A newer load() wins: every late result of an older one is dropped (token check).
+  let loadToken = 0, modelsDone = Promise.resolve();
   async function load(args) {
     const a = args || {};
     const fj = a.fighters || [];
+    const tok = ++loadToken;
+    const pj = a.partners && a.partners.length === 2 ? a.partners : null;
     anims = [createAnimator(fj[0] || null, 0), createAnimator(fj[1] || null, 1)];
     setAccent(0, fj[0]); setAccent(1, fj[1]);
+    const tv = (j) => (j && TRAIT_VARS[j.id]) || null;   // trait var names, for the kit's trait-driven looks
+    stats.kit = [compileKit(kit, 0, fj[0] || null, accent[0], tv(fj[0])).length, compileKit(kit, 1, fj[1] || null, accent[1], tv(fj[1])).length];
+    tagMode = !!pj;
+    pointOf[0] = 0; pointOf[1] = 0; partnerOn[0] = 0; partnerOn[1] = 0;
+    if (pj) {
+      // partners take animator slots 2, 3 (anim's throw-timing registry), but draw as their side (rim light per side)
+      mem = [[anims[0], createAnimator(pj[0] || null, 2)], [anims[1], createAnimator(pj[1] || null, 3)]];
+      mem[0][1].P.slot = 0; mem[1][1].P.slot = 1;
+      setAccent(2, pj[0]); setAccent(3, pj[1]);
+      stats.kit.push(compileKit(kit, 2, pj[0] || null, accent[2], tv(pj[0])).length, compileKit(kit, 3, pj[1] || null, accent[3], tv(pj[1])).length);
+    } else {
+      mem = null;
+      compileKit(kit, 2, null, null); compileKit(kit, 3, null, null);
+    }
+    clearKit(kit);
     uploadStage(buildStage(a.stage || null));
-    if (a.stage && a.stage.areas) await loadSceneFiles(a.stage);
-    await loadChars(fj);
+    charInst[0] = null; charInst[1] = null; stats.models = 0;
+    memChar = [[null, null], [null, null]];
     clearFx(fx);
     cam.ready = false;
     lastArea = -1;
+    stats.streaming = 2;
+    let scenes = Promise.resolve();
+    if (a.stage && a.stage.areas) scenes = loadSceneFiles(a.stage, tok).catch(() => {});
+    modelsDone = scenes.then(() => loadChars(fj, tok, pj)).catch(() => {}).then(() => { if (tok === loadToken) stats.streaming = 0; });
+    await scenes;
+    if (tok === loadToken) stats.streaming = 1;
   }
+  function loadDone() { return modelsDone; }
 
   // Skinned fighters from chartech (src/render/char/chardraw.js, assets/fighters/<id>/model.json).
   // A fighter without a model keeps the procedural puppet; the puppet still drives the model's pose.
   let CR = null;
   const charInst = [null, null], modelCache = new Map();
   const face = [{ effort: 0, pain: 0, contempt: 0, triumph: 0, blink: 0 }, { effort: 0, pain: 0, contempt: 0, triumph: 0, blink: 0 }];
-  async function loadChars(fj) {
-    charInst[0] = null; charInst[1] = null;
+  // Which fighters have a skinned model: assets/fighters/index.json {"models": [ids]}, kept by chartech. Only those
+  // are fetched, so a fighter without one costs no request (and no 404 in the console). No manifest: no models.
+  let modelIds = null;
+  function modelManifest() {
+    if (!modelIds) {
+      modelIds = fetch(new URL('assets/fighters/index.json', ROOT).href, { cache: 'no-cache' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => new Set((j && Array.isArray(j.models) && j.models) || []))
+        .catch(() => new Set());
+    }
+    return modelIds;
+  }
+  async function loadChars(fj, tok, pj) {
     if (!options.models) return;
-    for (let i = 0; i < 2; i++) {
-      const id = fj[i] && fj[i].id;
+    const have = await modelManifest();
+    if (tok !== loadToken) return;
+    for (let k = 0; k < (pj ? 4 : 2); k++) {
+      if (tok !== loadToken) return;
+      const i = k & 1, member = k >> 1;
+      const js = member ? pj[i] : fj[i];
+      const id = js && js.id;
       if (!id) continue;
       const url = new URL('assets/fighters/' + id + '/model.json', ROOT).href;
       try {
         let model = modelCache.get(id);
         if (!model) {
-          const head = await fetch(url, { method: 'HEAD' });
-          if (!head.ok) continue;
+          if (!have.has(id)) continue;   // no skinned model: the puppet, silently
           if (!CR) { const mod = await import('./char/chardraw.js'); CR = mod.createCharRenderer(gl); }
           model = await CR.load(url);
           modelCache.set(id, model);
         }
-        charInst[i] = CR.createInstance(model, i);
+        if (tok !== loadToken) return;   // a newer match took over while this one streamed
+        const inst = CR.createInstance(model, i);
+        memChar[i][member] = inst;
+        // whoever is on point right now wears it; the benched one is drawn at the far LOD while on screen
+        if (member === pointOf[i]) charInst[i] = inst; else inst.lod = 9;
       } catch (e) {
         stats.error = 'model ' + id + ': ' + e.message + ' (puppet used)';
-        charInst[i] = null;
       }
       resetState(S);
+      stats.models = (memChar[0][0] ? 1 : 0) + (memChar[1][0] ? 1 : 0) + (memChar[0][1] ? 1 : 0) + (memChar[1][1] ? 1 : 0);
     }
-    stats.models = (charInst[0] ? 1 : 0) + (charInst[1] ? 1 : 0);
   }
   function charFace(i, nv) {
-    const f = face[i], st = nv.state;
-    f.effort = nv.movePhase === 'startup' || nv.movePhase === 'active' ? 1 : nv.movePhase === 'recovery' ? 0.4 : 0;
-    f.pain = st === 'hitHigh' || st === 'hitLow' || st === 'hitCrouch' || st === 'hitAir' || st === 'crumple' || st === 'wallSplat' || st === 'knockdown' || st === 'thrown' || st === 'ko' ? 1 : 0;
-    f.triumph = st === 'win' ? 1 : 0;
-    f.contempt = st === 'intro' || st === 'vow' ? 0.6 : 0;
-    const bt = (time + i * 1.7) % 3.9;
-    f.blink = f.pain > 0 ? 0.6 : bt < 0.12 ? 1 : 0;
+    const st = nv.state;
+    const effort = nv.movePhase === 'startup' || nv.movePhase === 'active' ? 1 : nv.movePhase === 'recovery' ? 0.4 : 0;
+    const pain = st === 'hitHigh' || st === 'hitLow' || st === 'hitCrouch' || st === 'hitAir' || st === 'crumple' || st === 'wallSplat' || st === 'knockdown' || st === 'thrown' || st === 'ko' ? 1 : 0;
+    const triumph = st === 'win' ? 1 : 0;
+    const contempt = st === 'intro' || st === 'vow' ? 0.6 : 0;
+    const bt = (FV.time + i * 1.7) % 3.9;
+    const blink = pain > 0 ? 0.6 : bt < 0.12 ? 1 : 0;
+    // straight into the instance's weights (chardraw FACES order: effort, pain, contempt, triumph, blink): going
+    // through an object and setFace's keyed reads boxes every double weight (perf: 11-15 B a frame)
+    const fw = charInst[i].face;
+    if (fw && fw.length === 5) { fw[0] = effort; fw[1] = pain; fw[2] = contempt; fw[3] = triumph; fw[4] = blink; return; }
+    const f = face[i];
+    f.effort = effort; f.pain = pain; f.triumph = triumph; f.contempt = contempt; f.blink = blink;
     CR.setFace(charInst[i], f);
   }
+
   function fixCharState() {
     S.program = null; S.vao = null; S.cull = -1; S.blend = -1; S.depthWrite = -1; S.depthTest = -1;
   }
   function charDrawCount(inst, shadow) {
-    const L = inst.model.lods[shadow ? Math.min(1, inst.model.lods.length - 1) : 0];
-    S.drawCalls += L.subs.length; S.triangles += L.triangles | 0;
+    const n = inst.model.lods.length;
+    const L = inst.model.lods[shadow ? Math.min(Math.max(inst.lod, 1), n - 1) : Math.min(inst.lod, n - 1)];
+    // the shadow pass draws merged batches (no eyes, mouth or strands)
+    S.drawCalls += shadow && L.shadowBatches ? L.shadowBatches.length : L.subs.length; S.triangles += L.triangles | 0;
   }
 
   // Scene files from the stages desk (docs/stages/scene-format.md): one VAO per area, packed 28-byte vertices.
   const ROOT = new URL('../../', import.meta.url);
-  async function loadSceneFiles(sj) {
-    for (let a = 0; a < sj.areas.length && a < stage.areas.length; a++) {
+  async function loadSceneFiles(sj, tok) {
+    const st = stage;
+    for (let a = 0; a < sj.areas.length && a < st.areas.length; a++) {
       const scene = sj.areas[a].scene || '';
       if (!/\.json$/.test(scene) || scene.indexOf('procedural:') === 0) continue;
       try {
@@ -298,8 +381,9 @@ export function createRenderer(canvas, opts) {
         const J = await jr.json();
         const br = await fetch(new URL(J.bin, url)); if (!br.ok) throw new Error('bin ' + br.status);
         const bin = await br.arrayBuffer();
+        if (tok !== loadToken || st !== stage) return;   // superseded: make no GL objects for a stage that is gone
         if (bin.byteLength < J.vertexCount * 28 + J.indexCount * 4) throw new Error('bin too small');
-        const A = stage.areas[a];
+        const A = st.areas[a];
         const vao = gl.createVertexArray();
         gl.bindVertexArray(vao);
         const vb = gl.createBuffer();
@@ -335,13 +419,28 @@ export function createRenderer(canvas, opts) {
 
   // ------------------------------------------------------------ per-frame state (all preallocated)
   const cam = createCamera();
-  const camCtx = { x0: 0, y0: 0, x1: 0, y1: 0, floorY: 0, originX: 0, cam: null, aspect: 16 / 9, dt: 0, t: 0,
+  const camCtx = { x0: 0, y0: 0, x1: 0, y1: 0, floorY: 0, originX: 0, originZ: 0, cam: null, aspect: 16 / 9, dt: 0, t: 0,
     phase: 'fight', superBy: -1, superX: 0, superY: 0, superFacing: 1, hitstop: 0, koX: 0, hasFighters: false };
   const lightView = new Float32Array(16), lightProj = new Float32Array(16), lightVP = new Float32Array(16);
-  let lastNow = 0, time = 0, fpsAcc = 0, fpsN = 0;
-  let flashAmt = 0, pulse = 0, superDark = 0, koDesat = 0;
+  const LAQ = new Float64Array(9);                     // light lookAt: eye, target, up
+  mat4Ortho(lightProj, -SHADOW_HALF_W, SHADOW_HALF_W, -SHADOW_HALF_H, SHADOW_HALF_H, 1, 60);   // fixed: made once
+  // the animator's per-frame doubles (alpha, t, dt, ox, oy, oz) travel in an array: no boxing at the call
+  const AF = new Float64Array(6);
+  const updF = typeof ANIM.updateAnimatorF === 'function' ? ANIM.updateAnimatorF : null;
+  function animate(A, pv, nv, simFrame, globalStop) {
+    if (updF) updF(A, pv, nv, AF, simFrame, globalStop);
+    else updateAnimator(A, pv, nv, AF[0], simFrame, globalStop, AF[1], AF[2], AF[3], AF[4], AF[5]);
+  }
+  const INV_D = [gl.DEPTH_ATTACHMENT], INV_C = [gl.COLOR_ATTACHMENT0];
+  // computed doubles handed to a WebGL call are boxed one by one: per-frame uniforms go through this array instead
+  const U4 = new Float32Array(4);
+  // Per-frame doubles live on one object (fields stored in place); closure `let` doubles would be re-boxed
+  // (16 B) on every write. Seeded with fractions so every field starts with the double representation.
+  const FV = { lastNow: 0.5, time: 0.5, fpsAcc: 0.5, flashAmt: 0.5, pulse: 0.5, superDark: 0.5, koDesat: 0.5, moteClock: 0.5 };
+  FV.lastNow = 0; FV.time = 0; FV.fpsAcc = 0; FV.flashAmt = 0; FV.pulse = 0; FV.superDark = 0; FV.koDesat = 0; FV.moteClock = 0;
+  let fpsN = 0;
   const flashCol = new Float32Array([1, 1, 1]);
-  let lastArea = -1, lastSimFrame = -1, moteClock = 0;
+  let lastArea = -1, lastSimFrame = -1;
   // GPU timer queries (ring of 4, never overlapping)
   const queries = [];
   let qHead = 0, qActive = null;
@@ -353,6 +452,8 @@ export function createRenderer(canvas, opts) {
     if (op.reduceShake !== undefined) { options.reduceShake = !!op.reduceShake; cam.reduceShake = options.reduceShake; }
     if (op.showBoxes !== undefined) options.showBoxes = !!op.showBoxes;
     if (op.colorBlind !== undefined) options.colorBlind = !!op.colorBlind;
+    // fixedDt > 0: animate by exactly this many seconds per frame() (captures, replays, tests); 0 = wall clock
+    if (op.fixedDt !== undefined) options.fixedDt = op.fixedDt > 0 ? +op.fixedDt : 0;
     if (op.quality !== undefined && QUALITY[op.quality] && op.quality !== qname) {
       qname = op.quality; Q = QUALITY[qname];
       D.fixed = !Q.dynamic;
@@ -388,12 +489,12 @@ export function createRenderer(canvas, opts) {
           animHit(anims[1 - pi], strength, d[o + 7] - other.y * 100, false, c);
           animConnect(anims[pi], strength);
           cameraHit(cam, strength, x, y, counter);
-          if (strength >= 3) { sweat(fx, ox + other.x, oy + other.y + anims[1 - pi].P.H * 0.92, 0.1, dir, 4 + strength * 2); pulse = Math.min(1, pulse + 0.45 + 0.15 * strength); }
+          if (strength >= 3) { sweat(fx, ox + other.x, oy + other.y + anims[1 - pi].P.H * 0.92, 0.1, dir, 4 + strength * 2); FV.pulse = Math.min(1, FV.pulse + 0.45 + 0.15 * strength); }
           if (counter || (c & F_SUPER)) {
-            flashAmt = Math.max(flashAmt, (counter ? 0.16 : 0.12) * (reduce ? 0.25 : 1));
+            FV.flashAmt = Math.max(FV.flashAmt, (counter ? 0.16 : 0.12) * (reduce ? 0.25 : 1));
             flashCol[0] = 1; flashCol[1] = 0.95; flashCol[2] = 0.85;
           }
-          if (c & F_KO) { flashAmt = Math.max(flashAmt, reduce ? 0.1 : 0.4); cameraShake(cam, 0.5); }
+          if (c & F_KO) { FV.flashAmt = Math.max(FV.flashAmt, reduce ? 0.1 : 0.4); cameraShake(cam, 0.5); }
           if (c & F_LAUNCH) dust(fx, ox + other.x, oy, 0.1, 0.5, dir, DU, DU * 0.96, DU * 0.9);
           break;
         }
@@ -407,7 +508,7 @@ export function createRenderer(canvas, opts) {
         }
         case EV_PERFECT:
           perfectRing(fx, x, y, 0.3, reduce);
-          flashAmt = Math.max(flashAmt, reduce ? 0.03 : 0.1); flashCol[0] = 0.7; flashCol[1] = 0.9; flashCol[2] = 1;
+          FV.flashAmt = Math.max(FV.flashAmt, reduce ? 0.03 : 0.1); flashCol[0] = 0.7; flashCol[1] = 0.9; flashCol[2] = 1;
           break;
         case EV_THROW: case EV_BREAKAWAY:
           burst(fx, ox + (me.x + other.x) * 0.5, oy + 1.2, 0.2, 1.2, 1.1, 1.0, 0.5, 8);
@@ -428,7 +529,7 @@ export function createRenderer(canvas, opts) {
             debris(fx, ox + (rand(fx) - 0.5) * 3, oy - 0.1, (rand(fx) - 0.5) * 2, (rand(fx) - 0.5) * 4, 1 + rand(fx) * 4, (rand(fx) - 0.5) * 3,
               0.15 + rand(fx) * 0.25, 0.05 + rand(fx) * 0.08, 0.12 + rand(fx) * 0.2, 0.06, 0.065, 0.07, 3);
           }
-          cameraShake(cam, 0.8); flashAmt = Math.max(flashAmt, reduce ? 0.05 : 0.25);
+          cameraShake(cam, 0.8); FV.flashAmt = Math.max(FV.flashAmt, reduce ? 0.05 : 0.25);
           break;
         case EV_GROUND_BOUNCE: case EV_KNOCKDOWN:
           dust(fx, ox + me.x, oy, 0.1, type === EV_GROUND_BOUNCE ? 1.1 : 0.8, 0, DU, DU * 0.96, DU * 0.9);
@@ -445,8 +546,8 @@ export function createRenderer(canvas, opts) {
         case EV_SUPER_FLASH: case EV_VOW_START: {
           const cc = accent[pi];
           burst(fx, ox + me.x + dir * 0.1, oy + me.y + anims[pi].P.H * 0.6, 0.3, cc[0] * 1.5, cc[1] * 1.5, cc[2] * 1.5, 1.2, 18);
-          flashAmt = Math.max(flashAmt, reduce ? 0.05 : 0.22); flashCol[0] = cc[0] * 0.5; flashCol[1] = cc[1] * 0.5; flashCol[2] = cc[2] * 0.5;
-          superDark = 1;
+          FV.flashAmt = Math.max(FV.flashAmt, reduce ? 0.05 : 0.22); flashCol[0] = cc[0] * 0.5; flashCol[1] = cc[1] * 0.5; flashCol[2] = cc[2] * 0.5;
+          FV.superDark = 1;
           break;
         }
         case EV_TRAIT: {
@@ -455,13 +556,25 @@ export function createRenderer(canvas, opts) {
           break;
         }
         case EV_PROJ_SPAWN: { const cc = accent[pi]; burst(fx, x, y, 0.25, cc[0], cc[1], cc[2], 0.5, 6); break; }
-        case EV_PROJ_HIT: { const cc = accent[pi]; burst(fx, x, y, 0.25, cc[0] * 1.4, cc[1] * 1.4, cc[2] * 1.4, 0.9, 12); cameraShake(cam, 0.2); break; }
+        case EV_PROJ_HIT: {
+          const cc = accent[pi];
+          // b: 6 a fake vanished (the kit pops its dud flag), 7 caught by a counter stance, 8 reflected
+          if (b === 6) { burst(fx, x, y, 0.25, 0.9, 0.9, 0.9, 0.35, 4); break; }
+          if (b === 7 || b === 8) {
+            perfectRing(fx, x, y, 0.25, reduce);
+            burst(fx, x, y, 0.25, 2.2, 2.2, 2.4, b === 8 ? 1.1 : 0.7, b === 8 ? 16 : 10);
+            FV.flashAmt = Math.max(FV.flashAmt, reduce ? 0.04 : 0.14); flashCol[0] = 0.9; flashCol[1] = 0.95; flashCol[2] = 1;
+            cameraShake(cam, 0.3);
+            break;
+          }
+          burst(fx, x, y, 0.25, cc[0] * 1.4, cc[1] * 1.4, cc[2] * 1.4, 0.9, 12); cameraShake(cam, 0.2); break;
+        }
         case EV_KO:
-          flashAmt = Math.max(flashAmt, reduce ? 0.08 : 0.35); flashCol[0] = 1; flashCol[1] = 1; flashCol[2] = 1;
-          cameraShake(cam, 0.6); pulse = 1;
+          FV.flashAmt = Math.max(FV.flashAmt, reduce ? 0.08 : 0.35); flashCol[0] = 1; flashCol[1] = 1; flashCol[2] = 1;
+          cameraShake(cam, 0.6); FV.pulse = 1;
           break;
         case EV_ROUND_START:
-          wallSide[0] = 0; wallSide[1] = 0; floorBroken = 0; clearFx(fx);
+          wallSide[0] = 0; wallSide[1] = 0; floorBroken = 0; clearFx(fx); clearKit(kit);
           break;
         case EV_STAGE_TRANSITION:
           cameraShake(cam, 0.6);
@@ -500,7 +613,7 @@ export function createRenderer(canvas, opts) {
     chips(fx, A.origin[0] + s * 6.2, A.origin[1] + 1.5, 0.1, 30, s, 0.5, 0.52, 0.55);
     dust(fx, A.origin[0] + s * 6.2, A.origin[1] + 0.5, 0.1, 1.5, s, DU, DU, DU);
     cameraShake(cam, 1);
-    flashAmt = Math.max(flashAmt, options.reduceFlash ? 0.06 : 0.3); flashCol[0] = 1; flashCol[1] = 0.95; flashCol[2] = 0.9;
+    FV.flashAmt = Math.max(FV.flashAmt, options.reduceFlash ? 0.06 : 0.3); flashCol[0] = 1; flashCol[1] = 0.95; flashCol[2] = 0.9;
   }
 
   // ------------------------------------------------------------ uniforms
@@ -513,9 +626,9 @@ export function createRenderer(canvas, opts) {
       const b = 32 + c * 4;
       U[b] = U[b] * 0.5 + U[b + 3] * 0.5; U[b + 1] = U[b + 1] * 0.5 + U[b + 3] * 0.5; U[b + 2] = U[b + 2] * 0.5 + U[b + 3] * 0.5;
     }
-    U[48] = cam.eye[0]; U[49] = cam.eye[1]; U[50] = cam.eye[2]; U[51] = time;
+    U[48] = cam.eye[0]; U[49] = cam.eye[1]; U[50] = cam.eye[2]; U[51] = FV.time;
     U[52] = keyDir[0]; U[53] = keyDir[1]; U[54] = keyDir[2]; U[55] = lt.shadow;
-    const kb = 1 - superDark * 0.55;
+    const kb = 1 - FV.superDark * 0.55;
     U[56] = lt.keyCol[0] * kb; U[57] = lt.keyCol[1] * kb; U[58] = lt.keyCol[2] * kb; U[59] = lt.exposure * 1.25;
     U[60] = lt.sky[0]; U[61] = lt.sky[1]; U[62] = lt.sky[2]; U[63] = 2.3 / Math.max(lt.fogFar - lt.fogNear, 1);
     U[64] = lt.ground[0]; U[65] = lt.ground[1]; U[66] = lt.ground[2]; U[67] = lt.fogNear;
@@ -523,11 +636,11 @@ export function createRenderer(canvas, opts) {
     // one rim light per fighter: from behind the fighter's back, tinted toward the fighter's accent
     for (let i = 0; i < 2; i++) {
       const f = anims[i].facing;
-      U[72 + i * 4] = -f * Math.abs(lt.rim[0]) * 0.9; U[73 + i * 4] = lt.rim[1] + 0.1; U[74 + i * 4] = lt.rim[2]; U[75 + i * 4] = lt.rimI * 1.1 * (1 + superDark * 0.6);
+      U[72 + i * 4] = -f * Math.abs(lt.rim[0]) * 0.9; U[73 + i * 4] = lt.rim[1] + 0.1; U[74 + i * 4] = lt.rim[2]; U[75 + i * 4] = lt.rimI * 1.1 * (1 + FV.superDark * 0.6);
       const ac = accent[i];
       U[80 + i * 4] = lt.rimCol[0] * 0.75 + ac[0] * 0.12; U[81 + i * 4] = lt.rimCol[1] * 0.75 + ac[1] * 0.12; U[82 + i * 4] = lt.rimCol[2] * 0.75 + ac[2] * 0.12; U[83 + i * 4] = 0;
     }
-    U[88] = flashCol[0]; U[89] = flashCol[1]; U[90] = flashCol[2]; U[91] = flashAmt * 0.5;
+    U[88] = flashCol[0]; U[89] = flashCol[1]; U[90] = flashCol[2]; U[91] = FV.flashAmt * 0.5;
     U[92] = 1 / SH.size; U[93] = 0.0015; U[94] = 0.44; U[95] = 0.3;
     U[96] = 0.55; U[97] = 0.35; U[98] = 0.76; U[99] = 0;
     U[100] = lt.sky[0] * 0.25; U[101] = lt.sky[1] * 0.25; U[102] = lt.sky[2] * 0.3; U[103] = 0;
@@ -539,19 +652,20 @@ export function createRenderer(canvas, opts) {
   function updateLight(A) {
     const lt = A.lt;
     // the key light sways slowly (one moving light): yaw and a little pitch
-    const yaw = Math.sin(time * 0.11) * 0.22, pit = Math.sin(time * 0.07 + 1.1) * 0.06;
+    const yaw = Math.sin(FV.time * 0.11) * 0.22, pit = Math.sin(FV.time * 0.07 + 1.1) * 0.06;
     const cy = Math.cos(yaw), sy = Math.sin(yaw);
     let x = lt.key[0] * cy + lt.key[2] * sy, y = lt.key[1] + pit, z = -lt.key[0] * sy + lt.key[2] * cy;
     const l = Math.sqrt(x * x + y * y + z * z) || 1;
     keyDir[0] = x / l; keyDir[1] = y / l; keyDir[2] = z / l;
     // shadow frustum follows the fight; the pool drifts a little around it; centre snapped to texels
     const tex = (2 * SHADOW_HALF_W) / SH.size;
-    let cx = cam.cx + Math.sin(time * 0.13) * 0.8;
+    let cx = cam.cx + Math.sin(FV.time * 0.13) * 0.8;
     cx = Math.round(cx / tex) * tex;
-    const cyy = A.floorY + 1.2;
+    const cyy = A.floorY + 1.2, czz = A.origin[2];
     const dist = 30;
-    mat4LookAt(lightView, cx + keyDir[0] * dist, cyy + keyDir[1] * dist, keyDir[2] * dist, cx, cyy, 0, 0, 1, 0);
-    mat4Ortho(lightProj, -SHADOW_HALF_W, SHADOW_HALF_W, -SHADOW_HALF_H, SHADOW_HALF_H, 1, 60);
+    LAQ[0] = cx + keyDir[0] * dist; LAQ[1] = cyy + keyDir[1] * dist; LAQ[2] = czz + keyDir[2] * dist;
+    LAQ[3] = cx; LAQ[4] = cyy; LAQ[5] = czz; LAQ[6] = 0; LAQ[7] = 1; LAQ[8] = 0;
+    mat4LookAtA(lightView, LAQ);
     mat4Mul(lightVP, lightProj, lightView);
   }
 
@@ -582,20 +696,6 @@ export function createRenderer(canvas, opts) {
       } else {
         pushBox(Bb, px, pr.y, pr.z, pr.hx, pr.hy, pr.hz, 0.02, 2, pr.c[0], pr.c[1], pr.c[2], 0.6);
       }
-    }
-  }
-
-  function emitProjectiles(vn, A, advanced) {
-    if (!vn || !vn.ents) return;
-    for (let i = 0; i < vn.ents.length; i++) {
-      const e = vn.ents[i];
-      if (!e || !e.active) continue;
-      const own = e.owner === 1 ? 1 : 0;
-      const cc = accent[own];
-      const x = A.origin[0] + e.x, y = A.origin[1] + e.y;
-      const pulseK = 1 + 0.15 * Math.sin(time * 30 + i);
-      pushBlob(Bb, x, y, 0.1, 0, 1, 0, 0, 0.2 * pulseK, 0, 1, 0, 0.16 * pulseK, 0, 0, 1, 0.16 * pulseK, 4, -1, 0, cc[0] * 0.6, cc[1] * 0.6, cc[2] * 0.6, 0.5);
-      if (advanced) trail(fx, x - (e.vx || 0) * 0.02, y, 0.1, cc[0], cc[1], cc[2], 0.32);
     }
   }
 
@@ -643,7 +743,7 @@ export function createRenderer(canvas, opts) {
     if (!A.vao) return;
     bindVAO(S, A.vao);
     const prog = shadow ? P.stageSh : P.stage;
-    gl.uniform4f(prog.u.uStageP, A.packed, A.off[0], A.off[1], A.off[2]);
+    U4[0] = A.packed; U4[1] = A.off[0]; U4[2] = A.off[1]; U4[3] = A.off[2]; gl.uniform4fv(prog.u.uStageP, U4);
     // merge neighbouring visible ranges into one draw
     let first = -1, end = -1;
     const R = A.rng;
@@ -678,16 +778,59 @@ export function createRenderer(canvas, opts) {
     drawArraysInstanced(S, gl.TRIANGLE_STRIP, 0, 4, pool.n);
   }
 
+  function drawSeg(pool, v) {
+    if (pool.n <= 0) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, v.buf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, pool.inst, 0, pool.n * SEG_FLOATS);
+    bindVAO(S, v.vao);
+    drawArraysInstanced(S, gl.TRIANGLE_STRIP, 0, 4, pool.n);
+  }
+
   // ------------------------------------------------------------ frame
+  /** Tag: when a side's point member changes, its animator, model, kit and accent swap with the benched ones. */
+  function tagSwap(vn) {
+    for (let s = 0; s < 2; s++) {
+      const pt = vn.team[s].point === 1 ? 1 : 0;
+      if (pt === pointOf[s]) continue;
+      pointOf[s] = pt;
+      anims[s] = mem[s][pt];
+      const out = charInst[s];
+      charInst[s] = memChar[s][pt];
+      if (charInst[s]) charInst[s].lod = 0;
+      if (out) out.lod = 9;
+      swapKitSlots(kit, s);
+      const a = accent[s], b = accent[s + 2];
+      for (let k = 0; k < 3; k++) { const t = a[k]; a[k] = b[k]; b[k] = t; }
+      // the incoming fighter's last partner pose carries straight on (no snap), the outgoing one becomes the partner
+      partnerOn[s] = 0;
+    }
+  }
+
+  /** Tag partners on screen (entering, leaving, assisting): posed from view.team[side].partner, far LOD, no shadow cost. */
+  function tagPartners(vn, advanced, simFrame, globalStop) {
+    for (let s = 0; s < 2; s++) {
+      const pv = vn.team[s].partner;
+      if (!pv || !pv.present) { partnerOn[s] = 0; continue; }
+      const A = mem[s][1 - pointOf[s]];
+      const V = partnerV[s], P = partnerP[s];
+      if (advanced || !partnerOn[s]) { stepPartnerView(V, P, pv, partnerOn[s]); partnerOn[s] = 1; }
+      animate(A, P, V, simFrame, globalStop);
+      const inst = memChar[s][1 - pointOf[s]];
+      if (inst) { inst.lod = 9; CR.posePuppet(inst, A.P, A.out); }
+      else emitAnimator(A, Bb, Cb);
+    }
+  }
+
   function frame(vp, vn, alpha, events) {
     const now = performance.now();
-    let dt = lastNow ? (now - lastNow) / 1000 : 1 / 60;
+    let dt = FV.lastNow ? (now - FV.lastNow) / 1000 : 1 / 60;
     const rawDt = dt;
-    lastNow = now;
+    FV.lastNow = now;
     if (dt > 0.1) dt = 0.1; if (dt < 0) dt = 0;
-    time += dt;
-    fpsAcc += rawDt; fpsN++;
-    if (fpsAcc >= 0.5) { stats.fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
+    if (options.fixedDt > 0) dt = options.fixedDt;
+    FV.time += dt;
+    FV.fpsAcc += rawDt; fpsN++;
+    if (FV.fpsAcc >= 0.5) { stats.fps = Math.round(fpsN / FV.fpsAcc); FV.fpsAcc = 0; fpsN = 0; }
     if (gl.isContextLost()) return;
     if (!T) resize();
     S.drawCalls = 0; S.triangles = 0;
@@ -713,10 +856,11 @@ export function createRenderer(canvas, opts) {
     }
 
     // ---- dynamic resolution
-    const ch = dynResFrame(D, rawDt, stats.gpuMs);
-    void ch;
+    D.inDt = rawDt; D.inGpu = stats.gpuMs;   // through fields: double arguments to a call are boxed
+    dynResStep(D);
     const aspect = canvas.width / Math.max(canvas.height, 1);
-    sizeFor(D, aspect, Math.min(T.w, canvas.width), Math.min(T.h, canvas.height), isize);
+    D.inAspect = aspect;
+    sizeForQ(D, Math.min(T.w, canvas.width), Math.min(T.h, canvas.height), isize);
     const iw = isize[0], ih = isize[1];
     stats.internalW = iw; stats.internalH = ih; stats.pixels = iw * ih;
     stats.scale = Math.round((iw / canvas.width) * 1000) / 1000;
@@ -724,7 +868,7 @@ export function createRenderer(canvas, opts) {
     // ---- area
     let ai = vn && vn.stage && typeof vn.stage.area === 'number' ? vn.stage.area | 0 : 0;
     if (ai < 0 || ai >= stage.areas.length) ai = 0;
-    if (ai !== lastArea) { if (lastArea >= 0) { cameraDrop(cam, 1.6); clearFx(fx); cam.ready = false; } lastArea = ai; }
+    if (ai !== lastArea) { if (lastArea >= 0) { cameraDrop(cam, 1.6); clearFx(fx); clearKit(kit); cam.ready = false; } lastArea = ai; }
     const A = stage.areas[ai];
     const ox = A.origin[0], oy = A.origin[1], oz = A.origin[2];
     fx.floorY = A.floorY;
@@ -736,12 +880,15 @@ export function createRenderer(canvas, opts) {
     lastSimFrame = simFrame;
     Bb.n = 0; Cb.n = 0;
     const globalStop = vn ? vn.hitstop > 0 : false;
+    AF[0] = alpha; AF[1] = FV.time; AF[2] = dt; AF[3] = ox; AF[4] = oy; AF[5] = oz;
     if (vn) {
+      if (tagMode && vn.team) tagSwap(vn);
       for (let i = 0; i < 2; i++) {
-        updateAnimator(anims[i], vp.p[i], vn.p[i], alpha, simFrame, globalStop, time, dt, ox, oy, oz);
+        animate(anims[i], vp.p[i], vn.p[i], simFrame, globalStop);
         if (charInst[i]) { CR.posePuppet(charInst[i], anims[i].P, anims[i].out); charFace(i, vn.p[i]); }
         else emitAnimator(anims[i], Bb, Cb);
       }
+      if (tagMode && vn.team) tagPartners(vn, advanced, simFrame, globalStop);
     }
 
     // ---- camera
@@ -753,23 +900,31 @@ export function createRenderer(canvas, opts) {
       if (C.superBy === 0 || C.superBy === 1) { const sa = anims[C.superBy]; C.superX = sa.worldX; C.superY = sa.worldY; C.superFacing = sa.facing; }
       C.koX = vn.p[0].health <= 0 ? anims[0].worldX : anims[1].worldX;
     } else { C.phase = 'idle'; C.superBy = -1; C.hitstop = 0; }
-    C.floorY = A.floorY; C.originX = ox; C.cam = A.camera; C.aspect = aspect; C.dt = dt; C.t = time;
+    C.floorY = A.floorY; C.originX = ox; C.originZ = oz; C.cam = A.camera; C.aspect = aspect; C.dt = dt; C.t = FV.time;
     updateCamera(cam, C);
     updateLight(A);
 
     // ---- effects + stage dynamics
     const timeLow = vn && (vn.phase === 'fight') && vn.timer > 0 && vn.timer <= 10 ? 1 : 0;
-    pulse *= Math.exp(-dt * 3.5);
-    flashAmt *= Math.exp(-dt * 12);
+    FV.pulse *= Math.exp(-dt * 3.5);
+    FV.flashAmt *= Math.exp(-dt * 12);
     const superOn = vn && vn.phase === 'super' ? 1 : 0;
-    superDark += (superOn - superDark) * damp(superOn ? 10 : 5, dt);
+    FV.superDark += (superOn - FV.superDark) * (1 - Math.exp(-(superOn ? 10 : 5) * dt));
     const koOn = vn && (vn.phase === 'ko' || vn.phase === 'roundEnd' || vn.phase === 'matchEnd') ? 1 : 0;
-    koDesat += (koOn - koDesat) * damp(koOn ? 2 : 6, dt);
+    FV.koDesat += (koOn - FV.koDesat) * (1 - Math.exp(-(koOn ? 2 : 6) * dt));
     if (A.kind === 'basement') {
-      moteClock += dt;
-      if (moteClock > 0.12) { moteClock = 0; dust(fx, ox + 1 + (rand(fx) - 0.5) * 2.5, oy + 4.5, -0.5 + rand(fx), 0.05, 0, 0.3, 0.3, 0.32); }
+      FV.moteClock += dt;
+      if (FV.moteClock > 0.12) { FV.moteClock = 0; dust(fx, ox + 1 + (rand(fx) - 0.5) * 2.5, oy + 4.5, -0.5 + rand(fx), 0.05, 0, 0.3, 0.3, 0.32); }
     }
-    emitProjectiles(vn, A, advanced);
+    {
+      const K = kitCtx;
+      K.vn = vn; K.anims = anims; K.floorY = A.floorY; K.wallL = ox - A.halfWidth; K.wallR = ox + A.halfWidth;
+      K.ox = ox; K.oy = oy; K.oz = oz; K.dt = dt; K.t = FV.time; K.advanced = advanced; K.events = events;
+      K.frozen0 = globalStop || (vn ? vn.p[0].hitstopSelf > 0 : false); K.frozen1 = globalStop || (vn ? vn.p[1].hitstopSelf > 0 : false);
+      K.Bb = Bb; K.Cb = Cb;
+      updateKit(kit, K);
+      stats.fxSegs = kit.add.n + kit.alpha.n;
+    }
     updateFx(fx, dt);
     updateDebris(fx, dt, A.floorY, Bb);
     emitStageDynamic(A, vn);
@@ -803,18 +958,25 @@ export function createRenderer(canvas, opts) {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     setDepth(S, 1, 1); setCull(S, 1);
     useProgram(S, P.stage);
-    gl.uniform4f(P.stage.u.uPulse, pulse, timeLow, 0, 0);
-    gl.uniform4f(P.stage.u.uMoon, A.moon[0], A.moon[1], A.moon[2], A.moon[3]);
+    U4[0] = FV.pulse; U4[1] = timeLow; U4[2] = 0; U4[3] = 0; gl.uniform4fv(P.stage.u.uPulse, U4);
+    U4[0] = A.moon[0]; U4[1] = A.moon[1]; U4[2] = A.moon[2]; U4[3] = A.moon[3]; gl.uniform4fv(P.stage.u.uMoon, U4);
     drawStage(A, false, vn);
     drawBodies(false);
-    if (vn && (charInst[0] || charInst[1])) {
+    if (vn && (charInst[0] || charInst[1] || (tagMode && (partnerOn[0] || partnerOn[1])))) {
       for (let i = 0; i < 2; i++) if (charInst[i]) { CR.draw(charInst[i], ubo); charDrawCount(charInst[i], false); }
+      if (tagMode) for (let i = 0; i < 2; i++) { const pi = memChar[i][1 - pointOf[i]]; if (partnerOn[i] && pi) { CR.draw(pi, ubo); charDrawCount(pi, false); } }
       fixCharState();
     }
     // effects: soft (alpha) then light (additive), depth tested, no depth writes
     setCull(S, 0); setDepth(S, 1, 0);
     useProgram(S, P.fx);
     setBlend(S, BLEND_ALPHA); drawFx(fx.alpha, fxAlpha);
+    if (kit.alpha.n > 0 || kit.add.n > 0) {
+      useProgram(S, P.seg);
+      drawSeg(kit.alpha, segAlpha);
+      setBlend(S, BLEND_ADD); drawSeg(kit.add, segAdd);
+      useProgram(S, P.fx);
+    }
     setBlend(S, BLEND_ADD); drawFx(fx.add, fxAdd);
     if (options.showBoxes && vn) {
       const nb = emitBoxes(vn, vp, alpha, A);
@@ -828,10 +990,18 @@ export function createRenderer(canvas, opts) {
     setBlend(S, BLEND_OFF); setDepth(S, 1, 1);
 
     // ---- resolve MSAA
+    // Tile GPUs (Apple M-series): saying the multisampled depth, and after the blit the multisampled colour,
+    // are dead lets the driver skip storing them to memory (perf: about 1 ms at 0.9 MP with 4x MSAA).
     if (T.msFbo !== T.resolveFbo) {
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.msFbo);
+      gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, INV_D);
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.resolveFbo);
       gl.blitFramebuffer(0, 0, iw, ih, 0, 0, iw, ih, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, INV_C);
+      S.fbo = undefined;
+    } else {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, T.msFbo);
+      gl.invalidateFramebuffer(gl.FRAMEBUFFER, INV_D);
       S.fbo = undefined;
     }
 
@@ -842,11 +1012,11 @@ export function createRenderer(canvas, opts) {
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, T.tex);
     gl.activeTexture(gl.TEXTURE0);
     useProgram(S, P.post);
-    gl.uniform4f(P.post.u.uScale, iw / T.w, ih / T.h, 1 / T.w, 1 / T.h);
-    gl.uniform4f(P.post.u.uVig, 0.32 + superDark * 0.35 + koDesat * 0.15, aspect, time % 100, 0.018);
-    const fa = flashAmt * 0.5;
-    gl.uniform4f(P.post.u.uFlashP, flashCol[0], flashCol[1], flashCol[2], options.reduceFlash ? fa * 0.3 : fa);
-    gl.uniform4f(P.post.u.uGrade, 1.06, 1.05, 0.25 - superDark * 0.6, Math.max(superDark * 0.35, koDesat * 0.45));
+    U4[0] = iw / T.w; U4[1] = ih / T.h; U4[2] = 1 / T.w; U4[3] = 1 / T.h; gl.uniform4fv(P.post.u.uScale, U4);
+    U4[0] = 0.32 + FV.superDark * 0.35 + FV.koDesat * 0.15; U4[1] = aspect; U4[2] = FV.time % 100; U4[3] = 0.018; gl.uniform4fv(P.post.u.uVig, U4);
+    const fa = FV.flashAmt * 0.5;
+    U4[0] = flashCol[0]; U4[1] = flashCol[1]; U4[2] = flashCol[2]; U4[3] = options.reduceFlash ? fa * 0.3 : fa; gl.uniform4fv(P.post.u.uFlashP, U4);
+    U4[0] = 1.06; U4[1] = 1.05; U4[2] = 0.25 - FV.superDark * 0.6; U4[3] = Math.max(FV.superDark * 0.35, FV.koDesat * 0.45); gl.uniform4fv(P.post.u.uGrade, U4);
     bindVAO(S, emptyVAO);
     drawArrays(S, gl.TRIANGLES, 0, 3);
     setDepth(S, 1, 1);
@@ -861,8 +1031,8 @@ export function createRenderer(canvas, opts) {
 
   resize();
   return {
-    stats, frame, resize, setOptions, load,
+    stats, frame, resize, setOptions, load, loadDone,
     /** For the dev page and tests. */
-    debug: { S, cam, anims: () => anims, stage: () => stage, fx, D, resetState: () => resetState(S) },
+    debug: { S, cam, anims: () => anims, stage: () => stage, fx, kit, D, resetState: () => resetState(S) },
   };
 }

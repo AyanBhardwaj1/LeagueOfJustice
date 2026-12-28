@@ -421,13 +421,272 @@ TURN.tremolo = (() => {
   };
 })();
 
+// ───────── batch 2: Ossuary, Redline, Tin Prophet, Velvet Hammer, Ledger, Ninefold ─────────
+const rrect = (c, hw, hh, r) => { const pts = []; for (const [cx, cy, a0] of [[hw - r, hh - r, 0], [-(hw - r), hh - r, 90], [-(hw - r), -(hh - r), 180], [hw - r, -(hh - r), 270]]) for (let a = a0; a <= a0 + 90; a += 15) pts.push(v(c.x + cx + Math.cos(a * D) * r, c.y + cy + Math.sin(a * D) * r)); return pts; };
+const sdOf = (k) => (k === 'R' ? -1 : 1); // front-view x side of an arm key
+const outward = (R, k, t) => { const a = armPt(R, k, t), d = norm(sub(armPt(R, k, t + 0.02), a)); return { a, d, n: mul(perp(d), sdOf(k)) }; };
+const across = (R, k, t, w) => { const { a, d } = outward(R, k, t), n = mul(perp(d), w / 2); return [add(a, n), sub(a, n)]; };
+// a tapering blade along axis d from base, its tip curling toward nf by `hook` cm
+const blade = (base, d, nf, L, hook, w0) => {
+  const n = 16, C = [];
+  for (let i = 0; i <= n; i++) { const s = i / n; C.push(add(add(base, mul(d, L * s)), mul(nf, hook * s * s * s))); }
+  const A = [], B = [];
+  for (let i = 0; i < n; i++) { const s = i / n, nn = perp(norm(sub(C[i + 1], C[Math.max(0, i - 1)]))), w = (w0 * Math.pow(1 - s, 0.7) + 0.5) / 2; A.push(add(C[i], mul(nn, w))); B.push(sub(C[i], mul(nn, w))); }
+  return [...A, S(C[n].x, C[n].y), ...B.reverse()];
+};
+// an arc of alternating radii (curls): angle 0 = straight up, clockwise
+const bumpyCap = (c, rx, ry, a0, a1, step = 12, inset = 0.92, dx = 0, dy = 0) => { const pts = []; for (let a = a0, i = 0; a <= a1; a += step, i++) { const r = i % 2 ? 1 : inset; pts.push(v(c.x + dx + Math.sin(a * D) * rx * r, c.y + dy + Math.cos(a * D) * ry * r)); } return pts; };
+
+// OSSUARY 186 · bone hooks along the outer forearms, brass corselet yoke, suit rolled to the waist, barefoot
+TURN.ossuary = (() => {
+  const j = sheetJSON('ossuary'), H = j.height, b = buildOf(j);
+  const suitF = (N, R, front) => { N.fill(trousersF(R, { y0: R.yH + 3, hemY: R.ankY + 3, pads: [2.6, 4.2, 4.6] }), 0.5);
+    for (const k of ['R', 'L']) N.fill(legWrapF(R, k, R.ankY + 9, R.ankY + 3, 5.6), 0.4);
+    const w = R.hwAt(R.yH) + 4; N.fill([v(-w, R.yH + 7), v(w, R.yH + 7), v(w + 1.2, R.yH + 2), v(w, R.yH - 3), v(-w, R.yH - 3), v(-w - 1.2, R.yH + 2)], 0.7);
+    if (front) { N.fill(ribbon([v(-1, R.yH - 1), v(-4, R.yH - 18), v(-6.5, R.yH - 35)], 8.5)); N.fill(ribbon([v(3, R.yH - 1), v(6.5, R.yH - 16), v(9.5, R.yH - 31)], 8)); N.fill(ell(v(1.2, R.yH + 1.5), 5.4, 4.6)); } };
+  const vestF = (N, X, R) => { N.fill(wrapF(R, { y0: R.yS + 0.006 * H, y1: R.yH + 4, padFn: (y) => (y > R.yS - 0.04 * H ? -4.6 : 0.8), collar: [R.nw + 1, R.neckY + 1] }), 0.5);
+    for (const [x, y] of [[-6, R.chestY - 6], [5, R.yW + 6], [-3, R.yW - 4]]) X.ring(v(x, y), 1.3, 0.5); };
+  const yokeF = (N, X, R) => { const r = [v(R.nw + 4.5, R.neckY + 1.5), v(R.sw - 4, R.yS + 0.02 * H), v(R.sw + 1.5, R.yS + 0.002 * H), v(R.sw + 1, R.yS - 0.03 * H), v(R.cw * 0.85, R.yS - 0.07 * H), v(R.cw * 0.4, R.yS - 0.086 * H), v(0, R.yS - 0.09 * H)];
+    N.fill([...r, ...mirror(r).reverse().slice(1)], 0.5); N.fill([v(-R.nw - 2.6, R.neckY + 6.5), v(R.nw + 2.6, R.neckY + 6.5), v(R.nw + 2.6, R.neckY - 0.5), v(-R.nw - 2.6, R.neckY - 0.5)], 0.3);
+    const cy = R.yS + 0.01 * H, rx = R.sw - 1, ry = 0.1 * H; for (let i = 0; i < 7; i++) { const a = (200 + i * (140 / 6)) * D; X.circle(v(Math.cos(a) * rx * 0.88, cy + Math.sin(a) * ry * 0.8), 0.9); }
+    for (const y of [R.neckY + 1.5, R.neckY + 3.5]) X.line([v(-R.nw - 2.6, y), v(R.nw + 2.6, y)], 0.45); };
+  const bladesF = (N, R) => { for (const k of ['R', 'L']) { const { a, d, n } = outward(R, k, 1.02); N.fill(blade(add(a, mul(n, 0.023 * H * b.arm + 1.4)), d, n, 54, 6, 8.5), 0.6); } };
+  const scars = (X, R, back) => { const c = R.headC; X.line([add(c, v(-R.hw * 0.5, (back ? 0.05 : 0.38) * R.hh)), add(c, v(R.hw * 0.2, (back ? 0.3 : 0.47) * R.hh))], 0.5); X.line([add(c, v(R.hw * 0.35, (back ? -0.1 : 0.3) * R.hh)), add(c, v(R.hw * 0.7, (back ? 0.2 : 0.42) * R.hh))], 0.5); };
+  return { H, name: 'Ossuary',
+    notes: ['Canvas diving suit #5e665a rolled down to the hips in a thick band, the empty arms knotted round his middle and hanging at the front; wide legs with rolled cuffs at the ankle; barefoot', 'Sleeveless dark knit vest #2a2826, holed, tight. Brass helmet corselet #b08a3c bolted round the neck with NO helmet: a broad flat yoke over the shoulders, 12 wing-nut studs round the rim (about half show from each side), a threaded neck ring', 'Bone blades #e4d8c0 along the OUTSIDE of each forearm, from the elbow to well past the fist, curving FORWARD into a hook (clearest in the side view). Never from the knuckles, never three', 'Shaved head, a few days\u2019 shadow, old pale scars across the scalp; long pale scars along the outer forearms where the blades come out'],
+    ...W3(
+      (F, N, X) => { const R = frontRig(b, H); frontBody(F, R); suitF(N, R, true); vestF(N, X, R); yokeF(N, X, R); bladesF(N, R); scars(X, R, false); },
+      (F, N, X) => { const R = sideRig(b, H); sideBody(F, R);
+        N.fill(wrapS(R, { y0: R.yH + 3, y1: R.ankY + 3, padF: 2.6, padB: 2.6, flareF: 2, flareB: 2 }), 0.5); N.fill(wrapS(R, { y0: R.ankY + 9, y1: R.ankY + 3, padF: 5.2, padB: 5.2, n: 4 }), 0.4);
+        N.fill(ribbon([v(R.fr(R.yH) + 3, R.yH), v(R.fr(R.yH - 16) + 4.5, R.yH - 17), v(R.fr(R.yH - 30) + 5.5, R.yH - 32)], 8));
+        N.fill(wrapS(R, { y0: R.yH + 7, y1: R.yH - 3, padF: 4.6, padB: 4.6, n: 4 }), 0.7);
+        N.fill(wrapS(R, { y0: R.yS + 0.004 * H, y1: R.yH + 4, padF: 0.8, padB: 0.8, collar: [R.fr(R.neckY) + 1, R.bk(R.neckY) - 1, R.neckY + 1] }), 0.5);
+        N.fill([v(R.fr(R.yS - 0.09 * H) + 1.2, R.yS - 0.09 * H), v(R.fr(R.yS - 0.02 * H) + 2, R.yS - 0.02 * H), v(R.fr(R.neckY) + 3.4, R.neckY + 1.5), v(R.bk(R.neckY) - 3.4, R.neckY + 1.5), v(R.bk(R.yS - 0.02 * H) - 2, R.yS - 0.02 * H), v(R.bk(R.yS - 0.09 * H) - 1.2, R.yS - 0.09 * H), v(-0.02 * H, R.yS - 0.035 * H), v(0.02 * H, R.yS - 0.035 * H)], 0.5);
+        N.fill([v(R.bk(R.neckY) - 2.6, R.neckY + 6.5), v(R.fr(R.neckY) + 2.6, R.neckY + 6.5), v(R.fr(R.neckY) + 2.6, R.neckY - 0.5), v(R.bk(R.neckY) - 2.6, R.neckY - 0.5)], 0.3);
+        for (let i = 0; i < 5; i++) X.circle(v(R.bk(R.yS) * 0.8 + i * ((R.fr(R.yS) * 0.8 - R.bk(R.yS) * 0.8) / 4), R.yS - 0.03 * H - Math.abs(i - 2) * 1.6), 0.9);
+        sideArm(N, R, {}); { const d = norm(sub(R.wrN, R.elbN)); N.fill(blade(add(R.elbN, mul(perp(d), -1)), d, perp(d), 50, 20, 8.5), 0.6); }
+        const h = R.hd; X.line([h(-0.1, 0.48), h(-0.36, 0.3)], 0.5); X.line([h(0.1, 0.46), h(-0.04, 0.3)], 0.5); },
+      (F, N, X) => { const R = frontRig(b, H); frontBody(F, R); suitF(N, R, false); vestF(N, X, R); yokeF(N, X, R); bladesF(N, R); scars(X, R, true); }),
+  };
+})();
+
+// REDLINE 166 · stacks off an aero hump, high ponytail, racing leathers with white side panels
+TURN.redline = (() => {
+  const j = sheetJSON('redline'), H = j.height, b = buildOf(j, { bust: 0.5 });
+  const bootTop = (R0) => R0.ankY + 0.06 * H;
+  const leathersF = (N, X, R) => { N.fill(trousersF(R, { y0: R.yW, hemY: bootTop(R), pads: [1.2, 1.6, 1.8] }), 0.5);
+    N.fill(wrapF(R, { y0: R.yS + 0.012 * H, y1: R.yC - 1, pad: 1.2, collar: [R.nw + 1.4, R.neckY + 3] }), 0.5);
+    const w0 = 0.056 * H * b.arm + 2.2, w1 = 0.03 * H * b.arm + 2.4;
+    for (const k of ['R', 'L']) { sleeve(N, R, k, 0, 2, w0, w1); handF(N, R, k, 0.8); N.fill(legWrapF(R, k, bootTop(R), R.ankY + 1, 1.6), 0.25); shoeF(N, R, k, 0.07 * H, 0.03 * H); }
+    // grey = the WHITE livery panels: torso sides, outer arms, outer legs
+    for (const sd of [-1, 1]) { const ys = [R.yS - 0.07 * H, R.chestY, R.yW, R.yH, R.yC + 1]; X.fill([...ys.map((y) => v(sd * (R.hwAt(y) + 1.2), y)), ...ys.slice().reverse().map((y) => v(sd * (R.hwAt(y) - 3.6), y))], 0.3);
+      const ls = [R.yH - 4, R.kneeY + 8, R.kneeY - 8, bootTop(R) + 1]; X.fill([...ls.map((y) => v(sd * (R.hwAt(y) + 1.4), y)), ...ls.slice().reverse().map((y) => v(sd * (R.hwAt(y) - 2.6), y))], 0.3); }
+    for (const k of ['R', 'L']) { const A = [], B = []; for (let t = 0.12; t <= 1.92; t += 0.15) { const { a, n } = outward(R, k, t), w = w0 + ((w1 - w0) * t) / 2; A.push(add(a, mul(n, w / 2))); B.push(add(a, mul(n, w / 2 - 2.6))); } X.fill([...A, ...B.reverse()], 0.3); }
+    for (const sd of [-1, 1]) N.fill(ell(v(sd * (R.hwAt(R.kneeY) + 1.9), R.kneeY), 3.2, 5.6));
+    X.line([v(-R.hwAt(R.yW - 1) - 1.2, R.yW - 1), v(R.hwAt(R.yW - 1) + 1.2, R.yW - 1)], 2); };
+  const helmet = (N, X, R, sd) => { const c = v(sd * (R.hwAt(R.yH) + 12), R.yH - 13); X.line([v(sd * (R.hwAt(R.yW) + 1), R.yW - 1), add(c, v(-sd * 3, 13))], 0.9); N.fill(ell(c, 13, 14)); X.line([add(c, v(-10, 3)), add(c, v(0, 7)), add(c, v(10, 3))], 1.2, true); X.line([add(c, v(-sd * 8, -6)), add(c, v(sd * 6, -10))], 1.4); };
+  const stacksF = (F, R) => { for (const sd of [-1, 1]) F.poly([v(sd * 5.2, R.neckY - 2), v(sd * 10.8, R.neckY - 2), v(sd * 10.8, R.neckY + 30), v(sd * 5.2, R.neckY + 33)]); };
+  const hairF = (N, R) => { const c = R.headC, hw = R.hw, hh = R.hh; N.fill(ell(add(c, v(0, 0.5 * hh + 2.4)), 5.2, 4.4)); N.fill([add(c, v(-hw - 0.5, -0.02 * hh)), add(c, v(-hw * 0.93, 0.32 * hh)), add(c, v(0, 0.52 * hh)), add(c, v(hw * 0.93, 0.32 * hh)), add(c, v(hw + 0.5, -0.02 * hh)), add(c, v(hw * 0.8, 0.22 * hh)), add(c, v(0, 0.32 * hh)), add(c, v(-hw * 0.8, 0.22 * hh))]); };
+  return { H, name: 'Redline',
+    notes: ['One-piece race leathers #c41a24 with WHITE panels #f2f2f0 down the torso sides, outer arms and outer legs (shown grey here); perforations; black number 26 on the hip; scuffed grey on the left side', 'Curved black aero hump behind the neck carrying twin short chrome exhaust stacks (30 cm), near vertical, angle-cut mouths, heat-blued ends', 'Long dark curly hair in a HIGH tight ponytail with a red streak at the front; three silver hoops in the left ear; St Christopher medal', 'Black knee-slider pucks on the outer knees; fingerless driving gloves with carbon knuckles; low racing boots with toe sliders; temperature gauge on the left forearm; helmet NEVER worn, hanging from the belt at the left hip'],
+    ...W3(
+      (F, N, X) => { const R = frontRig(b, H); stacksF(F, R); frontBody(F, R); leathersF(N, X, R); helmet(N, X, R, 1); hairF(N, R);
+        { const { a, n } = outward(R, 'L', 1.5); N.fill(circ(add(a, mul(n, 0.4)), 3.6, 16)); X.line([add(a, mul(n, 0.4)), add(add(a, mul(n, 0.4)), v(2, 2))], 0.5); }
+        X.line([add(R.headC, v(1.4, 0.3 * R.hh)), add(R.headC, v(0.6, 0.52 * R.hh))], 1.6); for (const k of [0, 1, 2]) X.ring(add(R.headC, v(R.hw + 0.9, (-0.08 - k * 0.07) * R.hh)), 1, 0.4);
+        X.ring(v(0, R.chestY + 1), 1.4, 0.5); X.line([v(-R.nw * 0.8, R.neckY), v(0, R.chestY + 2.4), v(R.nw * 0.8, R.neckY)], 0.3); },
+      (F, N, X) => { const R = sideRig(b, H); sideBody(F, R); const bt = bootTop(R);
+        N.fill(wrapS(R, { y0: R.yW, y1: bt, padF: 1.2, padB: 1.2 }), 0.5); N.fill(wrapS(R, { y0: R.yS + 0.012 * H, y1: R.yC - 1, padF: 1.2, padB: 1.2, collar: [R.fr(R.neckY) + 1.4, R.bk(R.neckY) - 1.4, R.neckY + 3] }), 0.5);
+        N.fill(wrapS(R, { y0: bt, y1: R.ankY + 1, padF: 1.6, padB: 1.6, n: 4 }), 0.3); shoeS(N, R, 0.6, 0.05 * H, 0.6);
+        { const ys = [R.yS - 0.07 * H, R.chestY, R.yW, R.yH, R.yC, R.kneeY + 8, R.kneeY - 8, bt + 1], m = (y) => (R.fr(y) + R.bk(y)) / 2; X.fill([...ys.map((y) => v(m(y) + 2.6, y)), ...ys.slice().reverse().map((y) => v(m(y) - 2.6, y))], 0.3); }
+        N.fill(circ(v((R.fr(R.kneeY) + R.bk(R.kneeY)) / 2, R.kneeY), 5, 18)); X.line([v(R.fr(R.yW - 1) + 1.2, R.yW - 1), v(R.bk(R.yW - 1) - 1.2, R.yW - 1)], 2);
+        N.fill([v(R.bk(R.neckY + 2) + 0.5, R.neckY + 3), v(R.bk(R.neckY) - 6, R.neckY), v(R.bk(R.yS - 0.03 * H) - 8.5, R.yS - 0.03 * H), v(R.bk(R.yS - 0.09 * H) - 4.5, R.yS - 0.09 * H), v(R.bk(R.yS - 0.12 * H) + 0.5, R.yS - 0.12 * H)], 0.8);
+        const h = R.hd; N.fill([h(-0.46, -0.02), h(-0.4, 0.32), h(-0.14, 0.51), h(0.18, 0.49), h(0.36, 0.34), h(0.16, 0.3), h(-0.16, 0.16), h(-0.34, -0.04)]);
+        N.fill(ribbon([h(-0.28, 0.48), h(-0.62, 0.46), h(-0.8, 0.2), v(R.bk(R.neckY) - 11, R.neckY - 4), v(R.bk(R.yS - 0.06 * H) - 10, R.yS - 0.13 * H)], 9));
+        { const x = R.bk(R.neckY) - 4.5, y0 = R.neckY - 2; N.poly([v(x - 2.8, y0), v(x + 2.8, y0), S(x + 1.3, y0 + 30), S(x - 4.3, y0 + 33)]); X.line([v(x + 1.3, y0 + 30), v(x - 4.3, y0 + 33)], 0.8); }
+        sideArm(N, R, { w: [0.056 * H * b.arm + 2.2, 0.044 * H * b.arm + 2.3, 0.03 * H * b.arm + 2.4], noHand: true }); handS(N, R, 0.8);
+        { const A = [], B = []; for (let t = 0.12; t <= 1.92; t += 0.15) { const a = sArm(R, t), n = perp(norm(sub(sArm(R, t + 0.02), a))); A.push(add(a, mul(n, 1.4))); B.push(add(a, mul(n, -1.4))); } X.fill([...A, ...B.reverse()], 0.3); }
+        X.line([h(0.3, 0.32), h(-0.2, 0.48)], 1.6); },
+      (F, N, X) => { const R = frontRig(b, H); frontBody(F, R); leathersF(N, X, R); helmet(N, X, R, -1);
+        N.fill(ell(v(0, R.yS - 0.02 * H), 12, 10.5)); for (const sd of [-1, 1]) N.poly([v(sd * 6.5 - 2.8, R.yS - 0.02 * H), v(sd * 6.5 + 2.8, R.yS - 0.02 * H), v(sd * 6.5 + 2.8, R.neckY + 31), v(sd * 6.5 - 2.8, R.neckY + 34)]);
+        const c = R.headC; N.fill([add(c, v(-R.hw - 0.5, -0.3 * R.hh)), add(c, v(-R.hw - 0.6, 0.2 * R.hh)), add(c, v(0, 0.52 * R.hh)), add(c, v(R.hw + 0.6, 0.2 * R.hh)), add(c, v(R.hw + 0.5, -0.3 * R.hh)), add(c, v(0, -0.38 * R.hh))]);
+        N.fill(ribbon([add(c, v(0, 0.42 * R.hh)), add(c, v(0.6, 0.0)), v(-0.4, R.neckY - 4), v(0.8, R.yS - 0.13 * H)], 9)); N.fill(ell(add(c, v(0, 0.44 * R.hh)), 3.4, 2.4));
+        { const { a, n } = outward(R, 'R', 1.5); N.fill(circ(add(a, mul(n, 0.4)), 3.6, 16)); } }),
+  };
+})();
+
+// TIN PROPHET 222 · an inverted bronze bell from shoulders to waist, halo, faceless head, lancet window, mismatched arms
+TURN.tin_prophet = (() => {
+  const j = sheetJSON('tin_prophet'), H = j.height, hh = H / 7.4, hc = v(0, H - hh * 0.5), hrx = hh * 0.36;
+  // right half of the bell, top to bottom: domed top, lipped rim at the shoulders, sound bow, waist, rounded crown at the waist rings
+  const bellR = [v(0, 188.5), v(14, 188), v(27, 186.3), v(37, 184.8), S(43.5, 183.4), S(44, 180.6), v(39.5, 179.4), v(37.5, 173), v(34.5, 164), v(30.5, 155), v(25.5, 147), v(21, 141.5), v(17, 138.4), v(12, 136.6), v(0, 136)];
+  const bellAt = (y) => { for (let i = 7; i < bellR.length - 1; i++) if (y <= bellR[i].y && y >= bellR[i + 1].y) { const a = bellR[i], c = bellR[i + 1]; return a.x + ((c.x - a.x) * (a.y - y)) / (a.y - c.y); } return 12; };
+  const bell = (F, k = 1) => { const r = bellR.map((p) => (p.sharp ? S(p.x * k, p.y) : v(p.x * k, p.y))); F.fill([...r, ...mirror(r).reverse()], 0.7); };
+  const halo = (F) => { annulus(F, hc, 25, 3.6); for (let i = 0; i < 24; i++) { const a = i * 15 * D, d = v(Math.sin(a), Math.cos(a)), n = perp(d);
+    if (i % 2 === 0) F.poly([add(add(hc, mul(d, 26.5)), mul(n, 1.7)), add(hc, mul(d, 45)), add(add(hc, mul(d, 26.5)), mul(n, -1.7))]);
+    else { const pts = []; for (let s = 0; s <= 8; s++) { const r = 26.5 + (s / 8) * 15.5; pts.push(add(add(hc, mul(d, r)), mul(n, Math.sin(s * 1.4) * 1.3))); } F.fill(ribbon(pts, 1.8)); } } };
+  const rings = (N, k = 1) => { for (let i = 0; i < 7; i++) { const y = 135.5 - i * 4.6, w = (i % 2 ? 11 : 12.4) * k; N.fill([v(-w, y), v(w, y), v(w + 0.8, y - 2.3), v(w, y - 4.8), v(-w, y - 4.8), v(-w - 0.8, y - 2.3)], 0.5); }
+    N.fill([v(-17 * k, 103.5), v(17 * k, 103.5), v(15 * k, 94), v(-15 * k, 94)], 0.4); };
+  const legsF = (F, N, X, xs, side) => { for (const x of xs) { const xk = x * 1.08; F.cap(v(x, 96), v(xk, 63), 5, 4.6); F.cap(v(xk, 63), v(xk, 12), 4.6, 4.2);
+    N.fill(box(v(x, 92), v(x * 1.06, 70), 10), 0.3); N.fill(box(v(xk, 56), v(xk, 17), 9.4), 0.3); N.fill(side ? ell(v(xk, 63), 2.6, 6.2) : circ(v(xk, 63), 6.2, 18));
+    N.fill([v(xk - 10.5, 12), v(xk + 10.5, 12), v(xk + 10.5, 0), v(xk - 10.5, 0)], 0.1); for (const sx of [-6.5, 6.5]) X.circle(v(xk + sx, 6), 1); for (const y of [88, 76, 50, 34, 22]) X.circle(v(x * 1.04, y), 0.7); } };
+  const bellFist = (N, X, w) => { N.fill(ell(w, 6.5, 3.2)); const r = [v(0, -1.5), v(8, -2.5), v(11.5, -8), v(13, -19), v(15, -31), S(18.5, -39.5), S(17.5, -41.5), v(0, -40.5)].map((p) => (p.sharp ? S(w.x + p.x, w.y + p.y) : v(w.x + p.x, w.y + p.y)));
+    N.fill([...r, ...r.slice().reverse().map((p) => (p.sharp ? S(2 * w.x - p.x, p.y) : v(2 * w.x - p.x, p.y)))], 0.7); X.circle(v(w.x, w.y - 38.5), 3); X.line([v(w.x, w.y - 8), v(w.x, w.y - 35)], 0.8); X.line([v(w.x - 15, w.y - 33.5), v(w.x + 15, w.y - 33.5)], 0.6); };
+  const blessHand = (N, X, w, sd) => { N.fill([v(w.x - 7, w.y), v(w.x + 7, w.y), v(w.x + 9, w.y - 14), v(w.x - 9, w.y - 14)], 0.4);
+    for (let i = 0; i < 4; i++) { const x0 = w.x - 6.3 + i * 4.2, x1 = w.x - 7.5 + i * 5; N.cap(v(x0, w.y - 13), v(x1, w.y - 34), 3.4, 2.8); for (let s = 1; s < 5; s++) { const p = lerp(v(x0, w.y - 13), v(x1, w.y - 34), s / 5); X.line([add(p, v(-1.3, 0)), add(p, v(1.3, 0))], 0.4); } }
+    N.cap(v(w.x - sd * 8, w.y - 5), v(w.x - sd * 14, w.y - 15), 3.4, 3); X.circle(v(w.x, w.y - 7), 3); };
+  const armF = (N, X, sd, kind) => { const s = v(sd * 39, 178.5), e = v(sd * 44, 137), w = v(sd * 47.5, 104); annulus(N, s, 5.6, 2.6);
+    N.cap(s, e, 7.5, 6.5); N.cap(e, w, 6.5, 5.6); N.fill(box(lerp(s, e, 0.18), lerp(s, e, 0.85), 10.5), 0.3); N.fill(box(lerp(e, w, 0.12), lerp(e, w, 0.85), 9.5), 0.3); N.fill(circ(e, 4.6, 16));
+    if (kind === 'bell') { annulus(N, v(w.x, w.y + 1), 4.4, 2.2); bellFist(N, X, w); } else blessHand(N, X, w, sd); };
+  const spareArms = (N, X) => { for (const sd of [-1, 1]) { N.fill(box(v(sd * 13.5, 126), v(sd * 14.5, 99), 4.8), 0.3); N.fill(box(v(sd * 18, 100), v(sd * 18.5, 121), 4.4), 0.3); X.circle(v(sd * 13.5, 126), 1.1);
+    for (const dx of [-1.6, 0, 1.6]) X.line([v(sd * 18.5 + dx, 121), v(sd * 18.5 + dx, 124.5)], 0.6); } };
+  const tabard = (N, X, w0, w1) => { const top = 136.5, bot = 38; N.fill([v(-w0, top), v(w0, top), v(w1, bot + 3), ...jag(v(w1, bot), v(-w1, bot), 10, 3), v(-w1, bot + 3)], 0.2); outline(X, [v(-w0 + 2, top - 2.5), v(w0 - 2, top - 2.5), v(w1 - 2, bot + 5), v(-w1 + 2, bot + 5)], 0.6); };
+  const handBell = (N, X, x) => { X.line([v(x - 6 * Math.sign(x), 99), v(x, 95)], 0.6); N.fill([v(x - 2.4, 95), v(x + 2.4, 95), v(x + 4.6, 80), v(x - 4.6, 80)], 0.5); };
+  const lancet = (X) => { const w = 7, y0 = 143, ys = 165, r = 14, right = [v(w, y0), v(w, ys)]; for (let a = 0; a <= 60; a += 6) right.push(v(w - r + r * Math.cos(a * D), ys + r * Math.sin(a * D)));
+    X.op = 0.6; X.fill([...right, ...mirror(right).reverse().slice(1)], 0); X.op = 1; X.line([v(0, y0), v(0, ys + 11)], 0.9); X.line([v(-w, ys - 9), v(w, ys - 9)], 0.5); };
+  const bellows = (N, X, x, w) => { N.fill([v(x - w, 178), v(x + w, 178), v(x + w * 0.8, 144), v(x - w * 0.8, 144)], 0.4); for (let y = 173; y > 147; y -= 4.5) X.line([v(x - w * 0.85, y), v(x + w * 0.85, y)], 0.5); N.cap(v(x, 144), v(x, 131), 3.6, 2.4); };
+  return { H, name: 'Tin Prophet',
+    notes: ['Not a body: the chest is an INVERTED bronze bell #6e4a2a (enamel worn to metal, verdigris), its lipped rim across the shoulders, narrowing to the waist; seven tin waist rings; plated rod legs, disc knees, square stone plinth feet with old iron bolts. Hovers 15-20 cm in play; drawn standing here', 'A tall pointed LANCET window of stained glass (14×34 cm, leaded, one mullion) at the sternum. Never round', 'Smooth faceless tin oval head with a centre seam and a few rivets; monstrance halo behind it, 90 cm across, 24 rays alternating straight and wavy on a ring (edge-on in the side view)', 'Default arms: cast bell fist (40 cm, clapper inside) on a socket ring on the RIGHT; broad open hand with long 5-segment tin fingers and a small bell in the palm on the LEFT. Spare arms folded on hooks on the waist rings; brass hand bell on the hip; crimson tabards #7a2a2a front and back, bell to shins; two leather-and-brass bellows on the back, nozzles down; a bellows vent in each heel'],
+    ...W3(
+      (F, N, X) => { halo(F); bell(F); F.cap(v(0, 186), v(0, 194), 8, 7.4); legsF(F, N, X, [-9, 9], false); rings(N); spareArms(N, X); tabard(N, X, 8.5, 10.5); handBell(N, X, 24);
+        armF(N, X, -1, 'bell'); armF(N, X, 1, 'hand'); N.fill(ell(hc, hrx, hh * 0.5)); X.line([v(0, H - 2), v(0, H - hh + 2)], 0.5); for (const y of [H - 6, hc.y, H - hh + 6]) { X.circle(v(-2, y), 0.6); X.circle(v(2, y), 0.6); }
+        lancet(X); X.line([v(-39, 181.5), v(39, 181.5)], 0.5); },
+      (F, N, X) => { F.poly(box(v(-14.5, hc.y - 45), v(-14.5, hc.y + 45), 3)); F.fill(ell(v(-14.5, hc.y), 2.6, 27)); bell(F, 0.86); F.cap(v(0, 186), v(0, 194), 8, 7.4); legsF(F, N, X, [0.001], true);
+        bellows(N, X, -bellAt(160) * 0.86 - 4, 5); X.circle(v(-7.5, 6), 2.2);
+        rings(N, 0.95); N.fill([v(11.8, 136.5), v(14.4, 136.5), v(16.4, 41), v(13.6, 41)], 0.2); N.fill([v(-11.8, 136.5), v(-14.4, 136.5), v(-16.4, 41), v(-13.6, 41)], 0.2);
+        N.fill(ell(v(1.5, hc.y), hh * 0.42, hh * 0.5));
+        const s = v(0, 178.5), e = v(-2, 137), w = v(2.5, 104); annulus(N, s, 5.6, 2.6); N.cap(s, e, 7.5, 6.5); N.cap(e, w, 6.5, 5.6); N.fill(box(lerp(s, e, 0.18), lerp(s, e, 0.85), 10.5), 0.3); N.fill(box(lerp(e, w, 0.12), lerp(e, w, 0.85), 9.5), 0.3); N.fill(circ(e, 4.6, 16)); annulus(N, v(w.x, w.y + 1), 4.4, 2.2); bellFist(N, X, w); },
+      (F, N, X) => { halo(F); bell(F); F.cap(v(0, 186), v(0, 194), 8, 7.4); legsF(F, N, X, [-9, 9], false); rings(N); spareArms(N, X); tabard(N, X, 8.5, 10.5); handBell(N, X, -24);
+        for (const sd of [-1, 1]) bellows(N, X, sd * 15, 7.5);
+        armF(N, X, 1, 'bell'); armF(N, X, -1, 'hand'); N.fill(ell(hc, hrx, hh * 0.5)); X.line([v(-39, 181.5), v(39, 181.5)], 0.5); }),
+  };
+})();
+
+// VELVET HAMMER 172 · heavy robe to the knee, silver curl crown, towel, long pile maul
+TURN.velvet_hammer = (() => {
+  const j = sheetJSON('velvet_hammer'), H = j.height, b = buildOf(j, { bust: 0.6 }), hem = 0.285 * H + 2, O = { armSpread: 21 };
+  const bootsF = (N, R) => { for (const k of ['R', 'L']) { N.fill(legWrapF(R, k, R.kneeY + 1, R.kneeY - 6, 1.2), 0.2); N.fill(legWrapF(R, k, 0.2 * H, R.ankY + 1, 1.8), 0.25); N.fill(legWrapF(R, k, 0.2 * H + 3, 0.2 * H - 0.5, 2.8), 0.2); shoeF(N, R, k, 0.075 * H, 0.032 * H); } };
+  const robeF = (N, X, R, front) => { N.fill(wrapF(R, { y0: R.yS + 0.012 * H, y1: hem, pad: 3, flare: 5, collar: [R.nw + 3.2, R.neckY + 3.5] }), 0.5);
+    if (front) { N.fill([v(-R.nw - 2.6, R.neckY + 2), v(R.nw + 2.6, R.neckY + 2), v(2, R.yW + 2), v(-2, R.yW + 2)], 0.2);
+      N.fill(ribbon([v(-R.nw - 2.8, R.neckY + 3), v(-R.cw * 0.42, R.chestY + 2), v(-1.2, R.yW + 1)], 6.5)); N.fill(ribbon([v(R.nw + 2.8, R.neckY + 3), v(R.cw * 0.42, R.chestY + 2), v(1.2, R.yW + 1)], 6.5));
+      X.line([v(1.5, R.yW - 2), v(4.5, hem + 0.5)], 0.6);
+      for (const sd of [-1, 1]) N.fill(ribbon([v(sd * (R.nw + 1.4), R.neckY + 5), v(sd * (R.nw + 3.4), R.neckY - 2), v(sd * R.cw * 0.34, R.chestY - 4)], 6.6));
+      N.fill(ribbon([v(-R.nw - 1.4, R.neckY + 4), v(0, R.neckY + 6.4), v(R.nw + 1.4, R.neckY + 4)], 4)); }
+    else { N.fill(ribbon([v(-R.nw - 3, R.neckY + 1), v(0, R.neckY + 5), v(R.nw + 3, R.neckY + 1)], 7.5)); N.fill(ribbon([v(-R.nw - 1.4, R.neckY + 5.5), v(0, R.neckY + 8.5), v(R.nw + 1.4, R.neckY + 5.5)], 4));
+      for (const row of [R.chestY + 1, R.chestY - 5]) for (let i = 0; i < 6; i++) X.line([v(-12 + i * 4.4, row), v(-9.6 + i * 4.4, row)], 1.8); }
+    const w = R.hwAt(R.yW) + 3.2; N.fill([v(-w, R.yW + 3), v(w, R.yW + 3), v(w, R.yW - 3), v(-w, R.yW - 3)], 0.3);
+    if (front) { const kx = R.cw * 0.35; N.fill(ribbon([v(kx, R.yW - 2), v(kx + 2, R.yW - 16), v(kx + 3.5, R.yW - 30)], 5.5)); N.fill(ribbon([v(kx + 1.5, R.yW - 2), v(kx + 6, R.yW - 14), v(kx + 8.5, R.yW - 26)], 5)); N.fill(ell(v(kx, R.yW), 4, 3.6)); } };
+  const armsF = (N, X, R) => { for (const k of ['R', 'L']) { sleeve(N, R, k, 0, 1.75, 0.068 * H * b.arm, 0.064 * H * b.arm); sleeve(N, R, k, 1.72, 2.02, 0.034 * H * b.arm + 1.8, 0.03 * H * b.arm + 2); handF(N, R, k, 1.1); for (const t of [2.2, 2.45, 2.7]) X.line(across(R, k, t, 7.5), 0.5); } };
+  const hairF = (N, R, back) => { const c = R.headC, hw = R.hw, hh = R.hh;
+    if (back) N.fill(bumpyCap(c, hw + 1.4, hh * 0.5 + 1.2, -100, 260, 11, 0.95), 0.8);
+    else { N.fill([...bumpyCap(c, hw + 1.4, hh * 0.5 + 1.2, -98, 98, 11), add(c, v(hw * 0.72, 0.2 * hh)), add(c, v(0, 0.27 * hh)), add(c, v(-hw * 0.72, 0.2 * hh))], 0.8); for (const sd of [-1, 1]) N.fill(ell(v(sd * 3.4, R.H + 0.6), 2.6, 1.6)); } };
+  const haftF = (N, X, x, y0) => { N.cap(v(x, y0), v(x, 133), 4.4, 4.4); N.fill([v(x - 2.8, 131), v(x + 2.8, 131), v(x + 2.8, 137), v(x - 2.8, 137)], 0.2); for (let y = y0 + 6; y < 128; y += 5) X.line([v(x - 2, y), v(x + 2, y + 2.4)], 0.4); };
+  const maulFront = (N, X, x, sd) => { // standing head-down for scale; the cylinder lies across the haft, piston end outward
+    N.fill([v(x - 22.5, 2), v(x + 22.5, 2), v(x + 22.5, 23), v(x - 22.5, 23)], 0.25); for (const dx of [-17, -2, 13]) N.fill([v(x + dx - 1.5, 0), v(x + dx + 1.5, 0), v(x + dx + 1.5, 25), v(x + dx - 1.5, 25)], 0.1);
+    N.cap(v(x + sd * 22.5, 12.5), v(x + sd * 29, 12.5), 5, 5); N.fill([v(x + sd * 29, 3), v(x + sd * 32.5, 3), v(x + sd * 32.5, 22), v(x + sd * 29, 22)], 0.1);
+    N.fill(circ(v(x - sd * 9, 26.5), 3, 14)); N.cap(v(x - sd * 16, 23), v(x - sd * 16, 28), 2.4, 2.4); X.line([v(x - sd * 9, 26.5), v(x - sd * 7.6, 27.9)], 0.5); haftF(N, X, x, 23); };
+  return { H, name: 'Velvet Hammer',
+    notes: ['Claret velvet ring robe #5c1426 to the knee: satin shawl collar, satin sash tied at the front with hanging ends, VELVET HAMMER stitched in faded gold across the back (grey dashes)', 'White towel round the neck; black vest top in the V; high-waisted black boxing shorts under the robe; high-laced greyed boxing boots, white socks rolled down, knee supports; boxer\u2019s hand wraps', 'Short silver curl set, a little flattened at the back; reading glasses pushed up on her head', 'Pile maul shown standing head-down for scale (in idle it rides over her shoulder, head up behind her, both fists on the haft): oak haft 110 cm in boxing tape, iron butt cap; brass steam-piston head 45 cm long, 21 cm across, 3 flange rings, piston rod and striking face at one end, gauge and valve. Never a short square hammer'],
+    ...W3(
+      (F, N, X) => { const R = frontRig(b, H, O); frontBody(F, R); bootsF(N, R); robeF(N, X, R, true); armsF(N, X, R); hairF(N, R, false); maulFront(N, X, armPt(R, 'R', 2.45).x, -1); handF(N, R, 'R', 1.1); },
+      (F, N, X) => { const R = sideRig(b, H); sideBody(F, R);
+        N.fill(wrapS(R, { y0: R.kneeY + 1, y1: R.kneeY - 6, padF: 1.2, padB: 1.2, n: 3 }), 0.2); N.fill(wrapS(R, { y0: 0.2 * H, y1: R.ankY + 1, padF: 1.8, padB: 1.8 }), 0.25); N.fill(wrapS(R, { y0: 0.2 * H + 3, y1: 0.2 * H - 0.5, padF: 2.8, padB: 2.8, n: 3 }), 0.2); shoeS(N, R, 0.8, 0.05 * H);
+        N.fill(wrapS(R, { y0: R.yS + 0.012 * H, y1: hem, padF: 3, padB: 3.4, flareF: 4, flareB: 6, collar: [R.fr(R.neckY) + 3.5, R.bk(R.neckY) - 3.5, R.neckY + 4.5] }), 0.5);
+        N.fill(ribbon([v(R.bk(R.neckY) - 2, R.neckY + 3), v(R.fr(R.neckY) + 2, R.neckY), v(R.fr(R.chestY + 6) + 2.5, R.chestY + 6), v(R.fr(R.chestY - 6) + 3, R.chestY - 6)], 6));
+        N.fill(wrapS(R, { y0: R.yW + 3, y1: R.yW - 3, padF: 3.6, padB: 4, n: 3 }), 0.3); N.fill(ribbon([v(R.fr(R.yW) + 3, R.yW - 2), v(R.fr(R.yW - 14) + 5, R.yW - 16), v(R.fr(R.yW - 28) + 7, R.yW - 30)], 5));
+        sideArm(N, R, { w: [0.068 * H * b.arm, 0.066 * H * b.arm, 0.064 * H * b.arm], to: 1.75, noHand: true }); N.cap(sArm(R, 1.72), sArm(R, 2.02), 0.034 * H * b.arm + 1.8, 0.03 * H * b.arm + 2);
+        { const x = sArm(R, 2.45).x; N.fill(circ(v(x, 12.5), 12.5, 30)); N.fill(circ(v(x, 12.5), 10.5, 30)); X.ring(v(x, 12.5), 6, 0.6); X.circle(v(x, 12.5), 2.4); haftF(N, X, x, 25); }
+        handS(N, R, 1.1); N.fill(bumpyCap(R.headC, R.hh * 0.5 + 1.2, R.hh * 0.5 + 1.2, -150, 60, 11, 0.92, -0.04 * R.hh, 0)); N.fill(ell(R.hd(0.12, 0.52), 3, 1.6)); },
+      (F, N, X) => { const R = frontRig(b, H, O); frontBody(F, R); bootsF(N, R); robeF(N, X, R, false); armsF(N, X, R); hairF(N, R, true); maulFront(N, X, armPt(R, 'L', 2.45).x, 1); handF(N, R, 'L', 1.1); }),
+  };
+})();
+
+// LEDGER 190 · fight dress (jacket off): waistcoat, rolled sleeves, striped trousers; the Roe door shield
+TURN.ledger = (() => {
+  const j = sheetJSON('ledger'), H = j.height, b = buildOf(j);
+  const legs = (N, X, R) => { N.fill(trousersF(R, { y0: R.yW + 1, hemY: R.ankY + 2, pads: [1.2, 1.6, 1.8] }), 0.5); for (const k of ['R', 'L']) shoeF(N, R, k, 0.07 * H, 0.03 * H);
+    for (const sd of [-1, 1]) for (const f of [0.25, 0.5, 0.75]) X.line([R.yC - 2, R.kneeY, R.ankY + 3].map((y) => v(sd * (R.innerAt(y) + (R.hwAt(y) - R.innerAt(y)) * f), y)), 0.35); };
+  const shirt = (N, R) => { N.fill(wrapF(R, { y0: R.yS + 0.012 * H, y1: R.yW - 1, pad: 1, collar: [R.nw + 1.2, R.neckY + 4.5] }), 0.5); for (const k of ['R', 'L']) { sleeve(N, R, k, 0, 0.88, 0.056 * H * b.arm + 2, 0.046 * H * b.arm + 2); sleeve(N, R, k, 0.76, 0.94, 0.05 * H * b.arm + 4, 0.048 * H * b.arm + 4); } };
+  const waistcoat = (N, X, R, front) => { const r = [v(R.nw + 1.6, R.neckY - 0.5), v(R.sw - 0.035 * H, R.yS + 0.005 * H), v(R.hwAt(R.yS - 0.075 * H) + 1, R.yS - 0.075 * H), v(R.hwAt(R.chestY) + 1.2, R.chestY), v(R.hwAt(R.yW) + 1.4, R.yW), v(R.hwAt(R.yW - 0.06 * H) + 1.4, R.yW - 0.06 * H)];
+    if (front) { N.fill([v(0, R.chestY - 0.02 * H), ...r, S(2.6, R.yW - 0.09 * H), v(0, R.yW - 0.075 * H), S(-2.6, R.yW - 0.09 * H), ...mirror(r).reverse()], 0.3);
+      for (let y = R.chestY - 0.03 * H; y > R.yW - 0.06 * H; y -= 5) X.circle(v(0, y), 0.8); X.line([v(-7, R.yW + 6), v(-2, R.yW + 2.5), v(5, R.yW + 5)], 0.5, true); }
+    else N.fill([v(0, R.neckY - 3), ...r, v(0, R.yW - 0.06 * H), ...mirror(r).reverse()], 0.3); };
+  const cravat = (N, R) => { N.fill(ell(v(0, R.neckY - 0.5), 3.4, 3)); N.fill([v(-2.4, R.neckY - 2), v(2.4, R.neckY - 2), v(3.2, R.chestY + 3), v(0, R.chestY + 0.5), v(-3.2, R.chestY + 3)], 0.4); };
+  const hairFront = (N, X, R) => { const c = R.headC, hw = R.hw, hh = R.hh; N.fill([add(c, v(-hw - 0.7, 0.0)), add(c, v(-hw - 0.3, 0.36 * hh)), add(c, v(0, 0.5 * hh + 1.4)), add(c, v(hw + 0.3, 0.36 * hh)), add(c, v(hw + 0.7, 0.0)), add(c, v(hw * 0.82, 0.22 * hh)), add(c, v(hw * 0.35, 0.33 * hh)), S(c.x, c.y + 0.25 * hh), add(c, v(-hw * 0.35, 0.33 * hh)), add(c, v(-hw * 0.82, 0.22 * hh))], 0.7);
+    for (const sd of [-1, 1]) X.line([add(c, v(sd * (hw + 0.1), 0.02 * hh)), add(c, v(sd * hw * 0.86, 0.26 * hh))], 1.2); };
+  const beardFront = (N, R) => { const c = R.headC, hw = R.hw, hh = R.hh, half = [add(c, v(-hw - 0.1, -0.12 * hh)), add(c, v(-hw * 0.9, -0.36 * hh)), v(-hw * 0.5, R.chin - 1.2)];
+    N.fill([...half, v(0, R.chin - 1.8), ...mirror(half).reverse(), add(c, v(hw * 0.68, -0.2 * hh)), add(c, v(hw * 0.25, -0.14 * hh)), add(c, v(0, -0.16 * hh)), add(c, v(-hw * 0.25, -0.14 * hh)), add(c, v(-hw * 0.68, -0.2 * hh))], 0.7); };
+  const hinges = (N, c, sd) => { for (const dy of [-16, 16]) N.cap(v(c.x + sd * 30.2, c.y + dy - 4.5), v(c.x + sd * 30.2, c.y + dy + 4.5), 4, 4); };
+  const shieldFront = (N, X, c, sd) => { const p = rrect(c, 29, 31, 9); N.fill(p, 0); for (const q of p) X.circle(lerp(q, c, 3.2 / 29), 0.6); hinges(N, c, sd);
+    N.fill(circ(c, 7.6, 24)); X.ring(c, 5.2, 0.8); for (let a = 0; a < 360; a += 90) X.line([add(c, v(Math.cos(a * D) * 1.4, Math.sin(a * D) * 1.4)), add(c, v(Math.cos(a * D) * 5.2, Math.sin(a * D) * 5.2))], 0.8); X.circle(c, 1.2); };
+  const shieldBack = (N, X, c, sd) => { N.fill(rrect(c, 29, 31, 9), 0); hinges(N, c, sd);
+    X.line([v(c.x - 9, c.y), v(c.x + 9, c.y)], 2.4); X.line([v(c.x - 22, c.y + 20), v(c.x + 22, c.y + 20)], 0.6); X.line([v(c.x - 22, c.y - 20), v(c.x + 22, c.y - 20)], 0.6); X.line([v(c.x, c.y - 26), v(c.x, c.y + 26)], 0.5); };
+  return { H, name: 'Ledger',
+    notes: ['Fight dress, jacket off: burgundy waistcoat #5e1a24 with a gold watch chain over a white shirt with the sleeves rolled ABOVE the elbow so the ink on the forearms shows; high white collar, dark silk cravat', 'Charcoal striped trousers, black patent shoes. Thick dark grey hair swept straight back to the collar, silver temples, widow\u2019s peak; neat short silver beard; pince-nez on a ribbon', 'The Roe door: rounded-square steel shield 58×62 cm (corner r 9), riveted edge, two hinge knuckles on one side, one brass combination dial with a 4-spoke wheel as the boss; shown face-out beside his LEFT hand, which holds the inner grip (not drawn in the side view: it is on the far side). Never round, never rings, never a star', 'The ink script on his hands, forearms and neck and the ink pool at his feet are fx, not drawn here. The cane is for intros and outros only'],
+    ...W3(
+      (F, N, X) => { const R = frontRig(b, H); frontBody(F, R); legs(N, X, R); shirt(N, R); waistcoat(N, X, R, true); cravat(N, R); hairFront(N, X, R); beardFront(N, R);
+        X.ring(v(-R.cw * 0.5, R.chestY + 2), 1, 0.4); X.ring(v(-R.cw * 0.5 + 2.4, R.chestY + 2), 1, 0.4); X.line([v(-R.nw - 1, R.neckY - 1), v(-R.cw * 0.5, R.chestY + 3)], 0.3);
+        shieldFront(N, X, add(armPt(R, 'L', 2.5), v(33, -4)), 1); },
+      (F, N, X) => { const R = sideRig(b, H); sideBody(F, R); N.fill(wrapS(R, { y0: R.yW + 1, y1: R.ankY + 2, padF: 1.2, padB: 1.2 }), 0.5); shoeS(N, R, 0.4, 0.04 * H, 0.4);
+        for (const f of [0.3, 0.55, 0.8]) X.line([R.yC - 2, R.kneeY, R.ankY + 3].map((y) => v(R.bk(y) + (R.fr(y) - R.bk(y)) * f, y)), 0.35);
+        N.fill(wrapS(R, { y0: R.yS + 0.012 * H, y1: R.yW - 1, padF: 1, padB: 1, collar: [R.fr(R.neckY) + 1.2, R.bk(R.neckY) - 1.2, R.neckY + 4.5] }), 0.5);
+        N.fill([v(0.012 * H, R.yS + 0.006 * H), v(R.fr(R.chestY - 0.02 * H) + 1.8, R.chestY - 0.02 * H), v(R.fr(R.yW) + 1.9, R.yW), S(R.fr(R.yW - 0.06 * H) + 1.8, R.yW - 0.085 * H), v(R.fr(R.yW - 0.06 * H) - 2, R.yW - 0.06 * H), v(R.bk(R.yW - 0.06 * H) - 1.6, R.yW - 0.06 * H), v(R.bk(R.yS - 0.03 * H) - 1.6, R.yS - 0.03 * H), v(R.bk(R.yS) - 1.2, R.yS + 0.004 * H)], 0.3);
+        N.fill(ell(v(R.fr(R.neckY) + 2, R.neckY - 1), 2.4, 3));
+        sideArm(N, R, { to: 0.88, w: [0.056 * H * b.arm + 2, 0.048 * H * b.arm + 2, 0] }); N.cap(sArm(R, 0.76), sArm(R, 0.94), 0.05 * H * b.arm + 4, 0.048 * H * b.arm + 4);
+        const h = R.hd; N.fill([h(0.34, 0.3), h(0.2, 0.5), h(-0.12, 0.545), h(-0.44, 0.38), h(-0.55, 0.04), v(R.bk(R.neckY) - 2.2, R.neckY + 3), v(R.bk(R.neckY) + 1, R.neckY + 5), h(-0.3, 0.0), h(-0.12, 0.2), h(0.1, 0.3)], 0.7); X.line([h(0.06, 0.15), h(-0.2, 0.26)], 1.2);
+        N.fill([h(0.0, -0.1), h(-0.02, -0.32), h(0.12, -0.47), h(0.34, -0.54), h(0.47, -0.41), h(0.46, -0.3), h(0.4, -0.32), h(0.3, -0.42), h(0.12, -0.32), h(0.1, -0.12)], 0.6); },
+      (F, N, X) => { const R = frontRig(b, H); frontBody(F, R); legs(N, X, R); shirt(N, R); waistcoat(N, X, R, false); X.line([v(-R.hwAt(R.yW) - 1.4, R.yW + 1), v(R.hwAt(R.yW) + 1.4, R.yW + 1)], 0.8); X.ring(v(0, R.yW + 1), 1.4, 0.6);
+        const c = R.headC; N.fill([add(c, v(-R.hw - 0.7, -0.2 * R.hh)), add(c, v(-R.hw - 0.4, 0.3 * R.hh)), add(c, v(0, 0.5 * R.hh + 1.4)), add(c, v(R.hw + 0.4, 0.3 * R.hh)), add(c, v(R.hw + 0.7, -0.2 * R.hh)), v(R.nw + 1, R.neckY + 5), v(-R.nw - 1, R.neckY + 5)], 0.7);
+        shieldBack(N, X, add(armPt(R, 'R', 2.5), v(-33, -4)), -1); }),
+  };
+})();
+
+// NINEFOLD 185 · dastar with a peak, full rounded beard, grey suit, nine watches along the left sleeve
+TURN.ninefold = (() => {
+  const j = sheetJSON('ninefold'), H = j.height, b = buildOf(j);
+  const w0 = 0.06 * H * b.arm + 1.4, w1 = 0.034 * H * b.arm + 2.2;
+  const suitF = (N, X, R, front) => { N.fill(trousersF(R, { y0: R.yW + 1, hemY: R.ankY + 2, pads: [1, 1.4, 1.6] }), 0.5); for (const k of ['R', 'L']) shoeF(N, R, k, 0.072 * H, 0.03 * H);
+    N.fill(wrapF(R, { y0: R.yS + 0.012 * H, y1: R.yC - 0.012 * H, pad: 2, flare: 1, collar: [R.nw + 2.2, R.neckY + 2.4] }), 0.5); for (const k of ['R', 'L']) sleeve(N, R, k, 0, 1.96, w0, w1);
+    const vb = R.chestY - 0.05 * H;
+    if (front) { N.fill([v(-R.nw - 1.8, R.neckY + 2), v(R.nw + 1.8, R.neckY + 2), v(0, vb)], 0.2); N.fill([v(-1.7, R.neckY - 1.5), v(1.7, R.neckY - 1.5), v(2.4, vb + 2), v(0, vb - 1.5), v(-2.4, vb + 2)], 0.3); N.fill([v(-2, R.neckY + 1), v(2, R.neckY + 1), v(1.4, R.neckY - 2), v(-1.4, R.neckY - 2)], 0.3);
+      for (const sd of [-1, 1]) X.line([v(sd * (R.nw + 2), R.neckY + 2), v(sd * R.cw * 0.5, R.chestY + 2), v(0, vb)], 0.6);
+      X.circle(v(0, vb - 1.5), 0.9); X.circle(v(0, R.yW + 2), 0.9); X.line([v(R.cw * 0.35, R.chestY - 1), v(R.cw * 0.78, R.chestY - 1)], 0.5); X.line([v(R.cw * 0.5, R.chestY - 1), v(R.cw * 0.5, R.chestY + 3.5)], 0.7);
+      for (const sd of [-1, 1]) X.line([v(sd * 3.5, R.yH - 2), v(sd * 11, R.yH - 2)], 0.5); }
+    else X.line([v(0, R.yC - 0.012 * H), v(0, R.yC + 14)], 0.8); };
+  const watches = (N, R, k) => { for (let i = 0; i < 9; i++) { const t = 0.1 + i * (1.82 / 8), { a, n } = outward(R, k, t), w = w0 + ((w1 - w0) * t) / 1.96; N.fill(circ(add(a, mul(n, w / 2 - 1.7)), 1.85, 14)); } };
+  const dastar = (N, X, R, back) => { const c = R.headC, hw = R.hw, hh = R.hh, H0 = R.H;
+    const top = back ? [v(-hw * 0.6, H0 + 3.6), v(0, H0 + 5.6), v(hw * 0.6, H0 + 3.6)] : [v(-hw * 0.6, H0 + 3.6), S(0, H0 + 7.2), v(hw * 0.6, H0 + 3.6)];
+    const sideR = [add(c, v(hw + 1.8, 0.42 * hh)), add(c, v(hw + 2.6, 0.2 * hh)), add(c, v(hw + 1.8, -0.1 * hh))];
+    const bottom = back ? [v(0, c.y - 0.2 * hh)] : [add(c, v(hw * 0.9, 0.16 * hh)), add(c, v(hw * 0.55, 0.27 * hh)), add(c, v(0, 0.3 * hh)), add(c, v(-hw * 0.55, 0.27 * hh)), add(c, v(-hw * 0.9, 0.16 * hh))];
+    N.fill([...top, ...sideR, ...bottom, ...mirror(sideR).reverse()], 0.6);
+    for (let i = 0; i < 3; i++) for (const sd of [-1, 1]) X.line([add(c, v(sd * (hw + 1.4 - i * 0.6), (0.02 + i * 0.13) * hh)), v(back ? -sd * hw * 0.5 : sd * 1.2, H0 + 1.8 + i * 1.5)], 0.6);
+    if (!back) X.line([add(c, v(-hw * 0.86, 0.2 * hh)), add(c, v(0, 0.265 * hh)), add(c, v(hw * 0.86, 0.2 * hh))], 1.2, true); };
+  const beardFront = (N, X, R) => { const c = R.headC, hw = R.hw, hh = R.hh, half = [add(c, v(-hw - 0.1, -0.06 * hh)), add(c, v(-hw - 0.6, -0.32 * hh)), v(-hw * 0.82, R.chin - 2.5), v(-hw * 0.45, R.chin - 5.6)];
+    N.fill([...half, v(0, R.chin - 6.6), ...mirror(half).reverse(), add(c, v(hw * 0.55, -0.2 * hh)), add(c, v(hw * 0.2, -0.15 * hh)), add(c, v(0, -0.17 * hh)), add(c, v(-hw * 0.2, -0.15 * hh)), add(c, v(-hw * 0.55, -0.2 * hh))], 0.7);
+    for (const x of [-2.5, 0, 2.5]) X.line([v(x, R.chin - 1), v(x * 1.2, R.chin - 5)], 0.4); for (const sd of [-1, 1]) X.ring(add(c, v(sd * hw * 0.42, 0.0)), 2.2, 0.6); X.line([add(c, v(-hw * 0.42 + 2.2, 0)), add(c, v(hw * 0.42 - 2.2, 0))], 0.6); };
+  return { H, name: 'Ninefold',
+    notes: ['Hovers 5-12 cm in play; drawn standing here. The echo (a pale, half-transparent copy a step behind) is fx, not drawn', 'Charcoal dastar #2f3236, about 15 cm tall, with a defined front peak and layered folds, covering the ears; a lighter patka edge at the forehead. Full neat beard rounded at the chin, moustache joined, grey streaks; round tortoiseshell glasses', 'Tailored grey suit #7d8187: single-breasted, hip-length jacket, slim trousers; white shirt, deep teal tie #1f5c63; black brogues; fountain pen in the breast pocket', 'Nine old watch faces (3.5 cm) in a line along the top of the LEFT sleeve, shoulder to wrist, each showing a different time (on the far arm in the side view)'],
+    ...W3(
+      (F, N, X) => { const R = frontRig(b, H); frontBody(F, R); suitF(N, X, R, true); watches(N, R, 'L'); for (const k of ['R', 'L']) handF(N, R, k, 0); dastar(N, X, R, false); beardFront(N, X, R); },
+      (F, N, X) => { const R = sideRig(b, H); sideBody(F, R); N.fill(wrapS(R, { y0: R.yW + 1, y1: R.ankY + 2, padF: 1, padB: 1 }), 0.5); shoeS(N, R, 0.4, 0.04 * H, 0.4);
+        N.fill(wrapS(R, { y0: R.yS + 0.012 * H, y1: R.yC - 0.012 * H, padF: 2, padB: 2.2, flareF: 1, flareB: 1.5, collar: [R.fr(R.neckY) + 2.2, R.bk(R.neckY) - 2.2, R.neckY + 2.4] }), 0.5); N.fill(ell(v(R.fr(R.neckY) + 1.8, R.neckY - 0.5), 1.8, 3));
+        sideArm(N, R, { w: [w0, 0.05 * H * b.arm + 1.6, w1] });
+        const h = R.hd, c = R.headC, hh = R.hh;
+        N.fill([h(0.43, 0.24), h(0.45, 0.4), S(c.x + 0.3 * hh, R.H + 6.8), v(c.x - 0.05 * hh, R.H + 6), v(c.x - 0.38 * hh, R.H + 3.5), h(-0.56, 0.2), h(-0.52, -0.04), h(-0.36, -0.13), h(-0.1, -0.08), h(0.12, 0.02), h(0.3, 0.13)], 0.6);
+        for (let i = 0; i < 3; i++) X.line([h(-0.42 + i * 0.12, -0.04 + i * 0.04), h(0.3 - i * 0.02, 0.48 + i * 0.05)], 0.6);
+        N.fill([h(0.12, -0.02), h(0.02, -0.3), h(0.14, -0.48), v(c.x + 0.32 * hh, R.chin - 6), v(c.x + 0.5 * hh, R.chin - 4), h(0.5, -0.36), h(0.46, -0.27), h(0.48, -0.2), h(0.4, -0.17), h(0.3, -0.1), h(0.22, 0.0)], 0.7);
+        X.ring(h(0.37, 0.04), 2.2, 0.6); X.line([h(0.3, 0.05), h(-0.02, 0.06)], 0.6); },
+      (F, N, X) => { const R = frontRig(b, H); frontBody(F, R); suitF(N, X, R, false); watches(N, R, 'R'); for (const k of ['R', 'L']) handF(N, R, k, 0); dastar(N, X, R, true); }),
+  };
+})();
+
 // ───────── sheet ─────────
 function wrap(t, n) { const w = t.split(' '), out = []; let l = ''; for (const x of w) { if ((l + ' ' + x).trim().length > n) { out.push(l.trim()); l = x; } else l += ' ' + x; } if (l.trim()) out.push(l.trim()); return out; }
 function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 const PAPER = '#f4f1ea';
 function sheet(id) {
-  const t = TURN[id], SC = 2.4, top = 100, ground = top + 232 * SC, gap = 70;
+  const t = TURN[id], SC = 2.4, top = 100, gap = 70;
   const views = ['front', 'side', 'back'].map((k) => { const F = new Fig(id), N = new Fig(id), X = new Fig(id); t[k](F, N, X); return { k, F, N, X }; });
+  const ymax = Math.max(232, ...views.map(({ F, N, X }) => Math.max(F.maxY, N.maxY, X.maxY) + 6)), gTop = Math.max(230, Math.floor((ymax - 2) / 10) * 10), ground = top + ymax * SC; // tall props (halos) grow the sheet upward
   let x = 90; const parts = [], labels = [];
   for (const { k, F, N, X } of views) {
     const minX = Math.min(F.minX, N.minX, X.minX), maxX = Math.max(F.maxX, N.maxX, X.maxX);
@@ -437,7 +696,7 @@ function sheet(id) {
     x += (maxX - minX) * SC + gap;
   }
   const gridR = x - gap + 30, W = Math.ceil(gridR + 400), Hh = Math.ceil(ground + 60);
-  const grid = []; for (let cm = 0; cm <= 230; cm += 10) { const y = ground - cm * SC; grid.push(`<line x1="40" x2="${gridR}" y1="${y}" y2="${y}" stroke="${cm % 50 ? '#e9e4da' : '#d6cfc1'}" stroke-width="1"/>`); if (cm % 50 === 0) grid.push(`<text x="34" y="${y + 4}" font-size="11" text-anchor="end" fill="#8a857c">${cm}</text>`); }
+  const grid = []; for (let cm = 0; cm <= gTop; cm += 10) { const y = ground - cm * SC; grid.push(`<line x1="40" x2="${gridR}" y1="${y}" y2="${y}" stroke="${cm % 50 ? '#e9e4da' : '#d6cfc1'}" stroke-width="1"/>`); if (cm % 50 === 0) grid.push(`<text x="34" y="${y + 4}" font-size="11" text-anchor="end" fill="#8a857c">${cm}</text>`); }
   const hy = ground - t.H * SC;
   let ny = top + 40; const notes = t.notes.map((n) => { const ls = wrap(n, 46); const s = `<text x="${gridR + 40}" y="${ny}" font-size="13" fill="#33333a">${ls.map((l, j) => `<tspan x="${gridR + 40}" dy="${j ? 17 : 0}">${esc(l)}</tspan>`).join('')}</text>`; ny += ls.length * 17 + 16; return s; }).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}" font-family="Helvetica, Arial, sans-serif">

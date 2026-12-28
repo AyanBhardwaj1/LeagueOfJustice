@@ -1,0 +1,30 @@
+{
+  "id": "meridian",
+  "archetype": "champion",
+  "notes": "Ocean champion: broad, upright and calm; big committed swings with a full follow-through.",
+  "stance": {
+    "width": 1.06,
+    "upright": 0.3
+  },
+  "idle": {
+    "breath": 0.9,
+    "sway": 0.8
+  },
+  "attack": {
+    "windup": 1.05,
+    "follow": 1.1,
+    "weight": 1.1
+  },
+  "poses": {
+    "intro": "armsCrossed",
+    "win": "fistRaised",
+    "lose": "kneel",
+    "winMotion": "pump",
+    "win2": "skyRaise",
+    "winMotion2": "hold"
+  },
+  "dash": {
+    "forward": "run",
+    "back": "hop"
+  }
+}

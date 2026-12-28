@@ -67,7 +67,7 @@ add(one('j.8M', 'Canopy catch', 'air', 'j.8M', A, [6, 5, 13], [480, 'mid', 17, 1
 // ---------- specials ----------
 const drift = (b) => b === 'O'
   ? m('236LM', 'Charm pollen, oath', 'oath', '236LM', S, 12, 2, 20, [], {
-    projectile: { spawnAt: 13, speed: 2.5, life: 180, offset: [60, 110], count: 2, spread: 50, box: [[-40, -40, 80, 80]], hp: 1, hitsMax: 2, hitEvery: 20,
+    projectile: { spawnAt: 13, speed: 2.5, life: 180, offset: [60, 110], count: 2, spread: [0, 0.6], box: [[-40, -40, 80, 80]], hp: 1, hitsMax: 2, hitEvery: 20,
       hit: h(1, 1, [-40, -40, 80, 80], 300, 'mid', 24, 16, { s: 3, chip: 30, knock: 'launch', launch: [0, 7], juggle: 1 }) },
     cancel: ['super'], anim: 'pollenPuff', tags: ['projectile', 'slow', 'zone'] })
   : m('236' + b, 'Charm pollen', 'special', '236' + b, S, 14, 2, 22, [], {
@@ -76,8 +76,8 @@ const drift = (b) => b === 'O'
     cancel: ['super'], anim: 'pollenPuff', tags: ['projectile', 'slow', 'zone'] });
 const mycel = (b) => b === 'O'
   ? m('214LM', 'Root snare, oath', 'oath', '214LM', S, 16, 2, 20, [], {
-    projectile: { spawnAt: 17, speed: 0, life: 8, offset: [140, 0], count: 3, spread: 70, ground: true, box: [[-30, 0, 60, 90]], hp: 9,
-      hit: h(1, 1, [-30, 0, 60, 90], 450, 'low', 26, 16, { s: 3, chip: 40, knock: 'launch', launch: [0, 9], juggle: 1 }) },
+    projectile: { spawnAt: 17, speed: 0, life: 8, offset: [140, 0], ground: true, box: [[-100, 0, 200, 90]], hp: 9,
+      hit: h(1, 1, [-100, 0, 200, 90], 450, 'low', 26, 16, { s: 3, chip: 40, knock: 'launch', launch: [0, 9], juggle: 1 }) },
     cancel: ['super'], anim: 'handToGround', tags: ['projectile', 'low', 'zone'] })
   : m('214' + b, 'Root snare', 'special', '214' + b, S, 20, 2, 20, [], {
     projectile: { spawnAt: 21, speed: 0, life: 6, offset: [{ L: 120, M: 200, H: 280 }[b], 0], ground: true, box: [[-30, 0, 60, 80]], hp: 9,

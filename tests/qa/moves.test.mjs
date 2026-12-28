@@ -75,6 +75,8 @@ function run() {
       // holding back would also walk away from short moves; the guard level rules are the same
       const p2bits = o.p2 === 'stand' ? BITS.G : o.p2 === 'crouch' ? (BITS.G | BITS.DOWN) : o.p2 === 'back' ? BITS.RIGHT : o.p2 === 'downback' ? (BITS.RIGHT | BITS.DOWN) : o.p2 === 'crouchOnly' ? BITS.DOWN : 0;
       for (let i = 0; i < 40; i++) step(m, 0, p2bits);
+      // a move gated on a trait variable: the variable is set just before the input (sim's training traitVar option)
+      if (mv.requires && mv.requires.var) setOption(m, 'traitVar', { player: 0, name: mv.requires.var, value: needed(mv.requires) });
       fillView(m, view);
       const facing = view.p[0].facing >= 0 ? 1 : -1;
       const p = parseInput(mv.input);
@@ -103,7 +105,7 @@ function run() {
       }
       const tr = { started: -1, startedOther: -1, otherId: '', firstActive: -1, firstActiveFrame: -1, endFrame: -1, hits: [], blocks: [], whiff: false,
         overlap: -1, cancelStarted: -1, cancelFlag: -1, freeA: -1, freeD: -1, lastHitFrame: -1, lastAdv: null, boxes: null, maxMoveFrame: 0, facing,
-        dist: Math.round(Math.abs(view.p[1].x - view.p[0].x) * 100), p2hits: [], spawned: 0, pressed: -1 };
+        dist: Math.round(Math.abs(view.p[1].x - view.p[0].x) * 100), p2hits: [], spawned: 0, pressed: -1, pushX0: null, pushSide: 0, pushSign: 0 };
       const total = (mv.startup | 0) + (mv.active | 0) + (mv.recovery | 0);
       const limit = seq.length + total + 200;
       let follow = null, followAt = -1, pressNow = false, p2From = -1;
@@ -152,6 +154,9 @@ function run() {
           }
         }
         if (tr.started >= 0 && tr.endFrame < 0 && p0.move !== mv.id && f > tr.started) tr.endFrame = f;
+        // which way the first hit sends the dummy: +1 away from the attacker, -1 toward (first 3 cm of movement)
+        if (tr.hits.length && tr.pushX0 === null) { tr.pushX0 = p1.x; tr.pushSide = p1.x >= p0.x ? 1 : -1; }
+        else if (tr.pushX0 !== null && tr.pushSign === 0 && f <= tr.hits[0].f + 40 && Math.abs(p1.x - tr.pushX0) > 0.03) tr.pushSign = Math.sign((p1.x - tr.pushX0) * tr.pushSide);
         if (o.cancelSeq && !follow && (tr.hits.length || tr.blocks.length)) { follow = o.cancelSeq; followAt = f + 1; }
         if (tr.lastHitFrame >= 0 && f > tr.lastHitFrame) {
           const fa = p0.move === '' && FREE.has(p0.state) && !p0.airborne;
@@ -166,7 +171,8 @@ function run() {
       return tr;
     }
 
-    const fails = { input: [], timing: [], whiff: [], hit: [], block: [], adv: [], guard: [], back: [], cancel: [], noCancel: [], special: [] };
+    const fails = { input: [], timing: [], whiff: [], hit: [], push: [], block: [], adv: [], guard: [], back: [], cancel: [], noCancel: [], special: [] };
+    let pushJudged = 0;
     const extraTested = [];
     const F2 = P.fightersJson[d];
     const hw = ((P.stageJson.areas || [])[0] || {}).halfWidth || 600; // cm
@@ -181,11 +187,14 @@ function run() {
       if (A.move && mv.id !== A.move) continue;
       if (mv.kind === 'vow') { notes.untested.push(`${mv.id} (vow: needs its own test)`); continue; }
       if (mv.chainOnly) continue; // reached through its starter's chain below
-      // a trait requirement the fighter meets at the start of a round (and that spends nothing) is tested as usual
+      // a move gated on a trait variable is tested with the variable set to what it needs
       if (mv.requires) {
-        const r = mv.requires, st = F.trait && F.trait.start ? F.trait.start[r.var] : undefined;
-        const meets = typeof st === 'number' && !r.spend && (r.min === undefined || st >= r.min) && (r.max === undefined || st <= r.max);
-        if (!meets) { notes.untested.push(`${mv.id} (requires ${JSON.stringify(r)})`); continue; }
+        const r = mv.requires;
+        if (!F.trait || !F.trait.vars || F.trait.vars[r.var] === undefined) { notes.untested.push(`${mv.id} (requires ${JSON.stringify(r)}: no such trait var)`); continue; }
+        // a var the trait recomputes every frame (e.g. "a decoy is out") cannot be set from outside
+        restore(m, base); setOption(m, 'traitVar', { player: 0, name: r.var, value: needed(r) }); step(m, 0, 0); fillView(m, view);
+        if (view.p[0].trait[F.trait.vars[r.var]] !== needed(r)) { notes.untested.push(`${mv.id} (requires ${r.var} ${needed(r)}: the trait recomputes it every frame, so it cannot be set here)`); continue; }
+        extraTested.push(`${mv.id} (${r.var} = ${needed(r)})`);
       }
       const p = parseInput(mv.input);
       if (p.error) { fails.input.push(`${mv.id}: ${p.error}`); continue; }
@@ -239,13 +248,15 @@ function run() {
       // counter stance: a strike inside the window is caught and answered; the counter takes no damage
       if (mv.counter && Array.isArray(mv.counter.window)) {
         const [cw0, cw1] = mv.counter.window;
-        // a low jab, so it reaches a crouching counter stance (a standing 5L can pass over it)
-        const jab = F2.moves.find((x) => x.input === '2L' && !x.chainOnly);
+        // a crouching stance (2T) is tested with a low jab (a standing 5L passes over it); a standing one with a
+        // standing jab (lows beat it)
+        const low = /^[123]/.test(mv.input || '');
+        const jab = F2.moves.find((x) => x.input === (low ? '2L' : '5L') && !x.chainOnly && !x.closeWithin) || F2.moves.find((x) => x.input === (low ? '2L' : '5L'));
         const js = jab ? jab.startup | 0 : 4;
         const at = Math.max(1, cw0 + 2 - js); // the jab's first active frame lands a little inside the window
-        const ct = scenario(mi, { layout: [-40, 40], guard: 'none', p2At: { frame: at, seq: [BITS.DOWN | BITS.L, BITS.DOWN, BITS.DOWN, 0] } });
-        if (!ct.hits.length) fails.special.push(`${mv.id}: counter stance (window ${cw0}-${cw1}) did not answer a 2L timed into its window${ct.p2hits.length ? ' (the 2L hit it)' : ''}`);
-        else if (ct.p2hits.length) fails.special.push(`${mv.id}: the counter answered but the 2L also hit`);
+        const ct = scenario(mi, { layout: [-40, 40], guard: 'none', p2At: { frame: at, seq: low ? [BITS.DOWN | BITS.L, BITS.DOWN, BITS.DOWN, 0] : [BITS.L, 0] } });
+        if (!ct.hits.length) fails.special.push(`${mv.id}: counter stance (window ${cw0}-${cw1}) did not answer a ${low ? '2L' : '5L'} timed into its window${ct.p2hits.length ? ` (the ${low ? '2L' : '5L'} hit it)` : ''}`);
+        else if (ct.p2hits.length) fails.special.push(`${mv.id}: the counter answered but the ${low ? '2L' : '5L'} also hit`);
         extraTested.push(`${mv.id} (counter)`);
       }
       if (!hit0) continue;
@@ -269,9 +280,21 @@ function run() {
         const first = h.hits[0];
         // the first hit to connect may be a later one of the list (an early hit can pass over or fall short)
         const listed = mv.projectile ? [hit0] : (mv.hits || []);
-        const same = listed.filter((x) => x.damage === first.dmg);
+        // a gated move under a trait rule that scales damage (e.g. kiln void stance voidDamagePercent 110)
+        const dmgOk = (x) => x.damage === first.dmg || (mv.requires && traitPct(F, /damagepercent/i).some((pc) => Math.abs(Math.floor(x.damage * pc / 100) - first.dmg) <= 1));
+        const same = listed.filter(dmgOk);
         if (!same.length) fails.hit.push(`${mv.id}: first hit did ${first.dmg}, data ${listed.map((x) => x.damage).join('/')}`);
         else if (!same.some((x) => x.strength === first.str)) fails.hit.push(`${mv.id}: hit strength ${first.str}, data ${same.map((x) => x.strength).join('/')}`);
+        // direction: a launch's x (knocked moves) or the on-hit push; negative means pulled toward the attacker
+        const rec = same.find((x) => x.strength === first.str) || same[0];
+        if (rec && !isThrow) {
+          const knocked = rec.knock && rec.knock !== 'none';
+          const lx = Array.isArray(rec.launch) ? rec.launch[0] | 0 : 0;
+          const px = Array.isArray(rec.push) ? rec.push[0] | 0 : rec.push | 0;
+          const want = knocked && Math.abs(lx) >= 2 ? Math.sign(lx) : !knocked && Math.abs(px) >= 20 ? Math.sign(px) : 0;
+          if (want && h.pushSign && h.pushSign !== want) fails.push.push(`${mv.id}: the hit ${h.pushSign > 0 ? 'pushed the dummy away' : 'pulled the dummy in'}, data ${knocked ? `launch x ${lx} (${rec.knock})` : `push ${px}`}`);
+          if (want) pushJudged++;
+        }
       }
       const groundAdv = !air && !mv.projectile && typeof mv.onHit === 'number' && !(mv.hits || []).some((x) => x.knock && x.knock !== 'none') && !isThrow;
       if (h.hits.length && groundAdv && h.freeA >= 0 && h.freeD >= 0) {
@@ -285,7 +308,9 @@ function run() {
         else if (!b.blocks.length) fails.block.push(`${mv.id}: a dummy set to guard everything did not block it${b.hits.length ? ' (it hit)' : ''}`);
         else {
           const chips = (mv.projectile ? [hit0] : (mv.hits || [])).map((x) => x.chip | 0);
-          if (!chips.includes(b.blocks[0].chip) && !b.blocks[0].perfect) fails.block.push(`${mv.id}: chip ${b.blocks[0].chip}, data ${chips.join('/')}`);
+          const tc = mv.requires ? traitPct(F, /chippercent/i) : [];
+          const chipOk = chips.includes(b.blocks[0].chip) || (mv.projectile ? [hit0] : (mv.hits || [])).some((x) => tc.some((pc) => Math.abs(Math.floor((x.damage | 0) * pc / 100) - b.blocks[0].chip) <= 1));
+          if (!chipOk && !b.blocks[0].perfect) fails.block.push(`${mv.id}: chip ${b.blocks[0].chip}, data ${chips.join('/')}`);
           if (!air && !mv.projectile && typeof mv.onBlock === 'number' && b.freeA >= 0 && b.freeD >= 0) {
             const adv = b.freeD - b.freeA;
             if (adv !== mv.onBlock) fails.adv.push(`${mv.id}: on block ${adv >= 0 ? '+' : ''}${adv} measured, data ${mv.onBlock}${b.lastAdv !== null && b.lastAdv !== 32767 ? ` (sim's own lastAdvantage ${b.lastAdv})` : ''}`);
@@ -352,8 +377,8 @@ function run() {
       if (A.verbose) console.log(`  ${F.id} ${mv.id}: whiff ${JSON.stringify({ s: w.started, a: w.firstActive, len: w.maxMoveFrame, whiff: w.whiff })} hit ${JSON.stringify({ hits: h.hits.length, firstHitF: h.hits.length ? h.hits[0].f : -1, started: h.started, active: h.firstActiveFrame, end: h.endFrame, ov: h.overlap, adv: h.freeD - h.freeA })}`);
     }
     const show = (l) => `${l.length}: ${l.slice(0, 8).join('; ')}${l.length > 8 ? ' …' : ''}`;
-    const owner = (k) => ({ input: 'sim/combat', timing: 'sim', whiff: 'sim', hit: 'sim/combat', block: 'sim', adv: 'sim/combat', guard: 'sim', back: 'sim', special: 'sim/combat', cancel: 'sim/combat', noCancel: 'sim' }[k]);
-    const label = { input: 'every move comes out from its input', timing: 'active frames and length match the data', whiff: 'whiffs far away (and says so)', hit: 'hits exactly when its boxes touch, for the data damage', block: 'is blocked by a guarding dummy, chip as data', adv: 'measured frame advantage = onHit / onBlock', guard: 'high / low / overhead / mid guard rules (Guard button held)', back: 'holding back / down-back blocks', special: 'fakes, feints and counters behave as the data says', cancel: 'every listed chain, special and super cancel works on hit', noCancel: 'no cancel into a special unless listed' };
+    const owner = (k) => ({ input: 'sim/combat', timing: 'sim', whiff: 'sim', hit: 'sim/combat', block: 'sim', adv: 'sim/combat', guard: 'sim', back: 'sim', push: 'sim/combat', special: 'sim/combat', cancel: 'sim/combat', noCancel: 'sim' }[k]);
+    const label = { input: 'every move comes out from its input', timing: 'active frames and length match the data', whiff: 'whiffs far away (and says so)', hit: 'hits exactly when its boxes touch, for the data damage', block: 'is blocked by a guarding dummy, chip as data', adv: 'measured frame advantage = onHit / onBlock', guard: 'high / low / overhead / mid guard rules (Guard button held)', back: 'holding back / down-back blocks', push: 'a hit pushes away, or pulls in when the data says (push / launch x)', special: 'fakes, feints and counters behave as the data says', cancel: 'every listed chain, special and super cancel works on hit', noCancel: 'no cancel into a special unless listed' };
     if (extraTested.length) R.note(`${F.id}: also tested: ${extraTested.join(', ')}`);
     for (const k of Object.keys(fails)) if (k !== 'special' || extraTested.length) R.check(!fails[k].length, `${F.id}: ${label[k]} (${tested} moves)`, () => `[${owner(k)}] ${show(fails[k])}`);
     if (notes.noReach.length) R.note(`${F.id}: boxes never touch a standing dummy at point blank (not judged): ${notes.noReach.join(', ')}`);
@@ -366,4 +391,18 @@ function run() {
 function fastAt(mv, t) {
   for (const r of mv.motion || []) if (t >= r[0] && t <= r[1] && (Math.abs(r[3] || 0) >= 5 || Math.abs(r[2] || 0) >= 10)) return true;
   return false;
+}
+
+// a value of a trait variable that meets a move's requires {var, min, max, spend}
+function needed(r) {
+  if (r.min !== undefined) return Math.max(r.min | 0, r.spend | 0);
+  if (r.max !== undefined) return Math.min(r.max | 0, Math.max(0, r.spend | 0));
+  return Math.max(1, r.spend | 0);
+}
+
+// percent values of a fighter's trait rules whose names match re (e.g. voidDamagePercent)
+function traitPct(F, re) {
+  const out = [];
+  for (const [k, v] of Object.entries((F.trait && F.trait.rules) || {})) if (re.test(k) && typeof v === 'number') out.push(v);
+  return out;
 }

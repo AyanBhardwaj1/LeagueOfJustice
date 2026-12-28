@@ -1,0 +1,31 @@
+{
+  "id": "kiln",
+  "archetype": "elemental",
+  "notes": "Golden hero with a dark half: floats a hand off the floor, open hands, radiant poise; heavy for her size.",
+  "stance": {
+    "open": 0.6,
+    "guardX": 0.03
+  },
+  "idle": {
+    "hover": 0.04,
+    "sway": 0.9,
+    "breath": 0.9
+  },
+  "attack": {
+    "windup": 1.05,
+    "follow": 1.1,
+    "weight": 1.15
+  },
+  "poses": {
+    "intro": "hoverArms",
+    "win": "skyRaise",
+    "lose": "kneel",
+    "winMotion": "float",
+    "win2": "decree",
+    "winMotion2": "float"
+  },
+  "dash": {
+    "forward": "glide",
+    "back": "glide"
+  }
+}

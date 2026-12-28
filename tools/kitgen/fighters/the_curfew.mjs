@@ -65,7 +65,7 @@ add(one('j.2H', 'Rooftop stomp', 'air', 'j.2H', A, [11, 20, 4], [800, 'overhead'
 // ---------- specials ----------
 const roller = (b) => b === 'O'
   ? m('236LM', 'Stun flare, oath', 'oath', '236LM', S, 12, 2, 20, [], {
-    projectile: { spawnAt: 13, speed: 0, life: 20, offset: [140, 0], count: 2, spread: 120, box: [[-30, 0, 60, 150]], hp: 3, hitsMax: 1,
+    projectile: { spawnAt: 13, speed: 0, life: 20, offset: [140, 0], both: true, box: [[-30, 0, 60, 150]], hp: 3, hitsMax: 1,
       hit: h(1, 1, [-30, 0, 60, 150], 600, 'mid', 24, 18, { s: 3, chip: 70, knock: 'launch', launch: [0, 9], juggle: 1, meter: [0, 0] }) },
     cancel: ['super'], anim: 'throwFlare', tags: ['projectile', 'zone'] })
   : m('236' + b, 'Stun flare', 'special', '236' + b, S, 15, 2, 22, [], {

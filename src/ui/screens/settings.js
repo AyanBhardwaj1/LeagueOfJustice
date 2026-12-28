@@ -14,7 +14,7 @@ const QUALITY = [['auto', 'Automatic'], ['low', 'Low'], ['medium', 'Medium'], ['
 export function createSettings(ui) {
   const ctx = ui.ctx;
   const tabList = createMenu(TABS.map(([k, label]) => ({ label, key: k, onPick: () => enterPanel() })), {
-    cls: 'st-tabs', sound: ui.sound,
+    cls: 'st-tabs', sound: ui.sound, moveSound: 'tab',
     onFocus: (it) => openTab(it.key),
     onRight: () => enterPanel(),
     onBack: () => leaveSettings(),

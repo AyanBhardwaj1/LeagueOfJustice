@@ -15,6 +15,12 @@ export function createResults(ui) {
   let args = {};
   const rematch = () => { if (ctx.rematch) ctx.rematch(); else ui.show('fight'); };
   const toMenu = () => { if (ctx.toMenu) ctx.toMenu(); ui.show('menu'); };
+  // story: a win goes straight on to the next scene (main); a loss lands here
+  const storyItems = [
+    { label: 'Try again', onPick: rematch },
+    { label: 'Chapter list', hint: 'Your place is kept', onPick: () => { if (ctx.toMenu) ctx.toMenu(); ui.show('story', {}); } },
+    { label: 'Main menu', hint: 'Your place is kept', onPick: toMenu },
+  ];
   const versusItems = [
     { label: 'Rematch', onPick: rematch },
     { label: 'Change fighters', onPick: () => { if (ctx.toSelect) ctx.toSelect(); ui.show('select', ui.selectArgs(args.mode, args.cpu)); } },
@@ -84,7 +90,11 @@ export function createResults(ui) {
         ladderWon[0].label = last ? 'Watch the ending' : 'Continue';
         side.textContent = w === 0 ? 'Ladder · fight ' + (ladder.index + 1) + ' won' : 'Ladder · fight ' + (ladder.index + 1);
       }
-      setMenu(ladder ? (w === 0 ? ladderWon : ladderLost) : versusItems);
+      if (args.mode === 'story') {
+        const sf = args.story || ui.story || {};
+        side.textContent = 'Story' + (sf.chapter ? ' \u00b7 chapter ' + sf.chapter : '') + (sf.chapterTitle ? ' \u00b7 ' + sf.chapterTitle : '');
+      }
+      setMenu(args.mode === 'story' ? storyItems : ladder ? (w === 0 ? ladderWon : ladderLost) : versusItems);
     },
     leave() {},
     nav(e) { if (menu) menu.nav(e); },

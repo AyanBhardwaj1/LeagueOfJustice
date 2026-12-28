@@ -131,7 +131,7 @@ The camera is a hint. Render may simplify (for example treat `orbit` as `static`
   "cpuLevel": 1,                 // optional, 1..6; default from the difficulty setting
   "writBound": false,            // optional: p2 is Writ-bound (see below)
   "mirror": false,               // optional: same fighter both sides (render may tint p2 as an echo)
-  "rules": null,                 // optional: the Regent's rule for each round, e.g. [null, "no_guard", null]
+  "rules": null,                 // optional: the Regent's rule for each round, e.g. [null, "no_guard", null]; passed to the match as `decrees`
   "hint": "Trait: pull the tide to you.",   // optional teaching hint shown once
   "forceAreaChange": null,       // optional: round number at which the stage breaks into area 2
   "onLose": "retry"              // "retry" (default): back to this fight card
@@ -141,7 +141,7 @@ The camera is a hint. Render may simplify (for example treat `orbit` as `static`
 Story fights are always best of three with normal timers unless `rules` says otherwise. After the fight the next scene starts with both fighters where they ended; scenes may `place` them again.
 
 - **`writBound`.** The opponent has signed the Regent's Writ and is fighting for him against their will. Render shows gold in their eyes; ui gives their health bar a gold edge; their intro and win lines are the flat, empty "Writ-bound" ones from their fighter file if combat has them. It changes nothing in the sim. The cast entry for that character also carries `"writBound": true`, so scenes before the fight can show the gold eyes too. When a scene tears up the Writ, the gold drains (`fx: "gold_drain"`).
-- **`rules`.** Only in fights against `the_regent`. One entry per round, in order (round 1, 2, 3); `null` means no rule that round. Ids are the eight in `docs/story/fighters/the_regent.md`: `no_guard`, `not_yet`, `heavy_court`, `short_day`, `plain_speech`, `owed`, `above_it_all`, `remember`. Combat owns what each one does. At the start of a round with a rule, ui shows its on-screen name and audio plays his line for it.
+- **`rules`.** Only in fights against `the_regent`. One entry per round, in order (round 1, 2, 3); `null` means no rule that round. Ids are the eight in `docs/story/fighters/the_regent.md`: `no_guard`, `not_yet`, `heavy_court`, `short_day`, `plain_speech`, `owed`, `above_it_all`, `remember`. Combat owns what each one does (docs/combat/traits.md section 24, where they are called decrees; the names and lines are in the Regent's `trait.params.decrees`). The story player passes the whole list once, when it starts the match, as the match option `decrees: fight.rules`; the sim reads entry `round - 1` itself at each round start. An entry is a rule id (forces it), `null` (no decree that round, nothing announced) or `"random"` (a seeded random pick). Rounds past the end of the list use the last entry. Without `rules`, every round is random, as in versus.
 - **`forceAreaChange`.** A round number (1 to 3): at the start of that round the stage breaks from area 1 into area 2, whatever the fighters are doing. The scene after the fight then opens in area 2.
 - **`hint`.** At most 100 characters, shown once on the fight card.
 

@@ -211,8 +211,12 @@ export function createMusic(core) {
   // Every changing number lives in this array (numbers kept in closures would be boxed on write).
   // 0 start time, 1 bar length (part a), 2 level, 3 target, 4 bump, 5 last tick time, 6 bar length (part b)
   const F = new Float64Array(8);
+  const LQ = new Int32Array(1); // the level in thousandths
 
-  function addSong(id, compiled, bufs) { songs[id] = { c: compiled, bufs }; }
+  function addSong(id, compiled, bufs) {
+    for (const st of compiled.stems) st.onQ = Math.round((st.on || 0) * 1000);
+    songs[id] = { c: compiled, bufs, hotQ: Math.round((compiled.hot ?? 2) * 1000) };
+  }
   function has(id) { return !!(songs[id] && songs[id].bufs); }
 
   function play(id) {
@@ -252,21 +256,24 @@ export function createMusic(core) {
   }
   function stop() { playing = false; stopSources(0.8); cur = null; }
 
-  function wantStem(st, hot) {
+  // Thresholds and the level in thousandths (integers): this runs once a bar, too seldom for V8
+  // to optimize it, and unoptimized code boxes every double it touches.
+  function wantStem(st, hot, lq) {
     if (st.when !== 0 && st.when !== part + 1) return 0;
     if (st.clock) return clock && !koHold ? 1 : 0;
-    if (koHold) return st.on === 0 && st.hot === 0 ? 1 : 0;
+    if (koHold) return st.onQ === 0 && st.hot === 0 ? 1 : 0;
     if (st.pair >= 0 && st.hot !== hot) return 0;
-    const lvl = F[2];
-    return st.on === 0 || lvl >= st.on ? 1 : 0;
+    return st.onQ === 0 || lq >= st.onQ ? 1 : 0;
   }
   function updateStems(time) {
     const st = cur.c.stems;
-    const hot = (F[2] >= cur.c.hot || part === 1) ? 1 : 0;
+    LQ[0] = F[2] * 1000;
+    const lq = LQ[0];
+    const hot = (lq >= cur.hotQ || part === 1) ? 1 : 0;
     for (let i = 0; i < st.length && i < MAXS; i++) {
-      let want = wantStem(st[i], hot);
+      let want = wantStem(st[i], hot, lq);
       // a little hysteresis so a layer does not flicker on the threshold
-      if (!want && sOn[i] && st[i].on > 0 && st[i].pair < 0 && !koHold && F[2] >= st[i].on - 0.06 && (st[i].when === 0 || st[i].when === part + 1) && !st[i].clock) want = 1;
+      if (!want && sOn[i] && st[i].onQ > 0 && st[i].pair < 0 && !koHold && lq >= st[i].onQ - 60 && (st[i].when === 0 || st[i].when === part + 1) && !st[i].clock) want = 1;
       if (want !== sOn[i]) {
         const g = sGain[i].gain;
         g.cancelScheduledValues(time);

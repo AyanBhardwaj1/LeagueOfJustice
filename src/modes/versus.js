@@ -20,7 +20,9 @@ export function createVersus(game, name) {
     begin(setup) {
       const { sim, ai } = game.parts;
       const a = setup.fighters[0], b = setup.fighters[1];
-      const m = sim.createMatch({ fighters: [a.compiled, b.compiled], rules: game.rules, stage: setup.stage.compiled, seed: setup.seed | 0 || 1, mode: 'versus' });
+      // story fights against the Regent carry his rule per round (docs/story/format.md, fight.rules)
+      const decrees = setup.story && Array.isArray(setup.story.rules) ? setup.story.rules : null;
+      const m = sim.createMatch({ fighters: [a.compiled, b.compiled], rules: game.rules, stage: setup.stage.compiled, seed: setup.seed | 0 || 1, mode: 'versus', decrees });
       mode.session = { m, setup };
       for (let i = 0; i < 2; i++) {
         const lvl = setup.cpu[i] | 0;

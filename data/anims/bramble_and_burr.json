@@ -1,0 +1,34 @@
+{
+  "id": "bramble_and_burr",
+  "archetype": "archer",
+  "notes": "Trick archer and her bird: small, side-on archer stance, quick draws, light feet.",
+  "stance": {
+    "hipTurn": 0.2,
+    "width": 1.0
+  },
+  "idle": {
+    "sway": 0.5,
+    "breath": 0.8,
+    "breathRate": 1.2,
+    "bounce": 0.3
+  },
+  "attack": {
+    "windup": 0.9,
+    "snap": 1.2
+  },
+  "jump": {
+    "jumpFlip": 1
+  },
+  "poses": {
+    "intro": "bowDraw",
+    "win": "casual",
+    "lose": "kneel",
+    "winMotion": "turn",
+    "win2": "bowDraw",
+    "winMotion2": "hold"
+  },
+  "dash": {
+    "forward": "run",
+    "back": "flip"
+  }
+}

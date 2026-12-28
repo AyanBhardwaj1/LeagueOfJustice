@@ -23,7 +23,7 @@ moves.push(...commandKit({
   ...P,
   cmd: {
     names: {
-      '6L': 'Flick', '6LL': 'Flick and cross', '4L': 'Wheelie', '4LL': 'Wheelie up', '3L': 'Toe tap', '3LL': 'Toe and knee',
+      '6L': 'Flick', '6LL': 'Flick and cross', '4L': 'Wheelie', '4LL': 'Wheelie up', '3L': 'Toe tap', '3LL': 'Heel and toe',
       '6M': 'Speed bump', '6MM': 'Brake', '4M': 'Crash barrier', '3M': 'Gravel trap', '6H': 'Ram', '6HH': 'Shunt',
       '4H': 'Ramp', '4HH': 'Jump the ramp', '3H': 'Lift off', '1H': 'Spinout sweep', 'j.2H': 'Hard landing',
     },
@@ -57,7 +57,7 @@ const drift = (b) => {
      h(20, 3, [6, 20, 80, 110], 600, 'mid', 30, 16, { s: 3, chip: 60, knock: 'launch', launch: [2, 10], juggle: 1 })],
     { motion: [[1, 16, 14, 0]], followOnHit: true, cancel: ['super'], anim: 'driftSlide', tags: ['low', 'launcher'] });
   const st = { L: 8, M: 10, H: 12 }[b];
-  return m('214' + b, 'Drift', 'special', '214' + b, S, st, 10, { L: 22, M: 23, H: 24 }[b],
+  return m('214' + b, 'Drift', 'special', '214' + b, S, st, 10, { L: 16, M: 17, H: 24 }[b],
     [h(st + 1, 4, [10, 0, 104, 24], 420, 'low', 18, 13, { s: 3, chip: 40, push: [3, 4] }),
      h(st + 7, 3, [6, 20, 80, 100], { L: 400, M: 440, H: 480 }[b], 'mid', 22, 13,
        { s: 3, chip: 40, push: [26, 32], knock: b === 'H' ? 'down' : 'none', launch: b === 'H' ? [5, 5] : [0, 0] })],
@@ -80,7 +80,7 @@ const nitrous = (b) => {
     [h(14, 3, [0, 20, 70, 100], 500, 'overhead', 22, 16, { s: 3, chip: 50 }),
      h(18, 2, [0, 0, 78, 60], 550, 'mid', 30, 18, { s: 3, chip: 50, knock: 'bounce', launch: [1, -8] })],
     { motion: [[2, 7, 8, 8], [8, 13, 8, -8]], cancel: ['super'], anim: 'flipKick', tags: ['overhead', 'bounce'] });
-  const st = { L: 16, M: 19, H: 22 }[b], half = 2 + (st - 2) / 2;
+  const st = { L: 16, M: 19, H: 22 }[b], half = Math.floor(2 + (st - 2) / 2);
   return m('22' + b, 'Nitrous', 'special', '22' + b, S, st, 3, 15,
     [h(st + 1, 3, [0, 20, 70, 100], { L: 650, M: 700, H: 750 }[b], 'overhead', 20, 15,
       { s: 3, chip: 60, knock: b === 'H' ? 'bounce' : 'none', launch: b === 'H' ? [1, -7] : [0, 0] })],
@@ -104,7 +104,7 @@ const lap = (b) => {
 // 63214 Burnout: she spins her heels on the spot and a streak of burning rubber runs along the floor. Low projectile.
 const burnout = (b) => b === 'O'
   ? m('63214LM', 'Hot rubber, oath', 'oath', '63214LM', S, 12, 2, 20, [], {
-    projectile: { spawnAt: 13, speed: 12, life: 60, offset: [50, 0], box: [[-40, 0, 80, 30]], hp: 2, hitsMax: 2, every: 8,
+    projectile: { spawnAt: 13, speed: 12, life: 60, offset: [50, 0], box: [[-40, 0, 80, 30]], hp: 2, hitsMax: 2, hitEvery: 8,
       hit: h(1, 1, [-40, 0, 80, 30], 450, 'low', 24, 16, { s: 3, chip: 50, knock: 'launch', launch: [2, 8], juggle: 1, meter: [0, 0] }) },
     cancel: ['super'], anim: 'burnoutSpin', tags: ['projectile', 'low'] })
   : m('63214' + b, 'Hot rubber', 'special', '63214' + b, S, { L: 14, M: 15, H: 16 }[b], 2, 24, [], {
@@ -115,7 +115,7 @@ for (const [g, f] of [['slip', slip], ['drift', drift], ['apex', apex], ['nitrou
 
 // ---------- super ----------
 const SUPER = [];
-for (let i = 0; i < 9; i++) SUPER.push(h(8 + i * 3, 2, [6, 20, 110, 160], 300, 'mid', 40, 24, { s: 4, chip: 60, juggle: 0, meter: [0, 0], stop: 4 }));
+for (let i = 0; i < 9; i++) SUPER.push(h(8 + i * 3, 2, [6, 20, 110, 160], 300, 'mid', 40, 24, { s: 4, chip: 60, juggle: 0, meter: [0, 0] }));
 SUPER.push(h(40, 5, [6, 0, 120, 200], 1400, 'mid', 60, 24, { s: 4, chip: 160, knock: 'hard', launch: [6, 9], juggle: 0, meter: [0, 0] }));
 add(m('236236H', 'Pit lane', 'super', '236236H', S, 7, 38, 30, SUPER,
   { invuln: [[1, 10, 'all']], motion: [[1, 7, 18, 0]], followOnHit: true, cancel: [], anim: 'superPitLane', tags: ['super', 'reversal'],

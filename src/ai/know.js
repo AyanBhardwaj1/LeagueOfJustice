@@ -75,7 +75,7 @@ export function buildKnowledge(src, rules) {
     onHit: new Int16Array(n), onBlock: new Int16Array(n), knock: new Int8Array(n),
     cancel: new Int8Array(n), chainStart: new Int16Array(n), chainCount: new Int8Array(n), chainList: null,
     invFrom: new Int16Array(n), invTo: new Int16Array(n), invType: new Int8Array(n),
-    armorFrom: new Int16Array(n), armorTo: new Int16Array(n),
+    armorFrom: new Int16Array(n), armorTo: new Int16Array(n), armorHits: new Int8Array(n),
     cost: new Int16Array(n),
     proj: new Int8Array(n), projSpeed: new Float32Array(n), projSpeed100: new Int16Array(n), projSpawn: new Int16Array(n), projLife: new Int16Array(n),
     projX: new Int16Array(n), projYLo: new Int16Array(n), projYHi: new Int16Array(n),
@@ -276,7 +276,7 @@ export function buildKnowledge(src, rules) {
       const t = v[2] === 'strike' ? 1 : v[2] === 'throw' ? 2 : v[2] === 'projectile' ? 4 : v[2] === 'all' ? 7 : 0;
       if (!K.invType[i] || v[0] < K.invFrom[i]) { K.invFrom[i] = v[0]; K.invTo[i] = v[1]; K.invType[i] = t; }
     }
-    if (Array.isArray(mv.armor) && mv.armor.length && Array.isArray(mv.armor[0])) { K.armorFrom[i] = mv.armor[0][0]; K.armorTo[i] = mv.armor[0][1]; }
+    if (Array.isArray(mv.armor) && mv.armor.length && Array.isArray(mv.armor[0])) { K.armorFrom[i] = mv.armor[0][0]; K.armorTo[i] = mv.armor[0][1]; K.armorHits[i] = Math.max(1, Math.min(9, mv.armor[0][2] | 0 || 1)); }
 
     // throws
     if (kind === K_THROW || (K.guardMask[i] & (1 << GD_THROW))) {

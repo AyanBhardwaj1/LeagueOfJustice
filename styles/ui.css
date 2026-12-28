@@ -95,6 +95,9 @@
 
 /* ---------- layers */
 .loj-ui .layer { position: absolute; inset: 0; pointer-events: none; }
+/* layers never take clicks themselves (a page rule like '#ui > * { pointer-events: auto }' must not
+   turn the full-screen toast layer into a click trap); what is inside them opts in */
+.loj-ui > .layer { pointer-events: none !important; }
 .loj-ui .hud-layer { opacity: 0; transition: opacity 0.25s; }
 .loj-ui .hud-layer.active { opacity: 1; }
 .loj-ui .screen-layer .screen {

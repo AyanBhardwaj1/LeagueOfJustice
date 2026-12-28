@@ -125,6 +125,9 @@ export function airTail(mv, rules = defaultRules(), fighter = null) {
   return n + (mv.landing ?? rules.movement.landingRecovery);
 }
 
+// A hit with hitstun 0 still holds the defender for the frame it lands on (the sim's hit frame), so it counts as 1 (qa, Ledger T).
+const stunOf = (h) => Math.max(1, h.hitstun);
+
 /** Compute { onHit, onBlock } for one move from its data and the rules (fighter: for jump gravity, optional). */
 export function computeAdvantage(mv, rules = defaultRules(), fighter = null) {
   const total = totalOf(mv) + airTail(mv, rules, fighter);
@@ -138,14 +141,14 @@ export function computeAdvantage(mv, rules = defaultRules(), fighter = null) {
     // only the first, blockable part happens on block; the rest follows only a hit
     const first = mv.hits[0], last = mv.hits[mv.hits.length - 1];
     const kd = knockdownFrames(last, rules);
-    return { onHit: (kd ?? last.hitstun) - (total - last.at), onBlock: first.blockstun - (total - first.at) };
+    return { onHit: (kd ?? stunOf(last)) - (total - last.at), onBlock: first.blockstun - (total - first.at) };
   }
   const hit = keyHit(mv);
   if (!hit) return { onHit: null, onBlock: null };
   const at = mv.hits.length ? hit.at : mv.projectile.spawnAt;
   const rem = air ? landing : total - at;
   const kd = knockdownFrames(hit, rules);
-  const onHit = (kd ?? hit.hitstun) - rem;
+  const onHit = (kd ?? stunOf(hit)) - rem;
   const onBlock = hit.guard === 'unblockable' || hit.guard === 'throw' ? null : hit.blockstun - rem;
   return { onHit, onBlock };
 }
@@ -219,6 +222,10 @@ export function validateFighter(f, rules, file = '') {
   const standTop = Math.max(...f.hurt.stand.map((b) => b[1] + b[3]));
   if (Math.abs(standTop - f.body.height) > 12) warnings.push(W(`standing hurtbox top ${standTop} cm vs height ${f.body.height} cm`));
   if (!f.trait.name || !f.trait.desc || typeof f.trait.vars !== 'object') errors.push(W('trait needs name, desc, vars'));
+  if (f.trait && f.trait.hits !== undefined) {
+    if (typeof f.trait.hits !== 'object') errors.push(W('trait.hits must map a name to a hit record'));
+    else for (const [k, hh] of Object.entries(f.trait.hits)) validateHit(hh, `${f.id}: trait.hits.${k}`, { kind: 'trait', startup: 0, active: hh.len || 1, recovery: 0, hits: [hh] }, errors, { projectile: true });
+  }
   if (f.animNotes !== undefined && (typeof f.animNotes !== 'object' || Object.values(f.animNotes).some((v) => typeof v !== 'string' || !/[a-z]/i.test(v)))) errors.push(W('animNotes must map clip id to a motion description'));
   {
     const shared = sharedClips(), used = [...new Set(f.moves.map((m) => m.anim))];
@@ -270,11 +277,14 @@ export function validateFighter(f, rules, file = '') {
       if (typeof q.var !== 'string' || !(q.var in (f.trait.vars || {}))) errors.push(`${where}: requires.var "${q && q.var}" is not one of trait.vars`);
       for (const k of ['min', 'max', 'spend']) if (q[k] !== undefined && !isInt(q[k])) errors.push(`${where}: requires.${k} must be a whole number`);
     }
+    const fxOk = (x) => typeof x === 'string' ? /^[a-z][A-Za-z0-9]*$/.test(x) : x && typeof x === 'object' && typeof x.name === 'string';
+    for (const [k, x] of [['fx', mv.fx], ['projectile.fx', mv.projectile ? mv.projectile.fx : undefined]]) if (x !== undefined && !(Array.isArray(x) ? x.every(fxOk) : fxOk(x))) errors.push(`${where}: ${k} must be a name, {name, ...}, or a list of those`);
     if (mv.counter) {
       const c = mv.counter;
       if (!Array.isArray(c.window) || c.window.length !== 2 || c.window[0] < 1 || c.window[1] < c.window[0] || c.window[1] > totalOf(mv)) errors.push(`${where}: counter.window [from, to] must sit inside the move`);
       if (!isInt(c.delay) || c.delay < 0 || !isInt(c.recovery) || c.recovery < 0) errors.push(`${where}: counter.delay and counter.recovery are whole frames`);
-      if (!c.hit) errors.push(`${where}: counter.hit missing`); else validateHit(c.hit, `${where} counter hit`, mv, errors, { projectile: true });
+      const ch = typeof c.hit === 'string' ? (f.trait && f.trait.hits || {})[c.hit] : c.hit;
+      if (!ch) errors.push(`${where}: counter.hit must name a record in trait.hits (or be a hit)`); else validateHit(ch, `${where} counter hit`, mv, errors, { projectile: true });
     }
     if (mv.feint) { const r = mv.feint; if (!Array.isArray(r) || r.length !== 2 || r[0] < 1 || r[1] < r[0] || r[1] > mv.startup) errors.push(`${where}: feint [from, to] must sit inside startup 1..${mv.startup}`); }
     if (mv.hurtExtra) for (const r of mv.hurtExtra) if (!Array.isArray(r) || r.length !== 6 || r[0] < 1 || r[1] < r[0] || r[1] > total || !isBox(r.slice(2))) errors.push(`${where}: hurtExtra ${JSON.stringify(r)} must be [from, to, x, y, w, h]`);
@@ -459,7 +469,7 @@ export function docTables(fighters) {
       if (mv.requires) notes.push(`needs ${mv.requires.var}${mv.requires.max !== undefined ? ' <= ' + mv.requires.max : ' >= ' + (mv.requires.min ?? 0)}${mv.requires.spend ? ', spends ' + mv.requires.spend : ''}`);
       if (mv.feint) notes.push(`feint with T on frames ${mv.feint[0]}-${mv.feint[1]}`);
       if (mv.projectile && mv.projectile.fake) notes.push(`fake: looks like ${mv.projectile.looksLike}, deals nothing`);
-      if (mv.counter) notes.push(`counter on frames ${mv.counter.window[0]}-${mv.counter.window[1]}: answers with ${mv.counter.hit.damage} (${mv.counter.hit.knock})`);
+      if (mv.counter) { const ch = typeof mv.counter.hit === 'string' ? ((f.trait && f.trait.hits) || {})[mv.counter.hit] : mv.counter.hit; notes.push(`counter on frames ${mv.counter.window[0]}-${mv.counter.window[1]}` + (ch ? `: answers with ${ch.damage} (${ch.knock})` : '')); }
       if (mv.chainOnly) notes.push('string only');
       if (mv.cost) notes.push(`${mv.cost / 1000} bar${mv.cost > 1000 ? 's' : ''}`);
       for (const r of mv.invuln) notes.push(`${r[2]} invuln ${r[0]}-${r[1]}`);

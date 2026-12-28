@@ -23,9 +23,12 @@ const TAG_FRAMES = 60;
 const CALLOUT_FRAMES = 80;
 const LOW_HEALTH = 250;      // permille: bar turns ember below 25 %
 const MAX_SEALS = 2;         // best of three
+const SUPER_CARD = 70;       // frames the super name card stays (the sim's super flash is 40)
+const COMBO_TIER = [5, 10];  // hits where the counter grows a size and heats up
 
 // Event type ids; filled from src/sim/events.js when it loads (setEventTypes).
-const EV = { HIT: -1, PERFECT_GUARD: -1, BREAKAWAY: -1, THROW_ESCAPE: -1, KO: -1, TAG_IN: -1, ASSIST_IN: -1, PARTNER_KO: -1 };
+const EV = { HIT: -1, PERFECT_GUARD: -1, BREAKAWAY: -1, THROW_ESCAPE: -1, KO: -1, TAG_IN: -1, ASSIST_IN: -1, PARTNER_KO: -1,
+  MOVE_START: -1, KIND_SUPER: -1 };
 const F_COUNTER = 1, F_PUNISH = 2;
 setEventTypes(SIM_EVENTS);
 
@@ -36,10 +39,18 @@ const S = {
   time: "Time's up", even: 'Even', vow: 'A vow is sworn', vowSub: 'Stake your meter',
   firstTo: 'First to two', empty: '', inf: '\u221e',
   pg: 'Perfect guard', ba: 'Unbind', te: 'Throw escaped', perfect: 'Not a scratch',
-  tagIn: 'Tag in', assist: 'Assist', partnerKo: 'Partner down',
+  tagIn: 'Tag in', assist: 'Assist', partnerKo: 'One left standing', drawn: 'Drawn round', superK: 'Super',
+  cineOn: 'hud-cine show', cineOff: 'hud-cine',
+  decreeA: 'hud-decree show pop-a', decreeB: 'hud-decree show pop-b', decreePin: 'hud-decree show pin', decreeOff: 'hud-decree', flashA: 'hud-flash on-a', flashB: 'hud-flash on-b', flashOff: 'hud-flash',
   mateOn: 'hud-mate show', mateIn: 'hud-mate show in', mateOut: 'hud-mate show out', mateOff: 'hud-mate',
-  bannerA: 'hud-banner show pop-a', bannerB: 'hud-banner show pop-b', bannerOff: 'hud-banner',
+  bannerOff: 'hud-banner',
 };
+// banner looks: round call, the Fight call, KO (and time up), match end, vow
+const K_ROUND = 0, K_GO = 1, K_KO = 2, K_END = 3, K_VOW = 4;
+const BANNER_CLS = ['round', 'go', 'ko', 'end', 'vow'].map((k) => ['hud-banner show k-' + k + ' pop-a', 'hud-banner show k-' + k + ' pop-b']);
+// the score under later round calls: SCORE[w0 * 3 + w1] = '1 \u2013 0'
+const SCORE = [];
+for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) SCORE.push(a + ' \u2013 ' + b);
 
 export function createHud(parent, opts = {}) {
   buildTables();
@@ -51,7 +62,7 @@ export function createHud(parent, opts = {}) {
     let c = strCache.get(id);
     if (!c) {
       const name = given || nameOf(id) || '';
-      c = { name, win: name + ' keeps the oath', vow: name + ' keeps the vow' };
+      c = { name, win: name + ' keeps the oath', vow: name + ' keeps the vow', round: name + ' takes the round' };
       strCache.set(id, c);
     }
     return c;
@@ -82,7 +93,12 @@ export function createHud(parent, opts = {}) {
   top.append(sides[0].root, clock, sides[1].root);
   el.appendChild(top);
 
-  for (let i = 0; i < 2; i++) el.append(sides[i].combo, sides[i].callout, sides[i].meterRoot);
+  // KO and match end: letterbox bars and one white flash (none with Less flashing)
+  const cine = h('div.hud-cine', h('i.cine-top'), h('i.cine-bot'));
+  const flash = h('div.hud-flash');
+  el.insertBefore(cine, top);
+  el.appendChild(flash);
+  for (let i = 0; i < 2; i++) el.append(sides[i].combo, sides[i].callout, sides[i].meterRoot, sides[i].superCard);
 
   // ---- banner
   const bMain = txt(''), bSub = txt('');
@@ -92,9 +108,23 @@ export function createHud(parent, opts = {}) {
   parent.appendChild(el);
 
   // ---- state (numbers only; nothing is created in update)
-  const st = { perfect: false, phase: '', timer: -99, frame: -1, bannerFlip: false, bannerOn: false, bannerLeft: 0, vowWinner: -2, lowTime: false, tag: false };
+  const st = { perfect: false, phase: '', timer: -99, frame: -1, bannerFlip: false, bannerOn: false, bannerLeft: 0, vowWinner: -2, lowTime: false, tag: false,
+    cine: false, flashFlip: false, flashLeft: 0 };
   const winText = ['', ''];
   const vowText = ['', ''];
+  const roundText = ['', ''];
+
+  // the Regent's decree (story and versus): view.decree is the rule's id ('' for none); names and lines
+  // come from his fighter file (trait.params.decrees), given once with setDecrees()
+  const dcName = txt(''), dcLine = txt('');
+  const decreeEl = h('div.hud-decree', h('div.dc-k', 'Decree'), h('div.dc-name', dcName), h('div.dc-line', dcLine));
+  el.appendChild(decreeEl);
+  const decrees = new Map();
+  const dc = { id: '', left: 0, flip: false };
+  function setDecrees(list) {
+    decrees.clear();
+    for (const d of list || []) if (d && d.id) decrees.set(d.id, { name: d.name || d.id, line: d.line ? '\u201c' + d.line + '\u201d' : '' });
+  }
   let eventsSeen = false;
 
   function makeSide(i) {
@@ -127,6 +157,12 @@ export function createHud(parent, opts = {}) {
     const calloutText = txt('');
     const callout = h('div.hud-callout.' + side, calloutText);
 
+    // super name card: portrait, 'Super', the move's name, the fighter's name
+    const superName = txt(''), superWho = txt('');
+    const superFace = h('div.super-face');
+    const superCard = h('div.hud-super.' + side, h('i.super-band'), h('i.super-streak'), superFace,
+      h('div.super-text', h('div.super-k', S.superK), h('div.super-name', superName), h('div.super-who', superWho)));
+
     const cells = [], cellFill = [];
     const cellWrap = h('div.meter-cells');
     for (let k = 0; k < BARS; k++) {
@@ -147,10 +183,11 @@ export function createHud(parent, opts = {}) {
       mateId: null, mateHp: -1, mateRedP: -1, mateState: 0, cd: -1, cdMax: 1, cdP: -1, ready: false,
       teamA: null, teamB: null, teamWin: '', teamVow: '', faceNode: null, faces: new Map(),
       callout, calloutText, cells, cellFill, mk1, mk2, mk4, meterNum, meterRoot,
+      superCard, superName, superWho, superFace, superFaces: new Map(), superNode: null, superFlip: false, superLeft: 0, teamRound: '',
       id: null, hp: -1, redP: -1, trailP: -1, trailVal: 1000, trailHold: 0, low: false,
       wins: -1, cellP: [-1, -1, -1, -1], cellFull: [false, false, false, false], bars: -1,
       m1: false, m2: false, m4: false,
-      comboPrev: 0, comboDmg: -1, comboShown: false, comboLinger: 0, comboFlip: false, comboDisplayed: -1,
+      comboPrev: 0, comboDmg: -1, comboShown: false, comboLinger: 0, comboFlip: false, comboDisplayed: -1, tier: 0, dmgShown: 0,
       counterPrev: 0, punishPrev: 0, tagFlipC: false, tagFlipP: false, tagLeftC: 0, tagLeftP: 0,
       calloutFlip: false, calloutLeft: 0,
     };
@@ -160,21 +197,31 @@ export function createHud(parent, opts = {}) {
   const CLS = [0, 1].map((i) => {
     const s = i === 0 ? 'p1' : 'p2';
     return {
-      comboA: `hud-combo ${s} show pop-a`, comboB: `hud-combo ${s} show pop-b`,
-      comboFade: `hud-combo ${s} show fade`, comboOff: `hud-combo ${s}`,
+      comboA: ['', ' t1', ' t2'].map((t) => `hud-combo ${s}${t} show pop-a`), comboB: ['', ' t1', ' t2'].map((t) => `hud-combo ${s}${t} show pop-b`),
+      comboFade: ['', ' t1', ' t2'].map((t) => `hud-combo ${s}${t} show fade`), comboOff: `hud-combo ${s}`,
+      superA: `hud-super ${s} show pop-a`, superB: `hud-super ${s} show pop-b`, superOff: `hud-super ${s}`,
       calloutA: `hud-callout ${s} show pop-a`, calloutB: `hud-callout ${s} show pop-b`, calloutOff: `hud-callout ${s}`,
       tagCA: 'tag t-counter show pop-a', tagCB: 'tag t-counter show pop-b', tagCOff: 'tag t-counter',
       tagPA: 'tag t-punish show pop-a', tagPB: 'tag t-punish show pop-b', tagPOff: 'tag t-punish',
     };
   });
 
-  function showBanner(main, sub, frames) {
+  function showBanner(main, sub, frames, kind) {
     bMain.nodeValue = main;
     bSub.nodeValue = sub;
     st.bannerFlip = !st.bannerFlip;
-    banner.className = st.bannerFlip ? S.bannerA : S.bannerB;
+    banner.className = BANNER_CLS[kind][st.bannerFlip ? 0 : 1];
     st.bannerOn = true;
     st.bannerLeft = frames;
+  }
+
+  function cineOn(on) {
+    if (on !== st.cine) { st.cine = on; cine.className = on ? S.cineOn : S.cineOff; }
+  }
+  function flashOnce() {
+    st.flashFlip = !st.flashFlip;
+    flash.className = st.flashFlip ? S.flashA : S.flashB;
+    st.flashLeft = 14;
   }
 
   function callout(p, text) {
@@ -199,7 +246,8 @@ export function createHud(parent, opts = {}) {
       p.comboShown = true;
       p.comboLinger = COMBO_LINGER;
       p.comboFlip = !p.comboFlip;
-      p.combo.className = p.comboFlip ? c.comboA : c.comboB;
+      p.tier = 0;
+      p.combo.className = p.comboFlip ? c.comboA[0] : c.comboB[0];
     }
   }
 
@@ -208,7 +256,7 @@ export function createHud(parent, opts = {}) {
       p.id = v.id;
       const c = stringsOf(v.id, v.name);
       p.nameText.nodeValue = c.name;
-      if (!p.teamWin) { winText[p.i] = c.win; vowText[p.i] = c.vow; }
+      if (!p.teamWin) { winText[p.i] = c.win; vowText[p.i] = c.vow; roundText[p.i] = c.round; }
       p.trailVal = 1000; p.trailP = -1; p.hp = -1; p.redP = -1;
     }
 
@@ -262,19 +310,28 @@ export function createHud(parent, opts = {}) {
         p.hitsText.nodeValue = numStr(combo);
         p.comboDisplayed = combo;
         p.comboFlip = !p.comboFlip;
-        p.combo.className = p.comboFlip ? c.comboA : c.comboB;
+        // 5 and 10 hits: the counter grows and heats up
+        p.tier = combo >= COMBO_TIER[1] ? 2 : combo >= COMBO_TIER[0] ? 1 : 0;
+        p.combo.className = p.comboFlip ? c.comboA[p.tier] : c.comboB[p.tier];
         p.comboShown = true;
       }
       p.comboPrev = combo;
     }
     if (p.comboShown) {
-      if (combo > 0 && v.comboDamage !== p.comboDmg) { p.comboDmg = v.comboDamage; p.dmgText.nodeValue = groupedStr(v.comboDamage); }
+      if (combo > 0 && v.comboDamage !== p.comboDmg) p.comboDmg = v.comboDamage;
+      // the damage counts up to the total over a few frames
+      if (p.comboDmg >= 0 && p.dmgShown !== p.comboDmg) {
+        const gap = p.comboDmg - p.dmgShown;
+        if (gap < 0) p.dmgShown = p.comboDmg;
+        else { const stp = (gap * 0.4) | 0; p.dmgShown += stp > 9 ? stp : (gap > 9 ? 9 : gap); }
+        p.dmgText.nodeValue = groupedStr(p.dmgShown);
+      }
       if (combo > 0) p.comboLinger = COMBO_LINGER;
       else {
-        if (p.comboLinger === COMBO_LINGER) p.combo.className = c.comboFade;
+        if (p.comboLinger === COMBO_LINGER) p.combo.className = c.comboFade[p.tier];
         p.comboLinger -= dt;
         if (p.comboLinger <= 0) {
-          p.comboShown = false; p.comboDisplayed = -1; p.comboDmg = -1;
+          p.comboShown = false; p.comboDisplayed = -1; p.comboDmg = -1; p.dmgShown = 0;
           p.combo.className = c.comboOff;
         }
       }
@@ -310,9 +367,11 @@ export function createHud(parent, opts = {}) {
       if (!((p.teamA === p.id && p.teamB === m.id) || (p.teamA === m.id && p.teamB === p.id))) {
         p.teamA = p.id; p.teamB = m.id;
         const a = stringsOf(p.id, null).name, b = stringsOf(m.id, null).name;
-        p.teamWin = a + ' & ' + b + ' keep the oath';
-        p.teamVow = a + ' & ' + b + ' keep the vow';
-        winText[p.i] = p.teamWin; vowText[p.i] = p.teamVow;
+        // the announcer's tag words (data/audio/announcer.json win_team, round_win_team)
+        p.teamWin = a + ' and ' + b + ' keep the oath';
+        p.teamVow = a + ' and ' + b + ' keep the vow';
+        p.teamRound = a + ' and ' + b + ' take the round';
+        winText[p.i] = p.teamWin; vowText[p.i] = p.teamVow; roundText[p.i] = p.teamRound;
       }
     }
     const max = m.healthMax > 0 ? m.healthMax : pointMax;
@@ -321,7 +380,7 @@ export function createHud(parent, opts = {}) {
     const rp = permille((m.health > 0 ? m.health : 0) + (m.red > 0 ? m.red : 0), max);
     if (rp !== p.mateRedP) { p.mateRedP = rp; p.mateRed.style.transform = SCALE_X[rp]; }
     // 1 waiting, 2 on screen (assist or entering), 3 out
-    const state = m.health <= 0 ? 3 : m.present ? 2 : 1;
+    const state = m.out || m.health <= 0 ? 3 : m.present ? 2 : 1;
     if (state !== p.mateState) { p.mateState = state; p.mate.className = state === 3 ? S.mateOut : state === 2 ? S.mateIn : S.mateOn; }
     // assist cooldown: the bar fills back up; the longest wait seen this cycle is the full bar
     const cd = m.assistCooldown > 0 ? m.assistCooldown | 0 : 0;
@@ -331,11 +390,35 @@ export function createHud(parent, opts = {}) {
       p.cd = cd;
       const fp = 1000 - permille(cd, p.cdMax);
       if (fp !== p.cdP) { p.cdP = fp; p.assistFill.style.transform = SCALE_X[fp]; }
-      const ready = cd === 0 && state !== 3;
-      if (ready !== p.ready) { p.ready = ready; p.assist.classList.toggle('ready', ready); }
     }
+    const ready = cd === 0 && state !== 3;
+    if (ready !== p.ready) { p.ready = ready; p.assist.classList.toggle('ready', ready); }
   }
 
+  // the super name card: slides in on the attacker's side while the super flash holds the fight
+  function superCard(p, v) {
+    const c = stringsOf(v.id, v.name);
+    p.superName.nodeValue = v.moveName || S.superK;
+    p.superWho.nodeValue = c.name;
+    let n = p.superFaces.get(v.id);
+    if (!n) {
+      const f = fighterOf(v.id);
+      n = h('div.super-sil');
+      if (f && f.look) n.innerHTML = silhouette(f, { portrait: true });
+      p.superFaces.set(v.id, n);
+      p.superFace.appendChild(n);
+    }
+    if (n !== p.superNode) {
+      if (p.superNode) p.superNode.classList.toggle('on', false);
+      p.superNode = n;
+      n.classList.toggle('on', true);
+    }
+    p.superFlip = !p.superFlip;
+    p.superCard.className = p.superFlip ? CLS[p.i].superA : CLS[p.i].superB;
+    p.superLeft = SUPER_CARD;
+  }
+
+  let curView = null;
   function readEvents(events) {
     if (!events || EV.HIT < 0) return;
     eventsSeen = true;
@@ -352,6 +435,7 @@ export function createHud(parent, opts = {}) {
       else if (type === EV.BREAKAWAY) callout(sides[pl], S.ba);
       else if (type === EV.THROW_ESCAPE) callout(sides[pl], S.te);
       else if (type === EV.KO) st.perfect = d[b + 4] === 1;
+      else if (type === EV.MOVE_START && d[b + 5] === EV.KIND_SUPER && curView) superCard(sides[pl], curView.p[pl]);
       else if (type === EV.TAG_IN) callout(sides[pl], S.tagIn);
       else if (type === EV.PARTNER_KO) callout(sides[pl], S.partnerKo);
     }
@@ -363,24 +447,52 @@ export function createHud(parent, opts = {}) {
     if (dt < 0 || dt > 8) dt = 1;
     st.frame = view.frame;
 
+    curView = view;
     readEvents(events);
     const p0 = view.p[0], p1 = view.p[1];
+    for (let i = 0; i < 2; i++) {
+      const p = sides[i];
+      if (p.superLeft > 0) { p.superLeft -= dt; if (p.superLeft <= 0) p.superCard.className = CLS[i].superOff; }
+    }
     updateSide(sides[0], p0, dt, (p1.combo | 0) > 0);
     updateSide(sides[1], p1, dt, (p0.combo | 0) > 0);
+    // the sim always has view.team; view.tag says whether this is a tag match
     const team = view.team;
-    const isTag = !!team;
+    const isTag = !!team && view.tag !== false;
     if (isTag !== st.tag) { st.tag = isTag; el.classList.toggle('is-tag', isTag); }
     if (isTag) {
       updateMate(sides[0], team[0], p0.healthMax > 0 ? p0.healthMax : 10000);
       updateMate(sides[1], team[1], p1.healthMax > 0 ? p1.healthMax : 10000);
     } else if (sides[0].mateId !== null || sides[1].mateId !== null) { updateMate(sides[0], null, 1); updateMate(sides[1], null, 1); }
 
+    // the decree: shown when it changes (round start, or the Regent's 2T)
+    const did = view.decree || '';
+    if (did !== dc.id) {
+      dc.id = did;
+      const d = did ? decrees.get(did) : null;
+      if (did) {
+        dcName.nodeValue = d ? d.name : did;
+        dcLine.nodeValue = d ? d.line : S.empty;
+        dc.flip = !dc.flip;
+        decreeEl.className = dc.flip ? S.decreeA : S.decreeB;
+        dc.left = 210;
+      } else { dc.left = 0; decreeEl.className = S.decreeOff; }
+    }
+    if (dc.left > 0) {
+      dc.left -= dt;
+      if (dc.left <= 0) decreeEl.className = S.decreePin;   // folds to a small tag under the clock while it holds
+    }
+
     // round marks
     for (let i = 0; i < 2; i++) {
       const p = sides[i], w = view.wins[i] | 0;
       if (w !== p.wins) {
+        const gained = p.wins >= 0 && w > p.wins;
         p.wins = w;
-        for (let k = 0; k < MAX_SEALS; k++) p.seals[k].classList.toggle('won', k < w);
+        for (let k = 0; k < MAX_SEALS; k++) {
+          p.seals[k].classList.toggle('won', k < w);
+          p.seals[k].classList.toggle('stamp', gained && k === w - 1);
+        }
       }
     }
 
@@ -398,31 +510,46 @@ export function createHud(parent, opts = {}) {
     if (ph !== st.phase) {
       const prev = st.phase;
       st.phase = ph;
+      // round call (the intro is 90 frames; CSS takes it off before the Fight call), Fight call, KO, round, match
+      const w0 = view.wins[0] | 0, w1 = view.wins[1] | 0;
       if (ph === 'intro') {
-        const final = (view.wins[0] | 0) === MAX_SEALS - 1 && (view.wins[1] | 0) === MAX_SEALS - 1;
+        const final = w0 === MAX_SEALS - 1 && w1 === MAX_SEALS - 1;
         const r = view.round | 0;
-        showBanner(final ? S.final : ROUND_TEXT[r > 0 && r < ROUND_TEXT.length ? r : 1], S.firstTo, 100000);
+        const score = w0 < 3 && w1 < 3 ? SCORE[w0 * 3 + w1] : S.empty;
+        showBanner(final ? S.final : ROUND_TEXT[r > 0 && r < ROUND_TEXT.length ? r : 1], r <= 1 ? S.firstTo : score, 100000, K_ROUND);
+        cineOn(false);
       } else if (ph === 'fight') {
-        if (prev === 'intro' || prev === '') showBanner(S.go, S.empty, 50);
-        else if (st.bannerOn) st.bannerLeft = 1;
+        if (prev === 'intro' || prev === '') showBanner(S.go, S.empty, 50, K_GO);
+        else if (st.bannerOn && prev !== 'super') st.bannerLeft = 1;
       } else if (ph === 'ko') {
         const dead0 = p0.health <= 0, dead1 = p1.health <= 0;
-        showBanner(dead0 && dead1 ? S.dko : (!dead0 && !dead1 ? S.time : S.ko), st.perfect ? S.perfect : S.empty, 100000);
+        showBanner(dead0 && dead1 ? S.dko : (!dead0 && !dead1 ? S.time : S.ko), st.perfect ? S.perfect : S.empty, 100000, K_KO);
         st.perfect = false;
+        cineOn(true);
+        flashOnce();
+      } else if (ph === 'roundEnd') {
+        // who took it, under the KO call; a time-out comes straight here from the fight
+        // (the deciding round says nothing here: the match banner follows)
+        const rw = view.roundWinner;
+        const deciding = (rw === 0 || rw === 1) && (view.wins[rw] | 0) >= MAX_SEALS;
+        const who = deciding ? S.empty : rw === 0 || rw === 1 ? roundText[rw] : S.drawn;
+        if (prev === 'ko' && st.bannerOn) { if (bSub.nodeValue === S.empty) bSub.nodeValue = who; }
+        else { showBanner(S.time, who, 100000, K_KO); cineOn(true); }
       } else if (ph === 'matchEnd') {
-        const w0 = view.wins[0] | 0, w1 = view.wins[1] | 0;
-        showBanner(w0 > w1 ? winText[0] : w1 > w0 ? winText[1] : S.even, S.empty, 100000);
+        showBanner(w0 > w1 ? winText[0] : w1 > w0 ? winText[1] : S.even, S.empty, 100000, K_END);
+        cineOn(true);
       } else if (ph === 'vow') {
         st.vowWinner = -1;
-        showBanner(S.vow, S.vowSub, 100000);
+        showBanner(S.vow, S.vowSub, 100000, K_VOW);
       } else if (ph === 'super' || ph === 'transition') {
-        if (st.bannerOn) st.bannerLeft = 1;
+        if (st.bannerOn && st.bannerLeft < 100000) st.bannerLeft = 1;
       }
     }
     if (ph === 'vow' && view.vow) {
       const w = view.vow.winner;
-      if ((w === 0 || w === 1) && w !== st.vowWinner) { st.vowWinner = w; showBanner(vowText[w], S.empty, 100000); }
+      if ((w === 0 || w === 1) && w !== st.vowWinner) { st.vowWinner = w; showBanner(vowText[w], S.empty, 100000, K_END); }
     }
+    if (st.flashLeft > 0) { st.flashLeft -= dt; if (st.flashLeft <= 0) flash.className = S.flashOff; }
     if (st.bannerOn) {
       st.bannerLeft -= dt;
       if (st.bannerLeft <= 0) { st.bannerOn = false; banner.className = S.bannerOff; }
@@ -432,18 +559,22 @@ export function createHud(parent, opts = {}) {
   function reset() {
     st.phase = ''; st.timer = -99; st.frame = -1; st.bannerOn = false; st.vowWinner = -2;
     banner.className = S.bannerOff;
+    st.cine = false; cine.className = S.cineOff; st.flashLeft = 0; flash.className = S.flashOff;
+    dc.id = ''; dc.left = 0; decreeEl.className = S.decreeOff;
     eventsSeen = false;
     for (const p of sides) {
       p.id = null; p.hp = -1; p.redP = -1; p.trailP = -1; p.trailVal = 1000; p.wins = -1; p.bars = -1;
       p.mateId = null; p.mateState = 0; p.mate.className = S.mateOff; p.teamA = p.teamB = null; p.teamWin = ''; p.cd = -1; p.cdP = -1;
-      p.comboPrev = 0; p.comboShown = false; p.comboDisplayed = -1; p.comboDmg = -1;
+      p.comboPrev = 0; p.comboShown = false; p.comboDisplayed = -1; p.comboDmg = -1; p.dmgShown = 0; p.tier = 0;
+      p.superLeft = 0; p.superCard.className = CLS[p.i].superOff; p.teamRound = '';
+      for (let k = 0; k < MAX_SEALS; k++) p.seals[k].classList.toggle('stamp', false);
       p.cellP.fill(-1); p.calloutLeft = 0; p.tagLeftC = 0; p.tagLeftP = 0;
       p.combo.className = CLS[p.i].comboOff; p.callout.className = CLS[p.i].calloutOff;
       p.tagCounter.className = CLS[p.i].tagCOff; p.tagPunish.className = CLS[p.i].tagPOff;
     }
   }
 
-  return { el, update, reset };
+  return { el, update, reset, setDecrees };
 }
 
 /** Give the HUD the event type ids (from src/sim/events.js). */

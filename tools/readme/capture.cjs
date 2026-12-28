@@ -58,12 +58,17 @@ const CLOCK = `(() => {
     if (Date.now() - t0 > 60000) { console.error('match never started', logs.slice(0, 5)); process.exit(2); }
     await page.waitForTimeout(30);
   }
+  // the renderer's skinned models stream in after the fight starts (main.js RENDER_WAIT_MS); wait for them in real time
+  for (let t = Date.now(); Date.now() - t < 120000;) {
+    if (!(await page.evaluate(() => !!window.__loj.state.renderPending))) break;
+    await page.waitForTimeout(500);
+  }
   await page.waitForTimeout(settle);
   if (A.pre) await page.evaluate((n) => window.__vc.tick(n), +A.pre);   // let the round call pass first
   if (A.setup) { await page.evaluate(A.setup); await page.evaluate(() => window.__vc.tick(1)); }
   const script = A.bits ? JSON.parse(fs.readFileSync(A.bits, 'utf8')).bits : null;
   // contract section 3 bits -> default player 1 keys (src/input/bindings.js 'standard')
-  const KEY = [[1, 'KeyU'], [2, 'KeyI'], [4, 'KeyO'], [8, 'KeyJ'], [16, 'KeyK'], [32, 'KeyL'], [64, 'Semicolon'], [128, 'KeyW'], [256, 'KeyS'], [512, 'KeyA'], [1024, 'KeyD']];
+  const KEY = [[1, 'KeyU'], [2, 'KeyI'], [4, 'KeyO'], [8, 'KeyJ'], [16, 'KeyK'], [32, 'KeyL'], [64, 'Semicolon'], [128, 'KeyW'], [256, 'KeyS'], [512, 'KeyA'], [1024, 'KeyD'], [4096, 'KeyM'], [8192, 'Comma']];
   const held = new Set();
   async function applyBits(b) {
     for (const [bit, code] of KEY) {
@@ -96,14 +101,24 @@ const CLOCK = `(() => {
   if (A.probe) await page.evaluate(() => { window.__loj.renderer.frame = () => {}; });   // probe: timeline only, no drawing
   const total = script ? script.length : frames;
   const shots = Math.ceil(total / every);
-  for (let s = 0; s < shots; s++) {
+  const skip = Math.min(+(A.skip || 0), script ? script.length : 0);   // script frames played without drawing first
+  if (skip) {
+    const lead = Math.min(skip, 8);   // the last few drawn (no shots) so the camera and effects catch up
+    await page.evaluate(() => { const R = window.__loj.renderer; R.__keep = R.frame; R.frame = () => {}; });
+    for (let fi = 0; fi < skip; fi++) {
+      if (fi === skip - lead) await page.evaluate(() => { const R = window.__loj.renderer; R.frame = R.__keep; });
+      await applyBits(script[fi]); await page.evaluate(() => window.__vc.tick(1));
+    }
+  }
+  const shotsLeft = script ? Math.ceil((script.length - skip) / every) : shots;
+  for (let s = 0; s < shotsLeft; s++) {
     if (script) {
-      for (let k = 0; k < every; k++) { const fi = s * every + k; await applyBits(fi < script.length ? script[fi] : 0); await page.evaluate(() => window.__vc.tick(1)); }
+      for (let k = 0; k < every; k++) { const fi = skip + s * every + k; await applyBits(fi < script.length ? script[fi] : 0); await page.evaluate(() => window.__vc.tick(1)); }
     } else if (s > 0 || from === 0) await page.evaluate((n) => window.__vc.tick(n), s === 0 ? 1 : every);
     const v = await page.evaluate(() => { const v = window.__loj.view; if (!v) return null; const a = v.p[0], b = v.p[1]; return { f: v.frame, ph: v.phase, r: v.round, t: v.timer, w: [v.wins[0], v.wins[1]], h: [a.health, b.health], c: [a.combo, b.combo], cd: [a.comboDamage, b.comboDamage], s: [a.state, b.state], mv: [a.move, b.move], mf: [a.moveFrame, b.moveFrame], mp: [a.movePhase, b.movePhase], ml: [a.moveLength, b.moveLength], hs: [a.hitstun, b.hitstun], bs: [a.blockstun, b.blockstun], stop: v.hitstop, hsp: [a.hitstopSelf, b.hitstopSelf], in: [a.inputs, b.inputs], id: [a.id, b.id], tm: v.tag ? [0, 1].map((s) => { const t = v.team[s]; return [t.point, t.partner.id, t.partner.present ? t.partner.action : '', t.partner.health]; }) : null }; });
     info.push(v);
     if (!A.probe) await page.screenshot({ path: path.join(out, 'f' + String(s).padStart(5, '0') + '.png') });
-    if (s % 20 === 0) process.stdout.write('shot ' + s + '/' + shots + ' frame ' + (v && v.f) + ' ' + (v && v.ph) + '\n');
+    if (s % 20 === 0) process.stdout.write('shot ' + s + '/' + shotsLeft + ' frame ' + (v && v.f) + ' ' + (v && v.ph) + '\n');
   }
   fs.writeFileSync(path.join(out, 'frames.json'), JSON.stringify({ url, from, every, info, errors: logs }, null, 0));
   await browser.close();

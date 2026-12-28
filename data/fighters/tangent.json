@@ -2090,16 +2090,16 @@
       "projectile": {
         "spawnAt": 12,
         "speed": 7,
-        "life": 60,
-        "offset": [56, 100],
-        "box": [[-30, -60, 60, 120]],
+        "life": 90,
+        "offset": [20, 100],
+        "box": [[-40, -60, 80, 120]],
         "hp": 4,
         "hitsMax": 3,
         "hitEvery": 7,
         "hit": {
           "at": 1,
           "len": 1,
-          "box": [[-30, -60, 60, 120]],
+          "box": [[-40, -60, 80, 120]],
           "damage": 330,
           "chip": 40,
           "guard": "mid",
@@ -2550,7 +2550,7 @@
       "onHit": 53,
       "onBlock": -9,
       "anim": "thresholdDraw",
-      "fx": {"name": "portal", "color": "#7fe9ff", "to": "target"},
+      "fx": {"name": "door", "color": "#7fe9ff", "to": "target"},
       "tags": ["low", "bounce"],
       "hurtExtra": [[21, 35, 90, 0, 58, 30]],
       "note": "A door opens in the floor 90 to 160 cm out; they drop through it, fall out of a door in the air and bounce off the floor."
@@ -2595,7 +2595,7 @@
       "onHit": 53,
       "onBlock": -9,
       "anim": "thresholdDraw",
-      "fx": {"name": "portal", "color": "#7fe9ff", "to": "target"},
+      "fx": {"name": "door", "color": "#7fe9ff", "to": "target"},
       "tags": ["low", "bounce"],
       "hurtExtra": [[23, 37, 160, 0, 58, 30]],
       "note": "A door opens in the floor 160 to 230 cm out; they drop through it, fall out of a door in the air and bounce off the floor."
@@ -2640,7 +2640,7 @@
       "onHit": 53,
       "onBlock": -9,
       "anim": "thresholdDraw",
-      "fx": {"name": "portal", "color": "#7fe9ff", "to": "target"},
+      "fx": {"name": "door", "color": "#7fe9ff", "to": "target"},
       "tags": ["low", "bounce"],
       "hurtExtra": [[25, 39, 230, 0, 58, 30]],
       "note": "A door opens in the floor 230 to 300 cm out; they drop through it, fall out of a door in the air and bounce off the floor."
@@ -2685,7 +2685,7 @@
       "onHit": 51,
       "onBlock": -11,
       "anim": "thresholdDraw",
-      "fx": {"name": "portal", "color": "#7fe9ff", "to": "target"},
+      "fx": {"name": "door", "color": "#7fe9ff", "to": "target"},
       "tags": ["low", "bounce"],
       "hurtExtra": [[19, 35, 60, 0, 208, 30]],
       "note": "A long door along the floor from 60 to 280 cm out."
@@ -3115,25 +3115,25 @@
       "cost": 4000,
       "projectile": {
         "spawnAt": 11,
-        "speed": 16,
-        "life": 60,
-        "offset": [60, 100],
-        "box": [[-60, -100, 120, 200]],
+        "speed": 7,
+        "life": 120,
+        "offset": [20, 100],
+        "box": [[-80, -100, 160, 200]],
         "hp": 9,
         "max": 3,
         "hitsMax": 7,
-        "hitEvery": 5,
+        "hitEvery": 3,
         "hit": {
           "at": 1,
           "len": 1,
-          "box": [[-60, -100, 120, 200]],
+          "box": [[-80, -100, 160, 200]],
           "damage": 470,
           "chip": 90,
           "guard": "mid",
           "hitstun": 40,
           "blockstun": 24,
           "hitstop": 14,
-          "push": [30, 40],
+          "push": [6, 6],
           "knock": "none",
           "launch": [0, 0],
           "juggle": 0,
@@ -3146,10 +3146,10 @@
       "onBlock": -19,
       "anim": "superEveryDoor",
       "fx": [
-        {"name": "portal", "color": "#7fe9ff", "life": 1}
+        {"name": "door", "color": "#7fe9ff", "life": 1}
       ],
       "tags": ["super", "projectile"],
-      "note": "Doors open all across the screen and a storm of shards pours out of every one: seven hits, the last knocks down (trait code)."
+      "note": "Doors open all across the screen and a storm of shards pours out of every one: seven hits as the storm grinds along with them; the seventh knocks down (trait.hits.lastDoor)."
     },
     {
       "id": "214214H",
@@ -3310,7 +3310,7 @@
       "onBlock": -45,
       "anim": "superVanishing",
       "fx": [
-        {"name": "portal", "color": "#7fe9ff", "to": "target", "life": 1.2}
+        {"name": "door", "color": "#7fe9ff", "to": "target", "life": 1.2}
       ],
       "tags": ["super", "low"],
       "hurtExtra": [[13, 65, 60, 0, 138, 30]],
@@ -3337,7 +3337,7 @@
       "onHit": null,
       "onBlock": null,
       "anim": "traitDrawDoor",
-      "fx": {"name": "portal", "color": "#7fe9ff", "life": 0.6},
+      "fx": {"name": "door", "color": "#7fe9ff", "life": 0.6},
       "tags": ["trait"],
       "note": "Draws a doorway: the first at her own spot, the second 240 cm ahead of her. Two at most."
     },
@@ -3362,7 +3362,7 @@
       "onHit": null,
       "onBlock": null,
       "anim": "traitStepThrough",
-      "fx": {"name": "portal", "color": "#7fe9ff", "life": 0.6},
+      "fx": {"name": "door", "color": "#7fe9ff", "life": 0.6},
       "tags": ["trait", "teleport"],
       "note": "Steps into the nearer door and out of the other one (with one door: out of that one, wherever she is). Invulnerable while inside."
     },
@@ -3498,9 +3498,28 @@
     "start": {"doors": 0, "doorA": 0, "doorB": 0},
     "max": {"doors": 2, "doorA": 100000, "doorB": 100000},
     "params": {"secondDoorAhead": 240, "doorLife": 600, "doorWidth": 60, "doorHeight": 150},
+    "hits": {
+      "lastDoor": {
+        "at": 1,
+        "len": 1,
+        "box": [[-80, -100, 160, 200]],
+        "damage": 470,
+        "chip": 90,
+        "guard": "mid",
+        "hitstun": 40,
+        "blockstun": 24,
+        "hitstop": 14,
+        "push": [30, 40],
+        "knock": "hard",
+        "launch": [4, 9],
+        "juggle": 0,
+        "meter": [0, 0],
+        "strength": 4
+      }
+    },
     "rules": {
       "passThrough": ["236", "214", "j.236", "236236H"],
-      "_note": "doorA/doorB hold the door x positions in cm (stage space). Doors last doorLife frames, then fade (doors -1). Her own projectiles (passThrough inputs) whose box enters a door rectangle leave from the other door with the same speed and direction; each projectile passes once. 2T moves her centre to the far door on frame 6 (from the nearer door to the other; with one door, to it) and turns her to face the opponent. Doors cannot be hit and block nothing. Opponent projectiles are not affected.",
+      "_note": "doorA/doorB hold the door x positions in cm (stage space). Doors last doorLife frames, then fade (doors -1). Her own projectiles (passThrough inputs) whose box enters a door rectangle leave from the other door with the same speed and direction; each projectile passes once. 2T moves her centre to the far door on frame 6 (from the nearer door to the other; with one door, to it) and turns her to face the opponent. Doors cannot be hit and block nothing. Opponent projectiles are not affected. 236236H: its projectile's seventh (last) hit uses trait.hits.lastDoor in place of its own hit record (a hard knockdown).",
       "bound": {
         "extraHit": {
           "damage": 260,

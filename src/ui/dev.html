@@ -62,7 +62,22 @@ const fakeInput = {
 const training = { recording: false, playing: false, recLen: 0, recPos: 0, slot: 1, dummy: 'stand', cpuLevel: 3,
   keys: 'Backspace resets · 7 8 9 reset left, middle, right · 0 records · minus plays back',
   options: { dummyGuard: 'after-first', infiniteHealth: true, infiniteMeter: false, counterHitAll: false, showBoxes: false } };
+// story chapters as main gives them (src/modes/story.js chapters()), made from data/story
+async function fakeChapters() {
+  const out = [];
+  for (let n = 1; n <= 12; n++) {
+    const c = await fetch('../../data/story/chapter' + String(n).padStart(2, '0') + '.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (!c) continue;
+    const built = new Set(roster.fighters.filter((f) => f.selectable).map((f) => f.id));
+    const fighters = [...new Set(Object.values(c.cast || {}).map((x) => x.fighter).filter((id) => id && !built.has(id)))];
+    out.push({ chapter: c.chapter, id: c.id, title: c.title, playAs: c.playAs, city: c.city, minutes: c.minutes, summary: c.summary,
+      done: n === 1, unlocked: n <= 3, resume: n === 2 ? 4 : -1, missing: { fighters, stages: [] } });
+  }
+  return out;
+}
 const ctx = {
+  storyChapters: () => fakeChapters(),
+  storyStart: () => Promise.resolve(),
   roster, rules, stages: [{ id: 'tidal_lock', name: 'Tidal lock' }],
   input: fakeInput, settings, set: (k, v) => { settings[k] = v; ui.applySettings(); },
   speedReport: () => 'League of Justice speed report\nBuild: grey box (dev page)\nThis is a fake report from the UI dev page.\nFrames: 1800, average 16.7 ms, worst 33.1 ms\nGPU: SwiftShader (software, not a real number)',
@@ -106,7 +121,17 @@ const scenes = {
   settings: () => ui.show('settings', { tab: q.get('tab') || 'sound' }),
   hud: () => hudMid(),
   intro: () => { ui.show('fight'); view.phase = 'intro'; view.round = 3; view.wins = [1, 1]; view.timer = 99; frames(2); },
-  ko: () => { hudMid(); view.p[1].health = 0; view.p[1].recover = 0; view.phase = 'ko'; frames(2); },
+  ko: async () => { hudMid(); view.p[1].health = 0; view.p[1].recover = 0; view.phase = 'ko'; frames(2); await sleep(700); },
+  // in-fight presentation, each caught mid-animation at a set moment
+  story: async () => { ui.show('story', {}); await sleep(700); if (q.has('down')) for (let i = 0; i < +q.get('down'); i++) ui.tick({ down: true, any: true }, null); if (q.has('ok')) ui.tick({ ok: true, any: true }, null); await sleep(200); },
+  storyfight: async () => { hudMid(); ui.show('fight', { mode: 'story', ids: ['meridian', 'gravel_saint'], story: { chapter: 3, chapterTitle: 'The Salt Wall', fight: 1, hint: 'Keep her off the sea wall: the tide rises behind you.', writBound: true, note: 'Velvet Hammer is not built yet: Gravel Saint stands in.' } }); view.phase = 'intro'; view.round = 1; view.wins = [0, 0]; frames(2); await sleep(1100); },
+  resultsstory: () => ui.show('results', { winner: 1, fighters: ['meridian', 'gravel_saint'], names: ['Meridian', 'Gravel Saint'], wins: [0, 2], mode: 'story', cpu: [0, 3], story: { chapter: 3, chapterTitle: 'The Salt Wall' } }),
+  titlequick: () => { ui.show('title'); ui.tick({ down: true, any: true }, null); },
+  fightcall: async () => { ui.show('fight'); view.phase = 'intro'; view.round = 1; view.wins = [0, 0]; view.timer = 99; frames(2); view.phase = 'fight'; frames(1); await sleep(260); },
+  roundcall: async () => { ui.show('fight'); view.phase = 'intro'; view.round = 2; view.wins = [1, 0]; view.timer = 99; frames(2); await sleep(600); },
+  roundwon: async () => { hudMid(); view.wins = [0, 0]; frames(1); view.p[1].health = 0; view.phase = 'ko'; frames(2); view.phase = 'roundEnd'; view.roundWinner = 0; view.wins = [1, 0]; frames(2); await sleep(1100); },
+  supercard: async () => { hudMid(); view.p[0].move = 'tidecaller'; view.p[0].moveName = q.get('name') || 'Undertow Requiem'; frames(1, () => ev(EV.MOVE_START, 0, 7, 4, EV.KIND_SUPER)); await sleep(420); },
+  combobig: async () => { hudMid(); for (let k = 1; k <= 12; k++) { view.p[0].combo = k; view.p[0].comboDamage = k * 391; frames(3); } frames(20); await sleep(300); },
   training: () => trainingScene(),
   subtitle: () => { hudMid(); ui.subtitles('The harbour keeps what the sea gives back.', 'meridian', 4000, 'intro'); },
   demo: () => demo(),

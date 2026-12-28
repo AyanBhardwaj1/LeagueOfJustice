@@ -49,6 +49,7 @@ export function rot(yaw = 0, pitch = 0, roll = 0) {
 }
 const I3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 export function mulv(m, v) { return [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m[4] * v[1] + m[5] * v[2], m[6] * v[0] + m[7] * v[1] + m[8] * v[2]]; }
+const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 export function norm(v) { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
 export function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
 const colAt = (o, p, n, t) => (typeof o.color === 'function' ? o.color(p, n, t) : (o.color || [0.5, 0.5, 0.5]));
@@ -188,6 +189,46 @@ export class Mesh {
           if (s > 0) this.tri(ci, a0, a1); else this.tri(ci, a1, a0);
         }
       }
+    }
+    return this;
+  }
+
+  /**
+   * Tube along a polyline: pts [[x,y,z]...], radius per point (number or array). Rings follow the path with
+   * parallel transport, so bent trunks, roots and cables do not twist. o.color(p, n, t) gets t = 0..1 along
+   * the path. o.cap: close the far end with a cone tip (true) or flat ('flat'). Faces point outward.
+   */
+  tube(pts, radii, o = {}) {
+    const seg = o.seg || 8, n = pts.length;
+    const R = (k) => (Array.isArray(radii) ? radii[k] : radii);
+    const tang = (k) => norm(k === 0 ? sub3(pts[1], pts[0]) : k === n - 1 ? sub3(pts[n - 1], pts[n - 2]) : sub3(pts[k + 1], pts[k - 1]));
+    let w = tang(0);
+    const t0 = Math.abs(w[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    let u = norm(cross(t0, w));
+    const lens = [0];
+    for (let k = 1; k < n; k++) lens.push(lens[k - 1] + Math.hypot(...sub3(pts[k], pts[k - 1])));
+    const total = lens[n - 1] || 1, base = this.vertexCount;
+    for (let k = 0; k < n; k++) {
+      const wk = tang(k);
+      u = norm(sub3(u, scale(wk, u[0] * wk[0] + u[1] * wk[1] + u[2] * wk[2])));
+      const v = cross(wk, u), rr = R(k), t = lens[k] / total;
+      for (let i = 0; i <= seg; i++) {
+        const a = (i / seg) * Math.PI * 2;
+        const dn = [u[0] * Math.cos(a) + v[0] * Math.sin(a), u[1] * Math.cos(a) + v[1] * Math.sin(a), u[2] * Math.cos(a) + v[2] * Math.sin(a)];
+        const q = [pts[k][0] + dn[0] * rr, pts[k][1] + dn[1] * rr, pts[k][2] + dn[2] * rr];
+        this.vert(q, dn, colAt(o, q, dn, t), o.mat || 0, o.seed || 0, swayAt(o, q));
+      }
+      w = wk;
+    }
+    for (let k = 0; k < n - 1; k++) for (let i = 0; i < seg; i++) {
+      const p0 = base + k * (seg + 1) + i, p1 = p0 + 1, p2 = p0 + seg + 1, p3 = p2 + 1;
+      this.tri(p0, p3, p2); this.tri(p0, p1, p3);
+    }
+    if (o.cap) {
+      const last = base + (n - 1) * (seg + 1), e = pts[n - 1];
+      const tip = o.cap === 'flat' ? e : [e[0] + w[0] * R(n - 1) * 1.5, e[1] + w[1] * R(n - 1) * 1.5, e[2] + w[2] * R(n - 1) * 1.5];
+      const ci = this.vert(tip, w, colAt(o, tip, w, 1), o.mat || 0, o.seed || 0, swayAt(o, tip));
+      for (let i = 0; i < seg; i++) this.tri(ci, last + i, last + i + 1);
     }
     return this;
   }

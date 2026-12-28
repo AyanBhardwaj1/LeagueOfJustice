@@ -228,7 +228,8 @@ function compileTagRules(t, r) {
     enterSpeed: cm(num(t.enterSpeed, 14)),
     enterFrames: int(t.enterFrames, 18),
     entryFrom: cm(num(t.entryFrom, 300)),
-    entryRange: cm(num(t.entryRange, 150)),
+    entryRange: cm(num(t.entryRange, 20)),     // neutral entry: attacks once its move's own travel brings it this close
+    cancelStunPad: int(t.cancelStunPad, 2),   // tag cancel from a hit: the defender's hit stun lasts entry startup + this
     leaveFrames: int(t.leaveFrames, 24),
     leaveSpeed: cm(num(t.leaveSpeed, 8)),
     tagCooldown: int(t.tagCooldown, 90),
@@ -750,6 +751,11 @@ export function compileFighter(json, rules) {
     moveNames: table.names,
     trait: { name: String(trait.name || ''), desc: String(trait.desc || ''), vars: traitVars, rules: trait.rules || {}, params: trait.params || {} },
     feintRecovery: Math.max(1, int((trait.params || {}).feintRecovery, 6)),
+    // flight (traitApi.fly): speeds in cm per frame, heights in cm, from the trait's params
+    flySpeed: cm(num((trait.params || {}).flySpeed, 4.5)),
+    flyUp: cm(num((trait.params || {}).flyUpSpeed, 4)),
+    flyHover: cm(num((trait.params || {}).flyHover, 26)),
+    flyCeiling: cm(num((trait.params || {}).flyCeiling, 260)),
     ctrNotLows: !!((trait.rules || {}).deflect && trait.rules.deflect.notLows),
     traitStart, traitMax,
     lines: j.lines || {},

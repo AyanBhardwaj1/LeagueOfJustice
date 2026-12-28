@@ -1,5 +1,5 @@
 {
-  "note": "Owner: audio. Made by tests/audio/lines-from-docs.mjs from docs/story/fighters/<id>.md (word for word from \"Effort and hurt words\" and \"Taunts\"); rerun it when the story docs change. Spoken through the browser's speech voice where there is one (gender picks a voice when the browser names it; pitch and rate shape it; no voice imitates any actor or character) and always sent as a subtitle. Situations: super, trait, trait_spend, throw, heavy, counter, hurt_heavy, knockdown, ko, perfect_guard, taunt. One-syllable grunts stay synthesized (voices.json words).",
+  "note": "Owner: audio. Made by tests/audio/lines-from-docs.mjs from docs/story/fighters/<id>.md (word for word from \"Effort and hurt words\" and \"Taunts\"); rerun it when the story docs change. Spoken through the browser's speech voice where there is one (gender picks a voice when the browser names it; pitch and rate shape it; no voice imitates any actor or character) and always sent as a subtitle. Situations: super, trait, trait_spend, throw, heavy, counter, hurt_heavy, knockdown, ko, perfect_guard, taunt, temper1 and temper2 (the steps of Caber's temper). One-syllable grunts stay synthesized (voices.json words).",
   "fighters": {
     "meridian": {
       "voice": {"gender":"f","pitch":1.05,"rate":1.1},
@@ -184,6 +184,8 @@
       "voice": {"gender":"m","pitch":0.7,"rate":1},
       "lines": {
         "heavy": ["Timber!","Up she goes!"],
+        "temper1": ["Now that's... not nice."],
+        "temper2": ["Stop. That."],
         "throw": ["Catch!"],
         "super": ["That's ENOUGH!"],
         "hurt_heavy": ["Oof! Oh, you'll regret that."],

@@ -240,3 +240,212 @@ Hooks: `update` (props, decoy life, the delayed copy), `onMoveStart` (copy captu
 ### Freeze status
 
 All six trait blocks are **frozen** for the recast as of this page. Implement them in order 3 → 8. If a number has to change, combat changes the JSON and this page together and tells the traits desk.
+
+---
+
+# Slots 17 to 24
+
+Same conventions as above. Generators: `tools/kitgen/fighters/<id>.mjs`, rebuilt with `node tools/kitgen/build.mjs <id>`. Where a move is "stand-in data" (Mirrorjack's Encore), it plays as written until the trait replaces it.
+
+**New hooks these need** (beyond the list at the top; the traits desk agrees them with sim):
+- `gravityPercent(m, p)` and a **flight** state (no gravity, 8-way control, air normals) — Tremolo, and the Regent's `heavy_court`;
+- `onOpponentMoveStart(m, p, foe, move)` — Mirrorjack's copy;
+- **run a copied move**: start the opponent's move index on this fighter at a damage percent (the assist path already runs a partner's move) — Mirrorjack's Encore;
+- `onRoundStart(m, p, round)` plus **match rule switches** the sim reads each frame (block off, a move kind disabled, timer speed, gravity, damage reflect, hurtbox lift, repeat limit) — the Regent;
+- a **companion** entity with its own hurtbox and hp that follows the owner, spawns the owner's T/6T projectiles from its own spot (`projectile.origin: "burr"`), and is drawn by render — Bramble & Burr;
+- `walkPercent(m, p)` / `dashPercent(m, p)` — Redline, Svalla, Tin Prophet (Mason).
+
+---
+
+## 17. Ossuary: **Marrow** (clawed berserker who heals)
+
+Vars: `frenzy` 0–1000 (starts 0), `under` (berserk frames left), `marrow` 0–10000 (healable damage).
+
+- **Marrow.** `rules.marrowPercent` (50)% of every hit's damage he takes is marked as marrow (drawn like red health).
+  - Marrow heals back at `params.healPerFrame` (3) per frame once `params.healDelay` (90) frames pass without him being hit.
+  - A KO clears it.
+- **T, Let it close** (`hold`). While held, from frame 4 on, marrow heals `params.holdHealPerFrame` (12) per frame. Any hit ends it.
+- **Frenzy.** +`params.frenzyPerHeal` (1) per point healed, +`params.frenzyPerHitTaken` (40) per hit taken. Cap 1000.
+- **2T, Going under** (`requires` frenzy ≥ 1000, spends 1000; invulnerable 1–26). For `params.underFrames` (300):
+  - his damage is ×`rules.underDamagePercent` (115)%;
+  - every normal and special gets `rules.underArmorHits` (1) hit of armour over its startup and active frames;
+  - he can't block (`underNoGuard`);
+  - marrow doesn't heal (`underNoHeal`).
+- Hooks: `onHurt` (marrow, frenzy, ends T), `update` (heal, timers), `damagePercent`, `extraArmor`, a block lock.
+
+## 18. Redline: **Redline** (speedster, heat gauge)
+
+Vars: `heat` 0–1000, `overheat` (frames left).
+
+- **Heat in:**
+  - dash or run: +`params.dashHeatPerFrame` (3) per frame;
+  - each special started: +`params.specialHeat` (80); each Oath: +`params.oathHeat` (150);
+  - **T, Rev it**: +`params.revHeat` (300). It can dash-cancel from frame 6.
+- **Cooling.** After `params.coolDelay` (45) frames with no heat gain, −`params.coolPerFrame` (4) per frame.
+- **Hot** (heat ≥ `params.hotAt`, 500):
+  - walk ×`rules.hotWalkPercent` (120)%;
+  - dash distance ×`rules.hotDashPercent` (125)%;
+  - specials and Oaths deal `rules.hotSpecialDamagePercent` (108)%.
+- **Overheat** (heat reaches `params.overheatAt`, 1000). For `params.overheatFrames` (120):
+  - walk ×`rules.overheatWalkPercent` (70)%;
+  - no dash (`overheatNoDash`) and no trait moves (`overheatNoTrait`);
+  - heat drains to 0 over the 120 frames;
+  - TRAIT event a=1 ("Too hot, too hot!").
+- **2T, Pit stop** (`requires` heat ≥ 200). On frame `params.ventAt` (7):
+  - `trait.hits.vent` plays around her (300, mid, push 40);
+  - she gains meter = heat × `rules.ventMeterPercent` (30)%;
+  - heat goes to 0.
+- Hooks: `update`, `onMoveStart`, `walkPercent`, `dashPercent`, `damagePercent`, `moveAllowed`.
+
+## 19. Tremolo: **Resonance** (flying powerhouse)
+
+Vars: `flying` 0/1, `flightLeft`, `noteTimer`, `cooldown`.
+
+- **T, Take off** (`requires` flying max 0). On frame 12, flying = 1 and flightLeft = `params.flightFrames` (300).
+  - **In flight:**
+    - no gravity (`rules.flightNoGravity`);
+    - 8-way movement at `params.flySpeed` (4.5) cm/f, up at `params.flyUpSpeed` (4);
+    - he stays between `params.flyHover` (26) and `params.flyCeiling` (260) cm;
+    - he uses his air normals and `j.236` (Air heat note);
+    - he blocks as in the air (`flightBlock`).
+  - **Flight ends** in three ways:
+    - `j.T` (Land, `requires` flying min 1): he falls at `params.landFallSpeed` (9), then lands normally;
+    - flightLeft runs out;
+    - any hit (`flightEndsOnHit`): he falls as a juggled fighter.
+  - After landing, `params.flightCooldown` (120) frames before the next take-off.
+- **The note.** A hit (not blocked) from a move of a kind in `params.echoFromKinds` (special, oath, super) starts noteTimer = `params.echoDelay` (36). When it reaches 0, `trait.hits.echo` plays on the opponent:
+  - 220, mid, hit stun 16, block stun 12;
+  - blockable (`echoBlockable`);
+  - TRAIT a=1;
+  - one note at a time (`echoOneAtATime`); a new special hit restarts the timer (`echoRefreshOnHit`);
+  - render: the delayed hit is the signal colour #d8ffc0.
+- **2T, Strike the fork.** With a note pending, it rings now at `rules.ringNowDamagePercent` (150)%. Otherwise it is just the move's own small hit.
+- The **super** rings any pending note at once (`superRingsNote`).
+- Hooks: flight state and `gravityPercent`, `onHit`, `update`, `onMoveStart`, `moveAllowed`.
+
+## 20. Tin Prophet: **Change ringing** (armoured automaton, arm modules)
+
+Vars: `module` 0 Bell / 1 Lamplighter / 2 Mason (starts 0).
+
+- **T, Change arms.** On frame `params.changeAt` (22), module → (module + 1) mod 3. TRAIT a = new module + 1.
+- **The 236 group per module** (stance twins on one input):
+  - module 0: `236x`, Palm bell (a projectile);
+  - module 1: `236x.l`, Lamp flame (3 fire hits, 5 on the Oath);
+  - module 2: `236x.m`, Mason's palm (armoured).
+- **Module passives:**
+  - **Bell:** his projectiles fly at `rules.bellProjectileSpeedPercent` (120)%.
+  - **Lamplighter:** his chip is `rules.lamplighterChipPercent` (150)%.
+  - **Mason:** `rules.masonArmorMoves` (c5H, f5H, 5HH, 6HH) get `rules.masonArmorHits` (1) hit of armour from frame `masonArmorFrom` (2) to their first active frame. Walk is `rules.masonWalkPercent` (90)%.
+- **2T, Bellows** is a plain move (motion up and forward). No trait logic.
+- Bound: `stance` over module 0–2.
+- Hooks: `onMoveStart` (T), `extraArmor`, `walkPercent`, a projectile speed hook, a chip hook.
+
+## 21. Svalla: **Verglas** (frost, ice floors)
+
+Vars: `rime` 0–1000, `patches` 0–2, `armour` (hits left).
+
+- **T, Spread ice.** On frame `params.iceAt` (14), an ice patch entity appears:
+  - centred `rules.iceAhead` (90) cm ahead, `rules.iceWidth` (170) wide, flat on the floor;
+  - it lasts `params.iceLife` (600) frames;
+  - cap `rules.maxPatches` (2); the oldest melts first;
+  - no hurtbox. TRAIT a=1 on spawn.
+- **On her ice** (her feet centre over a patch, grounded):
+  - walk ×`rules.ownWalkPercent` (150)%, dash ×`rules.ownDashPercent` (140)%;
+  - rime +`params.rimePerFrameOnIce` (4) per frame.
+- **Opponent on her ice:**
+  - walk ×`rules.foeWalkPercent` (70)%, dash ×`rules.foeDashPercent` (75)%;
+  - a knockdown slides them `rules.foeKnockdownSlide` (60) cm further away.
+- **Rime from hits:** +`params.rimePerHit` (60) per hit she lands.
+- **2T, Rime armour** (`requires` rime ≥ 1000, spends 1000). The next `rules.armourHits` (2) hits she takes within `params.armourFrames` (360):
+  - cause no hit stun (`armourNoHitstun`);
+  - deal `rules.armourDamagePercent` (50)%;
+  - TRAIT a=2 when a plate breaks.
+- Hooks: entity pool, `walkPercent` / `dashPercent`, `onHurt`, `onHit`, a knockdown slide.
+
+## 22. Mirrorjack: **Understudy** (shape-shifter, copies specials)
+
+Vars: `copies` 0–2, `copied` (opponent move index + 1), `disguise` (frames left).
+
+- **T, Mirror.** If the opponent starts a move of a kind in `rules.copyKinds` (special, oath) on frames `params.watchFrom`–`params.watchTo` (4–24) of T:
+  - copied = that move's group;
+  - copies = `params.copyUses` (2);
+  - TRAIT a=1 ("Ooh, I'll have that.").
+- **22x.c, Encore** (`requires` copies ≥ 1, spends 1). It is the stance twin of `22x` Palmed card, which needs copies = 0.
+  - The trait swaps in the copied group's version for the button pressed: L/M/H, and the Oath on `22LM.c`.
+  - The copy runs on his body, from his position.
+  - Damage: `rules.encoreDamagePercent` (80)%, Oath `encoreOathDamagePercent` (120)%, and 100% while disguised (`disguiseEncorePercent`).
+  - If the copied move has no such version, the nearest one plays.
+  - Without the hook, the stand-in data plays as written.
+- **2T, Quick change.** disguise = `params.disguiseFrames` (300). Render draws the opponent's model and palette, edged in #dfe3e8. The only mechanical change is the Encore percent.
+- **41236, The mark.** On the throw's damage frame, he takes `rules.liftStealMeter` (500) meter from the opponent (or all they have) and adds it to his own.
+- Hooks: `onOpponentMoveStart`, a "run copied move" path, `onHit` (throw meter steal), `damagePercent`.
+
+## 23. Bramble & Burr: **Fetch** (girl and robot hawk)
+
+Vars: `burr` (1 present, 0 down), `burrHp` 0–600, `burrCool`, `burrDown` (frames).
+
+- **Burr** is a companion entity.
+  - He hovers at `params.hover` [104, 138] from her feet, facing with her, and follows her at `params.followSpeed` (6) cm/f.
+  - After `params.perchEvery` (240) idle frames he perches on her shoulder for 30 frames (render only).
+  - His hurtbox is `params.hurt` [-28, -12, 56, 24] around his spot. Strikes and projectiles that touch it hit him (`burrTakesStrikes`, `burrTakesProjectiles`). He never blocks.
+  - Each hit costs burrHp its damage. At 0: burr = 0, he falls, and he is down for `params.downFrames` (600).
+- **T Fetch / 6T Snatch** (`requires` burr ≥ 1 and burrCool = 0):
+  - the projectile spawns from his live spot (`origin: "burr"`), and he is drawn flying along it;
+  - afterwards he flies back to his hover spot over `params.returnFrames` (20);
+  - burrCool = `params.cooldown` (50) from the end of the return;
+  - she can act again on her move's last frame. That is the point: she shoots while he attacks;
+  - Snatch on hit pulls them toward her (negative launch x).
+- **4T, Burr, here.** Ends his current attack. He is back at the hover spot on frame 4, and burrCool = 0.
+- **2T, Mend.** +`params.mendHp` (250) burrHp, up to the cap. If he is down, burr = 1 at 250.
+- Burr's attack damage depends on his hp (`rules.burrDamagePercentWhenHurt`): 100% at 300 hp or more, 80% below.
+- Render: Burr's look at 66% and 33% hp (art: a snapped spoke, a broken chain tail).
+- Hooks: companion entity (spawn point, hurtbox, follow, down state), `onProjectile` (origin), `moveAllowed`, `damagePercent`.
+
+## 24. The Regent: **Decree** (final boss, changes a rule each round)
+
+Vars: `moons` 0–9 (starts 9), `decree` (0 none, else index + 1 into `params.decrees`), `amended`, `moonTimer`.
+
+- **Moons.** 236x and 63214x need and spend a moon (`requires` moons ≥ 1, spend 1).
+  - +1 moon every `params.moonRegenFrames` (240) while below 9.
+  - **T, Gather**: +`params.gatherMoons` (3).
+  - The super refills them to 9 (`superRefillsMoons`).
+  - Render: the crown shows `moons` iron moons turning.
+- **Decree at round start.** With no match option, it is random from the match seed (`params.pick`), and never last round's. A story fight sets it per round with the match option `decrees`, passed once at match start as a list indexed by round − 1:
+  - an id (`"no_guard"`) forces that decree;
+  - `null` means no decree that round (decree 0, nothing announced);
+  - `"random"` is a seeded random pick.
+  - Rounds past the end of the list use the last entry.
+  - `decrees: null` (the whole option, as passed for fights without rules) is the same as no key: random every round.
+  - Example: `decrees: [null, "no_guard", null]`.
+  - Input: `createMatch({ ..., decrees })`. The sim applies `decrees[round - 1]` itself at each round start, so it is deterministic and replay-safe, and no mode hook is needed.
+  - Output for the HUD: `view.decree` is the active decree id (an interned string, `''` when none). It changes when he lays one down (round start or 2T). The event is TRAIT on his side with a = index + 1.
+  - It is announced for `rules.announceFrames` (120): his line from `params.decrees[i].line`, its name on screen, and TRAIT a = index + 1.
+  - It applies to both fighters unless marked `him: true`.
+- **The decrees** (`rules.<id>`):
+  - `no_guard`: blocking and Perfect Guard are disabled.
+  - `not_yet`: the opponent's super is locked until his health is below `foeSuperLockedUntilRegentHealthBelowPercent` (50)%.
+  - `heavy_court`: gravity ×`gravityPercent` (200)%, jump height `jumpHeightPercent` (60)%.
+  - `short_day`: the round timer runs at `timerSpeedPercent` (200)%.
+  - `plain_speech`: moves of a kind in `disabledKinds` (special, oath, super) can't start. Normals, command normals, throws, traits and the vow still work.
+  - `owed` (him): `reflectDamagePercent` (20)% of the damage he takes goes back to the attacker as plain damage, with no hit stun. It can't KO (`reflectCannotKo`; it stops at 1).
+  - `above_it_all` (him): his hurt and push boxes are lifted `liftCm` (60) cm, and he can't be thrown (`notThrowable`). His own hitboxes are not lifted.
+  - `remember`: a move id the same fighter uses `repeatLimit` (3) or more times in a row deals `repeatDamagePercent` (0)%. Any other move resets the count.
+- **2T, A new rule.** Once per round (`amendPerRound`), and only with `amendCost` (2000) meter, which the trait spends. The current decree ends and a new one (not the same) is announced at once.
+- Hooks: `onRoundStart`, match rule switches (block, kind lock, gravity, timer, reflect, lift, repeat), `moveAllowed`, `update`.
+
+### TRAIT event a-codes, slots 17 to 24
+
+| Fighter | a = 1 | a = 2 | a = 3 | a = 4 | other |
+|---|---|---|---|---|---|
+| ossuary | going under starts | berserk ends | | | |
+| redline | overheat | pit stop vent | hot threshold crossed | | |
+| tremolo | echo rings | take off | land | | |
+| tin_prophet | now Bell | now Lamplighter | now Mason | | |
+| svalla | ice patch spawned | armour plate breaks | rime armour on | | |
+| mirrorjack | move copied | Encore used | disguise on | disguise ends | |
+| bramble_and_burr | Burr hit | Burr down | Burr mended or back | Burr recalled | |
+| the_regent | decree no_guard | not_yet | heavy_court | short_day | 5 plain_speech, 6 owed, 7 above_it_all, 8 remember (a = decree index + 1), 9 moon gathered |
+
+### Freeze status, slots 17 to 24
+
+**Frozen** as of this page. Priority order: Ossuary, Redline, Tremolo, Tin Prophet, then Svalla, Mirrorjack, Bramble & Burr, the Regent.

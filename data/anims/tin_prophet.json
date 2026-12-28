@@ -1,0 +1,38 @@
+{
+  "id": "tin_prophet",
+  "archetype": "armored",
+  "notes": "Armoured genius: heavy suit, minimal sway, boots hover on thrusters; precise repulsor poses.",
+  "stance": {
+    "width": 1.1,
+    "upright": 0.25
+  },
+  "idle": {
+    "hover": 0.06,
+    "sway": 0.3,
+    "breath": 0.35
+  },
+  "walk": {
+    "gait": "glide",
+    "walkBob": 0.6
+  },
+  "attack": {
+    "windup": 0.95,
+    "snap": 1.1,
+    "weight": 1.25
+  },
+  "react": {
+    "hitReact": 0.8
+  },
+  "poses": {
+    "intro": "pointForward",
+    "win": "handsOnHips",
+    "lose": "kneel",
+    "winMotion": "hold",
+    "win2": "salute",
+    "winMotion2": "hold"
+  },
+  "dash": {
+    "forward": "fly",
+    "back": "fly"
+  }
+}

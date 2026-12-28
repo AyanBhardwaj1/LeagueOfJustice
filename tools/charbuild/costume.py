@@ -8,7 +8,8 @@ from facepaint import noise, fbm
 
 # materials (vertex 'mat' byte, see FORMAT.md). CLOTH is stretch cloth (neoprene, spandex: soft sheen), FABRIC woven cloth
 # (linen, canvas, wool, denim: matte with a faint sheen), STONE matte mineral, GLOW self-lit (albedo is the emitted colour).
-SKIN, EYE, MOUTH, HAIRCAP, STRAND, TEAR, CLOTH, LEATHER, METAL, NACRE, ROPE, RUBBER, STONE, FABRIC, GLOW = range(15)
+SKIN, EYE, MOUTH, HAIRCAP, STRAND, TEAR, CLOTH, LEATHER, METAL, NACRE, ROPE, RUBBER, STONE, FABRIC, GLOW, HAIRVOL = range(16)
+# HAIRVOL: a solid hair shape (bun, plait, ponytail, bob, puffs, long hair): matte with a soft highlight along the strands
 GEAR_MATS = dict(cloth=CLOTH, neoprene=CLOTH, spandex=CLOTH, lycra=CLOTH, leather=LEATHER, metal=METAL, brass=METAL, steel=METAL, iron=METAL, gold=METAL,
                  silver=METAL, chrome=METAL, nacre=NACRE, pearl=NACRE, shell=NACRE, rope=ROPE, cord=ROPE, rubber=RUBBER, plastic=RUBBER, stone=STONE, slate=STONE,
                  ceramic=STONE, bone=STONE, fabric=FABRIC, linen=FABRIC, canvas=FABRIC, wool=FABRIC, denim=FABRIC, cotton=FABRIC, silk=FABRIC, glow=GLOW, light=GLOW, neon=GLOW)
@@ -23,8 +24,9 @@ def lin(h):
     h = h.lstrip('#'); c = np.array([int(h[i:i+2], 16)/255 for i in (0, 2, 4)]); return np.where(c <= .04045, c/12.92, ((c+.055)/1.055)**2.4)
 
 class Part:
-    def __init__(s, name, field, lo, hi, h, tris, mat, rigid=None, paint=None, keep=None):
-        s.name, s.field, s.lo, s.hi, s.h, s.tris, s.mat, s.rigid, s.paint, s.keep = name, field, np.asarray(lo, float), np.asarray(hi, float), h, tris, mat, rigid, paint, keep
+    """weights: optional fn(v (n,3)) -> dense (n, n_bones) skin weights, used instead of the body's (skirts, coat tails)."""
+    def __init__(s, name, field, lo, hi, h, tris, mat, rigid=None, paint=None, keep=None, weights=None):
+        s.name, s.field, s.lo, s.hi, s.h, s.tris, s.mat, s.rigid, s.paint, s.keep, s.weights = name, field, np.asarray(lo, float), np.asarray(hi, float), h, tris, mat, rigid, paint, keep, weights
 
 def _poly(pts, n=60):
     pts = np.asarray(pts, float); d = np.r_[0, np.cumsum(length(np.diff(pts, axis=0)))]; s = np.linspace(0, d[-1], n); return np.stack([np.interp(s, d, pts[:, i]) for i in range(3)], 1)
@@ -55,9 +57,50 @@ def build(B, S, spec):
     used to cut the skin away under cloth. A module tools/charbuild/costumes/<id>.py, if there is one, builds the costume;
     else Meridian's own below; else a plain costume from the sheet's 'covers' lists (generic()). See COSTUMES.md."""
     mod = costume_module(spec.get('id'))
-    if mod is not None: out = mod.build(B, S, spec); out[2].setdefault('_module', mod); return out
-    if spec.get('id') == 'meridian': return build_meridian(B, S, spec)
-    return generic(B, S, spec)
+    if mod is not None: out = mod.build(B, S, spec); out[2].setdefault('_module', mod)
+    elif spec.get('id') == 'meridian': out = build_meridian(B, S, spec)
+    else: out = generic(B, S, spec)
+    parts, regions, info = out
+    if not info.get('no_jewellery') and not any(P_.name.startswith('jewel_') for P_ in parts):
+        jw, cols = jewellery(B, spec); parts = list(parts)+jw; info['_jewels'] = cols
+    return parts, regions, info
+
+def jewellery(B, spec):
+    """Ear studs and hoops from the sheet's face.jewellery, e.g. {"what": "two gold studs", "where": "left earlobe"} or
+    {"what": "small hoops", "where": "both ears, 3 each"}. Rigid on the head, metal, painted gold or silver."""
+    import re
+    from fig import rot_m
+    F = B.get('face'); hd = B['head']; parts = []; cols = {}
+    if F is None: return parts, cols
+    c = F.c; e = c['ear']*.94; M = rot_m((-.20, .50+c['earout'], -.06)); o = V(73.*c['width'], -5, -15.5)
+    sites = [V(4.2, -25., .5), V(4.2, -20.5, -3.0), V(8.4, -8., -15.5), V(9.0, 4., -18.0)]   # ear-local mm: lobe, lobe, helix, helix
+    words = dict(one=1, two=2, three=3, four=4, pair=2, double=2, triple=3)
+    for j in (spec.get('face') or {}).get('jewellery') or []:
+        what = str(j.get('what', '')).lower(); where = str(j.get('where', '')).lower()
+        if 'ear' not in where: continue
+        hoop = 'hoop' in what or 'ring' in what
+        if not hoop and 'stud' not in what and 'earring' not in what: continue
+        num = re.findall(r'\d+', what+' '+where); n = int(num[0]) if num else next((v for k_, v in words.items() if k_ in what), 1); n = max(1, min(n, len(sites)))
+        sides = [1, -1] if ('both' in where or 'ears' in where) else ([-1] if 'right' in where else [1])
+        col = '#c9ccd1' if ('silver' in what or 'steel' in what) else '#d6a548'
+        sph, tor = [], []
+        for sd in sides:
+            for q in sites[:n]:
+                ph = ((q*e)@M.T+o)*V(sd, 1, 1); pm = hd.o+ph*hd.s/1000.
+                if hoop:
+                    ax = (V(0, 0, 1.)@M.T)*V(sd, 1, 1); ax = ax/np.linalg.norm(ax); R = .0042 if 'small' in what else .0065
+                    tor.append((pm-V(0, R-.0008, 0), ax, R))
+                else:
+                    out_ = (V(1., 0, 0)@M.T)*V(sd, 1, 1); out_ = out_/np.linalg.norm(out_); sph.append(pm+out_*.0026)
+        def field(p, sph=sph, tor=tor):
+            d = np.full(p.shape[:-1], 1.)
+            for cc in sph: d = np.minimum(d, length(p-cc)-.0016)
+            for cc, ax, R in tor:
+                q = p-cc; h = q@ax; rad = length(q-h[..., None]*ax); d = np.minimum(d, np.sqrt((rad-R)**2+h*h)-.00065)
+            return d
+        pts = np.array(sph+[t[0] for t in tor]); lo = pts.min(0)-.009; hi = pts.max(0)+.009
+        name = f'jewel_{len(parts)}'; parts.append(Part(name, field, lo, hi, .0003, 90*len(pts), METAL, rigid='head')); cols[name] = col
+    return parts, cols
 
 def costume_module(fid):
     import importlib, os
@@ -67,9 +110,26 @@ def costume_module(fid):
 def painter(spec, info, f):
     """Returns paint(P, N, mat, part_names) -> dict(albedo (n,3) linear, height (n,) metres, rough (n,), ao (n,))."""
     mod = info.get('_module')
-    if mod is not None: return mod.painter(spec, info, f)
-    if info.get('_generic'): return generic_painter(spec, info, f)
-    return painter_meridian(spec, info, f)
+    if mod is not None: inner = mod.painter(spec, info, f)
+    elif info.get('_generic'): inner = generic_painter(spec, info, f)
+    else: inner = painter_meridian(spec, info, f)
+    jw = info.get('_jewels') or {}
+    if not jw: return inner
+    def paint(P, N, mat, names):                                # jewellery parts are painted here, the rest by the costume
+        names = np.asarray(names); m = np.isin(names, list(jw))
+        if not m.any(): return inner(P, N, mat, names)
+        out = {}; n = len(P)
+        if (~m).any():
+            r = inner(P[~m], N[~m], mat, names[~m])
+            for k_, v_ in r.items(): a = np.zeros((n,)+np.shape(v_)[1:]); a[~m] = v_; out[k_] = a
+        out.setdefault('albedo', np.zeros((n, 3))); out.setdefault('height', np.zeros(n)); out.setdefault('rough', np.full(n, .5)); out.setdefault('ao', np.ones(n))
+        for nm, col in jw.items():
+            mm = names == nm
+            if not mm.any(): continue
+            a, h, r = paint_material(METAL, lin(col), P[mm], N[mm], wear=.15, seed=7)
+            out['albedo'][mm] = a; out['height'][mm] = h; out['rough'][mm] = np.minimum(r, .32); out['ao'][mm] = 1.
+        return out
+    return paint
 
 def build_meridian(B, S, spec):
     body = B['field']; J = B['J']; hd = B['head']; f = lambda p: body.f(p) if hasattr(body, 'f') else body(p)
@@ -185,7 +245,7 @@ def build_meridian(B, S, spec):
         Part('bracer', bracer, np.minimum(el, wr)-.09, np.maximum(el, wr)+.09, .0013, 1100, METAL, rigid='forearmTw_R'),
     ]
     info = dict(y_plate=y_plate, yb=yb, yl=yl, waist=waist, boot=boot, tank=(a, b, ax), hipc=hipc, plate=(pc, n0, Rp), comp=(comp_c, dors), metal=[(k, m) for k, m in metal],
-                zip=lambda p: np.abs(p[:, 0]), vest_reg=vest_reg)
+                zip=lambda p: np.abs(p[:, 0]), vest_reg=vest_reg, hides=dict(legs=vest_reg))    # the leggings' top under the vest can't flicker through
     return parts, regions, info
 
 def _fr(d, n):
@@ -241,7 +301,7 @@ def painter_meridian(spec, info, f):
                 C[m] = c; H[m] = h; R[m] = .7+.15*s_
             elif nm == 'harness':
                 wear = np.clip(.5+.8*k2+ .6*ss(-.3, .8, N[m, 1])*ss(info['y_plate']+.08, info['y_plate']+.20, p[:, 1]), 0, 1.4)
-                c = leather*.78*(1+.14*k1[:, None])*(1+.22*wear[:, None]*V(1.0, .85, .75)); h = .02e-3*k3+.015e-3*noise(q, .9, 4)-gs(fbm(q, 4.)/.08, 1)*.01e-3
+                c = leather*.62*(1+.12*k1[:, None])*(1+.30*wear[:, None]*V(1.0, .80, .70)); c = c*.85+(c@V(.3, .6, .1))[:, None]*.15   # oxblood, sun-faded on top h = .02e-3*k3+.015e-3*noise(q, .9, 4)-gs(fbm(q, 4.)/.08, 1)*.01e-3
                 C[m] = c; H[m] = h; R[m] = .5-.12*wear+.06*k1
             elif nm == 'plate':
                 pc, n0, Rp = info['plate']; behind = ss(-.0005, -.0025, (p-pc)@n0); grow = np.sin(length(q-pc*1000)*1.9+k2*2.5)
@@ -295,15 +355,17 @@ class Kit:
         t1, d1 = _along(p, a, b); t2, d2 = _along(p, b, c); use2 = t1 > 1
         return np.where(use2, 1+np.clip(t2, 0, None), t1), np.where(use2, d2, d1)
     # ---- regions: p -> signed distance into the region (negative inside), in metres
-    def torso(k, bottom=None, neck_mm=-150., armhole=1.0, low_back=None):
+    def torso(k, bottom=None, neck_mm=-150., armhole=1.0):
         """Torso from y = bottom up to a neckline neck_mm (head-mm y; -131 is a high collar, -175 a crew neck, -200 a scoop),
-        cut at the armholes (armhole 1 = at the shoulder joint, < 1 tighter like a vest, > 1 covers the shoulder cap)."""
-        bottom = k.y['pelvis']-.02 if bottom is None else bottom
+        cut where the arms start: armhole 1 = at the shoulder joint, < 1 cut further in like a vest (.9 American armhole),
+        > 1 a cap sleeve over the shoulder."""
+        bottom = k.y['pelvis']-.02 if bottom is None else bottom; tc = (armhole-1.)*.5
         def r(p):
-            ta = np.minimum(k.arm_t(p, 1)[0], k.arm_t(p, -1)[0]); x = np.abs(p[:, 0]); sx = abs(k.bone('upperarm_L')[0])
-            arm = np.where(p[:, 1] > k.y['shoulder']-.20, (x-sx*armhole)*1.0, -1.)
+            cut = np.full(len(p), -1.)
+            for s in (1, -1):
+                t, d = k.arm_t(p, s); cut = np.maximum(cut, np.where((p[:, 0]*s > .03) & (d < .13), (t-tc)*.25, -1.))
             top = (k.head_mm(p)[:, 1]-neck_mm)*k.hd.s/1000.
-            return np.maximum.reduce([bottom-p[:, 1], top, np.minimum(arm, .02-np.abs(p[:, 0]))*(ta > .02) - (ta <= .02)*.05])
+            return np.maximum.reduce([bottom-p[:, 1], top, cut])
         return r
     def sleeves(k, t0=0., t1=1.):
         """Both arms between arm_t t0 and t1 (0 shoulder, 1 elbow, 2 wrist): a short sleeve is (0, .45), rolled to the biceps
@@ -356,10 +418,18 @@ class Kit:
     def cyl(k, a, b, r, r2=None): return _Cyl(np.asarray(a, float), np.asarray(b, float), r, r if r2 is None else r2)  # capped, rounded
     def plate(k, c, half, rot=None, r=.001): return RBox(np.asarray(c, float), half, r, np.eye(3) if rot is None else rot)   # rounded box
     def frame(k, z, up=(0, 1, 0)): return frame_from(np.asarray(z, float), np.asarray(up, float))       # columns x, y, z with z = the given axis
-    def part(k, name, field, lo, hi, h=.002, tris=1500, mat=None, rigid=None, keep_out=True):
+    def part(k, name, field, lo, hi, h=.002, tris=1500, mat=None, rigid=None, keep_out=True, weights=None):
         """A Part: field meshed in the box lo..hi at cell size h, reduced to tris triangles. rigid = a bone name for hard props
-        (they move with that bone only); keep_out drops the bits buried in the body."""
-        return Part(name, field, lo, hi, h, tris, FABRIC if mat is None else mat, rigid=rigid, keep=(lambda p: k.f(p) > -.002) if keep_out else None)
+        (they move with that bone only); keep_out drops the bits buried in the body; weights = fn(v) -> (n, n_bones)."""
+        return Part(name, field, lo, hi, h, tris, FABRIC if mat is None else mat, rigid=rigid, keep=(lambda p: k.f(p) > -.002) if keep_out else None, weights=weights)
+    def skirt_weights(k, v, stiff=.6):
+        """Weights for a skirt, kilt or coat tail: pelvis at the waist, blending down to 'stiff' of the nearer thigh at the
+        hem (the rest stays on the pelvis); never the calves, so the hem swings with the thighs but does not wrap the shins."""
+        S = k.S; W = np.zeros((len(v), len(S.names))); y = v[:, 1]; t = np.clip((k.y['waist']-y)/max(k.y['waist']-k.y['knee'], .05), 0, 1.4)
+        a = stiff*ss(.05, 1.0, t)*np.clip(ss(-.02, .06, np.abs(v[:, 0])), .5, 1)
+        side = v[:, 0] > 0; W[np.arange(len(v)), np.where(side, S['thigh_L'], S['thigh_R'])] = a; W[:, S['pelvis']] += 1-a
+        sp = ss(.0, -.10, k.y['waist']-y); W[:, S['spine1']] += sp*.5; W[:, S['pelvis']] -= sp*.5   # above the waist: the belly bone
+        return W
 
 def _along(p, a, b):
     d = b-a; L2 = max(d@d, 1e-12); t = ((p-a)@d)/L2; q = p-a-np.clip(t, 0, 1)[:, None]*d; return t, length(q)
@@ -385,6 +455,9 @@ def paint_material(mat, color, P, N, wear=0., seed=0):
         cl = np.clip(.5+.8*fbm(mm, 12.), 0, 1); return c*(.85+.3*cl[:, None])*(1+.08*g1[:, None]), .05e-3*g1+.03e-3*g3+.02e-3*cl, .78-.10*cl
     if mat == NACRE: return c*(.9+.1*g2[:, None]), .006e-3*g3, .18+0*g2
     if mat == GLOW: return c, 0*g1, .5+0*g2
+    if mat == HAIRVOL:                                              # strands: fine grooves; pass the strand direction as 'wear' to align them
+        fl = mm if np.ndim(wear) == 0 else mm-np.asarray(wear)*((mm*np.asarray(wear)).sum(-1, keepdims=True))
+        st = noise(fl, .35, 21)*.6+noise(fl, .9, 22)*.4; return c*(.75+.45*np.clip(.5+st, 0, 1)[:, None]), .06e-3*st, .55+.1*g2
     return c, 0*g1, .6+0*g2
 
 # ---------------------------------------------------------------- generic costume from the sheet's covers lists

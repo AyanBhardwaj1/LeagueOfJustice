@@ -138,7 +138,7 @@ for (const [g, f] of [['caber', caber], ['up', up], ['heave', heave], ['stone', 
   const hits = [h(10, 4, [10, 40, 100, 180], 600, 'mid', 60, 26, { s: 4, chip: 140, juggle: 0, meter: [0, 0] })];
   for (let i = 0; i < 4; i++) hits.push(h(18 + i * 6, 2, [-40, 0, 200, 260], 260 + i * 80, 'unblockable', 60, 0, { s: 4, juggle: 0, meter: [0, 0], push: [0, 0] }));
   hits.push(h(46, 2, [-40, 0, 200, 260], 1700, 'unblockable', 80, 0, { s: 4, knock: 'hard', launch: [10, 9], juggle: 0, meter: [0, 0] }));
-  add(m('236236H', 'The Muir temper', 'super', '236236H', S, 9, 40, 30, hits,
+  add(m('236236H', "That's enough", 'super', '236236H', S, 9, 40, 30, hits,
     { invuln: [[1, 9, 'all']], armor: [[10, 49, 9]], motion: [[2, 10, 9, 0]], followOnHit: true, cancel: [], anim: 'superMuirTemper', tags: ['super'],
       note: 'A charging shove (frame 10). If it hits, the temper takes over: four blows, each harder, and a two-handed overhead that hammers them into the far wall. Blocked, nothing follows.' }));
 }
@@ -160,8 +160,8 @@ add(vow('Glen vow', { startup: 18, box: [12, 120, 80, 70], anim: 'vowCaber' }));
 add(...throws(['Last orders', 'Out the window'], ['giantThrowForward', 'giantThrowBack'], { damage: 1400, forward: [11, 6], back: [-10, 6] }));
 
 applyFx(moves, [
-  [/^236/, null, { name: 'metal', color: '#7a5636', size: 2.2 }],
-  [/^214(L|M|H|LM)$/, null, { name: 'metal', color: '#8a8a82', size: 1.4 }],
+  [/^236/, null, { name: 'log', color: '#7a5636', size: 1 }],
+  [/^214(L|M|H|LM)$/, null, { name: 'stone', color: '#8a8a82', size: 1 }],
 ]);
 
 const b = body(H, 30, { crouch: 0.58 });

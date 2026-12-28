@@ -1,0 +1,43 @@
+{
+  "id": "caber",
+  "archetype": "giant",
+  "notes": "Rage giant: lumbers and heaves, guard hanging low; enormous wind-ups that commit the whole body.",
+  "stance": {
+    "width": 1.3,
+    "lowGuard": 1,
+    "lean": 0.14
+  },
+  "idle": {
+    "breath": 1.8,
+    "breathRate": 0.65,
+    "heave": 1.0
+  },
+  "walk": {
+    "gait": "lumber",
+    "stride": 0.85,
+    "walkBob": 2.0,
+    "roll": 1.0
+  },
+  "attack": {
+    "windup": 1.5,
+    "snap": 0.9,
+    "follow": 1.5,
+    "weight": 1.5
+  },
+  "react": {
+    "hitReact": 0.55,
+    "blockReact": 0.65
+  },
+  "poses": {
+    "intro": "roar",
+    "win": "roar",
+    "lose": "winded",
+    "winMotion": "hold",
+    "win2": "flex",
+    "winMotion2": "breathe"
+  },
+  "dash": {
+    "forward": "charge",
+    "back": "hop"
+  }
+}

@@ -64,8 +64,15 @@ for (const id of playable) {
   const path = ladderPath(id, roster, json);
   check('ladder: ' + id + ' has ' + LADDER_LENGTH + ' fights, the Regent last', path.length === LADDER_LENGTH && path[path.length - 1].id === 'the_regent' && path[path.length - 1].role === 'final');
   check('ladder: ' + id + ' never fights itself and repeats nobody', !path.some((p) => p.id === id) && new Set(path.map((p) => p.id)).size === path.length);
-  const firstSoon = path.findIndex((p) => !p.available);
-  check('ladder: ' + id + ' fighters that exist come first', path.slice(0, firstSoon < 0 ? path.length : firstSoon).every((p) => p.available) && path.slice(0, -2).filter((p) => p.available).length === playable.filter((x) => x !== id).length);
+  // the ordinary fights (before the rival and the final): fighters you can play today first, as many as fit
+  const tail = path.slice(-2).filter((p) => p.role !== 'fight').map((p) => p.id);
+  const fights = path.filter((p) => p.role === 'fight');
+  const firstSoon = fights.findIndex((p) => !p.available);
+  const canFight = playable.filter((x) => x !== id && !tail.includes(x)).length;
+  check('ladder: ' + id + ' fighters that exist come first',
+    (firstSoon < 0 || fights.slice(firstSoon).every((p) => !p.available)) &&
+    fights.filter((p) => p.available).length === Math.min(canFight, fights.length),
+    path.map((p) => (p.available ? '+' : '-') + p.id).join(' '));
   const rivalKeys = Object.keys((json && json.lines && json.lines.versus) || {}).filter((k) => k !== id && k !== 'the_regent');
   check('ladder: ' + id + ' rival comes from its own versus lines', !rivalKeys.length || path[LADDER_LENGTH - 2].id === rivalKeys[0] && path[LADDER_LENGTH - 2].role === 'rival', path[LADDER_LENGTH - 2].id);
   const again = ladderPath(id, roster, json);
@@ -73,6 +80,11 @@ for (const id of playable) {
 }
 
 // ---------- endings
+{
+  const e = parseEnding('## Ladder ending: "Test"\n\n**ILSE:** One.\n**JUN**: Two.\n**DEV** *(hurriedly)*: Three.\n\n*She waits.*\n\n*Title: The end*\n');
+  const b = e ? e.beats : [];
+  check('ending: all three speaker forms parse, with the direction kept apart', b.length === 5 && b[0].speaker === 'Ilse' && b[1].speaker === 'Jun' && b[2].speaker === 'Dev' && b[2].how === 'hurriedly' && b[2].line === 'Three.' && b[3].action === 'She waits.' && b[4].card === 'The end', JSON.stringify(b));
+}
 for (const id of playable) {
   let md = '';
   try { md = read('docs/story/fighters/' + id + '.md'); } catch (e) { /* none */ }

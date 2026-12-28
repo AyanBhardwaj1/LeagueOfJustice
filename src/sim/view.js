@@ -18,7 +18,7 @@ const {
   P_X, P_Y, P_VX, P_VY, P_FACING, P_STATE, P_STATE_T, P_HEALTH, P_HEALTH_MAX, P_RED, P_METER, P_MOVE, P_MOVE_T,
   P_MOVE_LEN, P_HITSTUN, P_BLOCKSTUN, P_HITSTOP, P_AIR, P_COMBO, P_COMBO_DMG, P_JUGGLE, P_COUNTER_T, P_PUNISH_T,
   P_INVULN, P_ARMOR, P_GUARDING, P_LAST_STARTUP, P_LAST_ADV, P_LAST_MOVE, P_BITS, P_KO, P_WAKE_OPT, P_THROW_IMMUNE,
-  P_SUPER_MOVE, P_BREAKS, P_TRAIT, P_KD_T, P_CANCEL_OK, P_CONTACT,
+  P_SUPER_MOVE, P_BREAKS, P_TRAIT, P_SIZE_PCT, P_FLY, P_KD_T, P_CANCEL_OK, P_CONTACT,
   P_MEMBER, P_PRESENT, P_PT, P_OUT, P_ASSIST_CD, P_TAG_CD, G_TAG, G_TAGKO_T0, P_FEINTED, P_CTR_T,
   E_ACTIVE, E_KIND, E_OWNER, E_DATA, E_MOVE, E_X, E_Y, E_VX, E_VY, E_FACING, E_FRAME, E_LIFE, N_ENTS,
   O_STATE, O_T, O_USER, N_OBJS,
@@ -47,7 +47,7 @@ function playerView() {
     cancelable: false,
     hitstun: 0, blockstun: 0, hitstopSelf: 0,
     crouching: false, airborne: false, guarding: 0, knockdown: false, ko: false, wakeOption: 0, wakeIn: 0,
-    combo: 0, comboDamage: 0, juggle: 0, counter: 0, punish: 0, invuln: 0, throwInvuln: 0, armor: 0, superMove: false,
+    size: 100, flying: false, combo: 0, comboDamage: 0, juggle: 0, counter: 0, punish: 0, invuln: 0, throwInvuln: 0, armor: 0, superMove: false,
     feinted: false, counterCaught: false,
     unbinds: 0,
     lastStartup: 32767, lastAdvantage: 32767, lastMove: '', lastMoveName: '',
@@ -279,4 +279,13 @@ function fillPlayer(m, p, pv) {
   pv.nHurt = nh; pv.nHit = nhit;
   const P = F.push, so = S[o + P_AIR] ? 8 : ((crouch || state === ST_KNOCKDOWN || state === ST_KO) ? 4 : 0);
   box(pv.push, 0, px, py, f, P, so);
+  // body size (P_SIZE_PCT): hurt and push boxes scale around the feet; hit boxes do not
+  const sz = S[o + P_SIZE_PCT];
+  pv.size = sz > 0 ? sz : 100;
+  pv.flying = S[o + P_FLY] > 0;
+  if (sz > 0 && sz !== 100) {
+    const cx = px * U, cy = py * U, s = sz / 100;
+    for (let k = 0; k < nh * 4; k += 2) { pv.hurt[k] = cx + (pv.hurt[k] - cx) * s; pv.hurt[k + 1] = cy + (pv.hurt[k + 1] - cy) * s; }
+    for (let k = 0; k < 4; k += 2) { pv.push[k] = cx + (pv.push[k] - cx) * s; pv.push[k + 1] = cy + (pv.push[k + 1] - cy) * s; }
+  }
 }

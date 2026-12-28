@@ -581,6 +581,24 @@ R.tide_loop = (seed) => {
   dcBlock(out); normalize(out, 0.5);
   return out;
 };
+// Breaker Nine's floor line while it is live: a mains buzz with a crackle (a seamless loop)
+R.line_buzz = (seed) => {
+  const r = makeRng(seed);
+  const LOOP = 1.2, F = 0.3, n = Math.round(LOOP * SR), f = Math.round(F * SR);
+  const b = buf(LOOP + F);
+  for (let i = 0; i < b.length; i++) {
+    const t = i / SR, w = 0.8 + 0.2 * Math.sin(2 * Math.PI * t / 0.6); // two swells a loop
+    let v = 0;
+    for (let h = 1; h <= 7; h++) v += Math.sin(2 * Math.PI * 100 * h * t) / (h * (h & 1 ? 1 : 1.8)); // 100 Hz: whole cycles in the loop
+    b[i] = Math.tanh(v * 1.6) * 0.3 * w;
+  }
+  addGrains(b, { dur: LOOP + F - 0.02, rate: 40, rateEnd: 40, amp: 0.28, grainDur: 0.0015, hp: 2500, fade: false }, r); // the crackle
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = b[i];
+  for (let i = 0; i < f; i++) { const k = i / f; out[i] = b[n + i] * (1 - k) + b[i] * k; }
+  dcBlock(out); normalize(out, 0.45);
+  return out;
+};
 R.tide_ebb = (seed) => {
   const r = makeRng(seed);
   const b = buf(1.2);
@@ -1018,6 +1036,527 @@ R.cake_boom = (seed) => { // Party's over: a cake going off
   addNoise(b, { t: 0.05, dur: 0.8, amp: 0.3, d: 0.2, lp: 1200 }, r); // the splat
   addGrains(b, { t: 0.03, dur: 1.2, rate: 260, rateEnd: 20, amp: 0.14, grainDur: 0.004, hp: 2500 }, r); // confetti rain
   return finish(b, 4, { pk: 0.8, roomMix: 0.22, roomSize: 0.6, roomTail: 0.6, driveAmt: 2 });
+};
+
+// ---- slots 9 to 16 (combat2's kits) ---------------------------------------------------
+// Ninefold: the mind's hand (telekinesis) and the echo nine beats behind.
+R.tk_lift = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.0);
+  addFM(b, { f: 110, f1: 220, glide: 0.3, ratio: 1.01, index: 1.5, dur: 0.9, amp: 0.35, a: 0.05, d: 0.4 }); // a beating hum
+  addFM(b, { f: 660, f1: 990, glide: 0.4, ratio: 2.01, index: 0.8, dur: 0.8, amp: 0.1, a: 0.1, d: 0.3 });
+  addNoise(b, { dur: 0.8, amp: 0.12, a: 0.2, d: 0.3, bp: 1200, bpEnd: 3000, q: 2, sweep: 0.5 }, r);
+  return finish(b, 1, { pk: 0.5, roomMix: 0.22, roomSize: 0.5, roomTail: 0.5, driveAmt: 1.1 });
+};
+R.tk_throw = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.8);
+  addTone(b, { f0: 300, f1: 60, glide: 0.06, dur: 0.3, amp: 0.6, d: 0.08 }); // the push
+  whoosh(b, r, { dur: 0.35, f0: 2500, f1: 500, amp: 0.45 });
+  addFM(b, { f: 880, f1: 440, glide: 0.1, ratio: 1.5, index: 1, dur: 0.4, amp: 0.1, d: 0.15 });
+  return finish(b, 2, { pk: 0.6, roomMix: 0.18, driveAmt: 1.4 });
+};
+R.echo_ghost = (seed) => { // the echo moves: a breath of the move, thin and a little late
+  const r = makeRng(seed);
+  const b = buf(1.0);
+  addPartials(b, { f: 523.25, dur: 0.8, amp: 0.18, a: 0.15, d: 0.25, partials: [[1, 1], [1.007, 0.8], [2.01, 0.3]] });
+  addNoise(b, { dur: 0.6, amp: 0.15, a: 0.25, d: 0.15, hp: 3000 }, r);
+  const out = reverse(b);
+  return finish(out, 1, { pk: 0.4, roomMix: 0.35, roomSize: 0.6, roomTail: 0.7, driveAmt: 1 });
+};
+R.ninth_beat = (seed) => { // The ninth beat: nine beats closing in, then the strike
+  const r = makeRng(seed);
+  const b = buf(2.4);
+  let t = 0;
+  for (let k = 0; k < 9; k++) { addTone(b, { t, f0: 70, f1: 50, glide: 0.02, dur: 0.15, amp: 0.4 + k * 0.05, d: 0.05 }); t += 0.22 - k * 0.018; }
+  addNoise(b, { t, dur: 0.6, amp: 0.6, d: 0.15, lp: 6000, lpEnd: 500, sweep: 0.3 }, r);
+  addTone(b, { t, f0: 120, f1: 40, glide: 0.08, dur: 0.7, amp: 0.9, d: 0.2 });
+  return finish(b, 3, { pk: 0.75, roomMix: 0.25, roomSize: 0.6, roomTail: 0.6, driveAmt: 1.6 });
+};
+// Drydock: the hook and chain, the cold green mast-fire (a dry crackle, no roar), the Gull.
+R.chain_rattle = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.8);
+  for (let k = 0; k < 14; k++) addPartials(b, { t: rndRange(r, 0, 0.45), f: rndRange(r, 1800, 3400), dur: 0.08, amp: 0.1, d: 0.02, partials: [[1, 1], [2.3, 0.5]] });
+  addNoise(b, { dur: 0.5, amp: 0.2, a: 0.02, d: 0.15, bp: 2500, q: 1 }, r);
+  return finish(b, 1, { pk: 0.5, roomMix: 0.1, driveAmt: 1.2 });
+};
+R.green_fire = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.2);
+  addGrains(b, { dur: 1.0, rate: 500, rateEnd: 150, amp: 0.25, grainDur: 0.0015, hp: 1500 }, r);
+  addTone(b, { f0: 1760, f1: 1500, dur: 0.8, amp: 0.04, a: 0.1, d: 0.3, vib: 0.01, vibRate: 9 }); // a cold whine
+  return finish(b, 1, { pk: 0.45, roomMix: 0.12, driveAmt: 1.1 });
+};
+R.bike_rev = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.4);
+  addTone(b, { f0: 45, f1: 120, glide: 0.4, dur: 1.2, amp: 0.5, a: 0.03, d: 0.6, type: 'saw' });
+  addTone(b, { f0: 90, f1: 240, glide: 0.4, dur: 1.2, amp: 0.25, a: 0.03, d: 0.6, type: 'square', pw: 0.3 });
+  filter(b, 'lp', 900, 2200, 0.9);
+  addNoise(b, { dur: 1.2, amp: 0.15, a: 0.05, d: 0.6, lp: 1200 }, r);
+  return finish(b, 2, { pk: 0.6, roomMix: 0.08, driveAmt: 2.2 });
+};
+// Sable Choir: the spear, the bracers, the organ-pipe war horns.
+R.spear_whoosh = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.5);
+  whoosh(b, r, { dur: 0.22, f0: 1200, f1: 4000, amp: 0.7, q: 2 });
+  addTone(b, { t: 0.15, f0: 2400, dur: 0.15, amp: 0.06, d: 0.05 }); // the blade's glint
+  return finish(b, 1, { pk: 0.5, roomMix: 0.06, driveAmt: 1 });
+};
+R.bracer_clang = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.8);
+  addPartials(b, { f: rndRange(r, 760, 840), dur: 0.7, amp: 0.4, d: 0.18, partials: [[1, 1], [2.11, 0.6, 0.7], [3.48, 0.4, 0.5], [5.1, 0.2, 0.3]] });
+  addNoise(b, { dur: 0.02, amp: 0.6, d: 0.004, hp: 3000 }, r);
+  return finish(b, 2, { pk: 0.55, roomMix: 0.15, driveAmt: 1.2 });
+};
+R.war_horn = () => { // organ-pipe war horns: an open fifth with a rising call on top
+  const b = buf(2.2);
+  for (const [f, amp] of [[98, 0.35], [146.8, 0.3], [196, 0.22]]) addTone(b, { f0: f * 0.97, f1: f, glide: 0.08, dur: 1.8, amp, a: 0.12, d: 0.9, type: 'saw', vib: 0.006, vibRate: 5 });
+  addTone(b, { t: 0.6, f0: 293.7, f1: 392, glide: 0.25, dur: 1.2, amp: 0.15, a: 0.1, d: 0.6, type: 'saw' });
+  filter(b, 'lp', 600, 1800, 0.8);
+  return finish(b, 3, { pk: 0.65, roomMix: 0.32, roomSize: 0.8, roomTail: 0.9, driveAmt: 1.6 });
+};
+// Ledger: the vault door as a shield (thrown out, ringing home), its dial, its bolts.
+R.vault_clunk = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.9);
+  for (const [t, f] of [[0, 140], [0.09, 110], [0.18, 90]]) { addTone(b, { t, f0: f * 1.5, f1: f, glide: 0.01, dur: 0.2, amp: 0.7, d: 0.05 }); addNoise(b, { t, dur: 0.03, amp: 0.4, d: 0.006, bp: 1200, q: 1 }, r); }
+  return finish(b, 2, { pk: 0.65, roomMix: 0.15, driveAmt: 1.6 });
+};
+R.dial_click = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.4);
+  for (let k = 0; k < 4; k++) { addTone(b, { t: k * 0.045, f0: 3200 - k * 200, dur: 0.012, amp: 0.4, d: 0.003 }); addNoise(b, { t: k * 0.045, dur: 0.008, amp: 0.3, d: 0.002, hp: 5000 }, r); }
+  addTone(b, { t: 0.2, f0: 220, f1: 160, glide: 0.01, dur: 0.1, amp: 0.5, d: 0.03 }); // the catch
+  return finish(b, 0, { pk: 0.45, roomMix: 0.06, driveAmt: 1.1 });
+};
+R.door_whoosh = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.8);
+  whoosh(b, r, { dur: 0.5, f0: 300, f1: 1100, amp: 0.7, q: 0.8 });
+  addTone(b, { f0: 55, f1: 70, dur: 0.5, amp: 0.25, a: 0.1, d: 0.2, type: 'tri' }); // the weight going by
+  return finish(b, 2, { pk: 0.55, roomMix: 0.1, driveAmt: 1.2 });
+};
+R.door_ring = (seed) => { // the door striking: a deep plate ring
+  const r = makeRng(seed);
+  const b = buf(1.6);
+  addPartials(b, { f: 180, dur: 1.4, amp: 0.4, d: 0.35, partials: [[1, 1], [1.59, 0.7, 0.8], [2.14, 0.5, 0.6], [2.65, 0.4, 0.5], [3.7, 0.2, 0.3]] });
+  addTone(b, { f0: 90, f1: 50, glide: 0.03, dur: 0.4, amp: 0.7, d: 0.1 });
+  addNoise(b, { dur: 0.04, amp: 0.5, d: 0.008, hp: 2000 }, r);
+  return finish(b, 3, { pk: 0.7, roomMix: 0.2, roomSize: 0.5, roomTail: 0.5, driveAmt: 1.5 });
+};
+// Tangent: chalk, then the drawing snapping into being; glass.
+R.chalk_scratch = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.6);
+  addGrains(b, { dur: 0.45, rate: 900, rateEnd: 600, amp: 0.25, grainDur: 0.001, hp: 2500, fade: false }, r);
+  addNoise(b, { dur: 0.45, amp: 0.12, a: 0.02, d: 0.2, bp: 4500, q: 3 }, r);
+  return finish(b, 0, { pk: 0.4, roomMix: 0.05, driveAmt: 1 });
+};
+R.pane_break = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.2);
+  addNoise(b, { dur: 0.05, amp: 0.9, d: 0.01, hp: 2500 }, r);
+  for (let k = 0; k < 16; k++) ping(b, rndRange(r, 0, 0.6), rndRange(r, 2500, 7000), 0.1, 0.15); // shards
+  addGrains(b, { dur: 0.7, rate: 120, rateEnd: 15, amp: 0.2, grainDur: 0.003, hp: 3000 }, r);
+  return finish(b, 2, { pk: 0.6, roomMix: 0.15, driveAmt: 1.2 });
+};
+R.ruler_snap = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.4);
+  addNoise(b, { dur: 0.02, amp: 0.9, d: 0.004, bp: 2200, q: 1.2 }, r);
+  addTone(b, { f0: 420, dur: 0.25, amp: 0.3, d: 0.06, type: 'tri', vib: 0.08, vibRate: 40 }); // the wobble
+  return finish(b, 1, { pk: 0.5, roomMix: 0.06, driveAmt: 1.2 });
+};
+R.door_slam = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.7);
+  addNoise(b, { dur: 0.15, amp: 0.3, a: 0.05, d: 0.04, bp: 800, q: 1 }, r); // swing
+  addTone(b, { t: 0.14, f0: 160, f1: 70, glide: 0.015, dur: 0.3, amp: 0.8, d: 0.06 });
+  addNoise(b, { t: 0.14, dur: 0.05, amp: 0.5, d: 0.01, bp: 1500, q: 1 }, r);
+  return finish(b, 2, { pk: 0.6, roomMix: 0.15, driveAmt: 1.4 });
+};
+// Caber: logs, stones and the floor giving way.
+R.log_thump = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.8);
+  addTone(b, { f0: 180, f1: 70, glide: 0.02, dur: 0.4, amp: 0.9, d: 0.09 });
+  addPartials(b, { f: 240, dur: 0.3, amp: 0.2, d: 0.06, partials: [[1, 1], [2.7, 0.5], [4.1, 0.3]] }); // wood
+  addNoise(b, { dur: 0.06, amp: 0.4, d: 0.012, bp: 900, q: 1 }, r);
+  return finish(b, 3, { pk: 0.7, roomMix: 0.15, driveAmt: 1.8 });
+};
+R.stone_thud = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.8);
+  addTone(b, { f0: 110, f1: 45, glide: 0.02, dur: 0.5, amp: 1, d: 0.1 });
+  addGrains(b, { t: 0.01, dur: 0.4, rate: 200, rateEnd: 20, amp: 0.2, grainDur: 0.004, lp: 3000 }, r); // grit
+  return finish(b, 3, { pk: 0.75, roomMix: 0.15, driveAmt: 2 });
+};
+R.floor_crack = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.2);
+  addNoise(b, { dur: 0.04, amp: 1, d: 0.008, bp: 1800, q: 0.8 }, r);
+  addGrains(b, { dur: 0.9, rate: 300, rateEnd: 20, amp: 0.3, grainDur: 0.004, lp: 4000 }, r);
+  addTone(b, { f0: 70, f1: 35, glide: 0.1, dur: 0.9, amp: 0.7, d: 0.25 });
+  return finish(b, 3, { pk: 0.75, roomMix: 0.2, roomSize: 0.5, roomTail: 0.5, driveAmt: 1.8 });
+};
+// Carillon (glasswing): brass hand bells on lines; the rope.
+R.hand_bell = () => { // played at a different pitch on each hit (audio.js picks the note)
+  const b = buf(1.6);
+  addPartials(b, { f: 880, dur: 1.5, amp: 0.3, a: 0.0005, d: 0.4, partials: [[1, 1], [2.0, 0.5, 0.7], [2.91, 0.35, 0.5], [4.16, 0.2, 0.35], [5.43, 0.12, 0.25]] });
+  addTone(b, { f0: 2600, dur: 0.01, amp: 0.3, d: 0.002 }); // the clapper
+  return finish(b, 1, { pk: 0.45, roomMix: 0.25, roomSize: 0.5, roomTail: 0.6, driveAmt: 1 });
+};
+R.rope_whirr = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.8);
+  addNoise(b, { dur: 0.6, amp: 0.4, a: 0.1, d: 0.25, bp: 700, bpEnd: 1400, q: 2, sweep: 0.4 }, r);
+  addTone(b, { f0: 30, dur: 0.6, amp: 0.25, a: 0.1, d: 0.25, type: 'square', pw: 0.5 }); // the flutter
+  filter(b, 'lp', 2500, 2500, 0.7);
+  return finish(b, 1, { pk: 0.45, roomMix: 0.06, driveAmt: 1 });
+};
+// Velvet Hammer: the steam-piston maul, claret lightning and thunder, the ring's bell.
+R.steam_vent = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.9);
+  addTone(b, { f0: 80, f1: 50, glide: 0.02, dur: 0.15, amp: 0.7, d: 0.04 }); // the piston
+  addNoise(b, { t: 0.03, dur: 0.7, amp: 0.5, a: 0.01, d: 0.3, hp: 2500, hpEnd: 5000, sweep: 0.4 }, r);
+  return finish(b, 2, { pk: 0.55, roomMix: 0.1, driveAmt: 1.3 });
+};
+R.claret_thunder = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(2.0);
+  addGrains(b, { dur: 0.12, rate: 1500, rateEnd: 500, amp: 0.6, grainDur: 0.001, hp: 2000 }, r); // the strike
+  addNoise(b, { t: 0.05, dur: 1.8, amp: 0.7, a: 0.05, d: 0.6, lp: 400, lpEnd: 120, sweep: 1 }, r); // the roll
+  addTone(b, { t: 0.05, f0: 60, f1: 35, glide: 0.4, dur: 1.4, amp: 0.5, d: 0.5 });
+  return finish(b, 3, { pk: 0.75, roomMix: 0.25, roomSize: 0.7, roomTail: 0.8, driveAmt: 1.8 });
+};
+R.boxing_bell = () => {
+  const b = buf(2.0);
+  for (const t of [0, 0.35]) addPartials(b, { t, f: 1180, dur: 1.5, amp: 0.3, d: 0.4, partials: [[1, 1], [2.32, 0.5, 0.7], [3.9, 0.3, 0.5], [5.2, 0.15, 0.3]] });
+  return finish(b, 2, { pk: 0.6, roomMix: 0.22, roomSize: 0.6, roomTail: 0.6, driveAmt: 1.1 });
+};
+
+// ---- slots 17 to 24 (combat's kits) --------------------------------------------------
+// Ossuary: bone claws, deep water, wounds closing.
+R.claw_rake = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.6);
+  for (let k = 0; k < 3; k++) addNoise(b, { t: k * 0.025, dur: 0.12, amp: 0.5, a: 0.005, d: 0.03, bp: 2600 + k * 700, q: 3 }, r); // three tines
+  addPartials(b, { t: 0.01, f: 1300, dur: 0.15, amp: 0.12, d: 0.03, partials: [[1, 1], [2.9, 0.6], [4.7, 0.3]] }); // bone, dry
+  return finish(b, 1, { pk: 0.5, roomMix: 0.06, driveAmt: 1.3 });
+};
+R.water_rush = (seed) => { // a deep breath, then the water closes over
+  const r = makeRng(seed);
+  const b = buf(1.8);
+  addNoise(b, { dur: 0.5, amp: 0.25, a: 0.3, d: 0.05, bp: 900, q: 0.7 }, r);                         // the breath in
+  addNoise(b, { t: 0.5, dur: 1.1, amp: 0.8, a: 0.04, d: 0.5, lp: 2500, lpEnd: 300, sweep: 0.8 }, r); // the rush
+  addGrains(b, { t: 0.55, dur: 0.9, rate: 70, rateEnd: 10, amp: 0.2, tonal: true, fMin: 300, fMax: 900, bend: 0.6, grainDur: 0.03 }, r); // bubbles
+  addTone(b, { t: 0.5, f0: 70, f1: 40, glide: 0.5, dur: 1.0, amp: 0.5, a: 0.05, d: 0.4 });
+  return finish(b, 3, { pk: 0.7, roomMix: 0.3, roomSize: 0.6, roomTail: 0.7, driveAmt: 1.4 });
+};
+R.heal_hum = (seed) => { // wounds closing: a low hum with a slow beat
+  const r = makeRng(seed);
+  const b = buf(1.4);
+  addPartials(b, { f: 98, dur: 1.2, amp: 0.4, a: 0.25, d: 0.4, partials: [[1, 1], [1.006, 0.9], [2, 0.3], [3, 0.12]] });
+  addNoise(b, { dur: 1.1, amp: 0.06, a: 0.3, d: 0.4, lp: 600 }, r);
+  return finish(b, 1, { pk: 0.45, roomMix: 0.25, roomSize: 0.5, roomTail: 0.6, driveAmt: 1.1 });
+};
+// Redline: tyres, the engine, burning rubber, and time stopping.
+R.tyre_screech = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.8);
+  addTone(b, { f0: 1500, f1: 1100, glide: 0.5, dur: 0.6, amp: 0.25, a: 0.02, d: 0.2, type: 'saw', vib: 0.03, vibRate: 23 });
+  filter(b, 'bp', 1600, 1300, 2);
+  addNoise(b, { dur: 0.6, amp: 0.35, a: 0.02, d: 0.2, bp: 2200, q: 2 }, r);
+  return finish(b, 1, { pk: 0.45, roomMix: 0.05, driveAmt: 1.6 });
+};
+R.engine_rev = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.2);
+  addTone(b, { f0: 70, f1: 230, glide: 0.45, dur: 1.0, amp: 0.55, a: 0.03, d: 0.4, type: 'saw' });
+  addTone(b, { f0: 140, f1: 460, glide: 0.45, dur: 1.0, amp: 0.25, a: 0.03, d: 0.4, type: 'square', pw: 0.25 });
+  filter(b, 'lp', 1200, 3500, 0.9);
+  addNoise(b, { dur: 0.9, amp: 0.12, a: 0.05, d: 0.4, hp: 2000 }, r);
+  return finish(b, 2, { pk: 0.6, roomMix: 0.06, driveAmt: 2.4 });
+};
+R.rubber_burn = (seed) => { // a burning-rubber streak along the floor
+  const r = makeRng(seed);
+  const b = buf(0.9);
+  addNoise(b, { dur: 0.7, amp: 0.5, a: 0.02, d: 0.25, bp: 1200, bpEnd: 600, q: 1.5, sweep: 0.6 }, r);
+  addGrains(b, { dur: 0.7, rate: 300, rateEnd: 120, amp: 0.2, grainDur: 0.002, hp: 1800 }, r); // sizzle
+  return finish(b, 2, { pk: 0.5, roomMix: 0.06, driveAmt: 1.5 });
+};
+R.time_whoomp = (seed) => { // time starts again: a reversed swell into a thump
+  const r = makeRng(seed);
+  const pre = buf(0.6);
+  addNoise(pre, { dur: 0.5, amp: 0.6, a: 0.01, d: 0.35, lp: 2500, lpEnd: 300, sweep: 0.5 }, r);
+  addTone(pre, { f0: 90, f1: 300, glide: 0.4, dur: 0.5, amp: 0.4, d: 0.3 });
+  reverse(pre);
+  const b = buf(1.4);
+  for (let i = 0; i < pre.length; i++) b[i] += pre[i];
+  addTone(b, { t: 0.58, f0: 90, f1: 35, glide: 0.1, dur: 0.6, amp: 1, d: 0.15 });
+  addNoise(b, { t: 0.58, dur: 0.4, amp: 0.4, d: 0.1, lp: 900 }, r);
+  return finish(b, 3, { pk: 0.75, roomMix: 0.22, roomSize: 0.6, roomTail: 0.6, driveAmt: 1.6 });
+};
+// Tremolo: the tuning fork.
+R.fork_hum = () => { // the held note while flying
+  const b = buf(1.4);
+  addPartials(b, { f: 440, dur: 1.3, amp: 0.35, a: 0.08, d: 0.5, partials: [[1, 1], [1.003, 0.6], [6.27, 0.05, 0.3]] });
+  addTone(b, { f0: 220, dur: 1.2, amp: 0.08, a: 0.1, d: 0.5, vib: 0.004, vibRate: 5 });
+  return finish(b, 1, { pk: 0.4, roomMix: 0.2, roomSize: 0.5, roomTail: 0.6, driveAmt: 1 });
+};
+R.fork_ring = () => { // a bright strike: the echo, or the fork flicked
+  const b = buf(1.4);
+  addPartials(b, { f: 880, dur: 1.3, amp: 0.35, a: 0.001, d: 0.45, partials: [[1, 1], [6.27, 0.25, 0.15], [17.6, 0.06, 0.05]] });
+  addTone(b, { f0: 4000, dur: 0.008, amp: 0.2, d: 0.002 });
+  return finish(b, 1, { pk: 0.45, roomMix: 0.22, roomSize: 0.5, roomTail: 0.6, driveAmt: 1 });
+};
+R.heat_beam = (seed) => { // two hot pulses
+  const r = makeRng(seed);
+  const b = buf(0.9);
+  for (const t of [0, 0.22]) {
+    addFM(b, { t, f: 660, f1: 990, glide: 0.1, ratio: 1.5, index: 3, dur: 0.25, amp: 0.3, d: 0.06 });
+    addNoise(b, { t, dur: 0.2, amp: 0.25, d: 0.05, bp: 3000, q: 1 }, r);
+  }
+  return finish(b, 2, { pk: 0.55, roomMix: 0.1, driveAmt: 1.6 });
+};
+R.frost_crackle = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.9);
+  addGrains(b, { dur: 0.7, rate: 260, rateEnd: 60, amp: 0.3, grainDur: 0.0012, hp: 3500 }, r);
+  for (let k = 0; k < 8; k++) ping(b, rndRange(r, 0, 0.5), rndRange(r, 3000, 6500), 0.06, 0.08);
+  addNoise(b, { dur: 0.6, amp: 0.1, a: 0.05, d: 0.2, hp: 5000 }, r);
+  return finish(b, 1, { pk: 0.45, roomMix: 0.1, driveAmt: 1.1 });
+};
+R.stone_note = (seed) => { // Every stone: one huge note, then the break
+  const r = makeRng(seed);
+  const b = buf(3.0);
+  addPartials(b, { f: 110, dur: 1.8, amp: 0.5, a: 0.05, d: 0.6, partials: [[1, 1], [2, 0.5], [3, 0.35], [4, 0.2], [6.27, 0.08]] });
+  addTone(b, { f0: 55, dur: 1.6, amp: 0.4, a: 0.1, d: 0.5, vib: 0.01, vibRate: 7 });
+  addNoise(b, { t: 1.7, dur: 0.06, amp: 1, d: 0.012, bp: 1500, q: 0.8 }, r);
+  addGrains(b, { t: 1.7, dur: 1.1, rate: 300, rateEnd: 15, amp: 0.35, grainDur: 0.004, lp: 4000 }, r);
+  addTone(b, { t: 1.7, f0: 80, f1: 30, glide: 0.2, dur: 1.0, amp: 0.8, d: 0.25 });
+  return finish(b, 3, { pk: 0.75, roomMix: 0.28, roomSize: 0.8, roomTail: 0.8, driveAmt: 1.7 });
+};
+// Tin Prophet: bells, bellows and clockwork.
+R.toll_bell = (seed) => { // a deep bell with a floor shake
+  const r = makeRng(seed);
+  const b = buf(2.6);
+  bell(b, 0, 130.8, 0.5, 2.4);
+  addTone(b, { f0: 60, f1: 40, glide: 0.2, dur: 0.6, amp: 0.6, d: 0.15 });
+  addGrains(b, { t: 0.02, dur: 0.5, rate: 150, rateEnd: 20, amp: 0.15, grainDur: 0.004, lp: 2500 }, r);
+  return finish(b, 3, { pk: 0.7, roomMix: 0.32, roomSize: 0.8, roomTail: 0.9, driveAmt: 1.3 });
+};
+R.clapper_bong = () => {
+  const b = buf(1.6);
+  bell(b, 0, 261.6, 0.5, 1.5);
+  addTone(b, { f0: 180, f1: 90, glide: 0.02, dur: 0.15, amp: 0.5, d: 0.04 }); // the clapper
+  return finish(b, 2, { pk: 0.6, roomMix: 0.25, roomSize: 0.6, roomTail: 0.7, driveAmt: 1.3 });
+};
+R.bellows_roar = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.0);
+  addNoise(b, { dur: 0.8, amp: 0.8, a: 0.08, d: 0.35, lp: 900, lpEnd: 2500, sweep: 0.4 }, r);
+  addGrains(b, { dur: 0.7, rate: 200, rateEnd: 80, amp: 0.15, grainDur: 0.002, hp: 1500 }, r); // the flame
+  addTone(b, { f0: 50, f1: 70, dur: 0.7, amp: 0.25, a: 0.08, d: 0.3, type: 'tri' });
+  return finish(b, 2, { pk: 0.6, roomMix: 0.1, driveAmt: 1.6 });
+};
+R.lamp_whoosh = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.7);
+  whoosh(b, r, { dur: 0.4, f0: 500, f1: 2500, amp: 0.6, q: 0.9 });
+  addGrains(b, { t: 0.1, dur: 0.4, rate: 250, rateEnd: 60, amp: 0.15, grainDur: 0.0015, hp: 2000 }, r);
+  return finish(b, 1, { pk: 0.5, roomMix: 0.08, driveAmt: 1.3 });
+};
+R.clockwork = (seed) => { // a slow clockwork sweep, or the arms changing: clank, turn, lock
+  const r = makeRng(seed);
+  const b = buf(1.0);
+  for (let k = 0; k < 8; k++) { const t = k * 0.09; addTone(b, { t, f0: k & 1 ? 2400 : 1900, dur: 0.01, amp: 0.3, d: 0.003 }); addNoise(b, { t, dur: 0.01, amp: 0.2, d: 0.002, bp: 3000, q: 2 }, r); }
+  addPartials(b, { t: 0.74, f: 520, dur: 0.25, amp: 0.4, d: 0.05, partials: [[1, 1], [2.4, 0.6], [3.9, 0.3]] }); // the lock
+  addTone(b, { t: 0.74, f0: 140, f1: 90, glide: 0.02, dur: 0.12, amp: 0.5, d: 0.03 });
+  return finish(b, 1, { pk: 0.5, roomMix: 0.1, driveAmt: 1.3 });
+};
+// Svalla: ice.
+R.ice_burst = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.9);
+  addNoise(b, { dur: 0.05, amp: 1, d: 0.01, hp: 2000 }, r);
+  for (let k = 0; k < 10; k++) ping(b, rndRange(r, 0, 0.25), rndRange(r, 1800, 5000), 0.12, 0.2);
+  addTone(b, { f0: 200, f1: 90, glide: 0.02, dur: 0.2, amp: 0.4, d: 0.05 });
+  return finish(b, 2, { pk: 0.6, roomMix: 0.15, driveAmt: 1.3 });
+};
+R.ice_skid = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.0);
+  addNoise(b, { dur: 0.8, amp: 0.5, a: 0.02, d: 0.3, bp: 3500, bpEnd: 2200, q: 2.5, sweep: 0.7 }, r);
+  addTone(b, { f0: 2800, f1: 2300, dur: 0.6, amp: 0.05, a: 0.05, d: 0.25 });
+  return finish(b, 1, { pk: 0.45, roomMix: 0.08, driveAmt: 1 });
+};
+R.ice_calve = (seed) => { // a block of ice breaking off and rising
+  const r = makeRng(seed);
+  const b = buf(1.4);
+  addNoise(b, { dur: 0.04, amp: 1, d: 0.008, bp: 1500, q: 0.8 }, r);
+  addTone(b, { f0: 60, f1: 120, glide: 0.4, dur: 0.6, amp: 0.7, d: 0.2 });
+  addGrains(b, { dur: 1.0, rate: 200, rateEnd: 20, amp: 0.25, grainDur: 0.003, hp: 1200 }, r);
+  for (let k = 0; k < 6; k++) ping(b, rndRange(r, 0.05, 0.6), rndRange(r, 1500, 4000), 0.08, 0.2);
+  return finish(b, 3, { pk: 0.7, roomMix: 0.22, roomSize: 0.6, roomTail: 0.6, driveAmt: 1.6 });
+};
+R.frost_breath = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.8);
+  addNoise(b, { dur: 0.6, amp: 0.45, a: 0.08, d: 0.25, bp: 1800, bpEnd: 4000, q: 1, sweep: 0.5 }, r);
+  addGrains(b, { t: 0.15, dur: 0.4, rate: 120, rateEnd: 40, amp: 0.12, grainDur: 0.0012, hp: 4000 }, r);
+  return finish(b, 1, { pk: 0.4, roomMix: 0.1, driveAmt: 1 });
+};
+R.ice_crack = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.9);
+  for (let k = 0; k < 4; k++) addNoise(b, { t: k * 0.06 + rndRange(r, 0, 0.02), dur: 0.03, amp: 0.8 - k * 0.12, d: 0.006, bp: rndRange(r, 900, 2200), q: 1 }, r);
+  addTone(b, { f0: 300, f1: 1200, glide: 0.25, dur: 0.3, amp: 0.15, d: 0.08, type: 'tri' }); // the crack running
+  addTone(b, { f0: 70, f1: 40, glide: 0.1, dur: 0.4, amp: 0.4, d: 0.1 });
+  return finish(b, 2, { pk: 0.6, roomMix: 0.14, driveAmt: 1.4 });
+};
+R.axe_chop = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.7);
+  whoosh(b, r, { dur: 0.18, f0: 800, f1: 2500, amp: 0.5 });
+  addNoise(b, { t: 0.17, dur: 0.05, amp: 1, d: 0.01, bp: 1800, q: 1 }, r);
+  addTone(b, { t: 0.17, f0: 160, f1: 70, glide: 0.02, dur: 0.25, amp: 0.8, d: 0.06 });
+  for (let k = 0; k < 4; k++) ping(b, 0.18 + rndRange(r, 0, 0.1), rndRange(r, 2500, 5000), 0.08, 0.15);
+  return finish(b, 3, { pk: 0.7, roomMix: 0.12, driveAmt: 1.8 });
+};
+R.ice_spread = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.0);
+  addGrains(b, { dur: 0.8, rate: 80, rateEnd: 400, amp: 0.2, grainDur: 0.0012, hp: 3000 }, r);
+  addNoise(b, { dur: 0.8, amp: 0.2, a: 0.1, d: 0.3, bp: 5000, q: 2 }, r);
+  return finish(b, 1, { pk: 0.4, roomMix: 0.12, driveAmt: 1 });
+};
+R.ice_shatter = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.2);
+  addNoise(b, { dur: 0.06, amp: 1, d: 0.012, hp: 1800 }, r);
+  for (let k = 0; k < 20; k++) ping(b, rndRange(r, 0, 0.7), rndRange(r, 1500, 6500), 0.09, 0.18);
+  addTone(b, { f0: 120, f1: 50, glide: 0.04, dur: 0.3, amp: 0.5, d: 0.07 });
+  return finish(b, 2, { pk: 0.6, roomMix: 0.16, driveAmt: 1.3 });
+};
+R.wind_rise = (seed) => { // Whiteout: the wind rising
+  const r = makeRng(seed);
+  const b = buf(2.0);
+  addNoise(b, { dur: 1.9, amp: 0.7, a: 1.3, d: 0.4, bp: 500, bpEnd: 1800, q: 1.4, sweep: 1.5 }, r);
+  addNoise(b, { dur: 1.9, amp: 0.3, a: 1.2, d: 0.4, bp: 2500, bpEnd: 4500, q: 4, sweep: 1.5 }, r); // the whistle
+  return finish(b, 2, { pk: 0.6, roomMix: 0.2, roomSize: 0.7, roomTail: 0.6, driveAmt: 1.1 });
+};
+// Mirrorjack: steel scales and stage magic.
+R.stretch_snap = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.7);
+  addTone(b, { f0: 300, f1: 900, glide: 0.25, dur: 0.3, amp: 0.3, a: 0.02, d: 0.08, type: 'tri', vib: 0.02, vibRate: 30 });
+  addNoise(b, { t: 0.28, dur: 0.03, amp: 0.8, d: 0.006, bp: 2500, q: 1 }, r);
+  addTone(b, { t: 0.28, f0: 900, f1: 200, glide: 0.08, dur: 0.15, amp: 0.3, d: 0.04 });
+  return finish(b, 1, { pk: 0.5, roomMix: 0.08, driveAmt: 1.3 });
+};
+R.scale_shimmer = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.0);
+  for (let k = 0; k < 18; k++) addPartials(b, { t: k * 0.03 + rndRange(r, 0, 0.01), f: rndRange(r, 3000, 6000), dur: 0.12, amp: 0.08, d: 0.03, partials: [[1, 1], [1.5, 0.4]] });
+  addNoise(b, { dur: 0.6, amp: 0.1, a: 0.1, d: 0.2, hp: 6000 }, r);
+  return finish(b, 1, { pk: 0.4, roomMix: 0.2, roomSize: 0.4, roomTail: 0.5, driveAmt: 1 });
+};
+R.coin_jingle = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.8);
+  for (let k = 0; k < 9; k++) addPartials(b, { t: rndRange(r, 0, 0.35), f: rndRange(r, 2200, 4200), dur: 0.2, amp: 0.15, d: 0.05, partials: [[1, 1], [2.4, 0.5, 0.6], [4.1, 0.3, 0.4]] });
+  return finish(b, 1, { pk: 0.45, roomMix: 0.1, driveAmt: 1 });
+};
+R.mirror_chime = () => {
+  const b = buf(1.4);
+  for (const [t, f] of [[0, 1318.5], [0.07, 1760], [0.14, 2637]]) addPartials(b, { t, f, dur: 1.1, amp: 0.2, a: 0.002, d: 0.35, partials: [[1, 1], [2.0, 0.3, 0.6], [3.01, 0.12, 0.4]] });
+  return finish(b, 1, { pk: 0.4, roomMix: 0.3, roomSize: 0.5, roomTail: 0.7, driveAmt: 1 });
+};
+R.glass_rise = (seed) => { // Hall of mirrors: glass rising
+  const r = makeRng(seed);
+  const b = buf(1.6);
+  addTone(b, { f0: 600, f1: 2400, glide: 1.2, dur: 1.4, amp: 0.2, a: 0.1, d: 0.3, vib: 0.01, vibRate: 6 });
+  addTone(b, { f0: 900, f1: 3600, glide: 1.2, dur: 1.4, amp: 0.12, a: 0.1, d: 0.3 });
+  for (let k = 0; k < 10; k++) ping(b, k * 0.13, 1200 + k * 300, 0.06, 0.3);
+  addNoise(b, { dur: 1.3, amp: 0.1, a: 0.6, d: 0.3, hp: 5000 }, r);
+  return finish(b, 2, { pk: 0.55, roomMix: 0.3, roomSize: 0.7, roomTail: 0.8, driveAmt: 1 });
+};
+// Bramble & Burr: a bow and a bicycle.
+R.bow_twang = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.6);
+  addTone(b, { f0: 180, f1: 150, glide: 0.1, dur: 0.4, amp: 0.5, d: 0.1, type: 'tri', vib: 0.02, vibRate: 25 });
+  addNoise(b, { dur: 0.02, amp: 0.5, d: 0.004, bp: 1500, q: 1 }, r);
+  whoosh(b, r, { t: 0.02, dur: 0.15, f0: 3000, f1: 1500, amp: 0.25, q: 2 }); // the arrow away
+  return finish(b, 1, { pk: 0.5, roomMix: 0.08, driveAmt: 1.1 });
+};
+R.bike_bell = () => {
+  const b = buf(0.9);
+  for (const t of [0, 0.12]) addPartials(b, { t, f: 2093, dur: 0.6, amp: 0.25, d: 0.15, partials: [[1, 1], [1.04, 0.8], [2.7, 0.3, 0.6]] }); // brr-ring
+  return finish(b, 1, { pk: 0.45, roomMix: 0.12, driveAmt: 1 });
+};
+R.nut_ping = () => { const b = buf(0.4); ping(b, 0, 3800, 0.3, 0.25); ping(b, 0.07, 3500, 0.15, 0.2); return finish(b, 0, { pk: 0.4, roomMix: 0.1, driveAmt: 1 }); };
+R.spoke_whirr = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.9);
+  addGrains(b, { dur: 0.7, rate: 90, rateEnd: 160, amp: 0.3, grainDur: 0.003, bp: 2500, tonal: true, fMin: 1800, fMax: 2600, bend: 0 }, r);
+  addNoise(b, { dur: 0.7, amp: 0.2, a: 0.1, d: 0.25, bp: 1200, q: 1.5 }, r);
+  return finish(b, 1, { pk: 0.45, roomMix: 0.06, driveAmt: 1.1 });
+};
+R.whistle = () => {
+  const b = buf(0.7);
+  addTone(b, { f0: 2200, f1: 2600, glide: 0.1, dur: 0.18, amp: 0.3, d: 0.03, vib: 0.03, vibRate: 30 });
+  addTone(b, { t: 0.22, f0: 2600, f1: 2000, glide: 0.25, dur: 0.3, amp: 0.3, d: 0.06, vib: 0.03, vibRate: 30 });
+  return finish(b, 0, { pk: 0.4, roomMix: 0.1, driveAmt: 1 });
+};
+R.wrench_ratchet = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.6);
+  for (let k = 0; k < 7; k++) { addTone(b, { t: k * 0.05, f0: 3000, dur: 0.008, amp: 0.4, d: 0.002 }); addNoise(b, { t: k * 0.05, dur: 0.012, amp: 0.3, d: 0.003, bp: 2500, q: 2 }, r); }
+  return finish(b, 0, { pk: 0.45, roomMix: 0.06, driveAmt: 1.2 });
+};
+// The Regent: iron moons, gold fire, decrees.
+R.moon_hum = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.4);
+  addPartials(b, { f: 55, dur: 1.2, amp: 0.6, a: 0.15, d: 0.4, partials: [[1, 1], [1.5, 0.4], [2.01, 0.35], [3.02, 0.12]] });
+  addNoise(b, { dur: 1.0, amp: 0.1, a: 0.3, d: 0.3, lp: 500 }, r);
+  return finish(b, 2, { pk: 0.6, roomMix: 0.2, roomSize: 0.6, roomTail: 0.6, driveAmt: 1.6 });
+};
+R.orbit_whirl = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.0);
+  for (let k = 0; k < 3; k++) whoosh(b, r, { t: k * 0.25, dur: 0.28, f0: 300, f1: 900, amp: 0.4, q: 1 });
+  addTone(b, { f0: 60, dur: 0.9, amp: 0.25, a: 0.1, d: 0.3, vib: 0.08, vibRate: 4 });
+  return finish(b, 2, { pk: 0.5, roomMix: 0.12, driveAmt: 1.3 });
+};
+R.eclipse_swell = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(2.0);
+  addTone(b, { f0: 41, f1: 55, glide: 1, dur: 1.6, amp: 0.7, a: 0.7, d: 0.4 });
+  addNoise(b, { dur: 1.6, amp: 0.3, a: 0.8, d: 0.3, lp: 300, lpEnd: 1200, sweep: 1 }, r);
+  addPartials(b, { t: 0.6, f: 220, dur: 1.2, amp: 0.15, a: 0.4, d: 0.4, partials: [[1, 1], [1.5, 0.6], [2, 0.4]] });
+  return finish(b, 3, { pk: 0.7, roomMix: 0.3, roomSize: 0.7, roomTail: 0.8, driveAmt: 1.5 });
+};
+R.gold_fire = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.2);
+  addNoise(b, { dur: 0.9, amp: 0.7, a: 0.03, d: 0.35, lp: 1500, lpEnd: 4000, sweep: 0.5 }, r);
+  addGrains(b, { dur: 0.9, rate: 300, rateEnd: 80, amp: 0.2, grainDur: 0.0015, hp: 2500 }, r);
+  bell(b, 0.02, 523.25, 0.12, 1.0);
+  return finish(b, 2, { pk: 0.6, roomMix: 0.2, roomSize: 0.6, roomTail: 0.6, driveAmt: 1.4 });
+};
+R.decree_hush = () => { // everything stops for a beat: a held low swell that cuts off
+  const b = buf(1.0);
+  addTone(b, { f0: 49, dur: 0.8, amp: 0.6, a: 0.02, d: 0.05, type: 'tri' });
+  addPartials(b, { f: 98, dur: 0.8, amp: 0.2, a: 0.02, d: 0.05, partials: [[1, 1], [1.5, 0.5], [2, 0.4]] });
+  return finish(b, 2, { pk: 0.55, roomMix: 0.35, roomSize: 0.8, roomTail: 0.9, driveAmt: 1.2 });
 };
 
 // ---- best of 3: the end of a round -------------------------------------------------

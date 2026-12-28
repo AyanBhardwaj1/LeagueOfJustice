@@ -1,0 +1,39 @@
+{
+  "id": "staccato",
+  "archetype": "acrobat",
+  "notes": "Stick acrobat: springy, never still; flips on every jump and back dash, long follow-through on the sticks.",
+  "stance": {
+    "width": 0.95,
+    "crouch": 1.12
+  },
+  "idle": {
+    "bounce": 1.0,
+    "breathRate": 1.3,
+    "sway": 0.6
+  },
+  "walk": {
+    "gait": "bounce",
+    "lift": 1.35,
+    "walkBob": 1.2
+  },
+  "attack": {
+    "windup": 0.8,
+    "snap": 1.25,
+    "follow": 1.2
+  },
+  "jump": {
+    "jumpFlip": 1
+  },
+  "poses": {
+    "intro": "stickReady",
+    "win": "victoryV",
+    "lose": "kneel",
+    "winMotion": "turn",
+    "win2": "stickReady",
+    "winMotion2": "turn"
+  },
+  "dash": {
+    "forward": "run",
+    "back": "flip"
+  }
+}

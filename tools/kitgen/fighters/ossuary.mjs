@@ -5,7 +5,8 @@ import { h, m, group } from '../lib.mjs';
 import { baseKit, commandKit, body, throws, vow, S_ as S, C_ as C, A_ as A } from '../kit.mjs';
 
 const H = 186;
-const P = { h: H, reach: 1.1, spd: 0, lspd: 3, rec: 0, hs: 0, bs: 0, dmg: 1.0 };
+// Slower to start and to recover than the template, longer and harder: a berserker who trades. Own numbers, so no twins.
+const P = { h: H, reach: 1.15, spd: 1, lspd: 4, rec: 1, lrec: 1, hs: 0, bs: 0, dmg: 1.05 };
 const moves = baseKit({
   ...P,
   names: {
@@ -28,7 +29,7 @@ moves.push(...commandKit({
   ...P,
   cmd: {
     names: {
-      '6L': 'Bone flick', '6LL': 'Flick and hook', '4L': 'Hook up', '4LL': 'Hook higher', '3L': 'Ankle rake', '3LL': 'Rake and rise',
+      '6L': 'Bone flick', '6LL': 'Flick and hook', '4L': 'Gaff up', '4LL': 'Gaff and lift', '3L': 'Ankle rake', '3LL': 'Rake and rise',
       '6M': 'Dropping claw', '6MM': 'Pin them', '4M': 'Take it', '3M': 'Silt slide', '6H': 'Shoulder through', '6HH': 'Throw them off',
       '4H': 'Rising claws', '4HH': 'Hoisted', '3H': 'Wake up', '1H': 'Dredge drag', 'j.2H': 'Sinker',
     },
@@ -105,7 +106,7 @@ const wake = (b) => {
     [h(17, 3, [0, 30, 76, 100], 600, 'overhead', 22, 16, { s: 3, chip: 60 }),
      h(21, 2, [0, 0, 84, 60], 650, 'mid', 30, 18, { s: 3, chip: 60, knock: 'bounce', launch: [1, -8] })],
     { motion: [[3, 9, 7, 7], [10, 16, 7, -7]], cancel: ['super'], anim: 'clawDive', tags: ['overhead', 'bounce'] });
-  const st = { L: 18, M: 22, H: 26 }[b], half = 2 + (st - 2) / 2;
+  const st = { L: 18, M: 22, H: 26 }[b], half = Math.floor(2 + (st - 2) / 2);
   return m('63214' + b, 'Wake', 'special', '63214' + b, S, st, 3, 16,
     [h(st + 1, 3, [0, 20, 76, 100], { L: 700, M: 750, H: 800 }[b], 'overhead', 20, 15, { s: 3, chip: 60 })],
     { motion: [[3, half, { L: 4, M: 6, H: 8 }[b], 7], [half + 1, st, { L: 4, M: 6, H: 8 }[b], -7]], invuln: [[3, st - 4, 'throw']], cancel: ['super'], anim: 'clawDive', tags: ['overhead'] });

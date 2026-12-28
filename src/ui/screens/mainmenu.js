@@ -8,7 +8,8 @@ import { oathRing } from '../emblem.js';
 const BLURB = {
   fight: '1 vs 1 or 2 vs 2 Tag, against the computer or a friend. Best of three.',
   training: 'Frame data, hit boxes, a dummy you can record, instant reset.',
-  story: 'Twelve chapters across the nine cities. Coming in a later build.',
+  quick: 'A random fighter each, a random stage, the computer at level 3. Straight in.',
+  story: 'Twelve chapters across the nine cities. Fighters not built yet are played by stand-ins for now.',
   ladder: 'Climb eight fights to your fighter\u2019s ending. Only the fighters built so far can be fought yet.',
   lessons: 'Learn the basics one step at a time. Combo trials come later.',
   gauntlets: 'Weekly runs with changed rules. Coming in a later build.',
@@ -20,10 +21,11 @@ export function createMainMenu(ui) {
   const blurb = h('p.mm-blurb');
   const items = [
     { label: 'Fight', key: 'fight', cls: 'mm-fight', onPick: () => ui.show('setup', { push: true }) },
+    { label: 'Quick fight', key: 'quick', onPick: () => ui.quickFight() },
+    { label: 'Story', key: 'story', onPick: () => ui.show('story', { push: true }) },
     { label: 'Training', key: 'training', onPick: () => ui.show('select', { mode: 'training', cpu: true, push: true }) },
     { label: 'Ladder', key: 'ladder', onPick: () => ui.show('select', { mode: 'ladder', cpu: true, push: true }) },
     { label: 'Lessons', key: 'lessons', onPick: () => ui.show('lessons', { push: true }) },
-    { label: 'Story', key: 'story', soon: true },
     { label: 'Weekly gauntlets', key: 'gauntlets', soon: true },
     { label: 'Collection', key: 'collection', soon: true },
     { label: 'Settings', key: 'settings', cls: 'mm-settings', onPick: () => ui.show('settings', { push: true }) },

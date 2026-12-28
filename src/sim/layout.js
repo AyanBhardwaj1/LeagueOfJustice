@@ -178,6 +178,8 @@ export const P_TAG_BUF_T = g();  // point slot: frames left on that buffer
 export const P_CTR_T = g();      // counter: frames until the answer (after a catch)
 export const P_FEINTED = g();    // 1 while a feinted move plays its short recovery
 export const P_OFF_T = g();      // partner: frames since it left the screen (red recovers after a delay)
+export const P_FLY = g();        // 1 in flight (traitApi.fly): no gravity, 8-way control between hover and ceiling
+export const P_SIZE_PCT = g();   // body size percent (100; a trait may write it): hurt and push boxes scale around the feet
 export const P_TRAIT = o; o += 16; // fighter-defined trait vars
 export const P_SIZE = o;
 

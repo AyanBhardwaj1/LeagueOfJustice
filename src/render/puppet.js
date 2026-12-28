@@ -7,7 +7,7 @@
 // +z toward the camera. The fighter's right side is +z (near), left is -z (far): orthodox stance leads
 // with the far (left) side. Facing -1 mirrors x.
 
-import { m3Euler, m3Mul, clamp } from './mathx.js';
+import { m3EulerA, m3Mul, clamp } from './mathx.js';
 import { pushBlob, pushCapsule } from './inst.js';
 
 // ---- pose vector layout (positions in metres for a 1.80 m fighter; scaled by height) ----
@@ -88,7 +88,7 @@ export function createPuppet(body, slot) {
 // ---------------------------------------------------------------- solve
 
 // scratch arguments: doubles passed through a typed array are not boxed by V8 (no per-frame garbage)
-const tv = new Float64Array(12);
+const tv = new Float64Array(16);
 
 function setJ(J, j) { J[j * 3] = tv[8]; J[j * 3 + 1] = tv[9]; J[j * 3 + 2] = tv[10]; }
 
@@ -132,18 +132,18 @@ export function solvePuppet(P, Q) {
   const J = P.J, H = P.H, sc = P.sc;
   tv[8] = 0; tv[9] = 0; tv[10] = 0; setJ(J, J_ROOT);
   // pelvis
-  m3Euler(P.Rp, Q[P_HYAW], Q[P_HPITCH], Q[P_HROLL]);
+  tv[12] = Q[P_HYAW]; tv[13] = Q[P_HPITCH]; tv[14] = Q[P_HROLL]; m3EulerA(P.Rp, tv, 12);
   tv[8] = Q[P_HX] * sc; tv[9] = P.pelvisY + Q[P_HY] * sc; tv[10] = Q[P_HZ] * sc; setJ(J, J_PELVIS);
   // spine: half of the chest rotation at the waist, all of it at the chest
-  m3Euler(P.Rtmp, Q[P_CYAW] * 0.5, Q[P_CPITCH] * 0.5, Q[P_CROLL] * 0.5);
+  tv[12] = Q[P_CYAW] * 0.5; tv[13] = Q[P_CPITCH] * 0.5; tv[14] = Q[P_CROLL] * 0.5; m3EulerA(P.Rtmp, tv, 12);
   m3Mul(P.Rw, P.Rp, P.Rtmp);
   tv[8] = 0; tv[9] = 0.075 * H; tv[10] = 0; offs(J, J_WAIST, J_PELVIS, P.Rp);
-  m3Euler(P.Rtmp, Q[P_CYAW] * 0.5, Q[P_CPITCH] * 0.5, Q[P_CROLL] * 0.5);
+  // the chest's half turn is the same matrix as the waist's (P.Rtmp still holds it)
   m3Mul(P.Rc, P.Rw, P.Rtmp);
   const sq = 1 + Q[P_SQUASH];
   tv[8] = 0.004 * H; tv[9] = 0.12 * H * sq; tv[10] = 0; offs(J, J_CHEST, J_WAIST, P.Rw);
   tv[8] = 0.008 * H; tv[9] = 0.115 * H * sq; tv[10] = 0; offs(J, J_NECK, J_CHEST, P.Rc);
-  m3Euler(P.Rtmp, Q[P_NYAW], Q[P_NPITCH], 0);
+  tv[12] = Q[P_NYAW]; tv[13] = Q[P_NPITCH]; tv[14] = 0; m3EulerA(P.Rtmp, tv, 12);
   m3Mul(P.Rh, P.Rc, P.Rtmp);
   tv[8] = 0.012 * H; tv[9] = 0.09 * H; tv[10] = 0; offs(J, J_HEAD, J_NECK, P.Rh);
   // shoulders (protraction moves them forward along the chest's x)

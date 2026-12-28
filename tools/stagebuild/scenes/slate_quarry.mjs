@@ -241,7 +241,7 @@ function terrace() {
         { kind: 'point', pos: [2.0, 0.6, -1.8], color: hex('#4a9ab8'), range: 2.0, power: 0.35 },
       ],
     },
-    moon: { dir: [-0.3, 0.3, -0.9], size: 0.0, color: '#8fa3c4' },
+    moon: { dir: [0, -1, 0], size: 0.0, color: '#8fa3c4' }, // no moon in the storm: pointed below the horizon
     lights: [
       { kind: 'spot', pos: [4.2, 5.85, 2.55], dir: [-0.45, -1, -0.6], hex: '#ffcf8a', use: 'halo+key' },
       { kind: 'spot', pos: [-5.5, 6.6, 1.2], dir: [0.3, -1, -0.4], hex: '#ffcf8a', use: 'halo' },
@@ -364,7 +364,7 @@ function gallery() {
         { kind: 'point', pos: [2.5, 1.0, ZB - 3.7], color: hex('#6aa8c8'), range: 4, power: 0.8 },
       ],
     },
-    moon: { dir: [0.12, 0.92, 0.37], size: 0.0, color: '#a8b4c8' },
+    moon: { dir: [0, -1, 0], size: 0.0, color: '#a8b4c8' },
     lights: [
       { kind: 'spot', pos: [0.2, 8.5, 0.3], dir: [-0.06, -1, -0.1], hex: '#a8b4c8', use: 'shaft+key' },
       ...[-4.37, -2.44, 2.76, 4.37].map((x) => ({ kind: 'point', pos: [x, 2.16, Math.abs(x) > 4 ? -0.82 : ZB + 0.45], hex: '#ffb060', use: 'halo+rim' })),

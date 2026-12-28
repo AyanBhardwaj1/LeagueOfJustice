@@ -2128,7 +2128,7 @@
         "box": [[-34, -20, 68, 40]],
         "hp": 2,
         "count": 2,
-        "spread": [0, -40],
+        "spread": [0, -1.5],
         "hit": {
           "at": 1,
           "len": 1,
@@ -2151,7 +2151,7 @@
       "onBlock": -3,
       "anim": "tkHurl",
       "tags": ["projectile"],
-      "note": "Two plates, one at chest and one at knee height."
+      "note": "Two plates: one straight at chest height, one dipping toward knee height as it flies (55 cm up at 40 frames)."
     },
     {
       "id": "214L",

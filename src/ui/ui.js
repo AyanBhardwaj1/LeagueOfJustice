@@ -42,14 +42,19 @@ import { createMoveList } from './screens/movelist.js';
 import { createLadder } from './screens/ladder.js';
 import { createEnding } from './screens/ending.js';
 import { createLessons, createLessonBar } from './screens/lessons.js';
+import { createStory } from './screens/story.js';
+import { createStoryCard } from './storycard.js';
 import { parseEnding, sceneBeats } from './story.js';
 
 const STYLES = ['ui.css', 'hud.css', 'screens.css', 'training.css', 'modes.css', 'fight.css'];
 const UI_SFX = {
   move: ['ui_move', 0.55], tick: ['ui_move', 0.4], ok: ['ui_ok', 0.9], lock: ['ui_ok', 1], back: ['ui_back', 0.8],
   deny: ['ui_back', 0.5], start: ['ui_start', 1], random: ['ui_move', 0.8], vs: ['announce_riser', 0.7], slam: ['super_flash', 0.35],
+  ready: ['ui_start', 0.8], stage: ['ui_start', 1], pause: ['ui_ok', 0.7], resume: ['ui_back', 0.8], tab: ['ui_move', 0.6], toggle: ['ui_ok', 0.6],
 };
-const BANNER_LINES = new Set(['round_1', 'round_2', 'round_3', 'final_round', 'fight', 'ko', 'double_ko', 'time', 'draw', 'win', 'vow', 'vow_won']);
+// announcer lines the HUD banner (or a callout) already shows as text: no subtitle for these during a fight
+const BANNER_LINES = new Set(['round_1', 'round_2', 'round_3', 'final_round', 'fight', 'ko', 'double_ko', 'time', 'draw', 'win', 'vow', 'vow_won',
+  'round_win', 'round_win_team', 'win_team', 'partner_ko']);
 
 export function createUI(root, ctx = {}) {
   ensureStyles();
@@ -71,6 +76,7 @@ export function createUI(root, ctx = {}) {
   const byId = new Map(roster.map((f) => [f.id, f]));
   const hud = createHud(hudLayer, { nameOf: (id) => nameById.get(id) || id, fighterOf: (id) => byId.get(id) || null });
   const train = createTrainingOverlay(trainLayer, { ctx });
+  const storyCard = createStoryCard(hudLayer);
 
   // subtitles
   const subBox = h('div.subtitle');
@@ -103,9 +109,29 @@ export function createUI(root, ctx = {}) {
       const c = ls ? ls.cpu : cpu;
       return { mode: m, cpu: m === 'training' || !!(c && c[1]), level: (c && c[1]) || (ui.setup && ui.setup.level) || 3 };
     },
+    // Quick fight (title and main menu): main picks the fighters and stage (ctx.quickFight); its
+    // onPick(req) shows the VS screen with them while the fight loads
+    quickFight() {
+      if (!ctx.quickFight) { toast('Quick fight is not in this build.'); return; }
+      sound('start');
+      const box = { p: null, shown: false };
+      const later = new Promise((r) => queueMicrotask(() => r(box.p)));
+      const onPick = (req) => {
+        if (box.shown || !req) return;
+        box.shown = true;
+        ui.lastStart = Object.assign({}, req);
+        show('vs', Object.assign({}, req, { promise: later, quick: true }));
+      };
+      try { box.p = Promise.resolve(ctx.quickFight({ onPick })); } catch (err) { box.p = Promise.reject(err); }
+      box.p.then(() => { if (!box.shown && ui.screen !== 'fight') show('fight'); }, (err) => {
+        if (!box.shown) { sound('deny'); toast('Quick fight could not start: ' + (err && err.message ? err.message : 'unknown error'), 4200); }
+      });
+      if (!box.shown) toast('Quick fight: picking two fighters and a stage\u2026', 1600);
+    },
     setup: null,            // the fight setup (screens/setup.js): { format, opponent, level }
     fightIds: null,         // fighter ids of the match on screen (from show('fight', { ids }))
     ladder: null,           // ladder progress (screens/ladder.js)
+    story: null,            // the story fight on screen (show('fight', { mode: 'story', story }))
     // fighter files for the move list and the ladder: main's loader if it offers one, else same-site fetch
     fighterData(id) {
       if (!dataCache.has(id)) {
@@ -136,6 +162,7 @@ export function createUI(root, ctx = {}) {
     get lessonRun() { return lessonOn ? lessonBar.run : null; },
   };
   const dataCache = new Map();
+  let decreesLoaded = false;
   let lessonOn = false;
   const lessonBar = createLessonBar(hudLayer, ui);
 
@@ -144,8 +171,9 @@ export function createUI(root, ctx = {}) {
     title: createTitle, menu: createMainMenu, select: createSelect, stage: createStageSelect,
     vs: createVs, pause: createPause, results: createResults, settings: createSettings,
     moves: createMoveList, ladder: createLadder, ending: createEnding, lessons: createLessons,
-    setup: createSetup,
+    setup: createSetup, story: createStory,
   };
+  ui.screens = makers;      // src/modes/story.js checks ui.screens.story to come back to the chapter list
   const built = {};
   let current = null;       // screen object or null (fight)
   const stack = [];         // [name, args] for back()
@@ -174,6 +202,20 @@ export function createUI(root, ctx = {}) {
     ui.args = args || null;
     root.dataset.screen = name;
     if (name === 'fight' && args && (args.teams || args.ids)) ui.fightIds = args.teams || args.ids;
+    // a new match (main passes its mode): the story card and the writ-bound edge on player 2's bar
+    if (name === 'fight' && args && args.mode) {
+      // the Regent's decree names, from his fighter file, once
+      const flat = [].concat(...(args.teams || args.ids || []).map((x) => (Array.isArray(x) ? x : [x])));
+      if (flat.includes('the_regent') && !decreesLoaded) {
+        decreesLoaded = true;
+        ui.fighterData('the_regent').then((j) => hud.setDecrees(j && j.trait && j.trait.params && j.trait.params.decrees), () => { decreesLoaded = false; });
+      }
+      ui.story = args.mode === 'story' ? (args.story || {}) : null;
+      storyCard.show(ui.story);
+      hudLayer.classList.toggle('writ-bound', !!(ui.story && ui.story.writBound));
+    } else if (name === 'menu' || name === 'title' || name === 'story' || name === 'select') {
+      if (ui.story) { ui.story = null; storyCard.hide(); hudLayer.classList.remove('writ-bound'); }
+    }
     // a lesson lasts while its match does: fight, pause and what pause opens
     if (lessonOn && !(name === 'fight' || name === 'pause' || name === 'settings' || name === 'moves' || (name === 'vs' && args && args.lesson))) ui.endLesson();
     if (name === 'fight') {

@@ -1,0 +1,621 @@
+{
+  "schema": 1,
+  "id": "glacier_station",
+  "name": "Glacier station",
+  "subtitle": "in polar night",
+  "city": "Rimeholt",
+  "home": ["the_curfew", "svalla"],
+  "status": "finished",
+  "music": "glacier_station",
+  "ambience": "glacier_station_night",
+  "startArea": "deck",
+  "_note": "A research station bolted to the glacier's snout above Rimeholt, under an aurora. The survey deck caves into an unsurveyed crevasse. Design: docs/stages/glacier_station.md.",
+  "areas": [
+    {
+      "id": "deck",
+      "name": "Survey deck",
+      "halfWidth": 600,
+      "walls": {
+        "left": { "material": "snow_bank", "splat": true },
+        "right": { "material": "snow_bank", "splat": true }
+      },
+      "spawn": [-150, 150],
+      "layouts": { "center": [-150, 150], "left": [-560, -460], "right": [460, 560] },
+      "break": {
+        "id": "survey_deck",
+        "part": "floor",
+        "zone": [-150, 150],
+        "hp": 4,
+        "points": [0, 0, 1, 1, 2],
+        "countBlocked": false,
+        "breakOn": ["hard", "bounce"],
+        "superBreaks": true,
+        "persist": "match",
+        "transition": {
+          "to": "crevasse",
+          "frames": 165,
+          "damage": 1000,
+          "meter": [100, 150],
+          "arrive": {
+            "attacker": { "x": -220, "state": "stand" },
+            "defender": { "x": 120, "state": "knockdown", "wakeup": 36 }
+          },
+          "cinematic": "glacier_station_deck_fold"
+        }
+      },
+      "objects": [
+        {
+          "id": "ice_anchor_l",
+          "kind": "ice_anchor",
+          "name": "Ice anchor",
+          "x": -490,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "swing",
+              "startup": 20,
+              "active": 5,
+              "recovery": 20,
+              "air": [9, 25],
+              "motion": [[9, 13, 11.0, 9.0], [14, 21, 11.0, 0], [22, 25, 11.0, -9.0]],
+              "invuln": [[9, 17, "throw"]],
+              "hits": [
+                {
+                  "at": 21,
+                  "len": 5,
+                  "box": [[10, 40, 80, 90]],
+                  "damage": 750,
+                  "chip": 60,
+                  "guard": "mid",
+                  "hitstun": 30,
+                  "blockstun": 15,
+                  "hitstop": 10,
+                  "push": [20, 45],
+                  "knock": "down",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [70, 35],
+                  "strength": 2
+                }
+              ],
+              "cooldown": 420,
+              "uses": 0,
+              "anim": "obj_rope_swing",
+              "_note": "Swing on the anchor's tow rope and kick, about 2 m. Mid, knockdown, about -9 on block."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [8, 31],
+              "crossOver": true,
+              "motion": [[8, 19, 9.0, 15.0], [20, 31, 9.0, -15.0]],
+              "invuln": [[8, 28, "strike"]],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_rope_vault",
+              "_note": "Swing up on the rope and over the opponent: the deck's corner escape."
+            }
+          },
+          "z": -60,
+          "model": "gs_ice_anchor",
+          "anim": { "idle": "rope_whip", "used": "rope_swing" }
+        },
+        {
+          "id": "ice_anchor_r",
+          "kind": "ice_anchor",
+          "name": "Ice anchor",
+          "x": 490,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "swing",
+              "startup": 20,
+              "active": 5,
+              "recovery": 20,
+              "air": [9, 25],
+              "motion": [[9, 13, 11.0, 9.0], [14, 21, 11.0, 0], [22, 25, 11.0, -9.0]],
+              "invuln": [[9, 17, "throw"]],
+              "hits": [
+                {
+                  "at": 21,
+                  "len": 5,
+                  "box": [[10, 40, 80, 90]],
+                  "damage": 750,
+                  "chip": 60,
+                  "guard": "mid",
+                  "hitstun": 30,
+                  "blockstun": 15,
+                  "hitstop": 10,
+                  "push": [20, 45],
+                  "knock": "down",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [70, 35],
+                  "strength": 2
+                }
+              ],
+              "cooldown": 420,
+              "uses": 0,
+              "anim": "obj_rope_swing",
+              "_note": "Swing on the anchor's tow rope and kick, about 2 m. Mid, knockdown, about -9 on block."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [8, 31],
+              "crossOver": true,
+              "motion": [[8, 19, 9.0, 15.0], [20, 31, 9.0, -15.0]],
+              "invuln": [[8, 28, "strike"]],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_rope_vault",
+              "_note": "Swing up on the rope and over the opponent: the deck's corner escape."
+            }
+          },
+          "z": -60,
+          "model": "gs_ice_anchor",
+          "anim": { "idle": "rope_whip", "used": "rope_swing" }
+        },
+        {
+          "id": "core_rack_l",
+          "kind": "core_rack",
+          "name": "Core tube rack",
+          "x": -240,
+          "reach": 70,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 13,
+              "active": 1,
+              "recovery": 20,
+              "projectile": {
+                "spawnAt": 14,
+                "origin": "user",
+                "offset": [40, 110],
+                "speed": 9.0,
+                "vy": 2.0,
+                "gravity": 0.25,
+                "life": 50,
+                "box": [[-40, -20, 80, 40]],
+                "hit": {
+                  "damage": 550,
+                  "chip": 40,
+                  "guard": "mid",
+                  "hitstun": 22,
+                  "blockstun": 12,
+                  "hitstop": 8,
+                  "push": [25, 35],
+                  "knock": "none",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [50, 25],
+                  "strength": 1
+                },
+                "hp": 1,
+                "hitsOwner": false
+              },
+              "consume": true,
+              "respawn": 720,
+              "cooldown": 0,
+              "uses": 0,
+              "anim": "obj_throw_tube",
+              "_note": "Throw a steel ice-core tube end over end. Mid poke. Back in 12 s."
+            }
+          },
+          "z": -30,
+          "model": "gs_core_rack",
+          "anim": { "idle": "none", "used": "tube_pull" }
+        },
+        {
+          "id": "core_rack_r",
+          "kind": "core_rack",
+          "name": "Core tube rack",
+          "x": 240,
+          "reach": 70,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 13,
+              "active": 1,
+              "recovery": 20,
+              "projectile": {
+                "spawnAt": 14,
+                "origin": "user",
+                "offset": [40, 110],
+                "speed": 9.0,
+                "vy": 2.0,
+                "gravity": 0.25,
+                "life": 50,
+                "box": [[-40, -20, 80, 40]],
+                "hit": {
+                  "damage": 550,
+                  "chip": 40,
+                  "guard": "mid",
+                  "hitstun": 22,
+                  "blockstun": 12,
+                  "hitstop": 8,
+                  "push": [25, 35],
+                  "knock": "none",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [50, 25],
+                  "strength": 1
+                },
+                "hp": 1,
+                "hitsOwner": false
+              },
+              "consume": true,
+              "respawn": 720,
+              "cooldown": 0,
+              "uses": 0,
+              "anim": "obj_throw_tube",
+              "_note": "Throw a steel ice-core tube end over end. Mid poke. Back in 12 s."
+            }
+          },
+          "z": -30,
+          "model": "gs_core_rack",
+          "anim": { "idle": "none", "used": "tube_pull" }
+        },
+        {
+          "id": "storm_shutter",
+          "kind": "storm_shutter",
+          "name": "Storm shutter",
+          "x": 0,
+          "reach": 90,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "hazard",
+              "startup": 20,
+              "active": 1,
+              "recovery": 26,
+              "projectile": {
+                "spawnAt": 24,
+                "origin": "object",
+                "offset": [120, 0],
+                "speed": 0,
+                "life": 16,
+                "box": [[-60, 0, 120, 230]],
+                "hit": {
+                  "damage": 700,
+                  "chip": 50,
+                  "guard": "overhead",
+                  "hitstun": 30,
+                  "blockstun": 14,
+                  "hitstop": 9,
+                  "push": [10, 40],
+                  "knock": "bounce",
+                  "launch": [0.5, 6.5],
+                  "juggle": 1,
+                  "meter": [50, 25],
+                  "strength": 2
+                },
+                "hp": 99,
+                "hitsOwner": false
+              },
+              "cooldown": 900,
+              "uses": 0,
+              "anim": "obj_shutter_release",
+              "_note": "Release the hut's folding storm shutter: it slams down across the deck 1.2 m in front. Overhead, ground bounce. 15 s shared cooldown."
+            }
+          },
+          "z": -110,
+          "model": "gs_storm_shutter",
+          "anim": { "idle": "shutter_rattle", "used": "shutter_slam" }
+        }
+      ],
+      "pull": { "kind": "wind", "strength": 1 },
+      "origin": [0, 0, 0],
+      "camera": {
+        "bounds": { "x": [-780, 780], "y": [-20, 520] },
+        "fov": 30,
+        "distance": [560, 820],
+        "height": 140,
+        "lookY": 110,
+        "pitch": -3,
+        "superDistance": 300
+      },
+      "light": {
+        "key": { "dir": [0.45, 0.78, 0.43], "color": "#e8f0ff", "intensity": 1.0, "shadow": true },
+        "rim": { "dir": [-0.2, 0.55, -0.81], "color": "#6cffc1", "intensity": 1.3, "shiftTo": "#b48cff" },
+        "ambient": { "sky": "#0c1a2a", "ground": "#8090a8", "intensity": 0.5 },
+        "fog": { "color": "#9fb0c8", "near": 1500, "far": 9000 },
+        "exposure": 0.0,
+        "bloom": 0.45
+      },
+      "scene": "assets/stages/glacier_station/deck.json",
+      "surface": "steel_grate",
+      "musicPart": "a",
+      "life": [
+        {
+          "id": "aurora",
+          "where": "far",
+          "on": "loop",
+          "period": 0,
+          "note": "the aurora ripples across the sky, green shifting toward violet over a round"
+        },
+        { "id": "snow", "where": "front", "on": "loop", "period": 0, "note": "snow blows across in gusts" },
+        {
+          "id": "masts",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "instrument masts whip, wind cups spin"
+        },
+        {
+          "id": "drill_lamp",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "the drill tower's lamp turns; its rig clanks"
+        },
+        {
+          "id": "town_shutters",
+          "where": "far",
+          "on": "loop",
+          "period": 0,
+          "note": "Rimeholt below: storm shutters close street by street"
+        },
+        {
+          "id": "strand",
+          "where": "far",
+          "on": "loop",
+          "period": 0,
+          "note": "Rimeholt's strand: a pinprick of light at the Sigrun Gate below"
+        },
+        {
+          "id": "watcher",
+          "where": "back",
+          "on": "hit_heavy",
+          "note": "a scientist watches through a shutter slit, then snaps it shut"
+        },
+        {
+          "id": "ice_fracture",
+          "where": "mid",
+          "on": "crack",
+          "note": "blue fractures spread through the ice under the grating"
+        },
+        {
+          "id": "roof_slide",
+          "where": "back",
+          "on": "hit_heavy",
+          "note": "a low glacier groan; snow slides off a hut roof"
+        },
+        {
+          "id": "deck_fold",
+          "where": "mid",
+          "on": "break",
+          "note": "the deck folds into the crevasse in a cascade of snow and ice"
+        }
+      ]
+    },
+    {
+      "id": "crevasse",
+      "name": "The blue crevasse",
+      "halfWidth": 480,
+      "walls": {
+        "left": { "material": "blue_ice", "splat": true },
+        "right": { "material": "blue_ice", "splat": true }
+      },
+      "spawn": [-150, 150],
+      "layouts": { "center": [-150, 150], "left": [-440, -340], "right": [340, 440] },
+      "break": null,
+      "objects": [
+        {
+          "id": "ice_ledge_l",
+          "kind": "ice_ledge",
+          "name": "Ice ledge",
+          "x": -400,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 12,
+              "active": 1,
+              "recovery": 20,
+              "projectile": {
+                "spawnAt": 13,
+                "origin": "user",
+                "offset": [35, 120],
+                "speed": 13.0,
+                "vy": 0,
+                "gravity": 0,
+                "life": 40,
+                "box": [[-30, -8, 60, 16]],
+                "hit": {
+                  "damage": 450,
+                  "chip": 30,
+                  "guard": "mid",
+                  "hitstun": 20,
+                  "blockstun": 11,
+                  "hitstop": 7,
+                  "push": [25, 30],
+                  "knock": "none",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [40, 20],
+                  "strength": 1
+                },
+                "hp": 1,
+                "hitsOwner": false
+              },
+              "consume": true,
+              "respawn": 600,
+              "cooldown": 0,
+              "uses": 0,
+              "anim": "obj_throw_icicle",
+              "_note": "Snap an icicle off the ledge and throw it straight. Fast mid poke. Back in 10 s."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [8, 31],
+              "crossOver": true,
+              "motion": [[8, 19, 9.0, 14.0], [20, 31, 9.0, -14.0]],
+              "invuln": [[8, 28, "strike"]],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_ledge_flip",
+              "_note": "Kick off the ledge and flip over the opponent: the crevasse's corner escape."
+            }
+          },
+          "z": -80,
+          "model": "gs_ice_ledge",
+          "anim": { "idle": "icicle_drip", "used": "icicle_snap" }
+        },
+        {
+          "id": "ice_ledge_r",
+          "kind": "ice_ledge",
+          "name": "Ice ledge",
+          "x": 400,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 12,
+              "active": 1,
+              "recovery": 20,
+              "projectile": {
+                "spawnAt": 13,
+                "origin": "user",
+                "offset": [35, 120],
+                "speed": 13.0,
+                "vy": 0,
+                "gravity": 0,
+                "life": 40,
+                "box": [[-30, -8, 60, 16]],
+                "hit": {
+                  "damage": 450,
+                  "chip": 30,
+                  "guard": "mid",
+                  "hitstun": 20,
+                  "blockstun": 11,
+                  "hitstop": 7,
+                  "push": [25, 30],
+                  "knock": "none",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [40, 20],
+                  "strength": 1
+                },
+                "hp": 1,
+                "hitsOwner": false
+              },
+              "consume": true,
+              "respawn": 600,
+              "cooldown": 0,
+              "uses": 0,
+              "anim": "obj_throw_icicle",
+              "_note": "Snap an icicle off the ledge and throw it straight. Fast mid poke. Back in 10 s."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [8, 31],
+              "crossOver": true,
+              "motion": [[8, 19, 9.0, 14.0], [20, 31, 9.0, -14.0]],
+              "invuln": [[8, 28, "strike"]],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_ledge_flip",
+              "_note": "Kick off the ledge and flip over the opponent: the crevasse's corner escape."
+            }
+          },
+          "z": -80,
+          "model": "gs_ice_ledge",
+          "anim": { "idle": "icicle_drip", "used": "icicle_snap" }
+        },
+        {
+          "id": "serac_slope",
+          "kind": "serac_slope",
+          "name": "Serac slope",
+          "x": 0,
+          "reach": 90,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "launch",
+              "startup": 6,
+              "active": 0,
+              "recovery": 0,
+              "exit": "air",
+              "exitVelocity": [3.0, 11.5],
+              "airLock": 10,
+              "invuln": [[1, 6, "throw"]],
+              "cooldown": 300,
+              "uses": 0,
+              "anim": "obj_serac_run",
+              "_note": "Run up the fallen block's smooth face and leap. Air attacks after 10 frames. 5 s cooldown."
+            }
+          },
+          "z": -60,
+          "model": "gs_serac_slope",
+          "anim": { "idle": "none", "used": "serac_dust" }
+        }
+      ],
+      "pull": { "kind": "none", "strength": 0 },
+      "origin": [0, -800, 0],
+      "camera": {
+        "bounds": { "x": [-640, 640], "y": [-20, 440] },
+        "fov": 30,
+        "distance": [540, 780],
+        "height": 130,
+        "lookY": 105,
+        "pitch": -1,
+        "superDistance": 300
+      },
+      "light": {
+        "key": { "dir": [0.1, 0.92, 0.38], "color": "#bfe4ff", "intensity": 0.75, "shadow": true },
+        "rim": { "dir": [-0.2, 0.6, -0.77], "color": "#6cffc1", "intensity": 1.1 },
+        "ambient": { "sky": "#123048", "ground": "#2a4a68", "intensity": 0.55 },
+        "fog": { "color": "#16324a", "near": 900, "far": 5000 },
+        "exposure": 0.0,
+        "bloom": 0.55
+      },
+      "scene": "assets/stages/glacier_station/crevasse.json",
+      "surface": "ice",
+      "musicPart": "b",
+      "life": [
+        {
+          "id": "ice_glow",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "the blue ice walls glow and shift slowly"
+        },
+        { "id": "stream", "where": "back", "on": "loop", "period": 0, "note": "meltwater runs along the back" },
+        {
+          "id": "lantern",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "the lost survey's lantern still burns, flickering"
+        },
+        { "id": "aurora_slit", "where": "far", "on": "loop", "period": 0, "note": "a slit of aurora far above" },
+        { "id": "icicle_fall", "where": "front", "on": "hit_heavy", "note": "icicles shake loose and shatter" },
+        {
+          "id": "snow_sift",
+          "where": "front",
+          "on": "random",
+          "period": [180, 480],
+          "note": "snow sifts down from the broken deck above"
+        }
+      ]
+    }
+  ],
+  "budget": { "triangles": 170000, "drawCalls": 26, "textureMB": 16, "lightmaps": 0 }
+}

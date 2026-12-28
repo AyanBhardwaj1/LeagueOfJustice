@@ -1,0 +1,30 @@
+{
+  "id": "sable_choir",
+  "archetype": "warrior",
+  "notes": "Warrior princess: tall, wide planted stance behind the spear; deep lunges, sweeping two-handed lines.",
+  "stance": {
+    "width": 1.12,
+    "lean": 0.04
+  },
+  "idle": {
+    "breath": 1.0,
+    "sway": 0.6
+  },
+  "attack": {
+    "windup": 1.05,
+    "follow": 1.2,
+    "weight": 1.1
+  },
+  "poses": {
+    "intro": "spearPlant",
+    "win": "skyRaise",
+    "lose": "kneel",
+    "winMotion": "hold",
+    "win2": "spearPlant",
+    "winMotion2": "hold"
+  },
+  "dash": {
+    "forward": "run",
+    "back": "hop"
+  }
+}

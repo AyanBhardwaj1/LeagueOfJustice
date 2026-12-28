@@ -113,11 +113,11 @@ const deck = (b) => {
     armor: [[1, 14, 1]],
     projectile: { spawnAt: 15, speed: 7, life: 50, offset: [40, 0], box: [[-30, 0, 60, 40]], hp: 2, both: true, ground: true,
       hit: h(1, 1, [-30, 0, 60, 40], 600, 'low', 24, 16, { s: 3, chip: 60, knock: 'launch', launch: [0, 9], juggle: 1 }) },
-    cancel: ['super'], anim: 'chainSlam', tags: ['projectile', 'low', 'armor', 'chain'] });
+    cancel: ['super'], anim: 'chainSlam', tags: ['projectile', 'low', 'armor'] });
   return m('22' + b, 'Deck fire', 'special', '22' + b, S, 17, 2, 22, [], {
     projectile: { spawnAt: 18, speed: { L: 4.5, M: 6, H: 7.5 }[b], life: 50, offset: [50, 0], box: [[-30, 0, 60, 34]], hp: 1, ground: true,
       hit: h(1, 1, [-30, 0, 60, 34], 700, 'low', 22, 16, { s: 3, chip: 70, knock: 'launch', launch: [0, 6], juggle: 1 }) },
-    cancel: ['super'], anim: 'chainSlam', tags: ['projectile', 'low', 'chain'] });
+    cancel: ['super'], anim: 'chainSlam', tags: ['projectile', 'low'] });
 };
 // 214: Load drop, the hook whirled overhead and dropped.
 const load = (b) => {
@@ -174,10 +174,13 @@ export default {
     desc: 'Throw the hook to tow your opponent in. Hold down+Trait to stoke green fire up the chain: while it burns, your chain moves leave fire on the floor that bites anyone who stands in it.',
     vars: { fire: 0, stokeT: 1 }, start: { fire: 1, stokeT: 0 }, max: { fire: 3, stokeT: 40 },
     params: { stokeFrames: 40, decayFrames: 300, towTo: 70, towFrames: 14 },
+    hits: {
+      trail: h(1, 1, [-30, 0, 60, 30], 120, 'low', 18, 12, { s: 0, chip: 0, juggle: 1, push: [0, 0], meter: [10, 0] }),
+    },
     rules: {
-      trailFrom: ['chain'], trailLife: 90, trailWidth: 60, trailPerMove: 1, maxTrails: 3,
-      trail: { damage: 120, chip: 0, guard: 'low', hitstun: 18, blockstun: 12, hitstop: 5, knock: 'none', juggle: 1 },
-      fireSpend: 'A chain move that leaves a trail spends 1 fire; a landed command grab or Ride the Gull adds 1.',
+      trailFrom: ['chain'], trailLife: 90, trailWidth: 60, trailPerMove: 1, maxTrails: 3, trailRehit: 30,
+      fireSpend: 'A chain move that leaves a trail spends 1 fire; a landed command grab (63214 any version) or Ride the Gull ([4]6 L/M/H/LM, on hit only) adds 1.',
+      _note: 'Trail (trait.hits.trail): a chain-tagged move with fire >= 1 leaves one 60 cm patch of green fire on the floor, centred under the far end of its first hitbox (where the hook strikes); for [4]6 the patch is under her on its last active frame. It hits the opponent only, only while they are on the ground, once on touch and again every trailRehit frames while they stand in it, and lasts trailLife frames. Fire decays by 1 after decayFrames with no fire gained (the timer restarts on any gain). Tow (T on hit): the opponent slides in a straight line to towTo cm in front of her over towFrames frames, ignoring pushback, still in hitstun; a wall stops the slide.',
       bound: { extraHit: { damage: 120, chip: 0, guard: 'low', hitstun: 18, blockstun: 12, hitstop: 5, push: [0, 0], knock: 'none', launch: [0, 0], juggle: 1, meter: [0, 0], strength: 0, box: [[-30, 0, 60, 30]] } },
     },
   },

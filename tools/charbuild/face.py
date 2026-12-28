@@ -89,9 +89,9 @@ class Face:
         parts = [cone(br[0], br[1], 5.0*bw, 5.0*bw), cone(br[1], br[2], 5.0*bw, 5.6*bw), cone(br[2], br[3], 5.6*bw, 6.2*c['tipr'])]
         parts += [ellipsoid(T-V(0, 0, 7.6*c['tipr']), (7.6*c['tipr'], 7.0*c['tipr'], 7.8*c['tipr'])), cone((0, 2, 69), (0, -30, 78), 9*bw, 12.5*w)]
         for s in (1, -1): parts += [ellipsoid((s*4.6*c['tipr'], T[1]-.4, T[2]-7.6), (5.4*c['tipr'], 5.4, 6.6))]
-        al = [ellipsoid((s*12.0*w*c['flare'], -36.3-L*.8+c['alar'], 84.5+12*(g-1)), (5.4*w, 7.2, 10.5), (0, s*.42, s*.16)) for s in (1, -1)]
-        col = cone(T+V(0, -4.6, -5.5), (0, -43-L*.7, 87), 3.3, 4.2); f = union(union(union(*parts, k=9.), col, k=5.5), *al, k=6.5)
-        for s in (1, -1): f = cut(f, ellipsoid((s*6.9*w, -42.6-L*.8+c['tip']*.5, 90.5+(g-1)*7), (3.3*w, 4.6, 6.2), (.30, s*.30, s*.34)), 2.0)
+        al = [ellipsoid((s*11.6*w*c['flare'], -36.6-L*.8+c['alar'], 84.0+12*(g-1)), (5.9*w, 6.8, 11.8), (0, s*.42, s*.16)) for s in (1, -1)]
+        col = cone(T+V(0, -4.6, -5.5), (0, -43-L*.7, 87), 3.3, 4.2); f = union(union(union(*parts, k=9.), col, k=5.5), *al, k=9.5)   # wings flow into the tip
+        for s in (1, -1): f = cut(f, ellipsoid((s*6.9*w, -42.6-L*.8+c['tip']*.5, 90.5+(g-1)*7), (3.3*w, 4.6, 6.2), (.30, s*.30, s*.34)), 1.5)
         return f
     def ear(F, s=1):
         c = F.c; e = c['ear']*.94; M = rot_m((-.20, .50+c['earout'], -.06)); o = V(73.*c['width'], -5, -15.5); S = lambda f: (lambda p: f(((p*V(s, 1, 1)-o)@M)/e)*e)

@@ -17,6 +17,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 // Which label in "Effort and hurt words" goes to which situation (first match wins).
 const LABELS = [
   [/^super/i, 'super'],
+  [/^temper rises \(first/i, 'temper1'],  // Caber's temper steps (the top step is a roar, no words)
+  [/^temper rises \(second/i, 'temper2'],
   [/^(big throw|armou?r spend)/i, 'trait_spend'],
   [/^armou?r gain/i, null],
   [/^(trait|stance|arc between|step between|false projectile)/i, 'trait'],
@@ -95,7 +97,7 @@ export function buildLinesFile() {
     fighters[id] = { voice: { gender, pitch: pre.pitch, rate: pre.rate }, lines };
   }
   return {
-    note: 'Owner: audio. Made by tests/audio/lines-from-docs.mjs from docs/story/fighters/<id>.md (word for word from "Effort and hurt words" and "Taunts"); rerun it when the story docs change. Spoken through the browser\'s speech voice where there is one (gender picks a voice when the browser names it; pitch and rate shape it; no voice imitates any actor or character) and always sent as a subtitle. Situations: super, trait, trait_spend, throw, heavy, counter, hurt_heavy, knockdown, ko, perfect_guard, taunt. One-syllable grunts stay synthesized (voices.json words).',
+    note: 'Owner: audio. Made by tests/audio/lines-from-docs.mjs from docs/story/fighters/<id>.md (word for word from "Effort and hurt words" and "Taunts"); rerun it when the story docs change. Spoken through the browser\'s speech voice where there is one (gender picks a voice when the browser names it; pitch and rate shape it; no voice imitates any actor or character) and always sent as a subtitle. Situations: super, trait, trait_spend, throw, heavy, counter, hurt_heavy, knockdown, ko, perfect_guard, taunt, temper1 and temper2 (the steps of Caber\'s temper). One-syllable grunts stay synthesized (voices.json words).',
     fighters,
   };
 }

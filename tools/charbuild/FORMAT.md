@@ -39,8 +39,8 @@ Octahedral decode: `n = (e.x, e.y, 1 - |e.x| - |e.y|)`; if `n.z < 0`, `n.xy = (1
 | 1 eye | eye | x = 1 for the left eye, 0 for the right | direction from the eyeball centre, `xy * 0.5 + 0.5` (rest pose; the eye looks along +z) |
 | 2 mouth | mouth | x = how much light reaches it, y = kind (0.2 teeth, 0.5 tongue, 0.8 the dark at the back, 0.9 inside of the lips), z = gum | unused |
 | 3 hair cap | haircap | x = 0 at the hairline edge, 1 inside | hair atlas |
-| 4 strand | strand (blended, drawn last) | x = shade, y = kind (0.1 brow, 0.3 lash, 0.6 hairline fuzz) | u across the strip 0..1, v root to tip |
-| 6 neoprene, 7 leather, 8 metal, 9 nacre, 10 rope, 11 rubber | gear | unused | gear atlas |
+| 4 strand | strand (blended, drawn last) | x = shade, y = kind (0.1 brow, 0.3 lash, 0.45 moustache/beard, 0.6 hairline fuzz), z = 1 for facial hair (strand material `color2`) | u across the strip 0..1, v root to tip |
+| 6 neoprene, 7 leather, 8 metal, 9 nacre, 10 rope, 11 rubber, 12 stone, 13 fabric (woven), 14 glow (self-lit), 15 hair volume | gear | unused | gear atlas |
 
 ## model.json
 
@@ -51,11 +51,13 @@ Octahedral decode: `n = (e.x, e.y, 1 - |e.x| - |e.y|)`; if `n.z < 0`, `n.xy = (1
   bones: [{ name, parent, pos: [x,y,z], rot: [qx,qy,qz,qw] }],  // bind pose in model space; parents come first
   lods: [{ vertexOffset, vertexCount, indexOffset, indexCount, indexType: 'uint16'|'uint32', triangles,
            submeshes: [{ material, first, count }] }],          // LOD0 near (<= 45k triangles), LOD1 far (<= 12k)
-  materials: [{ id, name, shader, maps: ['skin_a','skin_b'], ...params }],
+  materials: [{ id, name, shader, maps: ['skin_a','skin_b'], ...params }],   // haircap: color; strand: color (head), color2 (facial), color3 (brows)
   textures: { skin_a: { file, width, height }, ... },
   expressions: { effort|pain|contempt|triumph|blink: { bone: { r: [deg x,y,z], t: [m x,y,z] } } },   // bone-local
   poses: { bind|relaxed|guard|punch: { bone: { r: [deg x,y,z] } } },                                   // bone-local
   eyes: { L: [x,y,z], R: [x,y,z], radius }, slots: { head, handL, handR, jaw },
+  posture: { stoop_deg },                                       // from the sheet; the retarget bends waist and chest by it, head level
+  skin: { tone },
   memory: { textures_bytes, buffers_bytes }                     // GPU estimate: RGBA8 + mips, and vertex/index buffers
 }
 ```
@@ -76,6 +78,10 @@ A pose rotation `R` (degrees, `R = Rx * Ry * Rz`) and translation `t` (bone-loca
 transform: `local = bindLocal * [R | t]`.
 
 Skinning: `skin_i = world * posed_i * bind_i^-1`, with 4 weights per vertex.
+
+Drawing (chardraw.js): neighbouring submeshes that share a shader and maps are drawn as one batch (all gear materials
+share the gear program and atlas), strands last with blending; the shadow pass draws neighbouring casters (not eyes,
+mouth or strands) as one batch, from LOD1.
 
 ### Driving from the game
 

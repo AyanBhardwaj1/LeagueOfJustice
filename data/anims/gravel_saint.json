@@ -1,0 +1,43 @@
+{
+  "id": "gravel_saint",
+  "archetype": "strongman",
+  "notes": "Stone strongman: wide and low, every breath heaves the shoulders; slow wind-ups, the whole body behind each blow.",
+  "stance": {
+    "width": 1.2,
+    "lowGuard": 0.4,
+    "lean": 0.06
+  },
+  "idle": {
+    "breath": 1.4,
+    "breathRate": 0.72,
+    "heave": 0.8
+  },
+  "walk": {
+    "gait": "lumber",
+    "stride": 0.88,
+    "walkBob": 1.5,
+    "roll": 0.7
+  },
+  "attack": {
+    "windup": 1.3,
+    "snap": 0.95,
+    "follow": 1.3,
+    "weight": 1.35
+  },
+  "react": {
+    "hitReact": 0.7,
+    "blockReact": 0.75
+  },
+  "poses": {
+    "intro": "flex",
+    "win": "roar",
+    "lose": "winded",
+    "winMotion": "hold",
+    "win2": "armsCrossed",
+    "winMotion2": "breathe"
+  },
+  "dash": {
+    "forward": "charge",
+    "back": "hop"
+  }
+}
