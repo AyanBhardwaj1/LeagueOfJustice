@@ -1,0 +1,329 @@
+{
+ "format": "loj-stage-1",
+ "stage": "neon_freight_yard",
+ "area": "night_freight",
+ "bin": "night_freight.bin",
+ "vertexCount": 25725,
+ "indexCount": 69498,
+ "triangles": 23166,
+ "bounds": [
+  [
+   -90,
+   -5,
+   -184.83
+  ],
+  [
+   230,
+   32.14,
+   1.57
+  ]
+ ],
+ "moon": {
+  "dir": [
+   0.15,
+   0.3,
+   0.94
+  ],
+  "size": 0.6,
+  "color": "#e8d8ff"
+ },
+ "detail": null,
+ "ranges": [
+  {
+   "name": "roofs",
+   "first": 0,
+   "count": 7248,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "wagons",
+   "first": 7248,
+   "count": 5196,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "end_cars",
+   "first": 12444,
+   "count": 22872,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "obj:roof_hatch_l",
+   "first": 35316,
+   "count": 852,
+   "casts": true,
+   "show": "always",
+   "object": "roof_hatch_l",
+   "pivot": [
+    -4.6,
+    0.05,
+    -0.5
+   ]
+  },
+  {
+   "name": "obj:roof_hatch_r",
+   "first": 36168,
+   "count": 852,
+   "casts": true,
+   "show": "always",
+   "object": "roof_hatch_r",
+   "pivot": [
+    4.6,
+    0.05,
+    -0.5
+   ]
+  },
+  {
+   "name": "obj:loose_pipe_l",
+   "first": 37020,
+   "count": 2244,
+   "casts": true,
+   "show": "always",
+   "object": "loose_pipe_l",
+   "pivot": [
+    -2.2,
+    0.1,
+    -0.75
+   ]
+  },
+  {
+   "name": "obj:loose_pipe_r",
+   "first": 39264,
+   "count": 2244,
+   "casts": true,
+   "show": "always",
+   "object": "loose_pipe_r",
+   "pivot": [
+    2.2,
+    0.1,
+    -0.75
+   ]
+  },
+  {
+   "name": "obj:coupling_lever",
+   "first": 41508,
+   "count": 408,
+   "casts": true,
+   "show": "always",
+   "object": "coupling_lever",
+   "pivot": [
+    0,
+    0.1,
+    -0.85
+   ]
+  },
+  {
+   "name": "life:scenery",
+   "first": 41916,
+   "count": 16800,
+   "casts": false,
+   "show": "always",
+   "pivot": [
+    0,
+    0,
+    -4.5
+   ]
+  },
+  {
+   "name": "life:skyline",
+   "first": 58716,
+   "count": 8622,
+   "casts": false,
+   "show": "always",
+   "pivot": [
+    0,
+    0,
+    -150
+   ]
+  },
+  {
+   "name": "sky",
+   "first": 67338,
+   "count": 2160,
+   "casts": false,
+   "show": "always"
+  }
+ ],
+ "breakPieces": [],
+ "life": [
+  {
+   "id": "scenery",
+   "emitter": "scroll",
+   "pos": [
+    0,
+    -4.25,
+    -4.5
+   ],
+   "params": {
+    "range": "life:scenery",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "speed": -22,
+    "wrap": 96
+   }
+  },
+  {
+   "id": "catenary",
+   "emitter": "flags",
+   "pos": [
+    0,
+    3.35,
+    -0.95
+   ],
+   "params": {
+    "wire": true,
+    "sparks": "#9ad8ff"
+   }
+  },
+  {
+   "id": "tunnel",
+   "emitter": "lights",
+   "pos": [
+    0,
+    2.5,
+    0
+   ],
+   "params": {
+    "dim": 0.6,
+    "lamps": "#ffa040",
+    "seconds": 3,
+    "period": 30
+   }
+  },
+  {
+   "id": "signal_pass",
+   "emitter": "lights",
+   "pos": [
+    30,
+    1.4,
+    -4
+   ],
+   "params": {
+    "range": "life:scenery"
+   }
+  },
+  {
+   "id": "strand",
+   "emitter": "strand",
+   "pos": [
+    0,
+    3.35,
+    -4
+   ],
+   "params": {
+    "along": "wire",
+    "color": "#d8a0ff",
+    "pace": true
+   }
+  },
+  {
+   "id": "rain_streak",
+   "emitter": "drips",
+   "pos": [
+    0,
+    4,
+    0
+   ],
+   "params": {
+    "count": 60,
+    "spanX": 9,
+    "rain": true,
+    "slant": -0.6
+   }
+  },
+  {
+   "id": "wheel_sparks",
+   "emitter": "spray",
+   "pos": [
+    0,
+    -4,
+    1
+   ],
+   "params": {
+    "spanX": 8,
+    "sparks": true
+   }
+  },
+  {
+   "id": "horn",
+   "emitter": "lights",
+   "pos": [
+    -40,
+    0,
+    0
+   ],
+   "params": {}
+  },
+  {
+   "id": "skyline",
+   "emitter": "scroll",
+   "pos": [
+    0,
+    -2,
+    -150
+   ],
+   "params": {
+    "range": "life:skyline",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "speed": -2.2,
+    "wrap": 150
+   }
+  }
+ ],
+ "lights": [
+  {
+   "kind": "point",
+   "pos": [
+    -0.55,
+    -0.9,
+    1.5
+   ],
+   "color": "#ff3a2a",
+   "use": "halo"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    0.55,
+    -0.9,
+    1.5
+   ],
+   "color": "#ff3a2a",
+   "use": "halo"
+  },
+  {
+   "kind": "smear",
+   "pos": [
+    -3,
+    0,
+    0
+   ],
+   "color": "#36e0ff",
+   "use": "smear"
+  },
+  {
+   "kind": "smear",
+   "pos": [
+    3.4,
+    0,
+    0
+   ],
+   "color": "#ff3fb4",
+   "use": "smear"
+  }
+ ],
+ "built": {
+  "tool": "tools/stagebuild",
+  "samples": 8
+ }
+}

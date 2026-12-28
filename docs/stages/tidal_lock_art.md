@@ -27,11 +27,11 @@ Scene files: `assets/stages/tidal_lock/gate_walk.json|.bin` and `chamber.json|.b
 
 | Layer | z (m) | What | Notes |
 |---|---|---|---|
-| **Foreground** | +1.2 to +3 | the camera-side steel rail (top bar at 1.1 m, posts every 2 m), a coil of hawser on the left, moths at the nearest lamp | thin dark silhouettes; never above 1.2 m in the middle 6 m of the frame |
+| **Foreground** | +1.2 to +3 | the camera-side steel rail **only outside the walls** (x ±7 to ±11: posts every 2 m, bars at 0.55 and 1.1 m), a coil of hawser on the left, moths at the nearest lamp | nothing crosses the fighters' legs: render reported the full-length rail did, so it was cut back to the corners |
 | **Fight plane** | −0.6 to +0.6 | the walkway: tarred planks 20 cm wide across steel cross-beams, the mitre post and sluice wheel at x 0, buoy posts at ±5, the capstan houses at ±6.3 (the walls) | the walkway is 2.4 m deep (z −1.2 to +1.2) |
 | **Near back** | −0.6 to −4 | sea-side low rail, gantry legs (outside the walls at x ±8.5), the gate's sea face dropping to the waterline at y −1.2, the sea surface strip | the waves hit here |
-| **Mid back** | −4 to −40 | the outer sea, a breakwater, moored buoys with lights, the far quay with the lock house and **the tide clock** at x −22, z −40, clock face at y 9–12 | the tide clock is the stage's landmark |
-| **Far** | −40 to −600 | the harbour mouth, lighthouse at x +45 z −300, ships at anchor with deck lights, the city of Saltmarrow as a low silhouette with windows, hills | low-poly silhouettes + window points (material 2) |
+| **Mid back** | −4 to −44 | the outer sea, a breakwater (z −22), moored buoys with lights, the far quay (z −41) with the lock house (x −12, z −44) and **the tide clock** tower at x −15, z −42, clock face at y 6.7–9.7 (centre 8.2) | the tide clock is the stage's landmark; it sits inside the frame at every camera distance |
+| **Far** | −44 to −236 | the harbour mouth, lighthouse at x +45, z −170, ships at anchor (z −110 to −150) with deck lights, the city of Saltmarrow as a low silhouette with windows (z −190 to −212, 4–24 m tall), low hills, sky dome radius 236 m | low-poly silhouettes + window points (material 2). Everything sits inside render's 260 m far plane and within x ±140; these ranges are `far` (key mask 255), so the live key and its specular never glaze them |
 | **Sky** | dome | night sky gradient navy to black, the half moon low right, thin cloud strip lit by the moon | material 3, one strip texture |
 | **Overhead** | y 4.6–5.2 | the gantry beam crossing the top of the frame, two cargo hooks on chains hanging to y 2.2 at x ±2.5, two floodlights on the beam at x −4 and +3 aimed down-forward, signal flags | the beam is the frame's top edge in close shots |
 

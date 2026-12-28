@@ -104,6 +104,15 @@ A slate miners' gallery cut a century ago: a low roof of slate held up by timber
 - Textures: 8 MB (sky strip with storm clouds, rain streak + splash flipbook atlas).
 - The swinging crane, rain and runoff are vertex-shader animated; lightning is a uniform change, no geometry.
 
+## As built
+
+Data `data/stages/slate_quarry.json` (passes stagecheck), scene script `tools/stagebuild/scenes/slate_quarry.mjs`, files in `assets/stages/slate_quarry/`.
+
+- **Terrace:** 28.8k triangles, 17 ranges, 20 floor break pieces (the slabs inside |x| < 1.5 m are the `floor_intact` range; `floor_broken` shows the torn slab edges and a 5 m drop). Wet slate slabs (material 6) in rows; the slate face 0.5 m behind the rails with stepped, tilted strata; three benches climbing behind it; dry-stone end walls; cart rails and an old slate cart; the crane jib and its four-lamp tungsten rack overhead (`casts: false`); the spoil chute hung from the bench above; the strand as a short glowing seam low in the face (`life:strand`). The valley and town (`far`, key mask) sit beyond the right corner.
+- **Gallery:** 7.7k triangles, 9 ranges. Tool-marked slate walls, timber props, the cap beam, carbide lamps on hooks, the ore cart on rails across the fight, fallen slabs, the flooded side passage, the roof (`casts: false`) with the hole above the middle, a bake-only enclosure.
+- Whole stage 36.5k triangles of the declared 170k, 1.38 MB. Render's loader shows 28 to 44 draws per frame with fighters, measured on SwiftShader. Frame time is not measured (no GPU here).
+- Changes from the plan: the gallery's pull is `draught 1` (the plan said wind 1 or none). The draw-call budget is declared as 26. The rain, lightning, runoff, crane swing and rain column are life emitters for render; none of them is geometry.
+
 ## Fairness and notes
 
 - Mirror-fair; the high slate is deliberately duckable so a fast throwable is not free.

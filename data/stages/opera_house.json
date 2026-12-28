@@ -687,11 +687,11 @@
           "note": "the half-burnt red curtains stir in the fire's draught"
         },
         {
-          "id": "audience_ghosts",
-          "where": "far",
+          "id": "smoke_roll",
+          "where": "back",
           "on": "loop",
           "period": 0,
-          "note": "the empty stalls and boxes: velvet seats, tiers of gilt balconies glowing in the firelight"
+          "note": "smoke rolls under the borders, lit orange from below"
         },
         {
           "id": "footlight_pop",

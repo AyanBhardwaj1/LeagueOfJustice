@@ -3,9 +3,9 @@
  "stage": "slate_quarry",
  "area": "terrace",
  "bin": "terrace.bin",
- "vertexCount": 28735,
- "indexCount": 81060,
- "triangles": 27020,
+ "vertexCount": 29348,
+ "indexCount": 86298,
+ "triangles": 28766,
  "bounds": [
   [
    -60,
@@ -39,27 +39,27 @@
   {
    "name": "face_casts",
    "first": 18696,
-   "count": 11340,
+   "count": 14532,
    "casts": true,
    "show": "always"
   },
   {
    "name": "walls_casts",
-   "first": 30036,
+   "first": 33228,
    "count": 18222,
    "casts": true,
    "show": "always"
   },
   {
    "name": "chute_casts",
-   "first": 48258,
-   "count": 2088,
+   "first": 51450,
+   "count": 1668,
    "casts": true,
    "show": "always"
   },
   {
    "name": "floor_intact",
-   "first": 50346,
+   "first": 53118,
    "count": 2610,
    "casts": true,
    "show": "intact",
@@ -67,7 +67,7 @@
   },
   {
    "name": "obj:haul_cable_l",
-   "first": 52956,
+   "first": 55728,
    "count": 960,
    "casts": true,
    "show": "always",
@@ -80,7 +80,7 @@
   },
   {
    "name": "obj:haul_cable_r",
-   "first": 53916,
+   "first": 56688,
    "count": 960,
    "casts": true,
    "show": "always",
@@ -93,8 +93,8 @@
   },
   {
    "name": "obj:slate_stack_l",
-   "first": 54876,
-   "count": 2172,
+   "first": 57648,
+   "count": 2040,
    "casts": true,
    "show": "always",
    "object": "slate_stack_l",
@@ -106,8 +106,8 @@
   },
   {
    "name": "obj:slate_stack_r",
-   "first": 57048,
-   "count": 2172,
+   "first": 59688,
+   "count": 2040,
    "casts": true,
    "show": "always",
    "object": "slate_stack_r",
@@ -119,67 +119,67 @@
   },
   {
    "name": "obj:spoil_chute",
-   "first": 59220,
+   "first": 61728,
    "count": 96,
    "casts": true,
    "show": "always",
    "object": "spoil_chute",
    "pivot": [
     0,
-    1.55,
-    -1.45
+    1.45,
+    -1.55
    ]
   },
   {
    "name": "bench",
-   "first": 59316,
+   "first": 61824,
    "count": 3444,
    "casts": false,
    "show": "always"
   },
   {
    "name": "benches",
-   "first": 62760,
-   "count": 5310,
+   "first": 65268,
+   "count": 8136,
    "casts": false,
    "show": "always"
   },
   {
    "name": "far",
-   "first": 68070,
+   "first": 73404,
    "count": 2424,
    "casts": false,
    "show": "always"
   },
   {
    "name": "sky",
-   "first": 70494,
+   "first": 75828,
    "count": 1728,
    "casts": false,
    "show": "always"
   },
   {
    "name": "crane",
-   "first": 72222,
+   "first": 77556,
    "count": 5784,
    "casts": false,
    "show": "always"
   },
   {
    "name": "life:strand",
-   "first": 78006,
-   "count": 336,
+   "first": 83340,
+   "count": 240,
    "casts": false,
    "show": "always",
    "pivot": [
-    2.2,
     2,
-    -2.1
+    0.6,
+    -2
    ]
   },
   {
    "name": "floor_broken",
-   "first": 78342,
+   "first": 83580,
    "count": 2718,
    "casts": true,
    "show": "broken",
@@ -595,9 +595,9 @@
    "id": "strand",
    "emitter": "strand",
    "pos": [
-    2.2,
     2,
-    -2.08
+    0.6,
+    -1.98
    ],
    "params": {
     "range": "life:strand"
@@ -674,6 +674,6 @@
  ],
  "built": {
   "tool": "tools/stagebuild",
-  "samples": 8
+  "samples": 32
  }
 }

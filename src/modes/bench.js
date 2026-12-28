@@ -33,13 +33,13 @@ export const BENCH_DEFAULTS = Object.freeze({ p1: 'meridian', p2: 'meridian', st
 // Per-frame timing slots (milliseconds, Float32Array per slot)
 export const T_FRAME = 0;    // rAF interval
 export const T_SCRIPT = 1;   // whole rAF callback (our script time for the frame)
-export const T_AI = 2;       // both computer players' think()
-export const T_SIM = 3;      // director + mode inputs + sim step + fillView + afterStep (AI excluded)
+export const T_AI = 2;       // versus mode's input path: both computer players' think()
+export const T_SIM = 3;      // director + sim step + fillView + afterStep
 export const T_AUDIO = 4;    // audio.events() + audio.update()
 export const T_RENDER = 5;   // renderer.frame() (CPU side)
 export const T_HUD = 6;      // ui.hud()
 export const T_GPU = 7;      // renderer.stats.gpuMs (timer query; -1 = none)
-export const T_OTHER = 8;    // the rest of the callback (bench bookkeeping, event copy)
+export const T_OTHER = 8;    // reserved (bench bookkeeping is not timed separately)
 export const T_SLOTS = 9;
 export const SLOT_NAMES = ['frame', 'script', 'computer', 'sim', 'audio', 'render', 'hud', 'gpu', 'other'];
 // Per-frame counts (Int32Array per slot)
@@ -99,17 +99,7 @@ export function createBenchRun(env) {
   const start = new Int32Array(P.sim.snapshotSize(m));
   P.sim.save(m, start);
 
-  // computer players wrapped so their think() time is measured separately (one closure each, made here)
-  const AIACC = new Float64Array(1);
   const realCpu = [mode.cpus[0], mode.cpus[1]];
-  for (let i = 0; i < 2; i++) {
-    const c = realCpu[i];
-    if (!c) continue;
-    mode.cpus[i] = {
-      think(v, e) { const t = now(); const r = c.think(v, e); AIACC[0] += now() - t; return r; },
-      reset() { c.reset(); },
-    };
-  }
 
   const vA = P.sim.createView(), vB = P.sim.createView();
   P.sim.fillView(m, vA); P.sim.fillView(m, vB);
@@ -204,14 +194,16 @@ export function createBenchRun(env) {
   // tRaf: the rAF timestamp (ms). Returns false once the run is over.
   function frame(tRaf) {
     if (ST[2]) return false;
+    // 7 clock reads a frame: in Chrome each performance.now() result is a 16-byte number object, so the
+    // bench itself makes about 110 bytes a frame of garbage (a young-generation sweep every few minutes)
     const t0 = now();
     const fi = ST[0];
     const f = fi;   // director time = rendered frames (a rollback restarts the sim, not the director)
     ev.clear();
-    AIACC[0] = 0;
-    // ---- sim
-    const tS = now();
+    // ---- computer players (versus mode's input path: both think())
     mode.inputs(NONE, V.now, m.events, IN);
+    const tI = now();
+    // ---- sim
     direct(f, V.now);
     P.sim.step(m, IN[0] & SIM_MASK, IN[1] & SIM_MASK);
     const tmp = V.prev; V.prev = V.now; V.now = tmp;
@@ -246,9 +238,8 @@ export function createBenchRun(env) {
       const i = fi - pre;
       if (i === 0) CLK[1] = tRaf;
       TM[T_FRAME][i] = CLK[0] < 0 ? 16.667 : tRaf - CLK[0];
-      const ai = AIACC[0];
-      TM[T_AI][i] = ai;
-      TM[T_SIM][i] = tS1 - tS - ai;
+      TM[T_AI][i] = tI - t0;
+      TM[T_SIM][i] = tS1 - tI;
       TM[T_AUDIO][i] = (tA1 - tS1) + (tA2 - tH1);
       TM[T_RENDER][i] = tR1 - tA1;
       TM[T_HUD][i] = tH1 - tR1;
@@ -260,9 +251,8 @@ export function createBenchRun(env) {
       SC[i] = st ? st.scale : 1;
       const ph = V.now.phase;
       CN[C_PHASE][i] = ph === 'super' ? 1 : (ph === 'ko' || ph === 'roundEnd' || ph === 'matchEnd') ? 2 : ph === 'intro' ? 3 : 0;
-      const t1 = now();
-      TM[T_SCRIPT][i] = t1 - t0;
-      TM[T_OTHER][i] = (t1 - t0) - (tA2 - tS);
+      TM[T_SCRIPT][i] = tA2 - t0;
+      TM[T_OTHER][i] = 0;   // bench bookkeeping is the few lines between the clock reads above (not timed separately)
     }
     CLK[0] = tRaf;
     ST[0] = fi + 1;
@@ -347,6 +337,7 @@ export function benchReport(run, s, meta) {
     (M.internalW ? ', drawn at ' + M.internalW + 'x' + M.internalH + ' (' + ((M.internalW * M.internalH) / 1e6).toFixed(2) + ' MP)' : ''));
   L.push('Fight: ' + (M.p1 || '?') + ' vs ' + (M.p2 || '?') + ' on ' + (M.stage || '?') + ', computer level ' + run.level + ' vs ' + run.level + ', seed ' + run.seed +
     ', ' + s.frames + ' frames measured after ' + run.pre + (M.warmFrames ? ', warm-up ' + M.warmFrames + ' frames' : ''));
+  if (M.models != null) L.push('Skinned fighter models drawn: ' + M.models + ' of 2' + (M.models < 2 ? ' (the rest are stand-in puppets: lighter than the real game)' : ''));
   L.push('Fight hash: ' + (s.hash >>> 0).toString(16).padStart(8, '0') + ' (same build and same hash = the same fight was drawn)');
   const se = s.seen;
   L.push('In the fight: ' + se.supers + ' supers (' + se.injected + ' entered by the bench), ' + se.hits + ' hits, ' + se.kos + ' KOs, ' + se.rounds + ' round starts, ' +
@@ -357,7 +348,7 @@ export function benchReport(run, s, meta) {
   const row = (name, x) => '  ' + name + ' ' + f2(x.avg) + ' / ' + f2(x.p99) + ' / ' + f2(x.max);
   L.push('By part (average / 99th / worst ms):');
   L.push(row('render (CPU side)', s.render) + '   ' + row('computer players', s.ai).trim());
-  L.push(row('sim', s.sim) + '   ' + row('hud', s.hud).trim() + '   ' + row('audio', s.audio).trim() + '   ' + row('bench', s.other).trim());
+  L.push(row('sim', s.sim) + '   ' + row('hud', s.hud).trim() + '   ' + row('audio', s.audio).trim());
   if (s.gpu) L.push('GPU ms (timer query): average ' + f2(s.gpu.avg) + ', median ' + f2(s.gpu.p50) + ', 99th ' + f2(s.gpu.p99) + ', worst ' + f2(s.gpu.max) + ' over ' + s.gpu.n + ' frames  (budget 10)');
   else L.push('GPU ms (timer query): not available (' + (M.timerQuery ? 'no results came back' : 'this browser has no GPU timer') + ')');
   if (M.probe) L.push('GPU sync probe (' + M.probe.frames + ' frames drawn then read back; a rough upper bound of GPU time): frame + wait median ' + f2(M.probe.totalP50) +
@@ -379,18 +370,38 @@ export function benchReport(run, s, meta) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Browser: index.html?mode=bench. host: { getFighter, getStage, hideBoot, progress, report, Q, canvas, build, stages }
-export async function startBench(game, host) {
-  const Q = host.Q || new URLSearchParams(location.search);
-  const num = (k, d) => (Q.get(k) != null && Q.get(k) !== '' ? Number(Q.get(k)) : d);
-  const stages = host.stages || new Set(['tidal_lock']);
-  const opt = {
-    p1: Q.get('p1') || BENCH_DEFAULTS.p1, p2: Q.get('p2') || BENCH_DEFAULTS.p2,
-    stage: Q.get('stage') || (stages.has(BENCH_DEFAULTS.stage) ? BENCH_DEFAULTS.stage : [...stages][0]),
+// Browser. Two ways in:
+//   1. index.html?mode=bench: main.js calls startBench before its own loop starts (URL options apply).
+//   2. In place (Settings -> Speed test, main.js ctx.speedTest(), e.g. inside claude.ai where the query string may
+//      not reach the page): startBench(game, { ...host, inPlace: true, onAgain, onExit }) from a click handler.
+// host: { getFighter, getStage, canvas, build, stages (Set of loadable stage ids), hideBoot?, progress?, report?, Q?,
+//   inPlace?    true when started from the game (no page reloads: Run again -> onAgain(), Back -> onExit(out)),
+//   options?    overrides the URL: { p1, p2, stage, level, seed, frames, pre, auto, warm, probe, count },
+//   takeLoop()? called before the bench draws (the caller may instead stop its loop itself before calling, as main.js does),
+//   onAgain()?  "Run again" when in place (default: startBench again with the same host),
+//   onExit(out)? "Back to the game" when in place (default without inPlace: reload the page without the query) }
+// Returns a promise of { done, text, summary, meta, error }; out.text is the report (also window.__loj.bench).
+// Copy works from the player's click on the card (clipboard API, else select + copy, else selected for Cmd+C).
+export function benchOptions(Q, stages, over) {
+  const get = (k) => (over && over[k] != null ? String(over[k]) : Q ? Q.get(k) : null);
+  const num = (k, d) => { const v = get(k); return v != null && v !== '' && !Number.isNaN(Number(v)) ? Number(v) : d; };
+  const flag = (k, d) => { const v = get(k); return v == null ? d : v === '1' || v === 'true'; };
+  const st = stages || new Set([BENCH_DEFAULTS.stage]);
+  return {
+    p1: get('p1') || BENCH_DEFAULTS.p1, p2: get('p2') || BENCH_DEFAULTS.p2,
+    stage: get('stage') || (st.has(BENCH_DEFAULTS.stage) ? BENCH_DEFAULTS.stage : [...st][0]),
     level: num('level', BENCH_DEFAULTS.level) | 0, seed: num('seed', BENCH_DEFAULTS.seed) | 0,
     frames: num('frames', BENCH_DEFAULTS.frames) | 0, pre: num('pre', BENCH_DEFAULTS.pre) | 0,
-    auto: Q.get('auto') === '1', warm: Q.get('warm') !== '0', probe: Q.get('probe') !== '0', count: Q.get('count') !== '0',
+    auto: flag('auto', false), warm: flag('warm', true), probe: flag('probe', true), count: flag('count', true),
   };
+}
+
+export async function startBench(game, host) {
+  const inPlace = !!(host.inPlace || host.options || host.takeLoop);
+  const Q = host.Q || (inPlace ? null : new URLSearchParams(location.search));
+  const stages = host.stages || new Set(['tidal_lock']);
+  const opt = benchOptions(Q, stages, host.options);
+  if (typeof host.takeLoop === 'function') host.takeLoop();
   const R = game.renderer, canvas = host.canvas || document.getElementById('gl');
   const errors = [];
   const out = { done: false, text: '', summary: null, error: null, phase: 'loading', opt };
@@ -402,10 +413,11 @@ export async function startBench(game, host) {
   try {
     say('Loading the benchmark fight');
     const gl = canvas.getContext('webgl2');
-    const mem = gl ? wrapGL(gl) : null;   // before R.load: counts textures and buffers of the fighters and stage
+    const mem = gl ? (gl.__benchWrap || (gl.__benchWrap = wrapGL(gl))) : null;   // before R.load: counts textures and buffers (once per context)
     const [fa, fb, st] = await Promise.all([host.getFighter(opt.p1), host.getFighter(opt.p2), host.getStage(opt.stage)]);
     opt.stage = st.id;
     if (R.load) await R.load({ fighters: [fa.json, fb.json], stage: st.json });
+    if (R.loadDone) { say('Loading the fighters'); await R.loadDone(); }   // models stream after the stage: measure with them in
     if (game.audio.setFighters) game.audio.setFighters([fa.json.id, fb.json.id]);
     if (game.audio.setStage) game.audio.setStage(st.json);
     if (host.hideBoot) host.hideBoot();
@@ -482,7 +494,7 @@ export async function startBench(game, host) {
       platform: (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform,
       gpuName: st2.gpuName, dpr: window.devicePixelRatio, cssW: window.innerWidth, cssH: window.innerHeight,
       canvasW: canvas.width, canvasH: canvas.height, internalW: st2.internalW, internalH: st2.internalH,
-      p1: fa.id, p2: fb.id, stage: st.id, timerQuery: !!st2.timerQuery, probe, counted: !!(opt.count && mem),
+      p1: fa.id, p2: fb.id, stage: st.id, models: st2.models | 0, timerQuery: !!st2.timerQuery, probe, counted: !!(opt.count && mem),
       heap: heap0 > 0 ? { startMB: heap0 / 1048576, endMB: heap1 / 1048576, drops: HEAP[1] + (heap1 < HEAP[0] ? 1 : 0), precise: HEAP[2] === 1 } : null,
       longFrames: lfKind ? { n: LF[0], max: LF[1], kind: lfKind } : null,
       gpuMem: mem ? mem.summary(st2.targetMB || 0) : null,
@@ -493,13 +505,13 @@ export async function startBench(game, host) {
     out.summary = s; out.meta = meta; out.text = text; out.done = true; out.phase = 'done';
     if (out.po) out.po.disconnect();
     game.audio.music(null);
-    card.results(text, s, meta);
+    card.results(text, s, meta, host, game);
     console.log('[bench]\n' + text);
   } catch (e) {
     console.error('[bench]', e);
     out.error = String((e && e.message) || e); out.phase = 'error';
     if (host.report) host.report(e, 'benchmark');
-    card.results('The benchmark could not run: ' + out.error, null, null);
+    card.results('The benchmark could not run: ' + out.error, null, null, host, game);
   }
   return out;
 }
@@ -605,7 +617,7 @@ function makeCard() {
       return new Promise((res) => { const b = button(label, () => { b.remove(); res(); }); b.focus(); });
     },
     hide() { wrap.style.display = 'none'; },
-    results(text, s, meta) {
+    results(text, s, meta, host, game) {
       wrap.style.display = 'flex';
       buttons.textContent = '';
       verdict.textContent = '';
@@ -636,8 +648,20 @@ function makeCard() {
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
         else fallback();
       });
-      button('Run again', () => location.reload());
-      button('Back to the game', () => { const u = new URL(location.href); u.search = ''; location.href = u.href; });
+      const inPlace = !!(host && (host.inPlace || host.options || host.takeLoop || host.onExit));
+      button('Run again', () => {
+        wrap.remove();
+        if (!inPlace) location.reload();
+        else if (typeof host.onAgain === 'function') host.onAgain();
+        else startBench(game, host);
+      });
+      button('Back to the game', () => {
+        wrap.remove();
+        const res = window.__loj && window.__loj.bench;
+        if (inPlace && typeof host.onExit === 'function') host.onExit(res);
+        else if (inPlace && typeof host.giveBack === 'function') host.giveBack(res);
+        else { const u = new URL(location.href); u.search = ''; location.href = u.href; }
+      });
     },
   };
 }

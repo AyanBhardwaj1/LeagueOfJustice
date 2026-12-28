@@ -98,6 +98,8 @@ const state = {
   simFrames: 0,
   matches: 0,
   ready: false,
+  bench: false,         // perf's speed test owns the canvas and its own loop; ours stays out
+  loadStep: '', loadStepAt: 0, renderPending: false,   // what a match load is waiting on (for tests and the stall warning)
   readyMs: -1, titleMs: -1, lastLoadMs: -1,
   maxDraw: 0, maxTri: 0,
   loadTimes: { data: 0, render: 0, audio: 0, begin: 0, music: 0 },   // ms per step of the last match load
@@ -180,6 +182,25 @@ function resolveIds(list) {
   return out;
 }
 
+// Loading steps report what they wait for (progress line, state.loadStep, console.info timings), and an
+// optional step (the renderer's skinned models and stage scene files) never holds the fight back: after
+// RENDER_WAIT_MS the fight starts with what is ready (puppets, grey-box room) while the rest streams in.
+const RENDER_WAIT_MS = 6000;
+const STALL_WARN_MS = 5000;
+function loadStep(name, frac) {
+  state.loadStep = name;
+  state.loadStepAt = performance.now();
+  progress(name, frac);
+}
+// Resolves true when p settles within ms, false on timeout (p keeps running). Rejections propagate.
+function within(p, ms) {
+  let timer = 0;
+  return Promise.race([
+    Promise.resolve(p).then(() => true),
+    new Promise((res) => { timer = setTimeout(() => res(false), ms); }),
+  ]).finally(() => clearTimeout(timer));
+}
+
 // opts: { mode: 'versus' | 'ladder' | 'tag' | 'training', fighters: [a, b] or (tag) [[a1, a2], [b1, b2]] point first,
 //         cpu: [lvl, lvl] (0 = human), stage, seed?, lesson? (training) }
 async function startMatch(opts) {
@@ -195,43 +216,76 @@ async function startMatch(opts) {
     const flat = resolveIds(isTag ? [opts.fighters[0][0], opts.fighters[0][1], opts.fighters[1][0], opts.fighters[1][1]] : [opts.fighters[0], opts.fighters[1]]);
     const cpu = opts.cpu || [0, 0];
     const lt = state.loadTimes;
-    const [st, ...ents] = await Promise.all([getStage(opts.stage || DATA.defaultStage), ...flat.map(getFighter)]);
-    const teams = isTag ? [[ents[0], ents[1]], [ents[2], ents[3]]] : null;
-    const fa = isTag ? teams[0][0] : ents[0], fb = isTag ? teams[1][0] : ents[1];   // the two on point
-    let t1 = performance.now(); lt.data = t1 - t0;
-    const R = game.renderer;
-    const stageJson = DATA.stages.has(st.id) ? st.json : null;
-    if (R.load) await R.load({ fighters: [fa.json, fb.json], partners: isTag ? [teams[0][1].json, teams[1][1].json] : null, stage: stageJson });
-    let t2 = performance.now(); lt.render = t2 - t1;
-    if (game.audio.setFighters) game.audio.setFighters([fa.json.id, fb.json.id], [fa.json.name, fb.json.name]);
-    if (game.audio.setStage) game.audio.setStage(stageJson);
-    t1 = performance.now(); lt.audio = t1 - t2;
-    endSession();
-    const mode = kind === 'training' ? training : kind === 'tag' ? tag : kind === 'ladder' ? ladder : versus;
-    const seed = opts.seed != null ? opts.seed | 0 : state.matchSeed++;
-    const setup = {
-      mode: mode.name, fighters: [fa, fb], teams, stage: st, cpu: [cpu[0] | 0, cpu[1] | 0], seed,
-      ids: [fa.id, fb.id], teamIds: isTag ? [[flat[0], flat[1]], [flat[2], flat[3]]] : null, stageId: st.id,
-      lesson: opts.lesson || null,
-    };
-    mode.begin(setup);
-    state.lastSetup = setup;
-    t2 = performance.now(); lt.begin = t2 - t1;
-    state.mode = mode;
-    resyncViews();
-    state.paused = false;
-    state.running = true;
-    T[0] = 0;
-    game.ui.show('fight', {
-      mode: mode.name, names: [fa.json.name, fb.json.name], ids: setup.ids, cpu: setup.cpu, stage: st.id,
-      teams: setup.teamIds, lesson: setup.lesson,
-    });
-    const music = (st.json && st.json.music) || st.id;
-    t1 = performance.now();
-    game.audio.music(music);
-    lt.music = performance.now() - t1;
-    state.lastLoadMs = performance.now() - t0;
-    if (!state.ready) { state.ready = true; state.readyMs = performance.now() - T_START; hideBoot(); }
+    // the stage's theme and ambience take seconds to build: start that first, in parallel with the loading
+    if (game.audio.prepare) { try { game.audio.prepare(opts.stage || DATA.defaultStage); } catch (e) { console.warn('[load] audio.prepare:', e && e.message); } }
+    const stall = setInterval(() => {
+      const w = performance.now() - state.loadStepAt;
+      if (state.loadStep && w > STALL_WARN_MS) console.warn('[load] still waiting on "' + state.loadStep + '" after ' + Math.round(w) + ' ms');
+    }, STALL_WARN_MS);
+    try {
+      loadStep('Loading the fighters and the stage', 0.86);
+      const [st, ...ents] = await Promise.all([getStage(opts.stage || DATA.defaultStage), ...flat.map(getFighter)]);
+      const teams = isTag ? [[ents[0], ents[1]], [ents[2], ents[3]]] : null;
+      const fa = isTag ? teams[0][0] : ents[0], fb = isTag ? teams[1][0] : ents[1];   // the two on point
+      let t1 = performance.now(); lt.data = t1 - t0;
+      const R = game.renderer;
+      const stageJson = DATA.stages.has(st.id) ? st.json : null;
+      loadStep('Building the stage and the fighters', 0.9);
+      state.renderPending = false;
+      if (R.load) {
+        const rl = R.load({ fighters: [fa.json, fb.json], partners: isTag ? [teams[0][1].json, teams[1][1].json] : null, stage: stageJson });
+        if (!(await within(rl, RENDER_WAIT_MS))) {
+          // models / scene files still coming: fight now, they appear when ready
+          state.renderPending = true;
+          const tr = t1;
+          console.warn('[load] the renderer is still loading after ' + RENDER_WAIT_MS + ' ms; starting the fight with what is ready');
+          rl.then(() => { state.renderPending = false; console.info('[load] renderer finished ' + Math.round(performance.now() - tr) + ' ms after it started'); },
+            (e) => { state.renderPending = false; console.error('[load] the renderer failed late:', e); report(e, 'loading graphics'); });
+        }
+      }
+      let t2 = performance.now(); lt.render = t2 - t1;
+      loadStep('Tuning the sound', 0.94);
+      try {
+        // fighter JSON (audio reads id, name, moves); in tag the pairs, so partner voices are ready before the first tag
+        if (game.audio.setFighters) {
+          if (isTag) game.audio.setFighters([[teams[0][0].json, teams[0][1].json], [teams[1][0].json, teams[1][1].json]],
+            [[teams[0][0].json.name, teams[0][1].json.name], [teams[1][0].json.name, teams[1][1].json.name]]);
+          else game.audio.setFighters([fa.json, fb.json], [fa.json.name, fb.json.name]);
+        }
+        if (game.audio.setStage) game.audio.setStage(stageJson);
+      } catch (e) { console.error('[load] sound setup failed (the fight goes on silent):', e); report(e, 'loading sound'); }
+      t1 = performance.now(); lt.audio = t1 - t2;
+      loadStep('Starting the fight', 0.97);
+      endSession();
+      const mode = kind === 'training' ? training : kind === 'tag' ? tag : kind === 'ladder' ? ladder : versus;
+      const seed = opts.seed != null ? opts.seed | 0 : state.matchSeed++;
+      const setup = {
+        mode: mode.name, fighters: [fa, fb], teams, stage: st, cpu: [cpu[0] | 0, cpu[1] | 0], seed,
+        ids: [fa.id, fb.id], teamIds: isTag ? [[flat[0], flat[1]], [flat[2], flat[3]]] : null, stageId: st.id,
+        lesson: opts.lesson || null,
+      };
+      mode.begin(setup);
+      state.lastSetup = setup;
+      t2 = performance.now(); lt.begin = t2 - t1;
+      state.mode = mode;
+      resyncViews();
+      state.paused = false;
+      state.running = true;
+      T[0] = 0;
+      game.ui.show('fight', {
+        mode: mode.name, names: [fa.json.name, fb.json.name], ids: setup.ids, cpu: setup.cpu, stage: st.id,
+        teams: setup.teamIds, lesson: setup.lesson,
+      });
+      const music = (st.json && st.json.music) || st.id;
+      t1 = performance.now();
+      game.audio.music(music);
+      lt.music = performance.now() - t1;
+      state.lastLoadMs = performance.now() - t0;
+      state.loadStep = '';
+      console.info('[load] ' + mode.name + ' ' + setup.ids.join(' vs ') + ' on ' + st.id + ': data ' + Math.round(lt.data) + ' ms, graphics ' + Math.round(lt.render) +
+        ' ms' + (state.renderPending ? ' (still streaming)' : '') + ', sound ' + Math.round(lt.audio) + ' ms, sim ' + Math.round(lt.begin) + ' ms, total ' + Math.round(state.lastLoadMs) + ' ms');
+      if (!state.ready) { state.ready = true; state.readyMs = performance.now() - T_START; hideBoot(); }
+    } finally { clearInterval(stall); state.loadStep = ''; }
   } catch (e) {
     console.error('[match] could not start:', e);
     report(e, 'starting a match');
@@ -256,6 +310,29 @@ function endSession() {
   state.mode = null;
   state.running = false;
   state.paused = false;
+}
+
+// Settings -> Speed test: perf's benchmark (src/modes/bench.js) in place, no URL needed (claude.ai may
+// not pass a query to the page). Our loop stands aside until the bench hands back with onExit.
+// options (optional, for perf's tests): frames, pre, auto, p1, p2, stage, level, seed, warm, probe
+async function speedTest(options) {
+  if (state.bench || state.loading) return null;
+  if (warm) warm.stop();
+  endSession();
+  state.bench = true;
+  try {
+    const b = await import('./modes/bench.js');
+    return await b.startBench(game, {
+      getFighter, getStage, hideBoot, progress, report, Q: new URLSearchParams(), canvas, build: BUILD, stages: DATA.stages,
+      inPlace: true, options,
+      onAgain: () => { state.bench = false; return speedTest(); },
+      onExit: () => { state.bench = false; game.audio.music(null); game.ui.show('menu'); },
+    });
+  } catch (e) {
+    state.bench = false;
+    report(e, 'speed test');
+    throw e;
+  }
 }
 
 function rematch() {
@@ -389,6 +466,7 @@ const PIN = new Float64Array(3);   // this frame for perf: 0 frame ms, 1 script 
 let loopErrors = 0;
 function loop(now) {
   requestAnimationFrame(loop);
+  if (state.bench) { T[1] = -1; return; }
   const t0 = performance.now();
   const dtRaw = T[1] < 0 ? STEP_MS : now - T[1];
   T[1] = now;
@@ -443,7 +521,9 @@ function loop(now) {
       R.frame(viewPrev, viewNow, !state.running || lock60 ? 1 : T[0] / STEP_MS, frameEvents);
       state.mode.afterFrame(viewNow, frameEvents);
       if (game.audio.update) game.audio.update(viewNow);   // footsteps, pan, and music intensity from the view
-    } else {
+    } else if (!state.loading) {
+      // menus: the stage backdrop. Not while a match loads: the VS screen or boot card covers the canvas,
+      // and on a slow GPU the frames would queue in front of the shader compiles and uploads the load waits on.
       R.frame(null, null, 1, frameEvents);
     }
   } catch (e) {
@@ -478,7 +558,8 @@ async function boot() {
   game.stages = [...DATA.stages].map((id) => ({ id, name: named.get(id) || (id === 'greybox' ? 'Training room' : id) }));
 
   progress('Starting the graphics', 0.55);
-  game.renderer = parts.render.createRenderer(canvas, { quality: settings.quality });
+  // ?quality=low|medium|high and ?models=0 (procedural puppets only) for tests and slow machines
+  game.renderer = parts.render.createRenderer(canvas, { quality: Q.get('quality') || settings.quality, models: Q.get('models') !== '0' });
   game.renderer.resize();
   if (game.renderer.setOptions) game.renderer.setOptions({ reduceFlash: settings.reduceFlash, reduceShake: settings.reduceShake, colorBlind: settings.colorBlind });
   window.addEventListener('resize', () => game.renderer.resize());
@@ -488,6 +569,7 @@ async function boot() {
   game.input = parts.input.createInput({ rumble: settings.rumble, rumbleStrength: settings.rumbleStrength });
   game.audio = parts.audio.createAudio({ onSubtitle: (text) => { if (settings.subtitles && game.ui) game.ui.subtitles(text); } });
   for (const k in settings.volume) game.audio.setVolume(k, settings.volume[k]);
+  if (game.audio.setRules) game.audio.setRules(rules);
   const wake = () => { game.audio.resume(); window.removeEventListener('pointerdown', wake); window.removeEventListener('keydown', wake); };
   window.addEventListener('pointerdown', wake);
   window.addEventListener('keydown', wake);
@@ -507,6 +589,9 @@ async function boot() {
     start: (opts) => startMatch(opts),
     rematch, toSelect: () => { endSession(); game.ui.show('select'); game.audio.music(null); },
     fighterData: (id) => getFighter(id).then((f) => f.json),
+    // ui may call this when a stage is highlighted or picked, before start(), so its music is ready at round 1
+    prepareStage: (id) => { if (game.audio.prepare) game.audio.prepare(id); },
+    speedTest,
     get inFight() { return !!state.mode; },   // a fight session exists (running or paused)
     toMenu: () => { endSession(); game.ui.show('menu'); game.audio.music(null); },
     pause, resume,
@@ -539,7 +624,8 @@ async function boot() {
     build: BUILD,
     get renderer() { return game.renderer; },
     get view() { return viewNow; },
-    phase() { return state.mode && state.mode.session ? viewNow.phase : (game.ui.screen || 'menu'); },
+    // the sim phase while the fight screen is up, else the UI screen (pause, results, menus)
+    phase() { const scr = game.ui.screen; return state.mode && state.mode.session && (!scr || scr === 'fight') ? viewNow.phase : (scr || 'menu'); },
     get ready() { return state.ready; },
     get matches() { return state.matches; },
     get simFrames() { return state.simFrames; },
@@ -550,7 +636,7 @@ async function boot() {
     hash() { const s = state.mode && state.mode.session; return s ? game.parts.sim.hash(s.m) : 0; },
     state, ctx,
     get warm() { return warm ? { frames: warm.frames, running: warm.running, done: warm.done, ms: Math.round(warm.ms), error: warm.error ? String(warm.error.message || warm.error) : null } : null; },
-    timing() { return { titleMs: state.titleMs, readyMs: state.readyMs, lastLoadMs: state.lastLoadMs, steps: state.loadTimes }; },
+    timing() { return { titleMs: state.titleMs, readyMs: state.readyMs, lastLoadMs: state.lastLoadMs, steps: state.loadTimes, waiting: state.loadStep, waitingMs: state.loadStep ? Math.round(performance.now() - state.loadStepAt) : 0, renderPending: state.renderPending }; },
   };
 
   // perf's benchmark (src/modes/bench.js, owner perf) owns its own loop: one sim step per drawn frame
@@ -607,6 +693,7 @@ function playableIds() {
 }
 
 boot().catch((e) => {
+  window.__lojBootFailed = String((e && e.message) || e);   // tests stop waiting on this
   console.error('[boot]', e);
   report(e, 'boot');
   progress('The game could not start: ' + ((e && e.message) || e), 1);

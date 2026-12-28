@@ -4,13 +4,14 @@ Owner: **stages**. Files: `docs/stages/*`, `data/stages/*.json`, `assets/stages/
 
 - Data format: [`schema.md`](schema.md) (agreed with sim). Check every file: `node tools/stagecheck.mjs --table` (also run by `node tests/run.mjs stages`).
 - First finished stage: [`tidal_lock.md`](tidal_lock.md) and its art brief [`tidal_lock_art.md`](tidal_lock_art.md).
+- Scene files (what render draws): [`scene-format.md`](scene-format.md), built by `node tools/stagebuild/build.mjs [id]` from `tools/stagebuild/scenes/<id>.mjs`, checked by `node tests/stages/scenes.test.mjs`, shot through render's own loader by `node tools/stagebuild/view/shoot.cjs [outDir] [id]` (shots in [`shots/`](shots/)). Neon freight yard and opera house are built by the **stages2** desk with the same tools.
 
 ## The twelve
 
 | Stage | City | Home of | Break | Second area | Pull | Key / rim | Status |
 |---|---|---|---|---|---|---|---|
-| [Tidal lock](tidal_lock.md), at night | Saltmarrow | Meridian, Drydock, Velvet Hammer | floor: mitre deck | below: drained lock chamber | tide 2 / 3 | sodium / moon | data written |
-| [Slate quarry](slate_quarry.md), in a storm | Cairnmoor | Gravel Saint, Bramble & Burr | floor: undercut terrace | below: the old gallery | wind 2 | tungsten / storm | planned |
+| [Tidal lock](tidal_lock.md), at night | Saltmarrow | Meridian, Drydock, Velvet Hammer | floor: mitre deck | below: drained lock chamber | tide 2 / 3 | sodium / moon | **scene built** (51.8k tris) |
+| [Slate quarry](slate_quarry.md), in a storm | Cairnmoor | Gravel Saint, Bramble & Burr | floor: undercut terrace | below: the old gallery | wind 2 | tungsten / storm | **scene built** (36.5k tris) |
 | [Opera house](opera_house.md), on fire | Vesperine | Staccato, Sable Choir | floor: burning boards | below: the trap room | draught 2 | follow spot / fire | planned |
 | [Forest of glass](forest_of_glass.md) | Hollowglass | Kiln, Understory | floor: glass crust | below: the roots | none | teal sky / amber glow | planned |
 | [Orbital elevator](orbital_elevator.md) | Spindle | Ninefold, Tangent | wall: boarding gates | behind: Halfway platform | gravity 1 | hard sun / sky blue | planned |
@@ -21,7 +22,7 @@ Owner: **stages**. Files: `docs/stages/*`, `data/stages/*.json`, `assets/stages/
 | [Bronze cathedral](bronze_cathedral.md) | Orison | Tin Prophet, Glasswing | floor: bell frame | below: ringing chamber | wind 1 | dawn sun / morning sky | planned |
 | [Highland bridge](highland_bridge.md) | Cairnmoor | Caber, Tremolo | floor: central arch | below: gorge ledge | wind 2 / current 3 | morning sun / mist | planned |
 | [The Regent's court](regents_court.md) | above Spindle | The Regent | wall: star-map walls | behind: the crown room | gravity 3 | moon-lamps / gold | planned |
-| Training room (`greybox`) | — | — | wall: end panels | below: basement | none | neutral | data written |
+| Training room (`greybox`) | — | — | wall: end panels | below: basement | none | neutral | **scene built** (11.0k tris) |
 
 Breaks: 7 floors, 5 walls. Every second area is below or behind the first (brief §3). Combat's rule: Meridian's trait reads tide and current pull only (strength 1–3 → +10/20/30% pull speed).
 

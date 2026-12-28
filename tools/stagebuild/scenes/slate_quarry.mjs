@@ -7,7 +7,7 @@ const SLATE = hex('#2a2f36'), SLATE_D = hex('#1a1e24'), SLATE_L = hex('#4a525c')
 const WETFLOOR = hex('#30353d'), GAP = hex('#0c0e11');
 const HEATHER = hex('#3a3428'), MOSS = hex('#2c3a26');
 const RUST = hex('#8a4422'), IRON = hex('#2c2a28'), TIMBER = hex('#5a4630'), TIMBER_D = hex('#3a2c1e'), PALLET = hex('#6a5438');
-const YELLOW = hex('#b8902a'), TUNG = hex('#ffcf8a'), CARBIDE = hex('#ffb060'), STRAND = hex('#2a5a6a');
+const YELLOW = hex('#b8902a'), TUNG = hex('#ffcf8a'), CARBIDE = hex('#ffb060'), STRAND = hex('#163440');
 const SIL = hex('#0c1016'), WIN = hex('#ffd08a'), RIDGE = hex('#141a22'), WATER = hex('#0a1418');
 
 const rustOn = (base, k = 0.4, f = 1.5, seed = 0) => (p) => {
@@ -19,6 +19,20 @@ const strata = (seed = 0, lift = 0) => (p, n, d) => {
   const band = fbm(p[0] * 0.05 + seed, (p[1] + p[0] * 0.14) * 1.7, p[2] * 0.3, 2);
   const c = mix(SLATE_D, mix(SLATE, SLATE_B, fbm(p[0] * 0.7, p[1] * 0.9, seed, 2)), band);
   return scale(c, 0.85 + (d || 0) * 1.2 + lift);
+};
+// quarry face: stepped strata ledges (tilted), big blocky relief, small grain; tops of ledges catch the light
+const faceDisp = (seed = 0) => (p) => {
+  const s = (p[1] + p[0] * 0.14) * 1.25 + seed;
+  const step = (s - Math.floor(s));
+  const block = fbm(p[0] * 0.32 + seed, p[1] * 0.5, seed, 3);
+  return (block - 0.5) * 0.45 + step * 0.16 + (fbm(p[0] * 2.6, p[1] * 3.1, seed, 2) - 0.5) * 0.06;
+};
+const faceCol = (seed = 0) => (p, n, d) => {
+  const band = fbm(p[0] * 0.05 + seed, (p[1] + p[0] * 0.14) * 1.25, seed, 2);
+  let c = mix(SLATE_D, mix(SLATE, SLATE_B, fbm(p[0] * 0.6, p[1] * 0.8, seed, 2)), 0.35 + band * 0.65);
+  const up = Math.max(0, n[1]);
+  c = mix(c, SLATE_L, Math.min(1, up * 1.6) * 0.45);
+  return scale(c, 0.8 + (d || 0) * 0.5);
 };
 const rockDisp = (amp, f = 1.2, seed = 0) => (p) => (fbm(p[0] * f + seed, p[1] * f * 1.6, p[2] * f, 3) - 0.5) * amp + Math.sin((p[1] + p[0] * 0.14) * 7) * amp * 0.12;
 
@@ -68,18 +82,27 @@ function terrace() {
 
   // ---- the slate face behind (z -2.2 to the next bench at y 3.0), stepping up and back in benches
   m.range('face_casts');
-  m.grid([-14, 0, -2.25], [21, 0, 0], [0, 3.05, 0], { disp: rockDisp(0.16, 1.3, 1), color: strata(1), mat: 6, sub: 0.35 });
-  // drill lines: half-round grooves every 0.6 m, darker
-  for (let x = -13.4; x < 7; x += 0.6) m.cyl([x + (hash3(Math.round(x * 10), 1, 1) - 0.5) * 0.1, 0.15, -2.18], [0, 2.7, 0], 0.03, { seg: 5, color: scale(SLATE_D, 0.6), caps: false });
-  // runoff threads (pale, thin, lit by the lamps); the moving water is render's life cue
-  for (const x of [-9.2, -5.6, -3.1, 0.9, 3.7, 5.9]) m.quad([x - 0.02, 0.05, -2.06], [0.04 + hash3(x * 10, 2, 2) * 0.03, 0, 0], [0, 2.95, 0], { color: hex('#7a8a9a'), mat: 6, sub: 0.3, sway: 90 });
+  m.grid([-14, 0, -2.75], [21, 0, 0], [0, 3.05, 0], { disp: faceDisp(1), color: faceCol(1), sub: 0.22 });
+  // rubble strip at the face foot (the face's relief undercuts the floor edge)
+  m.grid([-14, -0.02, -2.2], [21, 0, 0], [0, 0, -1.3], { disp: (p) => fbm(p[0] * 3, 0, p[2] * 3, 2) * 0.06, color: (p) => scale(SLATE_D, 0.6 + fbm(p[0] * 4, 1, p[2] * 4, 2) * 0.5), sub: 0.3 });
+  // a few old drill lines (half-round grooves), irregular
+  { const r = rng(5150); for (let k = 0; k < 9; k++) { const x = -12 + k * 2.3 + r() * 1.2, y0 = 0.3 + r() * 0.8, h = 0.9 + r() * 1.5; m.cyl([x, y0, -2.2], [(r() - 0.5) * 0.15, h, 0.02], 0.022, { seg: 5, color: scale(SLATE_D, 0.5), caps: false }); } }
+  // runoff threads: thin, dim, wavering; the moving water is render's life cue
+  for (const x of [-9.2, -5.6, -3.1, 0.9, 3.7, 5.9]) {
+    let px = x, py = 3.0;
+    for (let k = 0; k < 6; k++) {
+      const nx = x + Math.sin(k * 1.7 + x) * 0.05, ny = py - 0.5;
+      m.quad([nx - 0.012, ny, -1.95], [0.024, 0, 0], [px - nx, py - ny, 0], { color: hex('#46525e'), mat: 6, sub: 0.6, sway: 90 });
+      px = nx; py = ny;
+    }
+  }
   // return face at x 7: the face turns away and the valley opens beyond the right wall
-  m.grid([7, 0, -2.25], [0, 0, -9], [0, 9.5, 0], { disp: rockDisp(0.2, 0.9, 7), color: strata(7), sub: 0.6 });
+  m.grid([7, 0, -2.25], [0, 0, -9], [0, 9.5, 0], { disp: faceDisp(7), color: faceCol(7), sub: 0.4 });
   m.range('benches', { casts: false });
   for (let k = 0; k < 3; k++) {
     const y0 = 3.0 + k * 3.2, z0 = -2.25 - k * 4.2, z1 = z0 - 4.2;
     m.grid([-16, y0, z0], [23, 0, 0], [0, 0, z1 - z0], { disp: rockDisp(0.1, 0.9, k + 10), color: (p) => mix(HEATHER, MOSS, fbm(p[0] * 0.5, k, p[2] * 0.5, 2)), sub: 0.9 });
-    m.grid([-16, y0, z1], [23, 0, 0], [0, 3.25, 0], { disp: rockDisp(0.2, 1.0, k + 20), color: strata(k + 2), mat: 6, sub: 0.7 });
+    m.grid([-16, y0, z1], [23, 0, 0], [0, 3.25, 0], { disp: faceDisp(k + 20), color: faceCol(k + 2), sub: 0.5 });
   }
   // ---- the ridge, the valley and Cairnmoor's lights beyond the corner (far)
   m.range('far', { casts: false, far: true });
@@ -153,29 +176,32 @@ function terrace() {
     // ropeway cable along the back of the frame top
     m.cyl([-14, 6.9, -0.25], [28, -0.2, 0], 0.025, { seg: 5, color: IRON, mat: 4, caps: false, sub: 3 });
   }
-  // the spoil chute at x 0: a timber trough from the bench above down to the face foot, with its gate; scree below
+  // the spoil chute at x 0: a narrow timber trough hung from the bench above on iron brackets; scree below
   m.range('chute_casts');
   {
-    const top = [0, 3.35, -2.9], bot = [0, 1.55, -1.45];
+    const top = [0, 3.1, -2.75], bot = [0, 1.45, -1.55];
     const dz = bot[2] - top[2], dy = bot[1] - top[1], len = Math.hypot(dz, dy), pitch = Math.atan2(-dy, dz);
     const mid = [0, (top[1] + bot[1]) / 2, (top[2] + bot[2]) / 2];
     const r = rot(0, pitch, 0);
-    m.box(mid, [0.36, 0.025, len / 2], { rot: r, color: vary(TIMBER, 0.15, 3), sub: 0.3 });
-    for (const s of [-1, 1]) m.box([s * 0.36, mid[1] + 0.12, mid[2]], [0.025, 0.14, len / 2], { rot: r, color: vary(TIMBER_D, 0.15, 3, s), sub: 0.3 });
-    for (const s of [-1, 1]) m.box([s * 0.32, 0.8, -1.55], [0.05, 0.8, 0.05], { color: TIMBER_D, sub: 0.3 });
-    m.box([0, 1.62, -1.38], [0.38, 0.2, 0.025], { color: rustOn(TIMBER, 0.5, 4), sub: 0.2 });
+    m.box(mid, [0.24, 0.02, len / 2], { rot: r, color: vary(scale(TIMBER_D, 0.65), 0.15, 3), sub: 0.3 });
+    for (const s of [-1, 1]) m.box([s * 0.24, mid[1] + 0.09, mid[2]], [0.02, 0.1, len / 2], { rot: r, color: vary(scale(TIMBER_D, 0.55), 0.15, 3, s), sub: 0.3 });
+    for (const t of [0.25, 0.7]) {
+      const y = top[1] + dy * t, z = top[2] + dz * t;
+      m.box([0, y - 0.05, (z - 2.25) / 2], [0.28, 0.02, Math.max(0.05, (z + 2.25) / 2 * -1 + 0.02)], { color: rustOn(IRON, 0.6, 3, t), mat: 4, sub: 0.3 });
+    }
+    m.box([0, 1.5, -1.47], [0.25, 0.13, 0.02], { color: rustOn(TIMBER_D, 0.5, 4), sub: 0.2 });
     const q = rng(99);
     for (let k = 0; k < 26; k++) {
-      const x = (q() - 0.5) * 1.6, z = -2.05 + q() * 0.4, sz = 0.05 + q() * 0.1;
-      m.box([x, sz * 0.6, z], [sz, sz * 0.6, sz * 0.8], { rot: rot(q() * 3, q() * 0.5, q() * 0.5), color: scale(SLATE, 0.7 + q() * 0.6), sub: 0.3, skip: ['ny'] });
+      const x = (q() - 0.5) * 1.6, z = -2.05 + q() * 0.4, sz = 0.04 + q() * 0.08;
+      m.box([x, sz * 0.6, z], [sz, sz * 0.6, sz * 0.8], { rot: rot(q() * 3, q() * 0.5, q() * 0.5), color: scale(SLATE, 0.6 + q() * 0.5), sub: 0.3, skip: ['ny'] });
     }
   }
   // Cairnmoor's strand: a glowing seam in the slate face
-  m.range('life:strand', { casts: false, pivot: [2.2, 2.0, -2.1] });
+  m.range('life:strand', { casts: false, pivot: [2.0, 0.6, -2.0] });
   {
-    let prev = [1.5, 1.55, -2.08];
-    for (let k = 1; k <= 14; k++) {
-      const p = [1.5 + k * 0.11, 1.55 + k * 0.06 + (k & 1 ? 0.05 : -0.03), -2.08];
+    let prev = [1.55, 0.35, -1.98];
+    for (let k = 1; k <= 10; k++) {
+      const p = [1.55 + k * 0.08 + (k & 1 ? 0.03 : -0.02), 0.35 + k * 0.055, -1.98];
       m.cyl(prev, [p[0] - prev[0], p[1] - prev[1], 0], 0.012, { seg: 4, color: STRAND, mat: 5, seed: k * 17, caps: false });
       prev = p;
     }
@@ -197,13 +223,12 @@ function terrace() {
     for (const dx of [-0.38, 0, 0.38]) m.box([x + dx, 0.13, z], [0.05, 0.03, 0.34], { color: PALLET, sub: 0.3 });
     const q = rng(s > 0 ? 12 : 21);
     for (let k = 0; k < 16; k++) {
-      m.box([x + (q() - 0.5) * 0.03, 0.17 + k * 0.022, z + (q() - 0.5) * 0.03], [0.3, 0.009, 0.21], { rot: rot((q() - 0.5) * 0.06, 0, 0), color: scale(mix(SLATE, SLATE_L, q() * 0.5), 0.8 + q() * 0.3), mat: 6, sub: 0.3 });
+      m.box([x + (q() - 0.5) * 0.05, 0.17 + k * 0.024, z + (q() - 0.5) * 0.05], [0.3, 0.008, 0.21], { rot: rot((q() - 0.5) * 0.12, 0, (q() - 0.5) * 0.03), color: scale(mix(SLATE_D, SLATE, q()), 0.7 + q() * 0.4), mat: 6, sub: 0.3 });
     }
-    m.box([x, 0.36, z + 0.215], [0.31, 0.2, 0.004], { color: hex('#6a6a5a'), sub: 0.3 }); // strap
   }
-  m.range('obj:spoil_chute', { object: 'spoil_chute', pivot: [0, 1.55, -1.45] });
-  m.box([0, 1.9, -1.36], [0.06, 0.06, 0.04], { color: rustOn(IRON, 0.5, 5), mat: 4, sub: 0.2 });
-  m.cyl([0.06, 1.9, -1.33], [0.25, 0.25, 0], 0.016, { seg: 5, color: IRON, mat: 4 });
+  m.range('obj:spoil_chute', { object: 'spoil_chute', pivot: [0, 1.45, -1.55] });
+  m.box([0.22, 1.62, -1.44], [0.04, 0.04, 0.03], { color: rustOn(IRON, 0.5, 5), mat: 4, sub: 0.2 });
+  m.cyl([0.24, 1.62, -1.41], [0.18, 0.2, 0.02], 0.014, { seg: 5, color: IRON, mat: 4 });
 
   return {
     area: 'terrace', mesh: m,
@@ -213,7 +238,7 @@ function terrace() {
         { kind: 'spot', pos: [4.2, 5.85, 2.55], axis: [-0.45, -1, -0.6], color: TUNG, range: 15, power: 30, cosIn: 0.86, cosOut: 0.62 },
         { kind: 'spot', pos: [-5.5, 6.6, 1.2], axis: [0.3, -1, -0.4], color: scale(TUNG, 0.8), range: 13, power: 14, cosIn: 0.86, cosOut: 0.6 },
         { kind: 'dir', dir: [-0.55, 0.4, -0.73], color: scale(hex('#8fa3c4'), 0.28) },
-        { kind: 'point', pos: [2.2, 1.9, -1.9], color: hex('#4a9ab8'), range: 2.5, power: 0.5 },
+        { kind: 'point', pos: [2.0, 0.6, -1.8], color: hex('#4a9ab8'), range: 2.0, power: 0.35 },
       ],
     },
     moon: { dir: [-0.3, 0.3, -0.9], size: 0.0, color: '#8fa3c4' },
@@ -229,7 +254,7 @@ function terrace() {
       { id: 'town_lights', emitter: 'path', pos: [20, -28, -40], params: { to: [50, -18, -70], headlights: true } },
       { id: 'rain_splash', emitter: 'spray', pos: [0, 0, 0], params: { spanX: 12, decals: true } },
       { id: 'slate_slide', emitter: 'debris', pos: [0, 2.8, -2.2], params: { spanX: 8 } },
-      { id: 'strand', emitter: 'strand', pos: [2.2, 2.0, -2.08], params: { range: 'life:strand' } },
+      { id: 'strand', emitter: 'strand', pos: [2.0, 0.6, -1.98], params: { range: 'life:strand' } },
       { id: 'floor_drain', emitter: 'drips', pos: [0, 0, 0], params: { spanX: 1.5 } },
       { id: 'gust', emitter: 'rain', pos: [0, 2, 3], params: { sheet: true } },
       { id: 'floor_drop', emitter: 'debris', pos: [0, 0, 0], params: { pieces: 'breakPieces' } },
@@ -241,7 +266,7 @@ function terrace() {
 function gallery() {
   const m = new Mesh();
   const HW = 5.2, ZB = -2.2, ZF = 3.4, ROOF = 3.2;
-  const floorCol = (p, n, d) => scale(mix(WETFLOOR, SLATE_D, fbm(p[0] * 0.8, 1, p[2] * 0.8, 2)), 0.75 + d * 3);
+  const floorCol = (p, n, d) => scale(mix(SLATE, SLATE_D, fbm(p[0] * 0.8, 1, p[2] * 0.8, 2)), 1.25 + d * 5);
 
   m.range('floor');
   m.grid([-6.6, 0, ZF + 1], [13.2, 0, 0], [0, 0, ZB - ZF - 1], { disp: (p) => (fbm(p[0] * 1.4, 0, p[2] * 1.4, 3) - 0.62) * 0.08, color: floorCol, mat: 6, sub: 0.3 });
@@ -259,9 +284,9 @@ function gallery() {
 
   // ---- walls: tool-marked slate (back), the side walls, the flooded side passage
   m.range('walls_casts');
-  const back = (x0, x1, y0, y1) => m.grid([x0, y0, ZB], [x1 - x0, 0, 0], [0, y1 - y0, 0], { disp: (p) => rockDisp(0.14, 1.5, 3)(p) + Math.abs(Math.sin(p[1] * 4.2)) * 0.03, color: strata(4, 0.1), sub: 0.3 });
+  const back = (x0, x1, y0, y1) => m.grid([x0, y0, ZB], [x1 - x0, 0, 0], [0, y1 - y0, 0], { disp: (p) => rockDisp(0.14, 1.5, 3)(p) + Math.abs(Math.sin(p[1] * 4.2)) * 0.03, color: strata(4, 1.3), sub: 0.3 });
   back(-6.6, 1.6, 0, ROOF); back(3.4, 6.6, 0, ROOF); back(1.6, 3.4, 2.1, ROOF);
-  for (const s of [-1, 1]) m.grid(s < 0 ? [-HW, 0, ZF] : [HW, 0, ZB], [0, 0, s < 0 ? ZB - ZF : ZF - ZB], [0, ROOF, 0], { disp: rockDisp(0.16, 1.3, s + 7), color: strata(s + 8, 0.05), sub: 0.35 });
+  for (const s of [-1, 1]) m.grid(s < 0 ? [-HW, 0, ZF] : [HW, 0, ZB], [0, 0, s < 0 ? ZB - ZF : ZF - ZB], [0, ROOF, 0], { disp: rockDisp(0.16, 1.3, s + 7), color: strata(s + 8, 1.2), sub: 0.35 });
   {
     // the passage: a short tunnel behind the opening with sea-dark water and a far glimmer
     const x0 = 1.6, x1 = 3.4;
@@ -269,7 +294,7 @@ function gallery() {
     m.grid([x0, 2.1, ZB], [x1 - x0, 0, 0], [0, 0, -4], { disp: rockDisp(0.06, 2, 3), color: scale(SLATE_D, 0.5), sub: 0.4 });
     m.quad([x0, 0, ZB - 4], [x1 - x0, 0, 0], [0, 2.1, 0], { color: hex('#06080a'), sub: 0.5 });
     m.range('passage_water', { casts: false });
-    m.quad([x0, -0.12, ZB + 0.05], [x1 - x0, 0, 0], [0, 0, -4.05], { color: WATER, mat: 1, sub: 0.4 });
+    m.quad([x0, -0.06, ZB + 0.05], [x1 - x0, 0, 0], [0, 0, -4.05], { color: WATER, mat: 6, sub: 0.4 });
     m.box([2.5, 1.0, ZB - 3.9], [0.06, 0.06, 0.02], { color: hex('#6aa8c8'), mat: 5, sub: 0.2, seed: 77 });
     m.range('walls_casts');
   }
@@ -289,7 +314,7 @@ function gallery() {
 
   // ---- roof (never in the key's shadow pass), the hole above the middle, rain-lit edges, sky
   m.range('roof', { casts: false });
-  const roof = (x0, x1, z0, z1) => m.grid([x0, ROOF, z0], [x1 - x0, 0, 0], [0, 0, z1 - z0], { disp: rockDisp(0.12, 1.1, 9), color: strata(9, -0.05), sub: 0.45 });
+  const roof = (x0, x1, z0, z1) => m.grid([x0, ROOF, z0], [x1 - x0, 0, 0], [0, 0, z1 - z0], { disp: rockDisp(0.12, 1.1, 9), color: strata(9, 0.7), sub: 0.45 });
   roof(-6.6, -1.5, ZB, ZF); roof(1.5, 6.6, ZB, ZF); roof(-1.5, 1.5, ZB, -1.2); roof(-1.5, 1.5, 1.2, ZF);
   for (const [o, u] of [[[-1.5, ROOF, -1.2], [3, 0, 0]], [[1.5, ROOF, 1.2], [-3, 0, 0]]]) m.grid(o, u, [0, 2.0, 0], { disp: rockDisp(0.08, 2, o[0]), color: scale(SLATE_D, 0.55), sub: 0.4 });
   for (const [o, u] of [[[-1.5, ROOF, 1.2], [0, 0, -2.4]], [[1.5, ROOF, -1.2], [0, 0, 2.4]]]) m.grid(o, u, [0, 2.0, 0], { disp: rockDisp(0.08, 2, o[2]), color: scale(SLATE_D, 0.55), sub: 0.4 });
@@ -332,10 +357,10 @@ function gallery() {
     area: 'gallery', mesh: m,
     env: {
       sky: scale(hex('#6a7a92'), 0.7), ground: scale(hex('#100e0c'), 0.1), samples: 32, maxDist: 14, bounce: 1, emissive: 1.5,
-      floor: scale(hex('#20242c'), 0.01),
+      floor: scale(hex('#20242c'), 0.035),
       lights: [
-        { kind: 'spot', pos: [0.2, 8.5, 0.3], axis: [-0.06, -1, -0.1], color: hex('#a8b4c8'), range: 14, power: 42, cosIn: 0.97, cosOut: 0.9 },
-        ...[-4.37, -2.44, 2.76, 4.37].map((x) => ({ kind: 'point', pos: [x, 2.16, Math.abs(x) > 4 ? -0.82 : ZB + 0.45], color: CARBIDE, range: 6, power: 1.6 })),
+        { kind: 'spot', pos: [0.2, 8.5, 0.3], axis: [-0.06, -1, -0.1], color: hex('#a8b4c8'), range: 14, power: 70, cosIn: 0.96, cosOut: 0.84 },
+        ...[-4.37, -2.44, 2.76, 4.37].map((x) => ({ kind: 'point', pos: [x, 2.16, Math.abs(x) > 4 ? -0.82 : ZB + 0.45], color: CARBIDE, range: 8, power: 4.5 })),
         { kind: 'point', pos: [2.5, 1.0, ZB - 3.7], color: hex('#6aa8c8'), range: 4, power: 0.8 },
       ],
     },

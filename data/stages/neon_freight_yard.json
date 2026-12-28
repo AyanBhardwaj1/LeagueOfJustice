@@ -1077,7 +1077,7 @@
       "origin": [
         0,
         -900,
-        300
+        0
       ],
       "camera": {
         "bounds": {
@@ -1193,6 +1193,13 @@
           "where": "far",
           "on": "time_low",
           "note": "the locomotive's horn sounds ahead in the dark"
+        },
+        {
+          "id": "skyline",
+          "where": "far",
+          "on": "loop",
+          "period": 0,
+          "note": "the lit city and the pylons drift past slowly beyond the cutting"
         }
       ]
     }

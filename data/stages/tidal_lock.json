@@ -5,7 +5,7 @@
   "subtitle": "at night",
   "city": "Saltmarrow",
   "home": ["meridian", "drydock", "velvet_hammer"],
-  "status": "planned",
+  "status": "finished",
   "music": "tidal_lock",
   "ambience": "tidal_lock_night",
   "startArea": "gate_walk",

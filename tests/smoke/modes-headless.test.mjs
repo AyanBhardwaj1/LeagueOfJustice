@@ -27,6 +27,7 @@ const load = await import('../../src/data/load.js');
 const ai = await import('../../src/ai/cpu.js');
 const { createVersus } = await import('../../src/modes/versus.js');
 const { createTraining, REC_LEAD } = await import('../../src/modes/training.js');
+const { createTag } = await import('../../src/modes/tag.js');
 const { createEventBuffer } = await import('../../src/core/pool.js');
 
 const json = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
@@ -44,7 +45,7 @@ const game = {
   parts, rules,
   ui: { hud() { hudCalls.n++; }, training() {}, show() {} },
   renderer: { setOptions() {} },
-  onMatchOver(r) { over = { winner: r.winner, wins: r.wins.slice(), names: r.names.slice() }; },
+  onMatchOver(r) { over = { winner: r.winner, wins: r.wins.slice(), names: r.names.slice(), mode: r.mode, teams: r.teams ? r.teams.map((t) => t.slice()) : null }; },
   resyncViews() { parts.sim.fillView(cur.m, vPrev); parts.sim.fillView(cur.m, vNow); },
 };
 let vPrev = view.createView(), vNow = view.createView();
@@ -94,6 +95,62 @@ let same = h1.length === h2.length;
 for (let i = 0; same && i < h1.length; i++) if (h1[i] !== h2[i]) { same = false; console.log('   first difference at frame ' + i); }
 check(same, 'replaying the same seed and CPUs gives the same match', h1.length + ' frame hashes compared');
 check(!firstOver || (over && over.winner === firstOver.winner), 'same winner on replay');
+
+// ---- 2 vs 2 tag, CPU vs CPU to the results, twice with the same seed
+{
+  const ids = ['meridian', 'gravel_saint', 'kiln', 'staccato'].filter((id) => existsSync(join(root, 'data/fighters/' + id + '.json')));
+  const pick = (i) => fighter(ids[i % ids.length]);
+  const teams = [[pick(0), pick(2)], [pick(1), pick(3)]];
+  const tag = createTag(game);
+  const tsetup = { mode: 'tag', teams, fighters: [teams[0][0], teams[1][0]], stage: S, cpu: [5, 5], seed: 11 };
+  let started = true;
+  over = null;
+  try { cur = tag.begin(tsetup) && tag.session; } catch (e) { started = false; check(false, 'tag match starts', e.message); }
+  if (started) {
+    game.resyncViews();
+    check(vNow.tag === true && vNow.mode === 'tag', 'tag match starts', 'view.tag ' + vNow.tag + ', mode ' + vNow.mode);
+    const TAG_IN = events.TAG_IN, ASSIST_IN = events.ASSIST_IN;
+    let tagsIn = 0, assists = 0;
+    const th1 = [];
+    const tn = (() => {
+      for (let f = 0; f < MAX_FRAMES * 2; f++) {
+        frameEvents.clear();
+        tag.inputs(NONE, vNow, cur.m.events, IN);
+        parts.sim.step(cur.m, IN[0], IN[1]);
+        const t = vPrev; vPrev = vNow; vNow = t;
+        parts.sim.fillView(cur.m, vNow);
+        const ev = cur.m.events;
+        for (let k = 0; k < ev.count; k++) { const ty = ev.data[k * 8]; if (ty === TAG_IN) tagsIn++; else if (ty === ASSIST_IN) assists++; }
+        frameEvents.append(ev);
+        tag.afterStep(vNow, ev);
+        tag.afterFrame(vNow, frameEvents);
+        th1.push(parts.sim.hash(cur.m));
+        if (over) return f + 1;
+      }
+      return MAX_FRAMES * 2;
+    })();
+    check(over !== null && over.mode === 'tag' && over.teams && over.teams[0].length === 2, 'tag CPU vs CPU reaches the results',
+      over ? 'after ' + tn + ' frames, wins ' + over.wins.join('-') + ', ' + over.names.join(' vs ') : 'no result in ' + tn + ' frames, phase ' + vNow.phase);
+    check(tagsIn > 0 && assists > 0, 'the CPUs tag and call assists', tagsIn + ' tags in, ' + assists + ' assists');
+    // replay
+    const firstTag = over;
+    over = null;
+    cur = tag.begin(tsetup) && tag.session;
+    game.resyncViews();
+    let same = true, i = 0;
+    for (; i < th1.length && !over; i++) {
+      tag.inputs(NONE, vNow, cur.m.events, IN);
+      parts.sim.step(cur.m, IN[0], IN[1]);
+      const t = vPrev; vPrev = vNow; vNow = t;
+      parts.sim.fillView(cur.m, vNow);
+      tag.afterStep(vNow, cur.m.events);
+      tag.afterFrame(vNow, cur.m.events);
+      if (parts.sim.hash(cur.m) !== th1[i]) { same = false; console.log('   tag replay: first difference at frame ' + i); break; }
+    }
+    check(same && (!firstTag || (over && over.winner === firstTag.winner)), 'tag replay with the same seed is identical', i + ' frame hashes compared');
+    tag.end();
+  }
+}
 
 // ---- training: dummy stands, record and playback
 over = null;

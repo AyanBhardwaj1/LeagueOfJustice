@@ -3,12 +3,11 @@
 // main.js owns the loop and the sim calls; this mode decides who presses what and when the match is over.
 // inputs(), afterStep() and afterFrame() run inside a round: no allocation.
 //
-// CPU: one createCpu per team member (each knows its own fighter's moves); the one whose fighter is
-// on point (view.team[side].point) presses the buttons. createCpu gets mode 'tag' and the partner and
-// both opponents, so the AI can decide tags and assists itself (contract section 11, CPU).
+// CPU: one createCpu per side with mode 'tag' (src/ai/cpu.js). It follows view.p[side].id, so its
+// knowledge switches with the point fighter, and it presses TAG and ASSIST itself (contract section 11).
 //
 // Needs the sim's tag mode. Until sim.createMatch understands teams (view.team present after the first
-// fillView), begin() throws a plain error and the UI says so: there is no stand-in.
+// fillView, with view.tag true), begin() throws a plain error and the UI says so: there is no stand-in.
 
 import { SIM_MASK } from '../core/input-bits.js';
 
@@ -18,7 +17,7 @@ export function createTag(game) {
   const mode = {
     name: 'tag',
     session: null,
-    cpus: [[null, null], [null, null]],   // [side][member]
+    cpus: [null, null],
     level: [0, 0],
     matchEndAt: -1,
     resultsShown: false,
@@ -35,26 +34,23 @@ export function createTag(game) {
         fighters: [[T[0][0].compiled, T[0][1].compiled], [T[1][0].compiled, T[1][1].compiled]],
         rules: game.rules, stage: setup.stage.compiled, seed: setup.seed | 0 || 1, mode: 'tag',
       });
-      // the contract's sign that tag is really running: view.team exists
+      // the sim's sign that tag is really running: view.tag (view.team exists in every view)
       const probe = sim.createView();
       sim.fillView(m, probe);
-      if (!probe.team || !probe.team[0] || !probe.team[1]) {
+      if (!probe.tag || !probe.team || !probe.team[0] || !probe.team[1]) {
         throw new Error('2 vs 2 Tag needs the sim\'s tag mode (contract section 11), which is not in this build yet.');
       }
       mode.session = { m, setup };
       for (let side = 0; side < 2; side++) {
         const lvl = setup.cpu[side] | 0;
         mode.level[side] = lvl;
-        for (let k = 0; k < 2; k++) {
-          mode.cpus[side][k] = lvl > 0
-            ? ai.createCpu({
-              level: lvl, player: side, mode: 'tag', rules: game.rules,
-              seed: (Math.imul(setup.seed | 0, 31) + side * 7919 + k * 104729 + 1) | 0,
-              fighter: T[side][k].json, partner: T[side][1 - k].json,
-              opponent: T[1 - side][0].json, opponents: [T[1 - side][0].json, T[1 - side][1].json],
-            })
-            : null;
-        }
+        mode.cpus[side] = lvl > 0
+          ? ai.createCpu({
+            level: lvl, player: side, mode: 'tag', rules: game.rules,
+            seed: (Math.imul(setup.seed | 0, 31) + side * 7919 + 1) | 0,
+            team: [T[side][0].json, T[side][1].json], opponents: [T[1 - side][0].json, T[1 - side][1].json],
+          })
+          : null;
       }
       mode.matchEndAt = -1;
       mode.resultsShown = false;
@@ -66,32 +62,17 @@ export function createTag(game) {
     // Device bits -> sim bits for both sides. out is an Int32Array(2) owned by main.
     inputs(bits, view, events, out) {
       for (let side = 0; side < 2; side++) {
-        if (mode.level[side] > 0) {
-          const t = view.team && view.team[side];
-          const c = mode.cpus[side][t && t.point === 1 ? 1 : 0];
-          out[side] = c ? c.think(view, events) & SIM_MASK : 0;
-        } else out[side] = bits[side] & SIM_MASK;
+        const c = mode.cpus[side];
+        out[side] = c ? c.think(view, events) & SIM_MASK : bits[side] & SIM_MASK;
       }
       if (mode.matchEndAt >= 0) { out[0] = 0; out[1] = 0; }
     },
 
     afterStep(view, events) {
-      const E = game.parts.events;
-      const ROUND_START = E.ROUND_START, TAG_IN = E.TAG_IN != null ? E.TAG_IN : -1;
+      const ROUND_START = game.parts.events.ROUND_START;
       const n = events.count, d = events.data;
       for (let k = 0; k < n; k++) {
-        const type = d[k * 8];
-        if (type === ROUND_START) {
-          for (let s = 0; s < 2; s++) for (let j = 0; j < 2; j++) if (mode.cpus[s][j]) mode.cpus[s][j].reset();
-        } else if (type === TAG_IN) {
-          // the fighter coming in starts fresh (its CPU was not watching)
-          const side = d[k * 8 + 2];
-          if (side === 0 || side === 1) {
-            const t = view.team && view.team[side];
-            const c = mode.cpus[side][t && t.point === 1 ? 1 : 0];
-            if (c) c.reset();
-          }
-        }
+        if (d[k * 8] === ROUND_START) { if (mode.cpus[0]) mode.cpus[0].reset(); if (mode.cpus[1]) mode.cpus[1].reset(); }
       }
       if (mode.matchEndAt < 0 && view.phase === 'matchEnd') mode.matchEndAt = view.frame;
     },
@@ -132,7 +113,7 @@ export function createTag(game) {
 
     end() {
       mode.session = null;
-      mode.cpus[0][0] = mode.cpus[0][1] = mode.cpus[1][0] = mode.cpus[1][1] = null;
+      mode.cpus[0] = mode.cpus[1] = null;
       mode.level[0] = mode.level[1] = 0;
     },
   };

@@ -1,7 +1,6 @@
-// Tiny stand-ins so the game boots while a real part is still being built: only the sim (+ view)
-// and the renderer are left. Each follows the CONTRACT API of the part it replaces. A stub is NOT a
-// feature: main.js lists stubbed parts in window.__loj.stubs and in the speed report.
-// This file goes away when src/sim/sim.js and src/render/renderer.js land.
+// NOT USED BY THE GAME. The real sim and renderer have landed and main.js imports neither of these.
+// Kept only because tools/stagebuild/view/view.mjs (a dev viewer) still imports stubCreateView;
+// delete this file once that tool uses src/sim/view.js createView instead.
 
 import { UP, DOWN, LEFT, RIGHT, L, M, H, G } from '../core/input-bits.js';
 
