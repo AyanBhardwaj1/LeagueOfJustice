@@ -142,7 +142,7 @@ export default {
     // rail shots that pass an anchor step up
     for (let e = 0; e < N_ENTS; e++) {
       const eo = eOff(e);
-      if (!S[eo + E_ACTIVE] || S[eo + E_KIND] !== 1 || S[eo + E_OWNER] !== p || (S[eo + E_FLAGS] & 1) || !t.rail[S[eo + E_MOVE]]) continue;
+      if (!S[eo + E_ACTIVE] || S[eo + E_KIND] !== 1 || S[eo + E_OWNER] !== p || (S[eo + E_FLAGS] & 17) || !t.rail[S[eo + E_MOVE]]) continue;
       const ex = S[eo + E_X], nx = ex + S[eo + E_VX];
       for (let k = 0; k < t.max; k++) {
         const a = aOff(p, k);

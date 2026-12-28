@@ -20,7 +20,7 @@ const {
   P_INVULN, P_ARMOR, P_GUARDING, P_LAST_STARTUP, P_LAST_ADV, P_LAST_MOVE, P_BITS, P_KO, P_WAKE_OPT, P_THROW_IMMUNE,
   P_SUPER_MOVE, P_BREAKS, P_TRAIT, P_KD_T, P_CANCEL_OK, P_CONTACT,
   P_MEMBER, P_PRESENT, P_PT, P_OUT, P_ASSIST_CD, P_TAG_CD, G_TAG, G_TAGKO_T0, P_FEINTED, P_CTR_T,
-  E_ACTIVE, E_KIND, E_OWNER, E_MOVE, E_X, E_Y, E_VX, E_VY, E_FACING, E_FRAME, E_LIFE, N_ENTS,
+  E_ACTIVE, E_KIND, E_OWNER, E_DATA, E_MOVE, E_X, E_Y, E_VX, E_VY, E_FACING, E_FRAME, E_LIFE, N_ENTS,
   O_STATE, O_T, O_USER, N_OBJS,
   PHASE_NAMES, STATE_NAMES, OBJ_STATE_NAMES,
   ST_ATTACK, ST_THROWING, ST_KNOCKDOWN, ST_WAKEUP, ST_BACK_ROLL, ST_KO, ST_WALL_SPLAT,
@@ -180,7 +180,7 @@ export function fillView(m, v) {
     const ev = v.ents[e], eo = eOff(e);
     ev.active = S[eo + E_ACTIVE] === 1;
     if (!ev.active) { ev.nHit = 0; continue; }
-    const owner = S[eo + E_OWNER], T = m.T[owner], i = S[eo + E_MOVE];
+    const owner = S[eo + E_OWNER], T = m.T[S[eo + E_DATA]], i = S[eo + E_MOVE];
     ev.kind = S[eo + E_KIND]; ev.owner = owner & 1;
     // a fake projectile is drawn (and heard) as its looksLike move's projectile; ev.fake is for training displays
     ev.fake = ev.kind === 1 && T.mv[i * MV_SIZE + MV_P_FAKE] === 1;

@@ -197,7 +197,7 @@ export const E_LIFE = g();
 export const E_HP = g();
 export const E_HITSTOP = g();
 export const E_GRAV = g();
-export const E_FLAGS = g();    // 1 boosted (trait), 4 a ghost's projectile (damage E_PCT %, not counted against the limit), 8 ghost spawned its projectile
+export const E_FLAGS = g();    // 1 boosted (trait), 4 a ghost's projectile (damage E_PCT %, not counted against the limit), 8 ghost spawned its projectile, 16 reflected
 export const E_OBJ = g();      // stage object index (+1) for kind 2
 export const E_HITS = g();     // hits landed so far (multi-hit projectiles)
 export const E_COOL = g();     // frames before it may hit again
@@ -205,6 +205,7 @@ export const E_HITMAX = g();
 export const E_EVERY = g();
 export const E_PCT = g();      // ghost: damage percent
 export const E_MASK = g();     // ghost: hit indices already landed
+export const E_DATA = g();     // the block whose move table holds E_MOVE (= E_OWNER unless reflected)
 export const E_SIZE = o;
 export const N_ENTS = 16;
 

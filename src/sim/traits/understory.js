@@ -21,10 +21,10 @@
 // TRAIT events (a = code): 1 sown (b slot, c x cm)  2 armed (b slot)  3 bed gone (b slot, c 0 time 1 burst
 //   2 walked 3 replaced)  4 burst (b slot, c 1 hit 2 blocked)  5 sinks  6 rises (b slot or -1, c x cm)
 //   7 charmed (b frames)  8 charm ends
-import { P_X, P_AIR, P_MOVE, P_MOVE_T, P_MOVE_F0, P_FACING, P_KO, P_TRAIT, G_HALFW, E_MOVE, pOff, eOff } from '../layout.js';
+import { P_X, P_AIR, P_MOVE_T, P_MOVE_F0, P_FACING, P_KO, P_TRAIT, G_HALFW, pOff } from '../layout.js';
 import { MV_SIZE, MV_STARTUP, MV_ACTIVE, MV_TOTAL } from '../../data/load.js';
 import { traitApi } from '../sim.js';
-import { B_LEFT, B_RIGHT, foe, abs, ival, cmval, moveId, inMove, wallX, trait } from './_util.js';
+import { B_LEFT, B_RIGHT, foe, abs, ival, cmval, moveId, inMove, wallX, trait, moveOfHit } from './_util.js';
 
 const SEEDS = 0, BEDS = 1, SEED_T = 2, CHARM_T = 3, SOW = 4, B0 = 5, BSIZE = 3, SINK = 14, UNDER = 15;
 const BX = 0, LIFE = 1, ARM = 2;
@@ -144,7 +144,7 @@ export default {
   },
   onHit(m, a, _d, h, ent) {
     const S = m.S, t = m.tc[a];
-    const i = ent >= 0 ? S[eOff(ent) + E_MOVE] : (m.T[a].hitMove ? m.T[a].hitMove[h] : S[pOff(a) + P_MOVE]);
+    const i = moveOfHit(m, a, h, ent);
     if (i < 0 || !t.charm[i] || !t.swap) return;
     S[pOff(a) + P_TRAIT + CHARM_T] = t.charmFrames;
     trait(m, a, 7, t.charmFrames, 0, 0, 0);

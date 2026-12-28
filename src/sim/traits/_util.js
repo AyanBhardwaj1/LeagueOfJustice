@@ -3,7 +3,7 @@
 import { P_X, P_Y, P_AIR, P_STATE, P_MOVE, P_MOVE_T, P_FACING, P_KO, P_TRAIT, G_HALFW, pOff } from '../layout.js';
 import { MV_SIZE, MV_TOTAL, MV_STARTUP, MV_ACTIVE, MV_P_BOX0, MV_P_NBOX, MV_HIT0, MV_NHIT, HT_SIZE, HT_AT, HT_LEN,
   HT_BOX0, HT_NBOX, HT_INDEX } from '../../data/load.js';
-import { eOff, E_X, E_Y, E_FACING, E_MOVE, E_OWNER } from '../layout.js';
+import { eOff, E_X, E_Y, E_FACING, E_MOVE, E_DATA } from '../layout.js';
 import { ST_ATTACK } from '../layout.js';
 import { emit } from '../emit.js';
 import { TRAIT } from '../events.js';
@@ -70,7 +70,7 @@ export function boxHits(B, k, px, py, f, ax0, ay0, ax1, ay1) {
 }
 /** Does entity e (a projectile of its owner's move) overlap the world box? */
 export function entTouches(m, e, ax0, ay0, ax1, ay1) {
-  const S = m.S, eo = eOff(e), T = m.T[S[eo + E_OWNER]], io = S[eo + E_MOVE] * MV_SIZE;
+  const S = m.S, eo = eOff(e), T = m.T[S[eo + E_DATA]], io = S[eo + E_MOVE] * MV_SIZE;   // E_DATA: whose move data (reflected shots)
   const n = T.mv[io + MV_P_NBOX], b0 = T.mv[io + MV_P_BOX0];
   for (let k = 0; k < n; k++) if (boxHits(T.boxes, (b0 + k) * 4, S[eo + E_X], S[eo + E_Y], S[eo + E_FACING], ax0, ay0, ax1, ay1)) return true;
   return false;
@@ -91,6 +91,17 @@ export function liveHitTouching(m, p, ax0, ay0, ax1, ay1) {
     for (let j = 0; j < nb; j++) if (boxHits(T.boxes, (b0 + j) * 4, S[o + P_X], S[o + P_Y], S[o + P_FACING], ax0, ay0, ax1, ay1)) return H[ho + HT_INDEX];
   }
   return -1;
+}
+
+/**
+ * The index in a's move table of the move behind a hit (onHit / onBlockHit arguments h, ent), or -1 when it is not
+ * one of a's own moves (a shot a reflected: its move data belongs to its maker).
+ */
+export function moveOfHit(m, a, h, ent) {
+  const S = m.S;
+  if (ent >= 0) { const eo = eOff(ent); return S[eo + E_DATA] === a ? S[eo + E_MOVE] : -1; }
+  const hm = m.T[a].hitMove;
+  return hm && h >= 0 && h < hm.length ? hm[h] : S[pOff(a) + P_MOVE];
 }
 
 export { P_X, P_Y, P_AIR, P_FACING, P_KO };

@@ -613,7 +613,7 @@ export function compileMoveTable(moves, rules, extra, traitVars, hidden) {
       const ct = m.counter, w = Array.isArray(ct.window) ? ct.window : [1, startup];
       const ai = idIndex['~ctr:' + m.id];
       if (ai !== undefined) {
-        mv[o + MV_CTR] = 1 | (ct.strikesOnly === false ? 0 : 2);
+        mv[o + MV_CTR] = 1 | (ct.strikesOnly === false ? 0 : 2) | (ct.notLows ? 4 : 0);
         mv[o + MV_CTR_W0] = Math.max(1, int(w[0], 1)); mv[o + MV_CTR_W1] = int(w[1], startup);
         mv[o + MV_CTR_DELAY] = Math.max(1, int(ct.delay, 4));
         mv[o + MV_CTR_STOP] = Math.max(0, int(ct.catchStop, 6));
@@ -750,6 +750,7 @@ export function compileFighter(json, rules) {
     moveNames: table.names,
     trait: { name: String(trait.name || ''), desc: String(trait.desc || ''), vars: traitVars, rules: trait.rules || {}, params: trait.params || {} },
     feintRecovery: Math.max(1, int((trait.params || {}).feintRecovery, 6)),
+    ctrNotLows: !!((trait.rules || {}).deflect && trait.rules.deflect.notLows),
     traitStart, traitMax,
     lines: j.lines || {},
     warnings: table.warnings,
