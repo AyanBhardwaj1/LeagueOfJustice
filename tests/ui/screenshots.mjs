@@ -16,8 +16,8 @@ let playwright;
 try { playwright = require('playwright'); } catch { playwright = require('/opt/node22/lib/node_modules/playwright'); }
 
 const args = process.argv.slice(2);
-const out = args[0] || '/tmp/claude-0/s/053304691192/scratchpad/ui/shots';
-const ALL = ['title', 'menu', 'select', 'selectcpu', 'stage', 'vs', 'hud', 'intro', 'ko', 'training', 'trainpause', 'pause', 'results', 'settings', 'settings&tab=video', 'settings&tab=controls', 'settings&tab=access', 'subtitle', 'hud&palette=redgreen', 'hud&large',
+const out = args[0] || (process.env.TMPDIR || '/tmp') + '/loj-shots';
+const ALL = ['title', 'menu', 'select', 'selectcpu', 'stage', 'vs', 'hud', 'intro', 'ko', 'fightcall', 'roundcall', 'roundwon', 'supercard', 'combobig', 'story', 'story&down=1&ok', 'storyfight', 'resultsstory', 'titlequick', 'training', 'trainpause', 'pause', 'results', 'settings', 'settings&tab=video', 'settings&tab=controls', 'settings&tab=access', 'subtitle', 'hud&palette=redgreen', 'hud&large',
   'moves', 'movestrain', 'ladder', 'ladderwon', 'ladderresult', 'ending', 'ending&f=gravel_saint&beat=3', 'lessons', 'lesson', 'settings&tab=controls&pads',
   'setup', 'setup&tag&lv', 'selecttag', 'selecttagpvp', 'selectrandom', 'vstag', 'hudtag', 'hudtagout', 'resultstag'];
 const scenes = args.length > 1 ? args.slice(1) : ALL;

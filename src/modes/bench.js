@@ -372,7 +372,7 @@ export function benchReport(run, s, meta) {
 // ---------------------------------------------------------------------------------------------------------------
 // Browser. Two ways in:
 //   1. index.html?mode=bench: main.js calls startBench before its own loop starts (URL options apply).
-//   2. In place (Settings -> Speed test, main.js ctx.speedTest(), e.g. inside claude.ai where the query string may
+//   2. In place (Settings -> Speed test, main.js ctx.speedTest(), e.g. inside a hosted page where the query string may
 //      not reach the page): startBench(game, { ...host, inPlace: true, onAgain, onExit }) from a click handler.
 // host: { getFighter, getStage, canvas, build, stages (Set of loadable stage ids), hideBoot?, progress?, report?, Q?,
 //   inPlace?    true when started from the game (no page reloads: Run again -> onAgain(), Back -> onExit(out)),

@@ -12,6 +12,7 @@ import { createVersus } from './modes/versus.js';
 import { createTraining } from './modes/training.js';
 import { createWarmup } from './modes/warm.js';
 import { createTag } from './modes/tag.js';
+import { createStory } from './modes/story.js';
 
 const BUILD = 'greybox-0.1';
 const STEP_MS = 1000 / 60;
@@ -66,6 +67,7 @@ const SETTINGS_KEY = 'loj.settings.v1';
 const settings = {
   frameCounter: false, reduceFlash: false, reduceShake: false, colorBlind: false, largeText: false, subtitles: true,
   quality: 'auto',
+  storyLevel: 3,        // computer level in story fights that do not set their own
   rumble: true, rumbleStrength: 0.8,
   volume: { master: 0.8, music: 0.7, sfx: 0.9, voice: 0.9 },
 };
@@ -107,7 +109,7 @@ const state = {
 let viewA = null, viewB = null, viewPrev = null, viewNow = null;
 const frameEvents = createEventBuffer(64 * MAX_STEPS);
 const IN = new Int32Array(2);
-let versus = null, ladder = null, tag = null, training = null, warm = null;
+let versus = null, ladder = null, tag = null, training = null, warm = null, storyVs = null, story = null;
 
 // ------------------------------------------------------------------ loading
 async function loadParts() {
@@ -209,7 +211,7 @@ async function startMatch(opts) {
   if (warm) warm.stop();
   const t0 = performance.now();
   try {
-    const kind = opts.mode === 'training' ? 'training' : opts.mode === 'tag' ? 'tag' : opts.mode === 'ladder' ? 'ladder' : 'versus';
+    const kind = opts.mode === 'training' ? 'training' : opts.mode === 'tag' ? 'tag' : opts.mode === 'ladder' ? 'ladder' : opts.mode === 'story' ? 'story' : 'versus';
     const isTag = kind === 'tag';
     if (isTag && !(Array.isArray(opts.fighters[0]) && Array.isArray(opts.fighters[1]))) throw new Error('Tag needs two fighters a side: fighters: [[a1, a2], [b1, b2]]');
     // flat ids: 1v1 [a, b]; tag [a1, a2, b1, b2]
@@ -257,14 +259,16 @@ async function startMatch(opts) {
       t1 = performance.now(); lt.audio = t1 - t2;
       loadStep('Starting the fight', 0.97);
       endSession();
-      const mode = kind === 'training' ? training : kind === 'tag' ? tag : kind === 'ladder' ? ladder : versus;
+      const mode = kind === 'training' ? training : kind === 'tag' ? tag : kind === 'ladder' ? ladder : kind === 'story' ? storyVs : versus;
       const seed = opts.seed != null ? opts.seed | 0 : state.matchSeed++;
       const setup = {
         mode: mode.name, fighters: [fa, fb], teams, stage: st, cpu: [cpu[0] | 0, cpu[1] | 0], seed,
         ids: [fa.id, fb.id], teamIds: isTag ? [[flat[0], flat[1]], [flat[2], flat[3]]] : null, stageId: st.id,
-        lesson: opts.lesson || null,
+        lesson: opts.lesson || null, story: opts.story || null,
       };
-      mode.begin(setup);
+      const mm = mode.begin(setup);
+      // a story fight that starts in the stage's second area (format: fight.area, 1-based)
+      if (kind === 'story' && setup.story && (setup.story.area | 0) > 1 && mm) game.parts.sim.setOption(mm, 'area', (setup.story.area | 0) - 1);
       state.lastSetup = setup;
       t2 = performance.now(); lt.begin = t2 - t1;
       state.mode = mode;
@@ -274,7 +278,7 @@ async function startMatch(opts) {
       T[0] = 0;
       game.ui.show('fight', {
         mode: mode.name, names: [fa.json.name, fb.json.name], ids: setup.ids, cpu: setup.cpu, stage: st.id,
-        teams: setup.teamIds, lesson: setup.lesson,
+        teams: setup.teamIds, lesson: setup.lesson, story: setup.story,
       });
       const music = (st.json && st.json.music) || st.id;
       t1 = performance.now();
@@ -312,7 +316,7 @@ function endSession() {
   state.paused = false;
 }
 
-// Settings -> Speed test: perf's benchmark (src/modes/bench.js) in place, no URL needed (claude.ai may
+// Settings -> Speed test: perf's benchmark (src/modes/bench.js) in place, no URL needed (a hosted page may
 // not pass a query to the page). Our loop stands aside until the bench hands back with onExit.
 // options (optional, for perf's tests): frames, pre, auto, p1, p2, stage, level, seed, warm, probe
 async function speedTest(options) {
@@ -335,15 +339,39 @@ async function speedTest(options) {
   }
 }
 
+// opts.onPick(req): called with the request just before the load starts (ui shows the VS reveal with it)
+async function quickFight(opts) {
+  const ids = playableIds();
+  const a = ids[Math.floor(Math.random() * ids.length)];
+  const rest = ids.filter((x) => x !== a);
+  const b = rest.length ? rest[Math.floor(Math.random() * rest.length)] : a;
+  // a finished stage if any is marked so, else any real stage, else the training room
+  const all = await Promise.all([...DATA.stages].map((id) => getStage(id).catch(() => null)));
+  const real = all.filter((x) => x && x.id !== 'greybox');
+  const done = real.filter((x) => x.json && (x.json.status === 'finished' || x.json.status === 'playable'));
+  const pool = done.length ? done : real.length ? real : all.filter(Boolean);
+  const st = pool.length ? pool[Math.floor(Math.random() * pool.length)].id : DATA.defaultStage;
+  const req = { mode: 'versus', fighters: [a, b], cpu: [0, 3], stage: st };
+  if (opts && typeof opts.onPick === 'function') { try { opts.onPick(req); } catch (e) { console.error('[quick fight] onPick:', e); } }
+  return startMatch(req);
+}
+
 function rematch() {
   const s = state.lastSetup;
   if (!s) return Promise.resolve();
-  return startMatch({ mode: s.mode, fighters: s.teamIds || s.ids, cpu: s.cpu, stage: s.stageId, lesson: s.lesson });
+  return startMatch({ mode: s.mode, fighters: s.teamIds || s.ids, cpu: s.cpu, stage: s.stageId, lesson: s.lesson, story: s.story });
 }
 
 game.onMatchOver = (results) => {
   state.matches++;
   if (state.test) { rematch(); return; }
+  if (state.mode === storyVs && story && results.winner === 0) {
+    // a story fight won: straight on to the next scene (a loss shows the results; Rematch retries)
+    endSession();
+    game.audio.music(null);
+    story.onMatchOver(results);
+    return;
+  }
   state.running = false;
   game.ui.show('results', results);
 };
@@ -579,6 +607,7 @@ async function boot() {
   viewPrev = viewA; viewNow = viewB;
   versus = createVersus(game);
   ladder = createVersus(game, 'ladder');
+  storyVs = createVersus(game, 'story');
   tag = createTag(game);
   training = createTraining(game);
 
@@ -589,6 +618,12 @@ async function boot() {
     start: (opts) => startMatch(opts),
     rematch, toSelect: () => { endSession(); game.ui.show('select'); game.audio.music(null); },
     fighterData: (id) => getFighter(id).then((f) => f.json),
+    // story mode (src/modes/story.js): chapter list, start or resume a chapter, where it stands
+    storyChapters: () => story.chapters(),
+    storyStart: (n, o) => { endSession(); return story.begin(n, o); },
+    get story() { return story.status(); },
+    // title -> Quick fight: a random built fighter each, vs the computer at level 3, on a finished stage
+    quickFight: (o) => quickFight(o),
     // ui may call this when a stage is highlighted or picked, before start(), so its music is ready at round 1
     prepareStage: (id) => { if (game.audio.prepare) game.audio.prepare(id); },
     speedTest,
@@ -608,6 +643,11 @@ async function boot() {
   };
   game.ctx = ctx;
   game.ui = parts.ui.createUI(uiRoot, ctx);
+  story = createStory({
+    fetchJson, start: startMatch, ui: game.ui, playable: playableIds, stages: DATA.stages, defaultStage: DATA.defaultStage,
+    difficulty: () => settings.storyLevel | 0 || 3, storage: (() => { try { return window.localStorage; } catch (e) { return null; } })(),
+    roster: roster.fighters || [],
+  });
   if (settings.largeText) document.documentElement.classList.add('large-text');
   fcShow(settings.frameCounter);
 
@@ -644,7 +684,13 @@ async function boot() {
   requestAnimationFrame(loop);
 
   const mode = Q.get('mode');
-  if (state.test || mode === 'versus' || mode === 'training' || mode === 'tag') {
+  if (mode === 'story') {
+    game.ui.show('title');
+    state.titleMs = performance.now() - T_START;
+    state.ready = true; state.readyMs = state.titleMs;
+    hideBoot();
+    await story.begin(Number(Q.get('chapter')) | 0 || 1, { resume: Q.get('resume') === '1' });
+  } else if (state.test || mode === 'versus' || mode === 'training' || mode === 'tag') {
     const ids = playableIds();
     const p1 = Q.get('p1') || ids[0], p2 = Q.get('p2') || ids[1] || ids[0];
     const lvl = Q.get('level') ? Number(Q.get('level')) | 0 : 3;

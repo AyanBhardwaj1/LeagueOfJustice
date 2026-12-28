@@ -7,7 +7,7 @@ A 2.5D one-on-one superhero fighter in a browser tab. Side view, a living slight
 Nine cities swore an oath that held powers in balance; somebody broke it. 24 original fighters (README), 12 stages, a 12-chapter story. Originality rule: if a stranger can name a known character from a silhouette, a costume, a move name or a line, we redesign it.
 
 ## Technology
-- Plain WebGL2 + ES modules, no engine, no bundler, no server. Runs as static files and as a claude.ai page.
+- Plain WebGL2 + ES modules, no engine, no bundler, no server. Runs as static files and inside a sandboxed hosted page.
 - **Simulation**: fixed 60 Hz, integer-only (fixed point, 1 m = 10000 units), every byte of state in one `Int32Array`. Save/restore is one `set()` call (well under 1 ms). No `Math.random`, no floats, no allocation inside `step()`. Same inputs, same result, on every browser.
 - **Rendering**: decoupled from the sim, interpolates between the last two states. Internal render target starts at 0.9 MP, climbs after 10 stable seconds, drops within 0.5 s of a long frame. Buffers allocated once. Baked stage light, one shadowed key light, one rim light per fighter.
 - **Data**: one JSON file per fighter holds every move's frame data and boxes. The game, training mode and the test tools read the same files.

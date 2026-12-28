@@ -6,7 +6,7 @@
 // - src/sim, src/data, src/ai, src/core use no window, document, performance.now, Date, Math.random,
 //   requestAnimationFrame or localStorage, and src/sim, src/data, src/ai no Math.sin/cos/… on floats
 //   (results differ between browsers; Math.sqrt and Math.round are exact and allowed outside step())
-// - no alert / confirm / prompt (they break inside a claude.ai frame)
+// - no alert / confirm / prompt (they break inside a sandboxed frame)
 // - src/sim, src/data, src/ai, src/core import in Node 22 with no DOM
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname, relative, resolve } from 'node:path';
