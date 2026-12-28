@@ -111,24 +111,25 @@ function cv(m) { return m >= 0 ? (m * 10000 + 0.5) | 0 : 0 - ((0.5 - m * 10000) 
 // free of calls, so V8 optimises it within a few hundred frames and it stays optimised: every double stays
 // unboxed inside and only whole numbers leave. Code that runs unoptimised (after a deopt elsewhere) then
 // still allocates nothing, because the rest of the CPU only ever sees small integers.
-// Position, velocity and the near hurt edge (cm) of one fighter into the snapshot at b.
+// Position, velocity and the near hurt edge (cm) of one fighter into the snapshot at b. Math.round (and
+// abs) instead of sign branches: every path runs every frame, so no rarely taken branch can deoptimise it.
 function snapBody(q, snap, b, face, bodyFront) {
-  const x = q.x, y = q.y, vx = q.vx, vy = q.vy;
-  const xc = x >= 0 ? (x * 100 + 0.5) | 0 : 0 - ((0.5 - x * 100) | 0);
+  const xc = Math.round(q.x * 100) | 0;
   snap[b + F_X] = xc;
-  snap[b + F_Y] = y >= 0 ? (y * 100 + 0.5) | 0 : 0 - ((0.5 - y * 100) | 0);
-  snap[b + F_VX] = vx >= 0 ? (vx * 10000 + 0.5) | 0 : 0 - ((0.5 - vx * 10000) | 0);
-  snap[b + F_VY] = vy >= 0 ? (vy * 10000 + 0.5) | 0 : 0 - ((0.5 - vy * 10000) | 0);
+  snap[b + F_Y] = Math.round(q.y * 100) | 0;
+  snap[b + F_VX] = Math.round(q.vx * 10000) | 0;
+  snap[b + F_VY] = Math.round(q.vy * 10000) | 0;
   let edge = xc + face * bodyFront;
   const nh = q.nHurt | 0;
   const hurt = q.hurt;
   if (nh > 0 && hurt) {
-    let e = face > 0 ? -1000.5 : 1000.5;   // metres
+    // the box edge furthest toward the facing side: max of x * face over both edges of every box
+    let e = -1000;
     for (let k = 0; k < nh; k++) {
-      const x0 = hurt[k * 4], x1 = hurt[k * 4 + 2];
-      if (face > 0) { if (x1 > e) e = x1; if (x0 > e) e = x0; } else { if (x0 < e) e = x0; if (x1 < e) e = x1; }
+      const x0 = hurt[k * 4] * face, x1 = hurt[k * 4 + 2] * face;
+      e = Math.max(e, x0, x1);
     }
-    edge = e >= 0 ? (e * 100 + 0.5) | 0 : 0 - ((0.5 - e * 100) | 0);
+    edge = (Math.round(e * 100) | 0) * face;
   }
   snap[b + F_NEAR] = edge;
 }
@@ -136,29 +137,25 @@ function snapBody(q, snap, b, face, bodyFront) {
 function snapProj(ents, p, nearest, meXc, snap, b) {
   snap[b + F_PROJ] = 0;
   let best = 1000000;
-  for (let k = 0; k < ents.length; k++) {
+  const n = ents.length;
+  for (let k = 0; k < n; k++) {
     const en = ents[k];
     if (!en || !en.active || en.owner !== p) continue;
     if (en.kind !== 1 && en.kind !== 'projectile') continue;
-    const ex0 = en.x;
-    const ex = ex0 >= 0 ? (ex0 * 100 + 0.5) | 0 : 0 - ((0.5 - ex0 * 100) | 0);
-    const dx = nearest === 0 ? 0 : ex >= meXc ? ex - meXc : meXc - ex;
+    const ex = Math.round(en.x * 100) | 0;
+    const dx = nearest * Math.abs(ex - meXc);
     if (dx < best) {
       best = dx;
-      const evx = en.vx, ey = en.y;
       snap[b + F_PROJ] = 1; snap[b + F_PROJX] = ex;
-      snap[b + F_PROJVX] = typeof evx !== 'number' ? 0 : evx >= 0 ? (evx * 10000 + 0.5) | 0 : 0 - ((0.5 - evx * 10000) | 0);
-      snap[b + F_PROJY] = typeof ey !== 'number' ? 0 : ey >= 0 ? (ey * 100 + 0.5) | 0 : 0 - ((0.5 - ey * 100) | 0);
+      snap[b + F_PROJVX] = Math.round(+en.vx * 10000) | 0;
+      snap[b + F_PROJY] = Math.round(+en.y * 100) | 0;
     }
   }
 }
-// x of a view fighter and the stage half width, in whole cm
-function xCm(q) { const x = q.x; return x >= 0 ? (x * 100 + 0.5) | 0 : 0 - ((0.5 - x * 100) | 0); }
 function halfWidthCm(st) {
   if (!st) return 600;
   const hw = st.halfWidth;
-  if (typeof hw !== 'number') return 600;
-  return hw >= 0 ? (hw * 100 + 0.5) | 0 : 600;
+  return typeof hw === 'number' && hw > 0 ? Math.round(hw * 100) | 0 : 600;
 }
 
 // creation time only: a team list from a fighter, a list, or nothing
@@ -267,6 +264,7 @@ export function createCpu(opts) {
   // ---- memory, all preallocated ----
   const snap = new Int32Array(RING * 2 * NF);
   const HB = new Int32Array(HB_N);
+  let halfWNow = 0;
   const mvCacheK = new Int32Array(2 * MOVE_CACHE);
   const mvCacheId = new Array(2 * MOVE_CACHE).fill('');   // strings only (the view's own ids)
   const tapeDir = new Int8Array(40), tapeBtn = new Int16Array(40), tapeLen = new Int8Array(40);
@@ -287,7 +285,7 @@ export function createCpu(opts) {
   let lastMyMove = -1, lastMyMoveEnd = -1, lastMyContact = 0, myMovePrev = -1, myContactNow = 0;
   let bstunPrev = 0, techAt = -1;
   let grdNext = 0, grdOn = 0, grdJump = -1, grdJumpOn = 0, closeSeen = 0;
-  let myComboN = 0, tagNext = 0, lastTagTick = -10000, asNext = 0, asComboInst = -1, tagComboInst = -1, asApproachInst = -1, asProjInst = -1, asOkiInst = -1;
+  let thrownAt = -1, thrownTech = 0, myComboN = 0, tagNext = 0, lastTagTick = -10000, asNext = 0, asComboInst = -1, tagComboInst = -1, asApproachInst = -1, asProjInst = -1, asOkiInst = -1;
   let jinMove = -1, jinPressed = 0;
   let bkInst = -1, bkGo = 0, bkAt = 3, breakUsed = 0;
   let vowUsed = 0, vowEnter = -1, vowStake = 0, vowPressAt = -1, vowInit = 0, lastVowTick = -1000, fightTicks = 0, vowChoice = 0, vowSeenResult = 0;
@@ -312,17 +310,21 @@ export function createCpu(opts) {
   // to a function, so optimised code keeps them unboxed (a call with a double argument boxes it).
   function record(view) {
     const ph = PH.get(view.phase);
-    const halfW = halfWidthCm(view.stage);
-    const meXc = xCm(view.p[me]);
+    if ((tick & 31) === 1 || halfWNow === 0) halfWNow = halfWidthCm(view.stage);   // changes only between areas
+    const halfW = halfWNow;
     const ents = view.ents;
     const timer = view.timer | 0;
+    const row = (tick & (RING - 1)) * 2;
     for (let p = 0; p < 2; p++) {
       const q = view.p[p];
-      const b = ((tick & (RING - 1)) * 2 + p) * NF;
+      snapBody(q, snap, (row + p) * NF, q.facing < 0 ? -1 : 1, (p === me ? K : OK).bodyFront);
+    }
+    const meXc = snap[(row + me) * NF + F_X];
+    for (let p = 0; p < 2; p++) {
+      const q = view.p[p];
+      const b = (row + p) * NF;
       const KK = p === me ? K : OK;
-      const face = q.facing < 0 ? -1 : 1;
-      snapBody(q, snap, b, face, KK.bodyFront);
-      snap[b + F_FACE] = face;
+      snap[b + F_FACE] = q.facing < 0 ? -1 : 1;
       snap[b + F_HP] = q.health | 0; snap[b + F_HPMAX] = (q.healthMax | 0) || KK.health;
       snap[b + F_METER] = q.meter | 0;
       snap[b + F_MOVE] = moveOf(p, KK, q);
@@ -509,12 +511,19 @@ export function createCpu(opts) {
     if (level >= 5 && breakUsed === 0 && cur(F_HP) * 100 < cur(F_HPMAX) * 35 && purpose !== 2) reserve = breakCost;
     return m - reserve > 0 ? m - reserve : 0;
   }
+  // From level 3 up a player banks meter for the super instead of spending each bar on Oath enders
+  // (still spends one now and then, and always when it finishes the round).
+  function oathOk() {
+    if (level < 3 || K.supers.length === 0 || cur(F_METER) >= superCost) return true;
+    return ch(level >= 5 ? 700 : 1100);
+  }
   function firstActive(i) { return K.proj[i] !== 0 ? K.projSpawn[i] + 1 : K.firstHit[i]; }
   // window: frames before the target is free again; gap: cm my starter must reach
   function pickRoute(window, gap, purpose) {
     const budget = meterBudget(purpose);
     const useSuper = ch(P.super);
     const oppHp = po(F_HP), d = feetDist();
+    const spendOath = oathOk();
     const noise = (7 - level) * 220;
     let best = -1, bestS = -1000000000;
     for (let r = 0; r < RT.n; r++) {
@@ -522,6 +531,7 @@ export function createCpu(opts) {
       if (RT.len[r] > P.maxRoute || RT.nLinks[r] > P.maxLinks) continue;
       if (RT.cost[r] > budget) continue;
       if (RT.cost[r] >= superCost && !useSuper) continue;
+      if (!spendOath && RT.cost[r] > 0 && RT.cost[r] < superCost && RT.dmg[r] < oppHp) continue;
       if (!canUse(s) || !startsAt(K, s, d)) continue;
       if (firstActive(s) > window) continue;
       if (K.reach[s] + 5 < gap || RT.gap[r] + 10 < gap) continue;
@@ -537,10 +547,12 @@ export function createCpu(opts) {
   function routeFrom(i) {
     const budget = meterBudget(1);
     const noise = (7 - level) * 200;
+    const spendOath = oathOk(), oppHp = po(F_HP);
     let best = -1, bs = -1000000000;
     for (let r = 0; r < RT.n; r++) {
       if (RT.starter[r] !== i || RT.len[r] > P.maxRoute || RT.nLinks[r] > P.maxLinks || RT.cost[r] > budget) continue;
       if (RT.cost[r] >= superCost && !ch(P.super)) continue;
+      if (!spendOath && RT.cost[r] > 0 && RT.cost[r] < superCost && RT.dmg[r] < oppHp) continue;
       const s = RT.dmg[r] + (RT.endBlock[r] >= -4 ? 200 : 0) + rint(0, noise) - (noise >> 1);
       if (s > bs) { bs = s; best = r; }
     }
@@ -1280,19 +1292,20 @@ export function createCpu(opts) {
     const mine = tm[me];
     if (!mine) return out;
     const pt = mine.partner;
-    if (!pt || (pt.health | 0) <= 0) return out;
+    if (!pt || (pt.health | 0) <= 0 || pt.out === true || mine.entering === true) return out;
     if ((lastOut & TAG) !== 0 || (lastOut & ASSIST) !== 0) return out;   // one-frame presses
+    const tagReady = (mine.tagCooldown | 0) <= 0;
     const st = cur(F_STATE);
     const hpMax = cur(F_HPMAX) || 10000;
     const hpPct = md(cur(F_HP), 100, hpMax);
-    const parPct = md(pt.health | 0, 100, partnerMax(pt.id) || 10000);
+    const parPct = md(pt.health | 0, 100, (pt.healthMax | 0) || partnerMax(pt.id) || 10000);
     const redPct = md(view.p[me].recover | 0, 100, hpMax);
     const gap = pTick >= 0 ? gapToMe() : 400;
     const oppDown = pTick >= 0 && (po(F_KD) > 0 || po(F_STATE) === S_KD);
     const iAmFree = act !== ACT_COMBO && cur(F_MOVE) < 0 && cur(F_AIR) === 0 && cur(F_HSTUN) === 0 && cur(F_BSTUN) === 0 &&
       st !== S_KD && st !== S_WAKE && st !== S_THROWN;
     // tag cancel: my hit just landed in a combo and the bar is there; the entry attack carries it on
-    if (myContactNow === 1 && cur(F_METER) >= tagCancelCost && tagComboInst !== myComboN && view.p[me].cancelable &&
+    if (tagReady && myContactNow === 1 && cur(F_METER) >= tagCancelCost && tagComboInst !== myComboN && view.p[me].cancelable &&
         tick - lastTagTick > tagCooldownF && pt.present !== true) {
       tagComboInst = myComboN;
       const hurt = hpPct < 50 || redPct > 20;
@@ -1301,7 +1314,7 @@ export function createCpu(opts) {
     // neutral tag out: hurt or carrying a lot of red, and the partner is in better shape
     const low = md(P.tagLow, SY.tagOut, 100);
     const wantOut = (hpPct < low && parPct > hpPct + 15) || (redPct >= P.tagRed && parPct >= 35 && hpPct < 85);
-    if (wantOut && iAmFree && tick >= tagNext && tick - lastTagTick > tagCooldownF && pt.present !== true) {
+    if (wantOut && tagReady && iAmFree && tick >= tagNext && tick - lastTagTick > tagCooldownF && pt.present !== true) {
       tagNext = tick + rint(16, 40);
       const safe = oppDown || gap > 300;
       if (safe ? ch(P.tagSkill) : ch((4096 - P.tagSkill) >> 2)) { dbgLast = safe ? 'tag out (safe)' : 'tag out'; return TAG; }
@@ -1369,7 +1382,7 @@ export function createCpu(opts) {
         preStanceUntil = tick + rint(20, 50);
       }
       out = decide(face);
-      if (tagMode) out = teamThink(view, face, out);
+      if (tagMode || view.tag === true) out = teamThink(view, face, out);
     }
     // my own move bookkeeping
     const mv = cur(F_MOVE);
@@ -1393,7 +1406,15 @@ export function createCpu(opts) {
     if (st === S_KD || st === S_WAKE || st === S_ROLL) return wakeThink(st, face);
     kdTick = -1;
     if (cur(F_HSTUN) > 0 || st === S_HITHIGH || st === S_HITLOW || st === S_HITCROUCH || st === S_HITAIR || st === S_CRUMPLE || st === S_SPLAT) return hitstunThink(face);
-    if (st === S_THROWN || st === S_THROWING || st === S_TECH || st === S_BREAK || st === S_PGWHIFF) { comboAbort(); return guardBits(preStance, face); }
+    if (st === S_THROWN) {
+      // grabbed: a player expecting the throw hits Throw as a reflex, faster than a seen-and-decided reaction
+      comboAbort();
+      if (thrownAt < 0) { thrownAt = tick; thrownTech = ch(P.tech) ? 1 : 0; }
+      if (thrownTech !== 0 && tick - thrownAt >= P.techDelay && (lastOut & X) === 0) { thrownTech = 0; dbgLast = 'throw tech'; return X; }
+      return 0;
+    }
+    thrownAt = -1;
+    if (st === S_THROWING || st === S_TECH || st === S_BREAK || st === S_PGWHIFF) { comboAbort(); return guardBits(preStance, face); }
     if (act === ACT_COMBO) { const b = comboThink(face); if (b >= 0) return b; }
     if (act === ACT_TAPE) { const b = tapeStep(face); if (b >= 0) return b; act = ACT_IDLE; }
     if (cur(F_AIR) !== 0) return airThink(face);
@@ -1420,16 +1441,6 @@ export function createCpu(opts) {
         if (ch(p >> 1)) techAt = tick + rint(0, 3);
       }
     }
-    // they walked into throw range and are free: a throw may be coming (one guess each time they get close)
-    if (pTick >= 0 && techAt < 0) {
-      const near = gapToMe() < oppThrowR + 15 && po(F_MOVE) < 0 && po(F_AIR) === 0 && po(F_HSTUN) === 0 && po(F_BSTUN) === 0 && po(F_KD) === 0;
-      if (near && closeSeen === 0) {
-        closeSeen = 1;
-        let p = P.tech >> 1;
-        if (P.adapt > 0 && HB[HB_THROWS] > 2) p = mix(p, P.tech);
-        if (ch(p)) techAt = tick + rint(2, 10);
-      } else if (!near) closeSeen = 0;
-    }
     if (techAt >= 0 && tick >= techAt) { techAt = -1; if ((lastOut & X) === 0) { dbgLast = 'throw tech guess'; return bitsOfDir(4, face) | X; } }
     if (threatEval() !== 0) { const b = respondThreat(face); if (b >= 0) return b; }
     let b = punishThink(); if (b >= 0) return b;
@@ -1445,10 +1456,10 @@ export function createCpu(opts) {
     lastOut = 0; act = ACT_IDLE; tapeClear(); cR = -1; intentUntil = 0; preStanceUntil = 0;
     prevOm = -1; prevOf = 0; thrKey = -1; punInst = -1; aaInst = -1; pokeInst = -1;
     kdTick = -1; okiInst = -1; prInst = -1; lastMyMove = -1; lastMyMoveEnd = -1; myMovePrev = -1; myContactNow = 0;
-    bstunPrev = 0; techAt = -1; closeSeen = 0; tagNext = 0; lastTagTick = -10000; asNext = 0; asComboInst = -1; tagComboInst = -1;
+    bstunPrev = 0; techAt = -1; thrownAt = -1; thrownTech = 0; closeSeen = 0; tagNext = 0; lastTagTick = -10000; asNext = 0; asComboInst = -1; tagComboInst = -1;
     asApproachInst = -1; asProjInst = -1; asOkiInst = -1; grdNext = 0; grdOn = 0; grdJump = -1; jinMove = -1; bkInst = -1; vowEnter = -1; phasePrev = -1; fightTicks = 0; breakUsed = 0;
     chargeB = 0; chargeD = 0; wwDone = 1; owDone = 1; roundCheck = 1;
-    snap.fill(0);
+    snap.fill(0); halfWNow = 0;
   }
   reset();
 

@@ -5,6 +5,7 @@
 //   node tools/balance.mjs --pairs meridian:gravel_saint,meridian:the_curfew --n 20
 //   node tools/balance.mjs --all [--mirrors] --n 10 --workers 3   every pairing of the fighters in data/fighters
 //   node tools/balance.mjs --levels 6:1 --n 20               level 6 (left fighter) vs level 1 (right fighter)
+//   node tools/balance.mjs --pairs meridian+staccato:gravel_saint+breaker_nine   2v2 tag teams (point+partner)
 //   options: --stage greybox  --seed 1  --json (one JSON line per pairing + summary)  --doing (CPU activity)
 //
 // Sides alternate every match (half the matches the left fighter is player 1), each match has its own seed,
@@ -27,7 +28,10 @@ export function fighterIds() {
   return readdirSync(join(ROOT, 'data/fighters')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
 }
 
-const STAT_KEYS = ['hits', 'blocks', 'damage', 'maxCombo', 'throws', 'techs', 'unbinds', 'perfectGuards', 'supers', 'vows', 'knockdowns', 'jumps', 'whiffs', 'moves'];
+const STAT_KEYS = ['hits', 'blocks', 'damage', 'maxCombo', 'throws', 'techs', 'unbinds', 'perfectGuards', 'supers', 'vows', 'knockdowns', 'jumps', 'whiffs', 'moves',
+  'tags', 'assists'];
+// a side: 'id' (1v1) or 'id+id' (tag team, point first)
+const sideJson = (side) => (side.includes('+') ? side.split('+').map((id) => fighterJson(id)) : fighterJson(side));
 function newStats() { const s = {}; for (const k of STAT_KEYS) s[k] = 0; return s; }
 
 /**
@@ -37,12 +41,16 @@ function newStats() { const s = {}; for (const k of STAT_KEYS) s[k] = 0; return 
 export function runMatch(opts) {
   const rules = opts.rules || load('data/rules.json');
   const stage = opts.stage || load(`data/stages/${opts.stageId || 'greybox'}.json`);
-  const F = opts.fighters;   // [json, json]
+  const F = opts.fighters;   // [json, json], or tag teams [[point, partner], [point, partner]]
+  const tag = Array.isArray(F[0]) || Array.isArray(F[1]);
+  const T = tag ? F.map((x) => (Array.isArray(x) ? x : [x, x])) : null;
   const seed = opts.seed | 0 || 1;
-  const m = createMatch({ fighters: F, rules, stage, seed });
+  const m = createMatch({ fighters: tag ? T : F, rules, stage, seed, mode: tag ? 'tag' : 'versus' });
   const v = createView();
   const lv = opts.levels || [6, 6];
-  const cpus = [0, 1].map((p) => createCpu({ level: lv[p], player: p, seed: (seed * 2654435761 + p * 97 + 13) | 0, fighter: F[p], opponent: F[1 - p], rules }));
+  const cpus = [0, 1].map((p) => createCpu(tag
+    ? { level: lv[p], player: p, seed: (seed * 2654435761 + p * 97 + 13) | 0, mode: 'tag', team: T[p], opponents: T[1 - p], rules }
+    : { level: lv[p], player: p, seed: (seed * 2654435761 + p * 97 + 13) | 0, fighter: F[p], opponent: F[1 - p], rules }));
   const stats = [newStats(), newStats()];
   const doing = opts.doing ? [new Map(), new Map()] : null;
   const rounds = [];
@@ -72,6 +80,8 @@ export function runMatch(opts) {
         case EV.JUMP: s.jumps++; break;
         case EV.WHIFF: s.whiffs++; break;
         case EV.MOVE_START: s.moves++; break;
+        case EV.TAG_OUT: if (s && D[o + EV.EV_C] !== 1) s.tags++; break;   // forced (KO) tag-outs not counted
+        case EV.ASSIST_IN: if (s) s.assists++; break;
         case EV.ROUND_END: rounds.push({ frames: frames - roundStart, winner: D[o + EV.EV_A], timeout: D[o + EV.EV_C] === 1 }); break;
         default: break;
       }
@@ -86,7 +96,7 @@ export function runMatch(opts) {
 
 /** n matches of fighter a (left) vs b (right); sides alternate. Numbers are from a's point of view. */
 export function runPairing(a, b, n, opts = {}) {
-  const A = fighterJson(a), B = fighterJson(b);
+  const A = sideJson(a), B = sideJson(b);
   const la = opts.levels ? opts.levels[0] : 6, lb = opts.levels ? opts.levels[1] : 6;
   const r = { a, b, n, levels: [la, lb], winsA: 0, winsB: 0, draws: 0, rounds: 0, roundFrames: 0, timeouts: 0, unfinished: 0,
     statsA: newStats(), statsB: newStats(), doingA: opts.doing ? new Map() : null, doingB: opts.doing ? new Map() : null };
@@ -112,7 +122,8 @@ export function runPairing(a, b, n, opts = {}) {
 function fmtStats(s, matches) {
   const per = (k) => (s[k] / matches).toFixed(1);
   return `hits ${per('hits')} blocks ${per('blocks')} dmg ${(s.damage / matches) | 0} maxCombo ${s.maxCombo} throws ${per('throws')} techs ${per('techs')} ` +
-    `unbinds ${per('unbinds')} pg ${per('perfectGuards')} supers ${per('supers')} vows ${per('vows')} kd ${per('knockdowns')} jumps ${per('jumps')}`;
+    `unbinds ${per('unbinds')} pg ${per('perfectGuards')} supers ${per('supers')} vows ${per('vows')} kd ${per('knockdowns')} jumps ${per('jumps')}` +
+    (s.tags || s.assists ? ` tags ${per('tags')} assists ${per('assists')}` : '');
 }
 function line(r) {
   return `${r.a} (L${r.levels[0]}) vs ${r.b} (L${r.levels[1]}): ${r.a} wins ${(100 * r.winRateA).toFixed(0)}% (${r.winsA}-${r.winsB}${r.draws ? `, ${r.draws} draws` : ''}) ` +
@@ -182,7 +193,7 @@ function report(r, a) {
 async function main() {
   const a = parseArgs(process.argv.slice(2));
   if (a.help) { console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1, 12).join('\n')); return; }
-  for (const id of pairList(a).flat()) if (!existsSync(join(ROOT, `data/fighters/${id}.json`))) throw new Error(`no fighter data/fighters/${id}.json`);
+  for (const id of pairList(a).flat().flatMap((x) => x.split('+'))) if (!existsSync(join(ROOT, `data/fighters/${id}.json`))) throw new Error(`no fighter data/fighters/${id}.json`);
   const pairs = pairList(a);
   const t0 = Date.now();
   const results = a.workers > 1 ? await runParallel(pairs, a) : pairs.map(([x, y]) => { const r = runPairing(x, y, a.n, a); report(r, a); return r; });
