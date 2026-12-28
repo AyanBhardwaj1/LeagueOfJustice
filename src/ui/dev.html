@@ -46,7 +46,7 @@ const bindings = { players: [
   { keys: { up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'], L: ['KeyU'], M: ['KeyI'], H: ['KeyO'], T: ['KeyJ'], X: ['KeyK'], G: ['KeyL'], I: ['Semicolon'], start: ['Enter'] }, pad: {} },
   { keys: { up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'], L: ['Numpad4'], M: ['Numpad5'], H: ['Numpad6'], T: ['Numpad1'], X: ['Numpad2'], G: ['Numpad3'], I: ['Numpad0'], start: ['NumpadEnter'] }, pad: {} },
 ] };
-const pads = [{ index: 0, name: 'Xbox controller', player: 0, connected: true, style: 'xbox' }, { index: 1, name: 'DualSense', player: -1, connected: true, style: 'playstation' }];
+const pads = [{ index: 0, name: 'Xbox controller', player: 0, connected: true, style: 'xbox', rumble: 'dual-rumble' }, { index: 1, name: 'DualSense', player: -1, connected: true, style: 'playstation', rumble: 'dual-rumble' }];
 const fakeInput = {
   bindings,
   labelOf: (c) => c.replace(/^Key/, '').replace(/^Numpad/, 'Num ').replace('Semicolon', ';').replace('ArrowUp', '\u2191').replace('ArrowDown', '\u2193').replace('ArrowLeft', '\u2190').replace('ArrowRight', '\u2192'),
@@ -111,9 +111,9 @@ const scenes = {
   subtitle: () => { hudMid(); ui.subtitles('The harbour keeps what the sea gives back.', 'meridian', 4000, 'intro'); },
   demo: () => demo(),
   setup: () => { if (q.has('tag')) localStorage.setItem('loj.fightSetup', JSON.stringify({ format: 'tag', opponent: 'cpu', level: 4 })); else localStorage.removeItem('loj.fightSetup'); ui.show('setup', {}); if (q.has('lv')) { ui.tick({ down: true, any: true }, null); ui.tick({ down: true, any: true }, null); } },
-  selecttag: () => { ui.show('select', { mode: 'tag', cpu: true, level: 4 }); const ok = { ok: true, any: true }; ui.tick(ok, null); ui.tick({ right: true, any: true }, null); ui.tick(ok, null); ui.tick({ right: true, any: true }, null); },
-  selecttagpvp: () => { ui.show('select', { mode: 'tag', cpu: false }); ui.tick({ ok: true, any: true }, { right: true, any: true }); ui.tick(null, { ok: true, any: true }); },
-  selectrandom: () => { ui.show('select', { mode: 'versus', cpu: true, level: 2 }); ui.tick({ ok: true, any: true }, null); for (let i = 0; i < 5; i++) ui.tick({ right: true, any: true }, null); ui.tick({ down: true, any: true }, null); ui.tick({ down: true, any: true }, null); ui.tick({ down: true, any: true }, null); },
+  selecttag: () => { ui.show('select', { mode: 'tag', cpu: true, level: 4 }); const ok = { ok: true, any: true }; ui.tick(ok, null); ui.tick(ok, null); ui.tick(ok, null); },
+  selecttagpvp: () => { ui.show('select', { mode: 'tag', cpu: false }); ui.tick({ ok: true, any: true }, { ok: true, any: true }); ui.tick({ ok: true, any: true }, { down: true, any: true }); for (let i = 0; i < 3; i++) ui.tick(null, { down: true, any: true }); },
+  selectrandom: () => { ui.show('select', { mode: 'versus', cpu: true, level: 2 }); ui.tick({ ok: true, any: true }, null); ui.tick({ up: true, any: true }, null); },
   vstag: () => { ctx.start = undefined; ui.show('vs', { mode: 'tag', fighters: [['meridian', 'gravel_saint'], ['gravel_saint', 'meridian']], cpu: [0, 4], stage: 'tidal_lock' }); },
   hudtag: () => { hudMid(); view.team = [
       { point: 0, partner: { id: 'gravel_saint', health: 7200, red: 1600, present: false, assistCooldown: 0 } },

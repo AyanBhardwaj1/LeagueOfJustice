@@ -2,8 +2,8 @@
 //
 //   import { createUI } from './ui/ui.js';
 //   const ui = createUI(document.getElementById('ui'), ctx);
-//   ui.show(screen, args)   'title' | 'menu' | 'select' | 'stage' | 'loading' | 'vs' | 'fight' | 'pause'
-//                           | 'results' | 'settings'
+//   ui.show(screen, args)   'title' | 'menu' | 'setup' | 'select' | 'stage' | 'loading' | 'vs' | 'fight'
+//                           | 'pause' | 'results' | 'settings' | 'moves' | 'ladder' | 'ending' | 'lessons'
 //   ui.hud(view, events)    every rendered frame of a fight; allocation-free
 //   ui.training(view, info) every frame in training; allocation-free
 //   ui.subtitles(text, speaker, ms, id)
@@ -14,7 +14,11 @@
 //   roster (data/roster.json), stages [{id,name}], input, audio, settings, set(key, value),
 //   start({mode, fighters, cpu, stage}) -> Promise, rematch(), toSelect(), toMenu(), resume(), pause(),
 //   speedReport() -> string, trainingOption(key, value), trainingReset(layout),
-//   record(slot), playback(slot), stopRecording()
+//   record(slot), playback(slot), stopRecording(),
+//   fighterData(id), speedTest(), ending(id), lessons, lessonStep(), lessonCheck()
+// Fight flow (contract section 11): menu Fight -> setup (1 vs 1 or 2 vs 2 Tag, computer or player,
+// level 1-6) -> select -> stage -> start({ mode: 'versus' | 'tag', fighters: [a, b] or
+// [[a1, a2], [b1, b2]], cpu: [0, level], stage }) -> vs -> fight -> results.
 // Every ctx member is optional, so the dev page (src/ui/dev.html) can run the UI alone.
 //
 // Owner: ui.

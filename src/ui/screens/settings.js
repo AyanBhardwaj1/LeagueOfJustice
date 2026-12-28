@@ -36,6 +36,7 @@ export function createSettings(ui) {
     if (t === 'video') return [
       { kind: 'toggle', label: 'Frame counter', desc: 'Frames per second in the corner', get: () => !!ui.setting('frameCounter', false), set: (v) => ui.set('frameCounter', v) },
       { kind: 'choice', label: 'Quality', options: QUALITY, get: () => ui.setting('quality', 'auto'), set: (v) => ui.set('quality', v) },
+      { label: 'Speed test', hint: 'A fixed 60-second computer fight', cls: 'st-bench-btn', onPick: () => speedTest() },
       { label: 'Copy speed report', hint: 'For sending to the studio', cls: 'st-report-btn', onPick: () => copyReport() },
     ];
     if (t === 'access') return [
@@ -91,6 +92,13 @@ export function createSettings(ui) {
         },
       });
     }
+    // rumble (input module, keys rumble and rumbleStrength): greyed when no controller can rumble
+    const rum = i.devices ? (i.devices() || {}) : {};
+    const canRumble = pads.some((p) => p.rumble && p.rumble !== 'none');
+    const rumDesc = !pads.length ? 'No controller connected' : canRumble ? 'Hits and supers shake the controller' : 'These controllers can\u2019t rumble';
+    out.push({ kind: 'toggle', label: 'Controller rumble', desc: rumDesc, cls: canRumble ? 'st-rumble' : 'st-rumble st-off', get: () => !!ui.setting('rumble', rum.rumble ? rum.rumble.on : true), set: (v) => { ui.set('rumble', v); if (v) testRumble(); } });
+    out.push({ kind: 'slider', label: 'Rumble strength', cls: canRumble ? 'st-rumble' : 'st-rumble st-off', min: 0, max: 100, step: 10, get: () => Math.round(100 * ui.setting('rumbleStrength', rum.rumble ? rum.rumble.strength : 0.8)), set: (v) => ui.set('rumbleStrength', v / 100), format: (v) => v + '%' });
+    if (canRumble) out.push({ label: 'Test rumble', hint: 'One heavy hit', onPick: () => testRumble() });
     return out;
   }
   function controlItems() {
@@ -149,6 +157,24 @@ export function createSettings(ui) {
     return parts.join(' ');
   }
 
+  function testRumble() {
+    const i = inp();
+    // a fake wall break rumbles every pad strongly for 450 ms (input module); does nothing while rumble is off or 0
+    if (!i.rumble) return;
+    if (!ui.setting('rumble', true) || !(ui.setting('rumbleStrength', 0.8) > 0)) { ui.toast('Rumble is off.'); return; }
+    i.rumble({ count: 1, data: Int32Array.from([15, 0, 0, 0, 0, 0, 0, 0]) });
+  }
+
+  // ---------- speed test: perf's benchmark runs in place and draws its own results card
+  function speedTest() {
+    if (!ctx.speedTest) { ui.toast('The speed test is not available on this page.'); return; }
+    ui.sound('start');
+    ui.show('fight');               // hide the menus; the bench shows the fight and its own card
+    let p;
+    try { p = ctx.speedTest(); } catch (err) { p = Promise.reject(err); }
+    Promise.resolve(p).catch((err) => { ui.show('settings', { tab: 'video' }); ui.toast('The speed test could not start: ' + (err && err.message ? err.message : 'unknown error')); });
+  }
+
   // ---------- speed report (clipboard only from the click)
   function copyReport() {
     let text = '';
@@ -191,7 +217,7 @@ export function createSettings(ui) {
     tab = t;
     watchPads(t === 'controls');
     panelTitle.textContent = (TABS.find((x) => x[0] === t) || [, ''])[1];
-    panelNote.textContent = t === 'controls' ? devicesNote() : t === 'video' ? 'This build machine has no graphics chip, so its frame rate means nothing. Copy the speed report on your own computer and send it to us.' : '';
+    panelNote.textContent = t === 'controls' ? devicesNote() : t === 'video' ? 'Speed test: a fixed 60-second computer fight. When it ends, press Copy and paste the text to us. The build machine has no graphics chip, so only your computer\u2019s numbers count.' : '';
     showExtra(null);
     rebuild(false);
   }

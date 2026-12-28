@@ -63,8 +63,11 @@ export function createVs(ui) {
           if (ui.screen === 'vs') ui.show('fight');   // main also calls show('fight'); either is fine
         }, (err) => {
           if (my !== token) return;
-          state.textContent = 'This fight could not load: ' + (err && err.message ? err.message : 'unknown error') + '. Press back to choose again.';
+          const msg = err && err.message ? err.message : 'unknown error';
+          state.textContent = 'This fight could not load: ' + msg + '. Press back to choose again.';
           state.className = 'vs-state bad';
+          ui.toast(msg, 4200);
+          ui.sound('deny');
         });
       } else if (!ui.ctx.start) {
         // dev page: no game behind us

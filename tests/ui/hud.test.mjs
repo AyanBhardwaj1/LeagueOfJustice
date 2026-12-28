@@ -136,6 +136,55 @@ counter.reset();
 busy(6000);
 check('hud: writes only on change (' + counter.writes + ' writes in 6000 busy frames)', counter.writes < 6000 * 6);
 
+// ---------- tag (2 vs 2): the partner block, swaps, and still no allocation
+const NAMES = new Map([['meridian', 'Meridian'], ['gravel_saint', 'Gravel Saint']]);
+const hudT = createHud(root, { nameOf: (id) => NAMES.get(id) || id, fighterOf: () => null });
+const tgv = makeView();
+tgv.team = [
+  { point: 0, partner: { id: 'gravel_saint', health: 8000, red: 1000, present: false, assistCooldown: 0 } },
+  { point: 0, partner: { id: 'meridian', health: 10000, red: 0, present: false, assistCooldown: 300 } }];
+hudT.update(tgv, null);
+const tgTexts = () => findText(hudT.el);
+const findCls = (n, re, out = []) => { if (n.className && re.test(n.className)) out.push(n); for (const c of n.childNodes || []) findCls(c, re, out); return out; };
+const mates = findCls(hudT.el, /^hud-mate/);
+check('tag: the HUD shows both partners', hudT.el.className.includes('is-tag') && mates.length === 2 && mates.every((m) => m.className.includes('show')) && tgTexts().filter((t) => t === 'Gravel Saint').length >= 2);
+const assists = findCls(hudT.el, /^mate-assist/);
+check('tag: assist ready only when its cooldown is over', assists[0].className.includes('ready') && !assists[1].className.includes('ready'));
+tgv.frame++; tgv.team[0].partner.health = 0; hudT.update(tgv, null);
+check('tag: a knocked-out partner shows as out', mates[0].className.includes('out'));
+tgv.frame++; tgv.team[0].partner.health = 8000; tgv.team[0].partner.present = true; hudT.update(tgv, null);
+check('tag: a partner on screen (assist) is lit', mates[0].className.includes('in'));
+// a tag: point and partner swap
+tgv.frame++; tgv.p[0] = player('gravel_saint', 'Gravel Saint'); tgv.team[0].partner.id = 'meridian'; tgv.team[0].partner.present = false; hudT.update(tgv, null);
+check('tag: after a tag the bars swap names', tgTexts().includes('Meridian') && tgTexts().filter((t) => t === 'Gravel Saint').length >= 2);
+tgv.frame++; tgv.phase = 'matchEnd'; tgv.wins = [2, 0]; hudT.update(tgv, null);
+check('tag: the winning team keeps the oath together', tgTexts().some((t) => /Gravel Saint & Meridian keep the oath|Meridian & Gravel Saint keep the oath/.test(t)));
+tgv.phase = 'fight'; tgv.wins = [0, 0];
+const A = tgv.p[0], B = player('meridian', 'Meridian');
+function busyTag(n) {
+  for (let i = 0; i < n; i++) {
+    tgv.frame++;
+    const t = tgv.frame;
+    tgv.timer = 99 - ((t / 60) | 0) % 100;
+    // swap point and partner every 300 frames, as a tag does
+    const swapped = ((t / 300) | 0) % 2 === 1;
+    tgv.p[0] = swapped ? B : A;
+    tgv.team[0].partner.id = swapped ? 'gravel_saint' : 'meridian';
+    tgv.team[0].partner.health = 9000 - (t % 3000);
+    tgv.team[0].partner.red = t % 700;
+    tgv.team[0].partner.present = (t % 400) < 40;
+    tgv.team[1].partner.assistCooldown = (t % 500) < 300 ? 300 - (t % 500) : 0;
+    tgv.p[1].health = 10000 - ((t * 13) % 10000);
+    hudT.update(tgv, null);
+  }
+}
+busyTag(60000); busyTag(60000);
+const grewT = heapGrowth(busyTag, 60000);
+check('tag: update allocates nothing through tags and assists (heap growth ' + (grewT / 1024).toFixed(1) + ' KB over 60k frames)', grewT < 16 * 1024);
+counter.reset();
+tgv.frame++; hudT.update(tgv, null); counter.reset(); hudT.update(tgv, null);
+check('tag: no DOM writes when nothing changed', counter.writes === 0, 'writes=' + counter.writes);
+
 // ---------- training overlay
 const tr = createTrainingOverlay(root, { ctx: { settings: { inputDisplay: true, frameData: true } } });
 const info = { recording: false, playing: false, recLen: 0, recPos: 0, dummy: 'stand', keys: 'Backspace resets',

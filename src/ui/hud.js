@@ -47,19 +47,24 @@ export function createHud(parent, opts = {}) {
   const fighterOf = opts.fighterOf || (() => null);
   // per-fighter strings and portraits, made the first time a fighter is seen (match start), then reused
   const strCache = new Map();
-  const faceCache = new Map();
-  function stringsOf(id, name) {
+  function stringsOf(id, given) {
     let c = strCache.get(id);
-    if (!c) { c = { name, win: name + ' keeps the oath', vow: name + ' keeps the vow' }; strCache.set(id, c); }
+    if (!c) {
+      const name = given || nameOf(id) || '';
+      c = { name, win: name + ' keeps the oath', vow: name + ' keeps the vow' };
+      strCache.set(id, c);
+    }
     return c;
   }
-  function faceOf(id) {
-    let n = faceCache.get(id);
+  // each side keeps one portrait per fighter it has shown; a tag only swaps which one is lit
+  function faceOf(p, id) {
+    let n = p.faces.get(id);
     if (!n) {
       const f = fighterOf(id);
       n = h('div.mate-sil');
       if (f && f.look) n.innerHTML = silhouette(f, { portrait: true });
-      faceCache.set(id, n);
+      p.faces.set(id, n);
+      p.mateFace.appendChild(n);
     }
     return n;
   }
@@ -140,7 +145,7 @@ export function createHud(parent, opts = {}) {
       i, root, fill, red, trail, nameText, seals, combo, hitsText, dmgText, tagCounter, tagPunish,
       mate, mateFace, mateName, mateFill, mateRed, assist, assistFill,
       mateId: null, mateHp: -1, mateRedP: -1, mateState: 0, cd: -1, cdMax: 1, cdP: -1, ready: false,
-      teamA: null, teamB: null, teamWin: '', teamVow: '', faceNode: null,
+      teamA: null, teamB: null, teamWin: '', teamVow: '', faceNode: null, faces: new Map(),
       callout, calloutText, cells, cellFill, mk1, mk2, mk4, meterNum, meterRoot,
       id: null, hp: -1, redP: -1, trailP: -1, trailVal: 1000, trailHold: 0, low: false,
       wins: -1, cellP: [-1, -1, -1, -1], cellFull: [false, false, false, false], bars: -1,
@@ -201,7 +206,7 @@ export function createHud(parent, opts = {}) {
   function updateSide(p, v, dt, beingComboed) {
     if (v.id !== p.id) {           // a new fighter: the start of a match, or a tag
       p.id = v.id;
-      const c = stringsOf(v.id, v.name || nameOf(v.id) || '');
+      const c = stringsOf(v.id, v.name);
       p.nameText.nodeValue = c.name;
       if (!p.teamWin) { winText[p.i] = c.win; vowText[p.i] = c.vow; }
       p.trailVal = 1000; p.trailP = -1; p.hp = -1; p.redP = -1;
@@ -296,15 +301,15 @@ export function createHud(parent, opts = {}) {
     }
     if (m.id !== p.mateId) {
       p.mateId = m.id;
-      p.mateName.nodeValue = stringsOf(m.id, nameOf(m.id) || '').name;
-      if (p.faceNode) p.mateFace.removeChild(p.faceNode);
-      p.faceNode = faceOf(m.id);
-      p.mateFace.appendChild(p.faceNode);
+      p.mateName.nodeValue = stringsOf(m.id, null).name;
+      if (p.faceNode) p.faceNode.classList.toggle('on', false);
+      p.faceNode = faceOf(p, m.id);
+      p.faceNode.classList.toggle('on', true);
       p.mateHp = -1; p.mateRedP = -1; p.cd = -1; p.cdP = -1;
       // the team's banner lines, once per new pair (a tag swaps point and partner: same pair)
       if (!((p.teamA === p.id && p.teamB === m.id) || (p.teamA === m.id && p.teamB === p.id))) {
         p.teamA = p.id; p.teamB = m.id;
-        const a = stringsOf(p.id, nameOf(p.id) || '').name, b = stringsOf(m.id, nameOf(m.id) || '').name;
+        const a = stringsOf(p.id, null).name, b = stringsOf(m.id, null).name;
         p.teamWin = a + ' & ' + b + ' keep the oath';
         p.teamVow = a + ' & ' + b + ' keep the vow';
         winText[p.i] = p.teamWin; vowText[p.i] = p.teamVow;
@@ -364,7 +369,7 @@ export function createHud(parent, opts = {}) {
     updateSide(sides[1], p1, dt, (p0.combo | 0) > 0);
     const team = view.team;
     const isTag = !!team;
-    if (isTag !== st.tag) { st.tag = isTag; el.classList.toggle('tag', isTag); }
+    if (isTag !== st.tag) { st.tag = isTag; el.classList.toggle('is-tag', isTag); }
     if (isTag) {
       updateMate(sides[0], team[0], p0.healthMax > 0 ? p0.healthMax : 10000);
       updateMate(sides[1], team[1], p1.healthMax > 0 ? p1.healthMax : 10000);

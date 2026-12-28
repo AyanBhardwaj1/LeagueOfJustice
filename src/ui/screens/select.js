@@ -27,7 +27,7 @@ export function createSelect(ui) {
     return c;
   });
   const rnd = h('button.card.ready.random', { type: 'button', 'aria-label': 'Random' },
-    h('span.card-bg'), h('span.card-q', '?'), h('span.card-name', 'Random'), h('span.cur.cur1', '1'), h('span.cur.cur2', '2'));
+    h('span.card-bg'), h('span.card-q', '?'), h('span.card-name', 'Random'), h('span.card-rsub', 'Any fighter who is ready'), h('span.cur.cur1', '1'), h('span.cur.cur2', '2'));
   cards.push(rnd);
   const grid = h('div.sel-grid', cards);
   const N = cards.length;
@@ -71,8 +71,7 @@ export function createSelect(ui) {
   /** The fighter a panel shows: the hovered card while picking, else the point pick. */
   function shownIndex(i) {
     const picking = single() ? activeSide() === i : !full(i);
-    if (picking && cur[i] < RANDOM) return cur[i];
-    if (picking && picks[i].length) return picks[i][picks[i].length - 1];
+    if (picking) return cur[i] < RANDOM ? cur[i] : -1;
     if (picks[i].length) return picks[i][0];
     return cur[i] < RANDOM ? cur[i] : -1;
   }
@@ -189,12 +188,25 @@ export function createSelect(ui) {
     return cpu ? 'Pick the computer\u2019s fighter, or Random' : 'Pick your opponent';
   }
 
+  // the Random bar sits under the grid, across all six columns
+  const lastCol = [0, 0];
+  const ROWS = Math.ceil(RANDOM / COLS);
   function moveCur(i, dx, dy) {
     if (full(i) || rolling[i]) return;
     let k = cur[i];
-    if (dx) k = (k % COLS + dx + COLS) % COLS + Math.floor(k / COLS) * COLS;
-    if (dy) { k += dy * COLS; if (k < 0) k += Math.ceil(N / COLS) * COLS; if (k >= N) k = k % COLS; }
-    if (k >= N) k = N - 1;
+    if (k === RANDOM) {
+      if (dx) return;
+      k = dy < 0 ? Math.min(RANDOM - 1, (ROWS - 1) * COLS + lastCol[i]) : lastCol[i];
+    } else {
+      if (dx) k = (k % COLS + dx + COLS) % COLS + Math.floor(k / COLS) * COLS;
+      if (dy) {
+        const row = Math.floor(k / COLS) + dy;
+        if (row >= ROWS) { lastCol[i] = k % COLS; k = RANDOM; }
+        else if (row < 0) { lastCol[i] = k % COLS; k = RANDOM; }
+        else k = Math.min(RANDOM - 1, row * COLS + (k % COLS));
+      }
+      if (k >= RANDOM && k !== RANDOM) k = RANDOM - 1;
+    }
     cur[i] = k;
     ui.sound('move');
     refresh();

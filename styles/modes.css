@@ -264,3 +264,5 @@
 
 /* character select in ladder mode: one fighter */
 .sel-panel.ladder { visibility: hidden; }
+.menu-item.st-off { opacity: 0.45; }
+.menu-item.st-bench-btn .mi-label::before { content: '\25B8  '; color: var(--gold); }

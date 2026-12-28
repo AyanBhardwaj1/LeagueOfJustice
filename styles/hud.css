@@ -223,7 +223,7 @@
   display: none; position: relative; align-items: center; gap: 0.6em; margin-top: 0.35em; padding: 0 1.3em 0 0.2em;
   transition: opacity 0.2s, filter 0.2s;
 }
-.hud.tag .hud-mate.show { display: flex; }
+.hud.is-tag .hud-mate.show { display: flex; }
 .hud-side.p2 .hud-mate { flex-direction: row-reverse; padding: 0 0.2em 0 1.3em; }
 .mate-face {
   position: relative; flex: none; width: 2.9em; height: 2.9em; border-radius: 50%; overflow: hidden;
@@ -231,6 +231,8 @@
   border: 2px solid color-mix(in srgb, var(--pc) 70%, transparent); box-shadow: 0 0.15em 0.5em rgba(0, 0, 0, 0.6);
 }
 .mate-sil, .mate-sil .sil { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mate-sil { display: none; }
+.mate-sil.on { display: block; }
 .mate-sil .sil-body { fill: #000; filter: drop-shadow(0 0 0.05em rgba(255, 255, 255, 0.75)); }
 .mate-sil .sil-back { fill: #000; }
 .mate-sil .sil-fx { fill: color-mix(in srgb, var(--pc) 45%, #000); }
