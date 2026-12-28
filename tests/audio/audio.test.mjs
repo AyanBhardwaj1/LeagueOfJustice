@@ -451,6 +451,11 @@ await test('move cues: the moves of each re-cast fighter carry their own sounds 
     ['sable_choir', '236L', 'spear_whoosh', ''], ['sable_choir', '2T', 'war_horn', ''], ['ledger', '236L', 'door_whoosh', 'door_ring'], ['ledger', 'T', 'dial_click', ''],
     ['tangent', '236L', 'chalk_scratch', 'pane_break'], ['tangent', '2T', 'door_slam', ''], ['caber', '22L', 'floor_crack', ''], ['caber', '214L', '', 'stone_thud'],
     ['glasswing', 'T', 'rope_whirr', 'hand_bell'], ['velvet_hammer', '214L', 'claret_thunder', ''], ['velvet_hammer', '236236H', 'boxing_bell', ''],
+    // slots 17 to 24
+    ['ossuary', '214L', '', 'claw_rake'], ['ossuary', 'T', 'heal_hum', ''], ['redline', 'T', 'engine_rev', ''], ['redline', '63214L', 'rubber_burn', ''],
+    ['tremolo', '236L', 'heat_beam', ''], ['tremolo', '236236H', 'stone_note', ''], ['tin_prophet', '236L.l', 'lamp_whoosh', ''], ['tin_prophet', '22L', 'toll_bell', ''],
+    ['svalla', '623L', 'ice_calve', ''], ['svalla', '63214L', '', 'axe_chop'], ['mirrorjack', '41236L', '', 'coin_jingle'], ['mirrorjack', '236L', 'stretch_snap', ''],
+    ['bramble_and_burr', '236L', 'bow_twang', 'bike_bell'], ['bramble_and_burr', '4T', 'whistle', ''], ['the_regent', '623L', 'eclipse_swell', ''], ['the_regent', '22L', 'gold_fire', ''],
   ];
   const jsons = {};
   for (const [id, mid, start, hit] of cases) {
@@ -474,7 +479,9 @@ await test('move cues: the moves of each re-cast fighter carry their own sounds 
     ['understory', 1, 0, -80, 'spore_puff'], ['understory', 4, 0, 1, 'wet_pop'], ['understory', 5, 0, 0, 'soil_churn'],
     ['paper_tiger', 1, 100, 0, 'balloon_inflate'], ['paper_tiger', 2, 0, 0, 'balloon_deflate'], ['paper_tiger', 5, 0, 0, 'decoy_pop'],
     ['ninefold', 1, 200, 0, 'echo_ghost'], ['ninefold', 5, 0, 0, 'tk_throw'], ['drydock', 2, 0, 50, 'green_fire'], ['drydock', 5, 300, 0, 'chain_rattle'],
-    ['sable_choir', 1, 2, 1, 'bracer_clang'], ['sable_choir', 2, 120, 3, 'war_horn'], ['ledger', 3, 0, 0, 'dial_click'], ['ledger', 4, 1, 1, 'door_ring'], ['ledger', 7, 1, 0, 'vault_clunk']];
+    ['sable_choir', 1, 2, 1, 'bracer_clang'], ['sable_choir', 2, 120, 3, 'war_horn'], ['ledger', 3, 0, 0, 'dial_click'], ['ledger', 4, 1, 1, 'door_ring'], ['ledger', 7, 1, 0, 'vault_clunk'],
+    ['ossuary', 1, 0, 0, 'water_rush'], ['redline', 2, 0, 0, 'steam_vent'], ['tremolo', 1, 0, 0, 'fork_ring'], ['tin_prophet', 2, 0, 0, 'clockwork'],
+    ['svalla', 2, 0, 0, 'ice_shatter'], ['mirrorjack', 1, 0, 0, 'mirror_chime'], ['bramble_and_burr', 3, 0, 0, 'wrench_ratchet'], ['the_regent', 9, 0, 0, 'moon_hum']];
   for (const [id, code, b, c, want] of tcases) {
     audio.setFighters([jsons[id] || J(id), 'meridian']);
     const t = play([rec(EV.TRAIT, 0, code, b, c)]);
@@ -495,6 +502,18 @@ await test('move cues: the moves of each re-cast fighter carry their own sounds 
   assert(new Set(rates).size === 4, `four notes: ${rates.join(',')}`);
   const peal = play([rec(EV.MOVE_START, 0, idx(cw, '236236H'), 4, EV.KIND_SUPER)]);
   assert(peal.filter(x => x === 'hand_bell').length === 7, `seven bells: ${peal.join(',')}`);
+  // Grandsire: four bells, then the hour; Nine moons: nine hums, then the gold flare (from silence)
+  const tp = J('tin_prophet'); audio.setFighters([tp, 'meridian']);
+  const gs = play([rec(EV.MOVE_START, 0, idx(tp, '236236H'), 4, EV.KIND_SUPER)]);
+  assert(gs.filter(x => x === 'clapper_bong').length === 4 && gs.includes('toll_bell'), `Grandsire: ${gs.join(',')}`);
+  const rg = J('the_regent'); audio.setFighters([rg, 'meridian']);
+  const nm = play([rec(EV.MOVE_START, 0, idx(rg, '236236H'), 4, EV.KIND_SUPER)]);
+  assert(nm.filter(x => x === 'moon_hum').length === 9 && nm.includes('gold_fire'), `Nine moons: ${nm.join(',')}`);
+  const dc = play([rec(EV.TRAIT, 0, 3, 0, 0)]);
+  assert(dc.includes('decree_hush'), `a decree stops everything: ${dc.join(',')}`);
+  audio.setFighters([J('redline'), 'meridian']);
+  const dr = play([rec(EV.DASH, 0, 1)]);
+  assert(dr.includes('dash_f') && dr.includes('tyre_screech'), `Redline dashes on tyres: ${dr.join(',')}`);
   // a super's end: Staccato's crash, Paper Tiger's cake
   for (const [id, end] of [['staccato', 'curtain_crash'], ['paper_tiger', 'cake_boom']]) {
     const j = jsons[id]; audio.setFighters([j, 'meridian']);

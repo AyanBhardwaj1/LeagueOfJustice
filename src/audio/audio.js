@@ -59,6 +59,23 @@ const MOVE_CUES = {
   glasswing: [[/^236236/, 'rope_whirr'], [/^(T$|j\.T$|41236|2T$|22[LMH])/, 'rope_whirr'], [/^(236|214|623|j\.236)[LMH]|^22[LMH]|^41236|^T$|^j\.T$|^2T$/, '', 'hand_bell'], [/^214214/, 'rope_whirr', 'hand_bell']],
   velvet_hammer: [[/^(214|22)[LMH]/, 'claret_thunder'], [/^(236|623|j\.214|41236)[LMH]/, 'steam_vent'], [/^T\.c$/, 'live_zap'], [/^2T$/, 'claret_thunder'],
     [/^236236/, 'boxing_bell', '', 'claret_thunder'], [/^214214/, 'steam_vent', '', 'boxing_bell']],
+  // slots 17 to 24 (combat's kits)
+  ossuary: [[/^(214|236|623|22)[LMH]/, '', 'claw_rake'], [/^41236|^X$/, '', 'splash'], [/^T$/, 'heal_hum'], [/^236236/, 'water_rush', 'claw_rake', 'splash']],
+  redline: [[/^236[LMH]+$/, 'tyre_screech'], [/^214/, 'tyre_screech'], [/^22[LMH]/, 'cloth_flip'], [/^63214/, 'rubber_burn'], [/^T$/, 'engine_rev'],
+    [/^X$/, 'tyre_screech'], [/^236236/, 'engine_rev', '', 'time_whoomp']],
+  tremolo: [[/^(j\.)?236[LMH]/, 'heat_beam'], [/^214/, 'frost_crackle'], [/^22[LMH]/, 'fork_hum'], [/^623/, 'fork_ring'], [/^41236/, 'tk_throw', 'stone_thud'],
+    [/^63214/, '', 'stone_thud'], [/^2T$/, 'fork_ring'], [/^236236/, 'stone_note']],
+  tin_prophet: [[/^236[LMH]+\.l$/, 'lamp_whoosh'], [/^236[LMH]+\.m$/, '', 'metal_clang'], [/^236[LMH]+$/, '', 'clapper_bong'], [/^214/, '', 'clapper_bong'],
+    [/^(623|41236)/, 'bellows_roar'], [/^22[LMH]/, 'toll_bell'], [/^63214/, 'clockwork'], [/^2T$/, 'bellows_roar']],
+  svalla: [[/^236[LMH]+$/, 'ice_burst'], [/^214/, 'ice_skid'], [/^623/, 'ice_calve'], [/^22[LMH]/, 'frost_breath'], [/^41236/, 'ice_crack'],
+    [/^63214/, '', 'axe_chop'], [/^236236/, 'wind_rise', '', 'ice_shatter']],
+  mirrorjack: [[/^(236|623|63214)[LMH]+$/, 'stretch_snap'], [/^214/, 'scale_shimmer'], [/^22[LMH]+\.c$/, 'scale_shimmer'], [/^41236/, '', 'coin_jingle'],
+    [/^236236/, 'glass_rise', '', 'mirror_chime']],
+  bramble_and_burr: [[/^236[LMH]+$/, 'bow_twang', 'bike_bell'], [/^214[LMH]/, 'bow_twang', 'wet_pop'], [/^623/, 'bow_twang'], [/^22[LMH]/, 'bow_twang', 'gas_hiss'],
+    [/^41236/, 'bow_twang', 'nut_ping'], [/^63214/, 'chain_rattle'], [/^T$/, 'spoke_whirr'], [/^6T$/, 'chain_rattle'], [/^4T$/, 'whistle'], [/^2T$/, 'wrench_ratchet'],
+    [/^236236/, 'bow_twang', '', 'bike_bell']],
+  the_regent: [[/^236[LMH]+$/, 'moon_hum'], [/^214/, 'orbit_whirl'], [/^623/, 'eclipse_swell'], [/^22[LMH]/, 'gold_fire'], [/^41236/, 'moon_hum', 'stone_thud'],
+    [/^63214/, 'orbit_whirl', 'stone_thud'], [/^T$/, 'orbit_whirl']],
 };
 // TRAIT events of the re-cast fighters, by code a (the comment at the top of each
 // src/sim/traits/<id>.js): [sound, gain, where (0 at the fighter, 1 at x = c cm, 2 at x = b cm)]. A code not
@@ -73,6 +90,14 @@ const TRAIT_FX = {
   ninefold: { 1: ['echo_ghost', 0.7, 2], 2: ['echo_ghost', 0.4, 0], 5: ['tk_throw', 0.8, 0] }, // 4 (copy plays) in traitEffect
   drydock: { 1: ['green_fire', 0.6, 0], 2: ['green_fire', 0.7, 1], 4: ['green_fire', 1, 0], 5: ['chain_rattle', 0.9, 0], 6: ['chain_rattle', 0.5, 0] },
   sable_choir: { 2: ['war_horn', 0.9, 0], 4: ['bracer_clang', 1, 0], 5: ['bracer_clang', 0.7, 0] },  // 1 (valor) in traitEffect
+  ossuary: { 1: ['water_rush', 0.9, 0], 2: ['splash', 0.5, 0] },
+  redline: { 1: ['steam_vent', 0.9, 0], 2: ['steam_vent', 0.8, 0], 3: ['engine_rev', 0.5, 0] },
+  tremolo: { 1: ['fork_ring', 0.6, 0], 2: ['fork_hum', 0.7, 0], 3: ['stone_thud', 0.5, 0] },
+  tin_prophet: { 1: ['clockwork', 0.8, 0], 2: ['clockwork', 0.8, 0], 3: ['clockwork', 0.8, 0] }, // the arms changing: clank, turn, lock
+  svalla: { 1: ['ice_spread', 0.7, 0], 2: ['ice_shatter', 0.9, 0], 3: ['frost_crackle', 0.8, 0] },
+  mirrorjack: { 1: ['mirror_chime', 0.8, 0], 2: ['scale_shimmer', 0.9, 0], 3: ['scale_shimmer', 0.6, 0], 4: ['mirror_chime', 0.5, 0] },
+  bramble_and_burr: { 1: ['metal_clang', 0.6, 0], 2: ['metal_clang', 0.9, 0], 3: ['wrench_ratchet', 0.6, 0], 4: ['whistle', 0.7, 0] },
+  the_regent: { 9: ['moon_hum', 0.5, 0] }, // 1 to 8 (decrees) in traitEffect
   ledger: { 1: ['vault_clunk', 0.7, 0], 2: ['door_whoosh', 0.6, 0], 3: ['dial_click', 1, 0], 5: ['dial_click', 0.4, 0] }, // 4 and 7 in traitEffect
 };
 const MAX_MOVES = 256;
@@ -109,6 +134,16 @@ const STAGE_INFO = {
 const S = {};
 for (const n of SFX_NAMES) S[n] = IDX[n];
 
+// Supers that ring a run of sounds at their start: [sound, rate (thousandths), delay (ms), pan offset (hundredths), gain]
+const SUPER_SEQ = {
+  glasswing: [5, 4, 3, 2, 3, 4, 5].map((n, k) => ['hand_bell', [1000, 1122, 1260, 1498, 1682, 2000][n], 150 + k * 170, k & 1 ? 20 : -20, 0.75]), // Full peal
+  tin_prophet: [[1498, 0], [1260, 1], [1122, 2], [1000, 3]].map(([rt, k]) => ['clapper_bong', rt, 200 + k * 380, k & 1 ? 25 : -25, 0.7])
+    .concat([['toll_bell', 1000, 1800, 0, 1]]),                                                        // Grandsire: four bells, then the hour
+  the_regent: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => ['moon_hum', 880 + k * 40, 400 + k * 260, ((k * 37) % 120) - 60, 0.45])
+    .concat([['gold_fire', 1000, 2900, 0, 1]]),                                                        // Nine moons: nine passing hums, a gold flare
+};
+// A fighter's own dash sound, layered on the dash
+const DASH_FX = { redline: 'tyre_screech' };
 // Build order: what a fight needs first.
 // A fighter's own sounds (trait and move cues), built only once it is in a match (or when
 // there is nothing else to do), so the shared bank is ready sooner.
@@ -118,10 +153,13 @@ const TRAIT_SFX = {
   breaker_nine: ['magnet_hum', 'field_pulse', 'metal_clang', 'line_buzz'], understory: ['vine_creak', 'wet_pop'], paper_tiger: ['gag_pop', 'balloon_deflate'],
 };
 const FIGHTER_SFX = {};
-for (const id of new Set([...Object.keys(TRAIT_SFX), ...Object.keys(MOVE_CUES)])) {
+for (const id of new Set([...Object.keys(TRAIT_SFX), ...Object.keys(MOVE_CUES), ...Object.keys(TRAIT_FX)])) {
   const set = new Set(TRAIT_SFX[id] || []);
   for (const row of MOVE_CUES[id] || []) for (let k = 1; k < row.length; k++) if (row[k]) set.add(row[k]);
   for (const e of Object.values(TRAIT_FX[id] || {})) set.add(e[0]);
+  for (const e of SUPER_SEQ[id] || []) set.add(e[0]);
+  if (DASH_FX[id]) set.add(DASH_FX[id]);
+  if (id === 'the_regent') set.add('decree_hush');
   FIGHTER_SFX[id] = [...set].filter(n => SFX_NAMES.includes(n));
 }
 const TAG_SFX = ['tag_in', 'tag_out', 'assist_in', 'assist_out', 'partner_ko'];
@@ -145,11 +183,14 @@ const E = {
 // Fighters whose traits have their own sounds (TRAIT codes: src/sim/traits/<id>.js).
 const FC_MERIDIAN = 1, FC_GRAVEL = 2, FC_CURFEW = 3, FC_STACCATO = 4, FC_KILN = 5, FC_BREAKER = 6, FC_UNDERSTORY = 7, FC_PAPER = 8;
 const FC_NINEFOLD = 9, FC_DRYDOCK = 10, FC_SABLE = 11, FC_LEDGER = 12, FC_TANGENT = 13, FC_CABER = 14, FC_CARILLON = 15, FC_VELVET = 16;
+const FC_OSSUARY = 17, FC_REDLINE = 18, FC_TREMOLO = 19, FC_TIN = 20, FC_SVALLA = 21, FC_MIRROR = 22, FC_BRAMBLE = 23, FC_REGENT = 24;
 const FIGHTER_CODE = {
   meridian: FC_MERIDIAN, gravel_saint: FC_GRAVEL, the_curfew: FC_CURFEW, staccato: FC_STACCATO,
   kiln: FC_KILN, breaker_nine: FC_BREAKER, understory: FC_UNDERSTORY, paper_tiger: FC_PAPER,
   ninefold: FC_NINEFOLD, drydock: FC_DRYDOCK, sable_choir: FC_SABLE, ledger: FC_LEDGER,
   tangent: FC_TANGENT, caber: FC_CABER, glasswing: FC_CARILLON, velvet_hammer: FC_VELVET,
+  ossuary: FC_OSSUARY, redline: FC_REDLINE, tremolo: FC_TREMOLO, tin_prophet: FC_TIN,
+  svalla: FC_SVALLA, mirrorjack: FC_MIRROR, bramble_and_burr: FC_BRAMBLE, the_regent: FC_REGENT,
 };
 // Carillon's hand bells: each line hit rings the next note (a major pentatonic run, in thousandths)
 const BELL_RATE = new Int16Array([1000, 1122, 1260, 1498, 1682, 2000, 1682, 1498, 1260, 1122]);
@@ -713,6 +754,7 @@ export function createAudio(opts = {}) {
         return;
       case EV.DASH:
         sfx(a < 0 ? S.dash_b : S.dash_f, 0.8, panP(p), 2, 0, 50);
+        if ((p === 0 || p === 1) && dashFx[fcode[p]] >= 0) sfx(dashFx[fcode[p]], 0.5, panP(p), 2, 0, 60);
         return;
       case EV.TRAIT: {
         const fc = p === 0 || p === 1 ? fcode[p] : 0;
@@ -907,6 +949,17 @@ export function createAudio(opts = {}) {
     else sfx(h, 0.55 + 0.08 * s, pan, 3, 0, 50);
   }
   const superMove = [0, 1, 2, 3].map(() => new Uint8Array(MAX_MOVES)); // 1 where a slot's move is its super
+  // SUPER_SEQ resolved, by fighter code (typed arrays: nothing is made while a super plays)
+  const SEQ_MAX = 12, NFC = 32;
+  const seqN = new Uint8Array(NFC), seqSnd = new Int16Array(NFC * SEQ_MAX), seqRate = new Int16Array(NFC * SEQ_MAX);
+  const seqMs = new Int16Array(NFC * SEQ_MAX), seqPan = new Int16Array(NFC * SEQ_MAX), seqGain = new Int16Array(NFC * SEQ_MAX);
+  for (const id of Object.keys(SUPER_SEQ)) {
+    const fc = FIGHTER_CODE[id], list = SUPER_SEQ[id].filter(e => IDX[e[0]] !== undefined).slice(0, SEQ_MAX);
+    list.forEach(([n, rt, ms, pn, g], k) => { const o = fc * SEQ_MAX + k; seqSnd[o] = IDX[n]; seqRate[o] = rt; seqMs[o] = ms; seqPan[o] = pn; seqGain[o] = Math.round(g * 100); });
+    seqN[fc] = list.length;
+  }
+  const dashFx = new Int16Array(NFC).fill(-1);
+  for (const id of Object.keys(DASH_FX)) if (IDX[DASH_FX[id]] !== undefined) dashFx[FIGHTER_CODE[id]] = IDX[DASH_FX[id]];
   function hasSuper(sl, m) { return superMove[sl][m] === 1; }
   // A move's own start sound (MOVE_CUES), with the extras some carry. Returns true if one played.
   function moveCue(p, m) {
@@ -914,11 +967,15 @@ export function createAudio(opts = {}) {
     const sl = p + 2 * pointIx[p];
     if (hasCues[sl] === 0) return false;
     const c = cueS[sl][m];
-    if (c < 0) return false;
-    sfx(c, 0.85, panP(p), 3, 0, 30);
-    if (fcode[p] === FC_CARILLON && c === S.rope_whirr && hasSuper(sl, m)) { // Full peal: seven bells rung down and up
-      for (let k = 0; k < 7; k++) playBuf(abuf[S.hand_bell], 0.75, panP(p) + (k & 1 ? 20 : -20), BELL_RATE[k < 4 ? 5 - k : k - 2], 2, BUS_SFX, 0.15 + k * 0.17);
+    const fc = fcode[p];
+    let seq = false;
+    if (hasSuper(sl, m) && seqN[fc] > 0) { // a super that rings a run (Full peal, Grandsire, Nine moons)
+      const o = fc * SEQ_MAX, pn = panP(p);
+      for (let k = 0; k < seqN[fc]; k++) playBuf(abuf[seqSnd[o + k]], seqGain[o + k] * 0.01, pn + seqPan[o + k], seqRate[o + k], 2, BUS_SFX, seqMs[o + k] * 0.001);
+      seq = true;
     }
+    if (c < 0) return seq;
+    sfx(c, 0.85, panP(p), 3, 0, 30);
     if (c === S.gas_hiss && chance(700)) effort(p, E.taunt, 0.8, 0.25); // Paper Tiger's giggle gas: a giggle
     return true;
   }
@@ -960,6 +1017,9 @@ export function createAudio(opts = {}) {
         return true;
       } break;
       case FC_SABLE: if (a === 1) { if (c === 1) sfx(S.bracer_clang, 0.9, pan, 3, 0, 50); else if (c === 0) sfx(S.war_horn, 0.25, pan, 2, 0, 0); return true; } break; // a deflect, or valor rising
+      case FC_REGENT: if (a >= 1 && a <= 8) { // a decree: everything stops for a beat, then his voice
+        sfx(S.decree_hush, 0.9, pan, 5, 0, 0); duck(0.6, 0.7); announcer.sayLine(p, 'trait', 0.45); return true;
+      } break;
       case FC_LEDGER: if (a === 4) { sfx(S.door_ring, b === 2 ? 0.6 : 1, pan, 4, 0, 30); return true; }
         if (a === 7) { sfx(S.vault_clunk, 1, pan, 6, 0, 0); sfx(S.door_ring, 1, pan, 6, 0.08, 0); duck(0.35, 0.9); return true; } break; // Paid in full: the last hit
       default:
