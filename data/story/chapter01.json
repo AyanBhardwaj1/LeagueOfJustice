@@ -1,0 +1,758 @@
+{
+  "format": "loj-story",
+  "version": 1,
+  "chapter": 1,
+  "id": "chapter01",
+  "title": "The Three-Hundredth Weighing",
+  "playAs": "meridian",
+  "city": "saltmarrow",
+  "minutes": 16,
+  "summary": "The oath breaks on Weighing Night, and a harbour diver comes up out of the sea carrying the tide.",
+  "cast": {
+    "adaeze": {
+      "name": "Adaeze",
+      "fighter": "meridian"
+    },
+    "dolores": {
+      "name": "Dolores",
+      "fighter": "velvet_hammer"
+    },
+    "hanne": {
+      "name": "Hanne",
+      "fighter": "drydock"
+    },
+    "eli": {
+      "name": "Mirrorjack",
+      "fighter": "mirrorjack"
+    },
+    "regent": {
+      "name": "The Regent",
+      "fighter": "the_regent"
+    },
+    "chidi": {
+      "name": "Chidi",
+      "fighter": null,
+      "extra": "man"
+    },
+    "clerk": {
+      "name": "League clerk",
+      "fighter": null,
+      "extra": "man"
+    },
+    "figure": {
+      "name": "Figure",
+      "fighter": null,
+      "extra": "man"
+    },
+    "crowd": {
+      "name": "Someone on the gate",
+      "fighter": null,
+      "extra": "crowd"
+    },
+    "oathholders": {
+      "name": "Oathholders",
+      "fighter": null,
+      "extra": "crowd"
+    }
+  },
+  "sequence": [
+    {
+      "type": "scene",
+      "id": "1.1",
+      "title": "Weighing Night",
+      "stage": "orbital_elevator",
+      "area": 1,
+      "view": "hall_of_weights",
+      "setting": "EXT. SPINDLE, HALL OF WEIGHTS · NIGHT",
+      "sky": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "beats": [
+        {
+          "action": "Fireworks over Spindle. The Tether rises from the city into the stars. A brass band, crowds with cider.",
+          "camera": "wide crane-down slow",
+          "sfx": "fireworks",
+          "music": "start:weighing_band",
+          "duration": 4.0
+        },
+        {
+          "action": "Nine Oathholders in old robes on a stage at the Tether's foot. Two check their watches. Rimeholt's chair is empty.",
+          "camera": "med:oathholders",
+          "duration": 3.0
+        },
+        {
+          "id": "1.1.01",
+          "speaker": "clerk",
+          "line": "And when we... forget. We will be. Reminded.",
+          "expression": "afraid",
+          "camera": "med:clerk"
+        },
+        {
+          "action": "A thin clap. The band starts up too early.",
+          "camera": "wide",
+          "sfx": "thin_applause",
+          "duration": 1.6
+        },
+        {
+          "action": "The top of the Tether, far above the city. Wind. A figure in a long coat crouches by the rope. We never see his face or head.",
+          "camera": "wide:figure snap",
+          "cut": {
+            "stage": "orbital_elevator",
+            "area": 2,
+            "view": "tether_top"
+          },
+          "music": "stop",
+          "duration": 2.5
+        },
+        {
+          "action": "A gloved hand on a heavy cutting tool.",
+          "camera": "insert:cutter",
+          "duration": 1.6
+        },
+        {
+          "action": "His sleeve: nine small watch faces down the cuff, all ticking out of time.",
+          "camera": "insert:sleeve slow",
+          "sfx": "watches_ticking",
+          "duration": 2.2
+        },
+        {
+          "id": "1.1.02",
+          "speaker": "figure",
+          "line": "Forgive me.",
+          "voice": "whisper",
+          "camera": "ecu:hand"
+        },
+        {
+          "action": "The cutter bites into the rope's nine twisted strands. Silence.",
+          "camera": "ecu:rope",
+          "sfx": "rope_cut",
+          "duration": 2.0
+        },
+        {
+          "action": "The rope springs apart. Nine strands whip down out of the sky as nine burning threads of colour and fall away across the night.",
+          "camera": "wide:sky tilt-down",
+          "fx": "lights_fall",
+          "duration": 4.0
+        },
+        {
+          "action": "At the Hall, the crowd looks up, cider halfway to their mouths. The lights fall over the horizon one by one.",
+          "camera": "wide:crowd",
+          "cut": {
+            "stage": "orbital_elevator",
+            "area": 1,
+            "view": "hall_of_weights"
+          },
+          "sfx": "crowd_gasp",
+          "duration": 3.0
+        },
+        {
+          "card": "SALTMARROW. THE SAME MOMENT.",
+          "duration": 2.5
+        }
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "1.2",
+      "title": "Forty Metres",
+      "stage": "tidal_lock",
+      "area": 1,
+      "view": "underwater",
+      "setting": "EXT./UNDERWATER. THE SEA FACE OF THE TIDAL LOCK GATE · NIGHT",
+      "sky": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "beats": [
+        {
+          "action": "Under black water at the foot of the great sea gate, Adaeze cuts net with a knife by the light of her head torch. Two trawlermen are tangled behind her, kicking.",
+          "camera": "underwater:adaeze",
+          "music": "start:underwater_hush",
+          "duration": 3.0
+        },
+        {
+          "id": "1.2.01",
+          "speaker": "chidi",
+          "line": "Daze, you're over time. Daze?",
+          "voice": "radio",
+          "expression": "afraid"
+        },
+        {
+          "id": "1.2.02",
+          "speaker": "adaeze",
+          "line": "Nearly there. Breathe. Nearly there.",
+          "voice": "muffled",
+          "expression": "calm",
+          "camera": "close:adaeze"
+        },
+        {
+          "action": "A sea-green light falls into the water above her, slow as a sinking lantern, and touches her shoulder.",
+          "camera": "underwater:adaeze tilt-up slow",
+          "fx": "strand_glow",
+          "duration": 3.0
+        },
+        {
+          "action": "The water around her turns. All of it. The sea leans towards her.",
+          "camera": "underwater:adaeze push-in",
+          "fx": "water_rise",
+          "sfx": "deep_swell",
+          "duration": 2.5
+        },
+        {
+          "action": "At the surface the harbour water rises in a slow ring. Adaeze comes up in the middle of it with a trawlerman under each arm. The water lifts them up the face of the gate and sets them down on the timber walk. It does not fall back: it hangs around her shoulders in rings.",
+          "camera": "wide:adaeze snap",
+          "cut": {
+            "view": "gate_walk"
+          },
+          "place": {
+            "adaeze": [
+              -150,
+              1
+            ]
+          },
+          "music": "stop",
+          "duration": 4.0
+        },
+        {
+          "action": "Along the gate walk, the lock crew and the people who came out for the fireworks scream.",
+          "camera": "wide",
+          "sfx": "crowd_scream",
+          "duration": 1.6
+        },
+        {
+          "id": "1.2.03",
+          "speaker": "crowd",
+          "line": "Something's come up out of the sea!",
+          "voice": "shout",
+          "expression": "terrified"
+        },
+        {
+          "action": "A pair of old boxing boots hit the wet timber at a run. Dolores Quinn: a coat over a tracksuit, huge brass piston gloves hissing steam by themselves.",
+          "camera": "low:dolores tilt-up",
+          "place": {
+            "dolores": [
+              150,
+              -1
+            ]
+          },
+          "walk": true,
+          "sfx": "steam_hiss",
+          "duration": 3.0
+        },
+        {
+          "id": "1.2.04",
+          "speaker": "dolores",
+          "line": "Right. Whatever you are. Put those lads down.",
+          "expression": "grim",
+          "camera": "med:dolores"
+        },
+        {
+          "id": "1.2.05",
+          "speaker": "adaeze",
+          "line": "Coach, it's—",
+          "expression": "surprised",
+          "camera": "close:adaeze"
+        },
+        {
+          "action": "Dolores can't hear her over the water. She raises her gloves.",
+          "camera": "fight",
+          "place": {
+            "adaeze": [
+              -150,
+              1
+            ],
+            "dolores": [
+              150,
+              -1
+            ]
+          },
+          "anim": {
+            "dolores": "guard"
+          },
+          "duration": 1.5
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "1.1",
+      "p1": "meridian",
+      "p2": "velvet_hammer",
+      "stage": "tidal_lock",
+      "area": 1,
+      "cpuLevel": 1,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": "Trait: pull the tide to you.",
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "1.3",
+      "title": "Hi, Coach",
+      "stage": "tidal_lock",
+      "area": 1,
+      "view": "gate_walk",
+      "setting": "EXT. TIDAL LOCK, THE GATE WALK · NIGHT",
+      "sky": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "beats": [
+        {
+          "action": "Dolores on one knee, gloves steaming. Adaeze pulls off her mask.",
+          "camera": "med:dolores",
+          "anim": {
+            "dolores": "kneel"
+          },
+          "duration": 2.0
+        },
+        {
+          "id": "1.3.01",
+          "speaker": "dolores",
+          "line": "Daze?",
+          "expression": "surprised",
+          "camera": "close:dolores"
+        },
+        {
+          "id": "1.3.02",
+          "speaker": "adaeze",
+          "line": "Hi, Coach.",
+          "expression": "sheepish",
+          "camera": "close:adaeze"
+        },
+        {
+          "id": "1.3.03",
+          "speaker": "dolores",
+          "line": "You're wet. More than usual.",
+          "expression": "fond",
+          "camera": "2shot:adaeze,dolores"
+        },
+        {
+          "id": "1.3.04",
+          "speaker": "adaeze",
+          "line": "Something fell in the water. Now the water won't leave me alone.",
+          "expression": "confused"
+        },
+        {
+          "id": "1.3.05",
+          "speaker": "dolores",
+          "line": "Same. These were in a box under the stairs for twenty years.",
+          "expression": "grinning",
+          "camera": "insert:gloves"
+        },
+        {
+          "action": "A long metal groan from across the harbour.",
+          "camera": "2shot:adaeze,dolores",
+          "sfx": "metal_groan",
+          "duration": 1.8
+        },
+        {
+          "action": "Across the harbour at Solberg & Daughters, a dockside crane is walking: legs of girder stepping over a fence and down into the shallows. On its hook it drags a darkened ferry, people on its deck waving torches. It's heading straight for the sea gate.",
+          "camera": "wide snap",
+          "sfx": "crane_steps",
+          "duration": 4.0
+        },
+        {
+          "action": "Inside the crane's frame, where the cab should be: Hanne Solberg, the steel grown round her arms and shoulders like a harness, fighting it.",
+          "camera": "close:hanne",
+          "expression": "terrified",
+          "duration": 2.5
+        },
+        {
+          "id": "1.3.06",
+          "speaker": "hanne",
+          "line": "Get everybody off the gate! I can't stop it!",
+          "voice": "shout",
+          "expression": "terrified"
+        },
+        {
+          "id": "1.3.07",
+          "speaker": "adaeze",
+          "line": "Hanne! Drop the hook!",
+          "voice": "shout",
+          "expression": "determined",
+          "camera": "track:adaeze",
+          "anim": {
+            "adaeze": "walk"
+          }
+        },
+        {
+          "id": "1.3.08",
+          "speaker": "hanne",
+          "line": "If I drop it the ferry hits the gate! Get back, Daze!",
+          "voice": "shout",
+          "expression": "afraid",
+          "camera": "close:hanne"
+        },
+        {
+          "action": "The crane wades up to the gate and climbs onto the walk, girders screeching on the iron. The hook swings round towards Adaeze. Hanne's face: terrified, sorry.",
+          "camera": "fight",
+          "place": {
+            "adaeze": [
+              -150,
+              1
+            ],
+            "hanne": [
+              150,
+              -1
+            ]
+          },
+          "sfx": "girder_screech",
+          "duration": 2.5
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "1.2",
+      "p1": "meridian",
+      "p2": "drydock",
+      "stage": "tidal_lock",
+      "area": 1,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": null,
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "1.4",
+      "title": "Finders Keepers",
+      "stage": "tidal_lock",
+      "area": 1,
+      "view": "gate_walk",
+      "setting": "EXT. TIDAL LOCK, THE GATE WALK · NIGHT",
+      "sky": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "beats": [
+        {
+          "action": "The crane sags to its knees. Below, the ferry bumps gently against the gate and stops; the lock crew throw lines and people climb up. Hanne slumps inside the steel, crying and laughing.",
+          "camera": "wide",
+          "anim": {
+            "hanne": "kneel"
+          },
+          "sfx": "ferry_bump",
+          "duration": 3.5
+        },
+        {
+          "id": "1.4.01",
+          "speaker": "hanne",
+          "line": "My girls are on that ferry.",
+          "expression": "crying",
+          "camera": "med:hanne"
+        },
+        {
+          "id": "1.4.02",
+          "speaker": "adaeze",
+          "line": "And they're fine. Look. Waving.",
+          "expression": "tender",
+          "camera": "2shot:adaeze,hanne",
+          "anim": {
+            "adaeze": "point"
+          }
+        },
+        {
+          "action": "A thread of sea-green light is caught on Adaeze's harness clip, humming. She notices it for the first time.",
+          "camera": "insert:strand",
+          "fx": "strand_glow",
+          "sfx": "strand_hum",
+          "duration": 2.5
+        },
+        {
+          "id": "1.4.03",
+          "speaker": "adaeze",
+          "line": "What are you?",
+          "voice": "whisper",
+          "expression": "confused",
+          "camera": "close:adaeze"
+        },
+        {
+          "action": "From behind a stack of crates steps a man in a suit of polished steel scales. They ripple, reflecting her, the water, the light.",
+          "camera": "ots:eli,adaeze",
+          "place": {
+            "eli": [
+              150,
+              -1
+            ]
+          },
+          "walk": true,
+          "duration": 2.5
+        },
+        {
+          "id": "1.4.04",
+          "speaker": "eli",
+          "line": "That, darling, is worth more than this harbour. Hold still.",
+          "expression": "grinning",
+          "camera": "med:eli"
+        },
+        {
+          "action": "He reaches out. The water around Adaeze lurches towards him instead of her: he's copied her pull. The strand whips off her clip into his hand.",
+          "camera": "2shot:adaeze,eli snap",
+          "fx": "water_rise",
+          "duration": 2.5
+        },
+        {
+          "id": "1.4.05",
+          "speaker": "adaeze",
+          "line": "Oi!",
+          "voice": "shout",
+          "expression": "angry",
+          "camera": "close:adaeze"
+        },
+        {
+          "id": "1.4.06",
+          "speaker": "eli",
+          "line": "Lovely to meet you. Truly.",
+          "expression": "smug",
+          "camera": "close:eli"
+        },
+        {
+          "action": "He steps back onto the middle of the deck, where the crane fight cracked it. The timber splits at the mitre joint with a bang, sea water spurting up through the seam, and he drops seven metres into the drained lock chamber. Adaeze jumps after him. The spray comes with her.",
+          "camera": "track:adaeze tilt-down",
+          "sfx": "deck_split",
+          "fx": "water_rise",
+          "duration": 3.0
+        },
+        {
+          "action": "They land on the wet stone floor of the lock chamber, at the foot of the gate's barnacled inner face.",
+          "camera": "fight",
+          "cut": {
+            "area": 2,
+            "view": "lock_floor"
+          },
+          "place": {
+            "adaeze": [
+              -150,
+              1
+            ],
+            "eli": [
+              150,
+              -1
+            ]
+          },
+          "duration": 1.5
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "1.3",
+      "p1": "meridian",
+      "p2": "mirrorjack",
+      "stage": "tidal_lock",
+      "area": 2,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": null,
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "1.5",
+      "title": "Kettle's On",
+      "stage": "tidal_lock",
+      "area": 2,
+      "view": "lock_floor",
+      "setting": "EXT. TIDAL LOCK · NIGHT",
+      "sky": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "beats": [
+        {
+          "action": "The lock chamber floor. Eli on his back in a puddle. Adaeze takes the strand out of his hand.",
+          "camera": "med:eli",
+          "anim": {
+            "eli": "knockdown"
+          },
+          "duration": 2.5
+        },
+        {
+          "id": "1.5.01",
+          "speaker": "eli",
+          "line": "Keep it warm for me.",
+          "expression": "smug",
+          "camera": "close:eli"
+        },
+        {
+          "id": "1.5.02",
+          "speaker": "adaeze",
+          "line": "Get out of my harbour.",
+          "expression": "grim",
+          "camera": "close:adaeze"
+        },
+        {
+          "action": "He bows from the floor, somehow, and is gone up a maintenance ladder before she can grab him.",
+          "camera": "med:eli tilt-up",
+          "place": {
+            "eli": [
+              600,
+              1
+            ]
+          },
+          "walk": true,
+          "duration": 2.5
+        },
+        {
+          "action": "Up on the gate walk: Dolores; Hanne with her two daughters in foil blankets; Chidi with a first-aid bag. All along the harbour, people stand looking at their own hands. A boy's hands glow. An old fisherman floats a hand's width off the ground and pretends not to.",
+          "camera": "wide crane-up slow",
+          "cut": {
+            "area": 1,
+            "view": "gate_walk"
+          },
+          "place": {
+            "adaeze": [
+              -60,
+              1
+            ],
+            "dolores": [
+              60,
+              -1
+            ],
+            "hanne": [
+              180,
+              -1
+            ],
+            "chidi": [
+              -180,
+              1
+            ]
+          },
+          "music": "start:kettle_theme",
+          "duration": 5.0
+        },
+        {
+          "id": "1.5.03",
+          "speaker": "chidi",
+          "line": "It's on every channel. Lights fell on all nine cities.",
+          "expression": "afraid",
+          "camera": "med:chidi"
+        },
+        {
+          "id": "1.5.04",
+          "speaker": "dolores",
+          "line": "Right. Everyone who's turned strange tonight, follow me. Club's open. Kettle's on.",
+          "voice": "shout",
+          "expression": "determined",
+          "camera": "med:dolores"
+        },
+        {
+          "id": "1.5.05",
+          "speaker": "adaeze",
+          "line": "Coach, you can't take in the whole harbour.",
+          "expression": "tired",
+          "camera": "2shot:adaeze,dolores"
+        },
+        {
+          "id": "1.5.06",
+          "speaker": "dolores",
+          "line": "Watch me.",
+          "expression": "grinning",
+          "camera": "close:dolores"
+        },
+        {
+          "action": "Adaeze looks at the strand in her palm. It pulses with the tide.",
+          "camera": "insert:strand",
+          "fx": "strand_glow",
+          "duration": 2.0
+        },
+        {
+          "action": "Slowly, up into the sky, far past the clouds, towards Spindle on the horizon: a ring of nine dim lights, very high.",
+          "camera": "wide:sky tilt-up slow",
+          "fx": "moons_wake",
+          "sky": [
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15
+          ],
+          "duration": 4.0
+        },
+        {
+          "action": "Darkness. Dust on a throne. An ageless, gaunt face with pale star-freckles. His eyes open. Around his head, nine small iron moons shiver, and begin, very slowly, to turn.",
+          "camera": "ecu:regent push-in slow",
+          "cut": {
+            "stage": "regents_court",
+            "area": 1,
+            "view": "court_interior"
+          },
+          "place": {
+            "regent": [
+              0,
+              1
+            ]
+          },
+          "anim": {
+            "regent": "sit"
+          },
+          "music": "start:regent_motif",
+          "sfx": "moons_turn",
+          "duration": 4.0
+        },
+        {
+          "id": "1.5.07",
+          "speaker": "regent",
+          "line": "Three hundred years. And still not ready.",
+          "voice": "whisper",
+          "expression": "fond",
+          "camera": "close:regent"
+        },
+        {
+          "card": "CHAPTER 1 COMPLETE",
+          "duration": 2.5
+        }
+      ]
+    }
+  ],
+  "complete": "The Corner is open."
+}

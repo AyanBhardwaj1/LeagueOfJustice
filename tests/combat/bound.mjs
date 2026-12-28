@@ -11,7 +11,7 @@
 // dash attacks come out no earlier than this many frames into a forward dash
 export const DASH_LEAD = 8;
 const total = (m) => m.startup + m.active + m.recovery;
-export const hitsOf = (m) => (m.hits.length ? m.hits : m.projectile && m.projectile.hit ? [{ ...m.projectile.hit, at: m.projectile.spawnAt, len: 1 }] : []);
+export const hitsOf = (m) => (m.hits.length ? m.hits : m.projectile && m.projectile.hit && !m.projectile.fake ? [{ ...m.projectile.hit, at: m.projectile.spawnAt, len: 1 }] : []);
 const reachOf = (h) => Math.max(...h.box.map((b) => b[0] + b[2]));
 const motionSum = (m, from, to) => { let s = 0; for (const [a, b, vx] of m.motion) for (let t = Math.max(a, from); t <= Math.min(b, to); t++) s += vx; return s; };
 export const metered = (m) => m.cost > 0 || m.kind === 'oath' || m.kind === 'super';
@@ -33,9 +33,45 @@ export function scaledDamage(h, kind, idx, rules, counter = false) {
  * returns { damage, connected, route, error } (error = where it stops connecting, or null).
  */
 export function bestCombo(f, rules, opts = {}) {
-  const { defHalf = 30, startDist = 40, allowMeter = false, maxHits = 40, route = null } = opts;
+  const tb = (f.trait && f.trait.rules && f.trait.rules.bound) || {};
+  // Stance fighters: search each stance on its own (a stance change is never a cancel), keep the worst.
+  if (tb.stance && opts.vars === undefined && !opts.route) {
+    let worst = null;
+    for (const v of tb.stance.values) {
+      const r = bestCombo(f, rules, { ...opts, vars: { [tb.stance.var]: v } });
+      if (!worst || r.damage > worst.damage) worst = { ...r, stance: v };
+    }
+    return worst;
+  }
+  return withTraitBound(f, rules, opts, tb, bestRaw(f, rules, opts, tb));
+}
+
+// Trait hints in trait.rules.bound: damagePercent (worst-case trait damage bonus on every hit), bestMovePercent
+// (a copy of one move at this percent, e.g. a double), extraHit (one free trap hit per combo, see bestRaw).
+function withTraitBound(f, rules, opts, tb, r) {
+  if (opts.route) return r;
+  let d = Math.floor((r.damage * (100 + (tb.damagePercent || 0))) / 100);
+  if (tb.bestMovePercent) {
+    const pool = f.moves.filter((m) => hitsOf(m).length && m.kind !== 'vow' && (opts.allowMeter || !metered(m)));
+    const most = Math.max(0, ...pool.map((m) => hitsOf(m).reduce((s, h) => s + h.damage, 0)));
+    d += Math.floor((most * tb.bestMovePercent) / 100);
+  }
+  return { ...r, damage: d, raw: r.damage };
+}
+
+const inRange = (m, vars) => {
+  if (!vars || !m.requires || vars[m.requires.var] === undefined) return true;
+  const v = vars[m.requires.var];
+  return v >= (m.requires.min ?? -Infinity) && v <= (m.requires.max ?? Infinity);
+};
+
+function bestRaw(f, rules, opts, tb) {
+  const { defHalf = 30, startDist = 40, allowMeter = false, maxHits = 40, route = null, vars } = opts;
   const R = rules;
-  const usable = f.moves.filter((m) => hitsOf(m).length && m.kind !== 'vow' && (allowMeter || !metered(m)));
+  const usable = f.moves.filter((m) => hitsOf(m).length && m.kind !== 'vow' && (allowMeter || !metered(m)) && inRange(m, vars));
+  // a trap the fighter set up earlier may hit once in any combo: a free move that links whenever the defender is stunned
+  if (tb.extraHit) usable.push({ id: '(trap)', name: 'trap', kind: 'trait', input: '-', from: ['any'], startup: 0, active: 1, recovery: 0, trap: true,
+    hits: [{ ...tb.extraHit, at: 1, len: 1 }], cancel: [], chain: [], motion: [], invuln: [], armor: [], cost: 0 });
   const isGrab = (m) => hitsOf(m)[0].guard === 'throw';
   const closeOf = new Map();
   for (const m of f.moves) if (m.closeWithin !== undefined) for (const fr of m.from) closeOf.set(m.input + '@' + fr, m.closeWithin);
@@ -56,11 +92,12 @@ export function bestCombo(f, rules, opts = {}) {
   // st: { mode: 'ground'|'air'|'spin', stun, j, idx, flags(1 bounce, 2 splat, 4 spin, 8 transition), d, counter }
   function play(m, st, d) {
     const hs = hitsOf(m);
-    if (st.mode !== 'air') {
+    if (st.mode !== 'air' && !m.trap) {
       if (!variantOk(m, d)) return null;
       if (reachOf(hs[0]) + defHalf < d - motionSum(m, 1, hs[0].at)) return null;
     } else if (st.j + hs[0].juggle > R.juggle.limit || hs[0].juggle === 0) return null;
     let { mode, j, idx, flags } = st;
+    if (m.trap) flags |= 16;
     let stun = 0, dmg = 0, lastAt = hs[0].at, dist = d - motionSum(m, 1, hs[0].at);
     for (let k = 0; k < hs.length; k++) {
       const h = hs[k];
@@ -105,6 +142,7 @@ export function bestCombo(f, rules, opts = {}) {
 
   // How m connects after `last` hit on its frame lastAt in situation st: returns the distance at m's contact, or null.
   function connect(last, lastAt, st, dContact, m) {
+    if (m.trap) return st.flags & 16 || st.stun < 1 ? null : dContact; // the trap needs no free attacker
     if (isGrab(m)) return null; // throws never grab a stunned fighter
     const lastAir = last.from.includes('air') && !last.from.includes('stand');
     const rem = lastAir ? (last.landing ?? R.movement.landingRecoveryAfterAirAttack) : total(last) - lastAt;

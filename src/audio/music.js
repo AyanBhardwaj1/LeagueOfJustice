@@ -6,25 +6,34 @@
 // intensity moves. Nothing is created per note, so the music makes no garbage in a round.
 
 import { noteToMidi } from './dsp.js';
-import { drum, bass, pluck, ping, padChord, lead, horn, stab, bowed, bell, drip } from './instruments.js';
+import { drum, bass, pluck, ping, padChord, lead, horn, stab, bowed, bell, drip, choir, glass, tine, synbass, hum, trainHorn } from './instruments.js';
 
-const HELD = { bass: true, lead: true, horn: true, pad: true, bowed: true };
+const HELD = { bass: true, lead: true, horn: true, pad: true, bowed: true, fiddle: true, low_horn: true, glass: true, glass_bow: true, cello: true, hum: true, filt_lead: true, train_horn: true, synbass: true, synbass_hot: true };
 const STEM_SR = 16000, BRIGHT_SR = 24000;
 
 function tokens(str) { return str.replace(/\|/g, ' ').split(/\s+/).filter(Boolean); }
 function bars(str) { return str.split('|').map(s => s.trim()).filter(Boolean); }
 
 // ---- compile (pure) ------------------------------------------------------------
+// A song's grid: steps per bar (spb, default 16) and steps per beat (default 4), so 6/8 felt in
+// two is spb 12 with 6 steps a beat, and 5/4 is spb 20. A song may give part b its own grid
+// and chords (song.partB: { bpm, spb, stepsPerBeat, bars, chords }): its layers (when 'b')
+// loop at their own length, which never plays at the same time as part a.
+function gridOf(song, o) {
+  const s = Object.assign({}, song, o || {});
+  const spb = s.spb || 16, beat = s.stepsPerBeat || 4;
+  return { bpm: s.bpm, spb, bars: s.bars, chords: s.chords, total: s.bars * spb, stepDur: 60 / s.bpm / beat };
+}
 export function compileSong(song) {
-  const total = song.bars * 16;
+  const gA = gridOf(song, null), gB = song.partB ? gridOf(song, song.partB) : gA;
   const samples = []; const keyIndex = new Map();
   const sample = (key, make) => {
     if (!keyIndex.has(key)) { keyIndex.set(key, samples.length); samples.push({ key, make }); }
     return keyIndex.get(key);
   };
-  const stepDur = 60 / song.bpm / 4;
   const layers = [];
   for (const L of song.layers) {
+    const g = L.when === 'b' ? gB : gA, total = g.total, spb = g.spb, stepDur = g.stepDur;
     const pats = [];
     for (let hot = 0; hot < 2; hot++) {
       const ev = []; // [step, sample, lenSteps, vel]
@@ -42,6 +51,7 @@ export function compileSong(song) {
           const midi = noteToMidi(acc ? t.slice(0, -1) : t) + (L.transpose || 0);
           if (midi < (L.transpose || 0)) throw new Error(`bad note ${t} in ${song.title}/${L.id}`);
           const inst = L.inst;
+          if (!INST[inst]) throw new Error(`${song.title}/${L.id}: no instrument ${inst}`);
           cur = [s, sample(`${inst}:${midi}`, () => INST[inst](midi)), 1, acc ? 127 : 100];
           ev.push(cur);
         }
@@ -50,37 +60,44 @@ export function compileSong(song) {
         for (const k of Object.keys(rows)) {
           const id = parseInt(k, 10);
           const bs = bars(rows[k]);
+          for (const bar of bs) if (bar.length !== spb) throw new Error(`${song.title}/${L.id}: drum bar "${bar}" is not ${spb} steps`);
           for (let s = 0; s < total; s++) {
-            const bar = bs[Math.floor(s / 16) % bs.length];
-            const c = bar[s % 16];
+            const bar = bs[Math.floor(s / spb) % bs.length];
+            const c = bar[s % spb];
             if (c === 'x' || c === 'o') ev.push([s, sample(`drum:${id}`, () => drum(id)), 1, c === 'x' ? 110 : 55]);
           }
         }
         if (hot && L.hot) { // hot keeps the rows it does not replace
           for (const k of Object.keys(L.rows)) if (!(k in L.hot)) {
             const id = parseInt(k, 10), bs = bars(L.rows[k]);
-            for (let s = 0; s < total; s++) { const c = bs[Math.floor(s / 16) % bs.length][s % 16]; if (c === 'x' || c === 'o') ev.push([s, sample(`drum:${id}`, () => drum(id)), 1, c === 'x' ? 110 : 55]); }
+            for (let s = 0; s < total; s++) { const c = bs[Math.floor(s / spb) % bs.length][s % spb]; if (c === 'x' || c === 'o') ev.push([s, sample(`drum:${id}`, () => drum(id)), 1, c === 'x' ? 110 : 55]); }
           }
         }
       } else if (L.kind === 'pad') {
-        for (let b = 0; b < song.bars; b++) {
-          const ch = song.chords[b];
-          const len = stepDur * 16 + 0.9;
-          ev.push([b * 16, sample(`pad:${ch.join(',')}:${L.cutoff}:${len.toFixed(2)}`, () => padChord(ch, { len, cutoff: L.cutoff, attack: L.attack ?? 0.35 })), 16, hot ? 115 : 100]);
+        const pinst = L.inst || 'pad';
+        for (let b = 0; b < g.bars; b++) {
+          const ch = g.chords[b % g.chords.length].map(m => m + (L.transpose || 0));
+          const len = stepDur * spb + 0.9;
+          const key = `${pinst}:${ch.join(',')}:${L.cutoff}:${L.vowel || ''}:${len.toFixed(2)}`;
+          const make = PADS[pinst];
+          if (!make) throw new Error(`${song.title}/${L.id}: no pad instrument ${pinst}`);
+          ev.push([b * spb, sample(key, () => make(ch, { len, cutoff: L.cutoff, attack: L.attack ?? 0.35, vowel: L.vowel })), spb, hot ? 115 : 100]);
         }
       } else if (L.kind === 'arp') {
         const every = hot ? Math.max(1, (L.every || 2) / 2) : (L.every || 2);
         for (let s = 0; s < total; s += every) {
-          const ch = song.chords[Math.floor(s / 16)];
+          const ch = g.chords[Math.floor(s / spb) % g.chords.length];
           const idx = L.order[(s / every) % L.order.length];
           const midi = ch[idx % ch.length] + (L.octave || 12) + 12 * Math.floor(idx / ch.length);
-          ev.push([s, sample(`pluck:${midi}`, () => pluck(midi)), every, (s % 4 === 0) ? 100 : 70]);
+          const ainst = L.inst || 'pluck';
+          if (!INST[ainst]) throw new Error(`${song.title}/${L.id}: no instrument ${ainst}`);
+          ev.push([s, sample(`${ainst}:${midi}`, () => INST[ainst](midi)), every, (s % 4 === 0) ? 100 : 70]);
         }
       } else if (L.kind === 'stab') {
         const r = L.rhythm;
         for (let s = 0; s < total; s++) {
-          if (r[s % 16] !== 'x') continue;
-          const ch = song.chords[Math.floor(s / 16)];
+          if (r[s % r.length] !== 'x') continue;
+          const ch = g.chords[Math.floor(s / spb) % g.chords.length];
           const voiced = ch.slice(1).map(m => m + 12);
           ev.push([s, sample(`stab:${voiced.join(',')}`, () => stab(voiced)), 2, s % 16 === 0 ? 120 : 95]);
         }
@@ -98,7 +115,7 @@ export function compileSong(song) {
       pats.push({ flat, start, count: ev.length });
     }
     const hasHot = !!L.hot || L.kind === 'arp';
-    layers.push({ id: L.id, kind: L.kind, on: L.on, gain: L.gain, held: L.kind === 'pad' || !!HELD[L.inst], when: L.when === 'a' ? 1 : L.when === 'b' ? 2 : 0, clock: !!L.clock, hasHot, stem: L.stem || L.id, bright: !!L.bright, pan: L.pan || 0, pats });
+    layers.push({ id: L.id, kind: L.kind, on: L.on, gain: L.gain, held: L.kind === 'pad' || !!HELD[L.inst], when: L.when === 'a' ? 1 : L.when === 'b' ? 2 : 0, clock: !!L.clock, hasHot, stem: L.stem || L.id, bright: !!L.bright, pan: L.pan || 0, total, spb, stepDur, pats });
   }
   // Stems: layers sharing a stem id are mixed together. A stem with any hot pattern gets a
   // second (hot) version; the clock stem is one bar long.
@@ -107,7 +124,7 @@ export function compileSong(song) {
   layers.forEach((L, li) => {
     let st = byId.get(L.stem);
     if (!st) {
-      st = { id: L.stem, on: L.on, when: L.when, clock: L.clock, layers: [], hasHot: false, bright: false, pan: L.pan, steps: L.clock ? 16 : total };
+      st = { id: L.stem, on: L.on, when: L.when, clock: L.clock, layers: [], hasHot: false, bright: false, pan: L.pan, steps: L.clock ? L.spb : L.total, stepDur: L.stepDur };
       byId.set(L.stem, st);
     }
     st.layers.push(li); st.on = Math.min(st.on, L.on); st.hasHot = st.hasHot || L.hasHot; st.bright = st.bright || L.bright;
@@ -117,10 +134,23 @@ export function compileSong(song) {
     stems.push({ ...st, hot: 0, pair: -1 });
     if (st.hasHot) { stems[stems.length - 1].pair = stems.length; stems.push({ ...st, hot: 1, pair: stems.length - 1 }); }
   }
-  return { title: song.title, bpm: song.bpm, bars: song.bars, total, hot: song.hot, stepDur, layers, samples, stems, roomA: song.room ?? 0.16, roomB: song.roomB ?? song.room ?? 0.16 };
+  return { title: song.title, bpm: song.bpm, bars: song.bars, total: gA.total, hot: song.hot, stepDur: gA.stepDur, barA: gA.stepDur * gA.spb, barB: gB.stepDur * gB.spb, layers, samples, stems, roomA: song.room ?? 0.16, roomB: song.roomB ?? song.room ?? 0.16 };
 }
 
-const INST = { bass: (m) => bass(m), pluck: (m) => pluck(m), ping: (m) => ping(m), lead: (m) => lead(m), horn: (m) => horn(m), bowed: (m) => bowed(m, { len: m >= 55 ? 3.3 : 1.8 }), bell: (m) => bell(m), drip: (m) => drip(m) };
+const INST = {
+  bass: (m) => bass(m), pluck: (m) => pluck(m), ping: (m) => ping(m), lead: (m) => lead(m), horn: (m) => horn(m),
+  bowed: (m) => bowed(m, { len: m >= 55 ? 3.3 : 1.8 }), bell: (m) => bell(m), drip: (m) => drip(m),
+  // slate quarry
+  fiddle: (m) => bowed(m, { len: 3.4, bright: 1.6, noise: 0.09 }),
+  low_horn: (m) => horn(m, { len: 2.6 }),
+  // forest of glass
+  glass: (m) => glass(m), glass_bow: (m) => glass(m, { bow: true, len: 4.2 }), tine: (m) => tine(m),
+  cello: (m) => bowed(m, { len: 3.4 }),
+  // neon freight yard
+  synbass: (m) => synbass(m), synbass_hot: (m) => synbass(m, { grit: 1 }), hum: (m) => hum(m),
+  filt_lead: (m) => lead(m, { len: 1.6, cutoff: 1300, square: 0.8 }), train_horn: (m) => trainHorn(m),
+};
+const PADS = { pad: padChord, choir };
 
 // Render every sample a compiled song needs. Returns an array of { sr, ch }.
 export function renderSongSamples(compiled, from = 0, to = compiled.samples.length, out = []) {
@@ -133,7 +163,8 @@ export function renderSongSamples(compiled, from = 0, to = compiled.samples.leng
 export function renderStem(compiled, si, samples) {
   const st = compiled.stems[si];
   const sr = st.bright ? BRIGHT_SR : STEM_SR;
-  const loopSec = st.steps * compiled.stepDur;
+  const stepDur = st.stepDur || compiled.stepDur;
+  const loopSec = st.steps * stepDur;
   const n = Math.round(loopSec * sr);
   const out = new Float32Array(n);
   for (const li of st.layers) {
@@ -142,11 +173,11 @@ export function renderStem(compiled, si, samples) {
     for (let e = 0; e < p.count; e++) {
       const step = p.flat[e * 4], smp = samples[p.flat[e * 4 + 1]], len = p.flat[e * 4 + 2], vel = p.flat[e * 4 + 3];
       if (step >= st.steps) continue;
-      const t0 = step * compiled.stepDur, ratio = smp.sr / sr;
+      const t0 = step * stepDur, ratio = smp.sr / sr;
       const gain = (vel / 127) * L.gain;
       const nch = smp.ch.length, src0 = smp.ch[0], src1 = smp.ch[nch - 1];
       const srcLen = src0.length;
-      const offStart = L.held ? len * compiled.stepDur * sr : Infinity;
+      const offStart = L.held ? len * stepDur * sr : Infinity;
       const relK = Math.exp(-1 / (0.07 * sr));
       const maxN = Math.min(Math.floor((srcLen - 2) / ratio), n); // never longer than one loop
       let o = Math.round(t0 * sr), env = 1;
@@ -178,7 +209,7 @@ export function createMusic(core) {
   const songs = {};      // id -> { c: compiled, bufs: [AudioBuffer per stem] }
   let cur = null, playing = false, timer = 0, lastBar = -1, part = 0, koHold = 0, clock = 0;
   // Every changing number lives in this array (numbers kept in closures would be boxed on write).
-  // 0 start time, 1 bar length, 2 level, 3 target, 4 bump, 5 last tick time
+  // 0 start time, 1 bar length (part a), 2 level, 3 target, 4 bump, 5 last tick time, 6 bar length (part b)
   const F = new Float64Array(8);
 
   function addSong(id, compiled, bufs) { songs[id] = { c: compiled, bufs }; }
@@ -192,7 +223,7 @@ export function createMusic(core) {
     cur = s; part = 0; koHold = 0; clock = 0; lastBar = -1;
     if (core.setRoom) core.setRoom(s.c.roomA);
     const t0 = ctx.currentTime + 0.1;
-    F[0] = t0; F[1] = s.c.stepDur * 16; F[5] = ctx.currentTime;
+    F[0] = t0; F[1] = s.c.barA; F[6] = s.c.barB; F[5] = ctx.currentTime;
     const st = s.c.stems;
     for (let i = 0; i < st.length && i < MAXS; i++) {
       const src = ctx.createBufferSource();
@@ -257,8 +288,9 @@ export function createMusic(core) {
     // On each bar line (scheduled a moment ahead) decide which stems play.
     const ahead = now + 0.12;
     if (ahead < F[0]) return;
-    const bar = Math.floor((ahead - F[0]) / F[1]);
-    if (bar !== lastBar) { lastBar = bar; updateStems(F[0] + bar * F[1]); }
+    const barLen = part ? F[6] : F[1];
+    const bar = Math.floor((ahead - F[0]) / barLen);
+    if (bar !== lastBar) { lastBar = bar; updateStems(F[0] + bar * barLen); }
   }
 
   return {
@@ -271,7 +303,9 @@ export function createMusic(core) {
     get part() { return part; },
     setIntensity(v) { F[3] = v < 0 ? 0 : v > 1 ? 1 : v; },
     bump(v) { F[4] += v; if (F[4] > 0.4) F[4] = 0.4; },
-    setPart(p) { const n = p ? 1 : 0; if (n !== part) { part = n; if (cur && core.setRoom) core.setRoom(part ? cur.c.roomB : cur.c.roomA); } },
+    setPart(p) { const n = p ? 1 : 0; if (n !== part) { part = n; lastBar = -1; if (cur && core.setRoom) core.setRoom(part ? cur.c.roomB : cur.c.roomA); } },
+    removeSong(id) { if (songs[id] && cur !== songs[id]) delete songs[id]; },
+    songIds() { return Object.keys(songs); },
     setClock(on) { const n = on ? 1 : 0; if (n !== clock) { clock = n; if (cur) updateStems(ctx.currentTime + 0.02); } },
     ko() { koHold = 1; if (cur) updateStems(ctx.currentTime); },
     roundStart() { koHold = 0; if (cur) updateStems(ctx.currentTime + 0.05); },

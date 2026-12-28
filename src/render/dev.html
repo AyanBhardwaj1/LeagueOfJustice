@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>League of Justice: render dev page</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #08090b; overflow: hidden; font: 12px/1.35 ui-monospace, Menlo, Consolas, monospace; color: #cfd6df; }
+  #gl { display: block; width: 100vw; height: 100vh; }
+  #hud { position: fixed; left: 8px; top: 8px; white-space: pre; background: rgba(0,0,0,.45); padding: 6px 8px; border-radius: 4px; pointer-events: none; }
+  #hud.off { display: none; }
+  #keys { position: fixed; right: 8px; bottom: 8px; opacity: .6; white-space: pre; text-align: right; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="hud"></div>
+<div id="keys">space pause · . step · b boxes · h hud · q quality · 1/2/3 speed</div>
+<script type="module" src="./dev.js"></script>
+</body>
+</html>

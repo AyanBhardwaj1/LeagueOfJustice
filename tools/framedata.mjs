@@ -92,6 +92,7 @@ export function knockdownFrames(hit, rules) {
 /** The hit whose numbers decide onHit/onBlock: the last hit, or the projectile's hit. */
 export function keyHit(mv) {
   if (mv.hits.length) return mv.hits[mv.hits.length - 1];
+  if (mv.projectile && mv.projectile.fake) return null; // a false projectile: it looks real and deals nothing
   return mv.projectile && mv.projectile.hit ? mv.projectile.hit : null;
 }
 
@@ -215,6 +216,12 @@ export function validateFighter(f, rules, file = '') {
     for (const r of mv.motion) if (!Array.isArray(r) || r.length !== 4 || r[0] < 1 || r[1] < r[0] || (r[1] > total && mv.until !== 'land')) errors.push(`${where}: motion ${JSON.stringify(r)} must be [from, to, vx, vy] inside 1..${total}`);
     for (const r of mv.invuln) if (!Array.isArray(r) || r.length !== 3 || r[0] < 1 || r[1] < r[0] || r[1] > total || !INVULNS.includes(r[2])) errors.push(`${where}: invuln ${JSON.stringify(r)} must be [from, to, ${INVULNS.join('|')}]`);
     for (const r of mv.armor) if (!Array.isArray(r) || r.length !== 3 || r[0] < 1 || r[1] < r[0] || r[1] > total || !(r[2] >= 1)) errors.push(`${where}: armor ${JSON.stringify(r)} must be [from, to, hits]`);
+    if (mv.requires) {
+      const q = mv.requires;
+      if (typeof q.var !== 'string' || !(q.var in (f.trait.vars || {}))) errors.push(`${where}: requires.var "${q && q.var}" is not one of trait.vars`);
+      for (const k of ['min', 'max', 'spend']) if (q[k] !== undefined && !isInt(q[k])) errors.push(`${where}: requires.${k} must be a whole number`);
+    }
+    if (mv.feint) { const r = mv.feint; if (!Array.isArray(r) || r.length !== 2 || r[0] < 1 || r[1] < r[0] || r[1] > mv.startup) errors.push(`${where}: feint [from, to] must sit inside startup 1..${mv.startup}`); }
     if (mv.hurtExtra) for (const r of mv.hurtExtra) if (!Array.isArray(r) || r.length !== 6 || r[0] < 1 || r[1] < r[0] || r[1] > total || !isBox(r.slice(2))) errors.push(`${where}: hurtExtra ${JSON.stringify(r)} must be [from, to, x, y, w, h]`);
     const wantCost = mv.kind === 'oath' ? rules.meter.oathCost : mv.kind === 'super' ? rules.meter.superCost : 0;
     if (mv.cost !== wantCost) errors.push(`${where}: cost ${mv.cost}, expected ${wantCost} for kind ${mv.kind}`);
@@ -235,9 +242,10 @@ export function validateFighter(f, rules, file = '') {
       if (!isInt(p.spawnAt) || p.spawnAt < 1 || p.spawnAt > total) errors.push(`${where}: projectile.spawnAt must be inside the move`);
       if (!isNum(p.speed) || p.speed < 0 || !isInt(p.life) || p.life < 1) errors.push(`${where}: projectile speed >= 0, life >= 1`);
       if (!Array.isArray(p.box) || !p.box.every(isBox)) errors.push(`${where}: projectile.box must be boxes`);
-      if (!p.hit) errors.push(`${where}: projectile.hit missing`); else validateHit(p.hit, `${where} projectile hit`, mv, errors, { projectile: true });
+      if (p.fake) { if (p.hit) errors.push(`${where}: a fake projectile has no hit`); if (!p.looksLike) errors.push(`${where}: a fake projectile names the move it copies in looksLike`); }
+      else if (!p.hit) errors.push(`${where}: projectile.hit missing`); else validateHit(p.hit, `${where} projectile hit`, mv, errors, { projectile: true });
     }
-    if (!mv.hits.length && !mv.projectile && !mv.hold) warnings.push(`${where}: no hits and no projectile`);
+    if (!mv.hits.length && !mv.projectile && !mv.hold && mv.kind !== 'trait') warnings.push(`${where}: no hits and no projectile`);
     const adv = computeAdvantage(mv, rules);
     if (mv.onHit !== adv.onHit || mv.onBlock !== adv.onBlock) errors.push(`${where}: onHit/onBlock stale (stored ${mv.onHit}/${mv.onBlock}, computed ${adv.onHit}/${adv.onBlock}); run node tools/framedata.mjs`);
     if ((mv.kind === 'normal' || mv.kind === 'command') && adv.onBlock !== null && adv.onBlock > 4) warnings.push(`${where}: +${adv.onBlock} on block is a lot for a normal`);
@@ -259,14 +267,18 @@ export function validateFighter(f, rules, file = '') {
     state.set(id, 2);
   };
   for (const id of ids.keys()) visit(id, []);
-  // two moves with the same input and from, the first without closeWithin, and not chainOnly: the second never comes out
+  // two moves with the same input and from, the first without closeWithin and not a stance pair (requires ranges that do not overlap), not chainOnly: the second never comes out
   const seen = new Map();
   for (const mv of f.moves) {
     if (mv.chainOnly || !Array.isArray(mv.from)) continue;
     for (const fr of mv.from) {
       const key = mv.input + '@' + fr;
-      if (seen.has(key) && seen.get(key).closeWithin === undefined) errors.push(W(`move ${mv.id}: input ${mv.input} from ${fr} is already taken by ${seen.get(key).id}`));
-      if (!seen.has(key) || seen.get(key).closeWithin !== undefined) seen.set(key, mv);
+      // stance moves: same input, requires ranges on the same var that do not overlap (e.g. max 0 and min 1)
+      const range = (x) => x.requires ? [x.requires.var, x.requires.min ?? -Infinity, x.requires.max ?? Infinity] : null;
+      const disjoint = (a, b) => { const ra = range(a), rb = range(b); return ra && rb && ra[0] === rb[0] && (ra[2] < rb[1] || rb[2] < ra[1]); };
+      const prev = seen.get(key);
+      if (prev && prev.closeWithin === undefined && !disjoint(prev, mv)) errors.push(W(`move ${mv.id}: input ${mv.input} from ${fr} is already taken by ${prev.id}`));
+      if (!prev || prev.closeWithin !== undefined) seen.set(key, mv);
     }
   }
   // kit completeness (brief section 4)
@@ -348,7 +360,7 @@ export function frameTable(f) {
   for (const mv of f.moves) {
     const dmg = mv.hits.reduce((s, h) => s + h.damage, 0) || (mv.projectile?.hit ? mv.projectile.hit.damage * (mv.projectile.hitsMax || 1) : 0);
     const guard = [...new Set((mv.hits.length ? mv.hits : mv.projectile?.hit ? [mv.projectile.hit] : []).map((h) => h.guard))].join('/');
-    rows.push([mv.id, mv.input + (mv.from[0] === 'dash' ? ' (dash)' : mv.closeWithin ? ' (close)' : mv.chainOnly ? ' (chain)' : ''), mv.name, mv.kind,
+    rows.push([mv.id, mv.input + (mv.from[0] === 'dash' ? ' (dash)' : mv.closeWithin ? ' (close)' : mv.chainOnly ? ' (chain)' : mv.requires && mv.requires.max !== undefined ? ` (${mv.requires.var} <= ${mv.requires.max})` : mv.requires && mv.requires.min !== undefined && mv.kind !== 'trait' && mv.kind !== 'special' && mv.kind !== 'oath' ? ` (${mv.requires.var} >= ${mv.requires.min})` : ''), mv.name, mv.kind,
       String(mv.startup + 1), String(mv.active), String(mv.recovery), String(totalOf(mv)),
       advText(mv, mv.onHit, true), advText(mv, mv.onBlock, false), String(dmg), guard || '-', mv.cancel.join(',') || '-']);
   }
@@ -372,6 +384,9 @@ export function docTables(fighters) {
       const notes = [];
       if (mv.from[0] === 'dash') notes.push('from a dash');
       if (mv.closeWithin) notes.push(`close (<= ${mv.closeWithin} cm)`);
+      if (mv.requires) notes.push(`needs ${mv.requires.var}${mv.requires.max !== undefined ? ' <= ' + mv.requires.max : ' >= ' + (mv.requires.min ?? 0)}${mv.requires.spend ? ', spends ' + mv.requires.spend : ''}`);
+      if (mv.feint) notes.push(`feint with T on frames ${mv.feint[0]}-${mv.feint[1]}`);
+      if (mv.fake) notes.push('fake: deals nothing');
       if (mv.chainOnly) notes.push('string only');
       if (mv.cost) notes.push(`${mv.cost / 1000} bar${mv.cost > 1000 ? 's' : ''}`);
       for (const r of mv.invuln) notes.push(`${r[2]} invuln ${r[0]}-${r[1]}`);

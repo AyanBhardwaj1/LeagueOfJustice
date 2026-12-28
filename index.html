@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>League of Justice</title>
+<meta name="description" content="A cinematic 2.5D superhero fighting game that runs in a browser tab.">
+<meta name="color-scheme" content="dark">
+<link rel="modulepreload" href="src/main.js">
+<link rel="modulepreload" href="src/core/perf.js">
+<link rel="modulepreload" href="src/core/pool.js">
+<link rel="modulepreload" href="src/core/input-bits.js">
+<link rel="modulepreload" href="src/modes/stubs.js">
+<link rel="modulepreload" href="src/modes/versus.js">
+<link rel="modulepreload" href="src/modes/training.js">
+<link rel="modulepreload" href="src/input/input.js">
+<link rel="modulepreload" href="src/data/load.js">
+<link rel="modulepreload" href="src/ui/ui.js">
+<link rel="modulepreload" href="src/audio/audio.js">
+<link rel="modulepreload" href="src/ai/cpu.js">
+<link rel="preload" href="data/rules.json" as="fetch" crossorigin>
+<link rel="preload" href="data/roster.json" as="fetch" crossorigin>
+<style>
+  html, body { margin: 0; height: 100%; background: #07090c; color: #e8e4dc; overflow: hidden; }
+  body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; touch-action: none; }
+  #gl { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; background: #07090c; }
+  #ui { position: fixed; inset: 0; pointer-events: none; }
+  #ui > * { pointer-events: auto; }
+  #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(ellipse at 50% 40%, #16202a 0%, #07090c 70%); z-index: 20; transition: opacity .35s ease; }
+  #boot.done { opacity: 0; pointer-events: none; }
+  #boot .t { font-weight: 800; font-size: clamp(28px, 5vw, 56px); letter-spacing: .06em; text-transform: uppercase; color: #f2ead8; }
+  #boot .s { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: #8ca3ad; margin-top: -10px; }
+  #boot-line { font-size: 14px; color: #b8c2c6; min-height: 1.4em; }
+  #boot .bar { width: min(340px, 70vw); height: 3px; background: #1d262d; border-radius: 2px; overflow: hidden; }
+  #boot-bar { display: block; height: 100%; width: 2%; background: linear-gradient(90deg, #2d6f7a, #e9c46a); transition: width .2s ease; }
+  #fc { position: fixed; left: 8px; top: 8px; z-index: 30; display: none; pointer-events: none; white-space: pre; font: 600 11px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #d9f2c4; background: rgba(0,0,0,.55); padding: 4px 7px; border-radius: 4px; }
+  #err { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 40; display: none; max-width: 80vw; padding: 8px 12px; border-radius: 6px; background: #4a1414; color: #ffd9d0; font-size: 13px; pointer-events: none; }
+  noscript { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 50; background: #07090c; }
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="The fight"></canvas>
+<div id="ui"></div>
+<div id="boot" role="status" aria-live="polite">
+  <div class="t">League of Justice</div>
+  <div class="s">The oath is broken</div>
+  <div class="bar"><i id="boot-bar"></i></div>
+  <div id="boot-line">Starting</div>
+</div>
+<div id="fc" aria-hidden="true"></div>
+<div id="err" role="alert"></div>
+<noscript>League of Justice needs JavaScript and WebGL2 to run.</noscript>
+<script>
+  // Before any module loads: say so plainly if this browser cannot run the game.
+  (function () {
+    var line = document.getElementById('boot-line');
+    var ok = !!window.WebGL2RenderingContext;   // the real context is made once, by the renderer
+    if (!ok) { line.textContent = 'This browser cannot draw WebGL2, which the game needs. Try a recent Chrome, Edge, Firefox or Safari.'; }
+    else { line.textContent = 'Loading the game'; }
+  })();
+</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
