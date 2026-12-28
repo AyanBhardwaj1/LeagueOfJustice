@@ -13,7 +13,8 @@ Tall and full-figured, with a singer's body: a deep ribcage and strong diaphragm
 - **Skin:** deep brown, cool-red undertone (`#4a2a20`), very smooth, a rich specular sheen on cheekbones, collarbones and shoulders; a small beauty mark above the left lip.
 - **Eyes:** large, dark brown (`#24140c`), crease, long lashes; stage makeup — a soft smoky lid and a thin violet line.
 - **Brows:** full, groomed, a high strong arch.
-- **Hair:** **close-cropped natural coils** (TWA, 2 cm), dyed a deep plum at the tips, a crisp hairline — the head is small and clean against the pipes.
+- **Hair:** **shaved close** (3 mm), a crisp hairline; the head is small and clean against the pipes.
+- **Writ-bound:** gold ink veins the whites of her eyes, brighter than anyone else's. A gold septum ring.
 - **Mouth:** when she sings it opens wide and square; the tongue, teeth and the back of the throat must be modelled (we see them).
 - **Expressions:** *effort* — the held high note: chin up, throat tendons, ribs lift; *pain* — a cracked note, hand to the throat; *contempt* — a slow look down the nose and a hummed scale; *triumph* — arms wide, a bow to a full house.
 
@@ -58,26 +59,152 @@ Sonic-scream heroines (blonde, fishnets, leather jacket), banshee figures and ev
 
 ```json
 {
-  "id": "sable_choir", "height_cm": 180, "height": 180, "sex": "female", "age": 37,
-  "build": {"muscle": 0.4, "fat": 0.4, "shoulders": 1.02, "chest": 1.15, "waist": 0.9, "hips": 1.15, "arms": 1.02, "legs": 1.0, "neck": 1.05, "hands": 1.0, "leg_length": 1.0, "mass": 1.15, "limbs": 1.0, "heads": 8.0, "ribcage": 1.12},
-  "skin": {"tone": "#4a2a20", "undertone": "cool-red", "freckles": 0, "age_lines": 0.15, "spec": "high",
-           "marks": [{"what": "beauty mark", "where": "above left lip"}]},
-  "face": {"shape": "oval", "cheekbones": 0.75, "jaw": 0.45, "chin": 0.15, "brow_ridge": 0.2,
-           "nose": {"width": 1.25, "length": 1.0, "bridge": 0.2, "tip": 1.2}, "lips": {"full": 1.4, "width": 1.15},
-           "eyes": {"color": "#24140c", "size": 1.08, "tilt_deg": 2, "lids": "crease", "lashes": 1.3, "makeup": "soft smoky lid, thin violet liner"},
-           "brows": {"color": "#0e0908", "thickness": 0.75, "arch": 0.7}, "ears": 0.95, "mouth_interior": "full: tongue, teeth, throat visible when singing",
-           "jewellery": [{"what": "choker of small silver tuning bars", "where": "neck"}]},
-  "hair": {"style": "close-cropped natural coils (TWA), crisp hairline", "length_cm": 2, "color": "#100a0a", "tips": "#4a2240", "texture": "coily 4C", "grey": 0},
-  "costume": [
-    {"piece": "gown bodice", "covers": ["torso"], "material": "velvet", "color": "#121014", "notes": "silk-velvet, structured shoulders, deep neckline"},
-    {"piece": "bell skirt", "covers": ["legs", "feet"], "material": "cloth silk", "color": "#121014", "notes": "floor length over 7 vertical metal ribs, scalloped up between rib ends"},
-    {"piece": "skirt ribs", "material": "metal steel", "color": "#b9b4c4", "notes": "pewter-silver, 7, waist to floor"},
-    {"piece": "opera gloves", "covers": ["hands", "forearms"], "material": "cloth satin", "color": "#121014", "notes": "to above the elbow"}
-  ],
-  "props": [
-    {"piece": "organ pipe rank", "material": "metal steel", "color": "#c9c4d4", "size_cm": [48, 60, 6], "notes": "7 pipes on a windchest bar across the shoulder blades, 22-56 cm above the shoulders, mouths cut, open tops, vibrate when she sings"}
-  ],
-  "palette": ["#121014", "#2b2236", "#b9b4c4", "#c04dff", "#4a2a20"],
-  "outline": ["ribbed bell skirt to the floor, scalloped hem", "rank of organ pipes behind the shoulders", "one arm raised high, open-handed"]
+ "id": "sable_choir",
+ "height_cm": 180,
+ "height": 180,
+ "sex": "female",
+ "age": 37,
+ "build": {
+  "muscle": 0.4,
+  "fat": 0.4,
+  "shoulders": 1.02,
+  "chest": 1.15,
+  "waist": 0.9,
+  "hips": 1.15,
+  "arms": 1.02,
+  "legs": 1.0,
+  "neck": 1.05,
+  "hands": 1.0,
+  "leg_length": 1.0,
+  "mass": 1.15,
+  "limbs": 1.0,
+  "heads": 8.0,
+  "ribcage": 1.12
+ },
+ "skin": {
+  "tone": "#4a2a20",
+  "undertone": "cool-red",
+  "freckles": 0,
+  "age_lines": 0.15,
+  "spec": "high",
+  "marks": [
+   {
+    "what": "beauty mark",
+    "where": "above left lip"
+   }
+  ]
+ },
+ "face": {
+  "shape": "oval",
+  "cheekbones": 0.75,
+  "jaw": 0.45,
+  "chin": 0.15,
+  "brow_ridge": 0.2,
+  "nose": {
+   "width": 1.25,
+   "length": 1.0,
+   "bridge": 0.2,
+   "tip": 1.2
+  },
+  "lips": {
+   "full": 1.4,
+   "width": 1.15
+  },
+  "eyes": {
+   "color": "#24140c",
+   "size": 1.08,
+   "tilt_deg": 2,
+   "lids": "crease",
+   "lashes": 1.3,
+   "makeup": "soft smoky lid, thin violet liner",
+   "sclera": "Writ-bound: veined with gold ink #d8b860, the brightest in the cast"
+  },
+  "brows": {
+   "color": "#0e0908",
+   "thickness": 0.75,
+   "arch": 0.7
+  },
+  "ears": 0.95,
+  "mouth_interior": "full: tongue, teeth, throat visible when singing",
+  "jewellery": [
+   {
+    "what": "choker of small silver tuning bars",
+    "where": "neck"
+   },
+   {
+    "what": "gold septum ring",
+    "where": "nose"
+   }
+  ]
+ },
+ "hair": {
+  "style": "shaved close",
+  "length_cm": 0.3,
+  "color": "#100a0a",
+  "texture": "coily 4C",
+  "grey": 0
+ },
+ "costume": [
+  {
+   "piece": "gown bodice",
+   "covers": [
+    "torso"
+   ],
+   "material": "velvet",
+   "color": "#121014",
+   "notes": "silk-velvet, structured shoulders, deep neckline"
+  },
+  {
+   "piece": "bell skirt",
+   "covers": [
+    "legs",
+    "feet"
+   ],
+   "material": "cloth silk",
+   "color": "#121014",
+   "notes": "floor length over 7 vertical metal ribs, scalloped up between rib ends"
+  },
+  {
+   "piece": "skirt ribs",
+   "material": "metal steel",
+   "color": "#b9b4c4",
+   "notes": "pewter-silver, 7, waist to floor"
+  },
+  {
+   "piece": "opera gloves",
+   "covers": [
+    "hands",
+    "forearms"
+   ],
+   "material": "cloth satin",
+   "color": "#121014",
+   "notes": "to above the elbow"
+  }
+ ],
+ "props": [
+  {
+   "piece": "organ pipe rank",
+   "material": "metal steel",
+   "color": "#c9c4d4",
+   "size_cm": [
+    48,
+    60,
+    6
+   ],
+   "notes": "7 pipes on a windchest bar across the shoulder blades, 22-56 cm above the shoulders, mouths cut, open tops, vibrate when she sings"
+  }
+ ],
+ "palette": [
+  "#121014",
+  "#2b2236",
+  "#b9b4c4",
+  "#c04dff",
+  "#4a2a20"
+ ],
+ "outline": [
+  "ribbed bell skirt to the floor, scalloped hem",
+  "rank of organ pipes behind the shoulders",
+  "one arm raised high, open-handed"
+ ]
 }
 ```

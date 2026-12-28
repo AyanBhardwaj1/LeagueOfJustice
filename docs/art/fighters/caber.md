@@ -17,13 +17,13 @@ Giant and thick everywhere: a barrel chest and a big hard belly, enormous traps 
 - **Expressions:** *effort* — a roar that pulls the beard wide, every vein on the neck; *pain* — a bellow and a laugh after; *contempt* — he yawns; *triumph* — arms wide, he starts telling a story (mouth moving, eyes shut).
 
 ## Costume A — "The Games" (signature)
-- **Kilt** in a heavy wool tartan of his own (moss green `#3e5a3a`, slate blue, a thin ochre line), pleats at the back that swing, a broad leather belt with an iron buckle.
+- **Kilt** in Cairnmoor's own heavy wool tartan (moss green `#3e5a3a`, slate grey, heather purple), pleats at the back that swing, a broad leather belt with an iron buckle.
 - **Tartan sash** over the left shoulder across the bare chest to the right hip, ending in a long **fringe**.
-- **Oak-and-iron brace** on the right forearm, elbow to knuckles: two carved oak splints bound with three blackened iron bands, leather lining, laced; a real arm inside it (an old break that never set right). It is a brace, not a wooden limb.
+- **Oak-and-iron brace** on the right forearm, elbow to knuckles: two oak splints carved with knotwork, bound with three blackened iron bands, leather lining, laced; the knotwork glows faintly heather on a full charge; a real arm inside it (an old break that never set right). It is a brace, not a wooden limb.
 - Thick wool hose to the knee, heavy laced brogues; leather wrist strap on the left.
 
 ## Costume B — "Winter"
-A rough undyed wool jumper with the sleeves cut off, a grey tweed kilt, the sash in deep red tartan.
+Summer: a rough undyed wool jumper with the sleeves cut off, a grey tweed kilt, the sash in deep red tartan, bare feet.
 
 ## Costume C — "The Storyteller" (earned)
 A long dark green wool plaid worn over the shoulder and pinned with a big iron brooch, the beard braid wrapped with leather and bone beads.
@@ -58,30 +58,183 @@ The red-bearded, wooden-legged king of animated Highland films; red-haired barba
 
 ```json
 {
-  "id": "caber", "height_cm": 215, "height": 215, "sex": "male", "age": 48,
-  "build": {"muscle": 0.75, "fat": 0.55, "shoulders": 1.35, "chest": 1.4, "waist": 1.35, "hips": 1.2, "arms": 1.5, "legs": 1.4, "neck": 1.55, "hands": 1.35, "leg_length": 0.98, "mass": 1.75, "limbs": 1.0, "heads": 7.6, "body_hair": 0.6, "asymmetry": "right arm larger"},
-  "skin": {"tone": "#e0b09a", "undertone": "warm", "freckles": 0.35, "age_lines": 0.55, "spec": "medium", "redness": 0.5,
-           "marks": [{"what": "sunburnt freckled scalp", "where": "crown"}],
-           "scars": [{"where": "across the crown", "len_cm": 9}, {"where": "nose, broken bridge"}]},
-  "face": {"shape": "long", "cheekbones": 0.4, "jaw": 0.8, "chin": 0.4, "brow_ridge": 0.85,
-           "nose": {"width": 1.35, "length": 1.2, "bridge": 0.3, "tip": 1.35}, "lips": {"full": 0.95, "width": 1.1},
-           "eyes": {"color": "#7a8c96", "size": 0.85, "tilt_deg": -3, "lids": "crease", "depth": 0.8, "asym": "left lid droops 10%"},
-           "brows": {"color": "#55504c", "thickness": 1.0, "arch": 0.2, "wild": 0.7}, "ears": 1.2},
-  "hair": {"style": "bald, shaved scalp", "length_cm": 0, "color": "#4d4a48", "texture": "straight", "grey": 0.5,
-           "facial": {"style": "full wide beard 25 cm, centre plaited into one braid to the sternum ending in an iron ring", "length_cm": 25, "color": "#4d4a48", "grey": 0.45, "braid": {"length_cm": 45, "end": "iron ring 7 cm"}}},
-  "costume": [
-    {"piece": "kilt", "covers": ["legs"], "material": "cloth wool", "color": "#3e5a3a", "notes": "own tartan: moss, slate blue #4a5a6e, thin ochre #c09040; deep back pleats (lag 4)"},
-    {"piece": "tartan sash", "covers": ["torso"], "material": "cloth wool", "color": "#3e5a3a", "notes": "left shoulder to right hip over bare chest, long fringe"},
-    {"piece": "belt + buckle", "material": "leather + metal steel", "color": "#5c3a24"},
-    {"piece": "oak-and-iron brace", "covers": ["forearms", "hands"], "material": "wood oak + metal steel", "color": "#a06a3a", "notes": "right arm only, elbow to knuckles, 2 carved splints, 3 blackened iron bands #2a2826, leather lining, laced"},
-    {"piece": "wool hose", "covers": ["legs"], "material": "knit", "color": "#d8cfbf", "notes": "to the knee"},
-    {"piece": "brogues", "covers": ["feet"], "material": "leather", "color": "#5c3a24"}
+ "id": "caber",
+ "height_cm": 215,
+ "height": 215,
+ "sex": "male",
+ "age": 48,
+ "build": {
+  "muscle": 0.75,
+  "fat": 0.55,
+  "shoulders": 1.35,
+  "chest": 1.4,
+  "waist": 1.35,
+  "hips": 1.2,
+  "arms": 1.5,
+  "legs": 1.4,
+  "neck": 1.55,
+  "hands": 1.35,
+  "leg_length": 0.98,
+  "mass": 1.75,
+  "limbs": 1.0,
+  "heads": 7.6,
+  "body_hair": 0.6,
+  "asymmetry": "right arm larger"
+ },
+ "skin": {
+  "tone": "#e0b09a",
+  "undertone": "warm",
+  "freckles": 0.35,
+  "age_lines": 0.55,
+  "spec": "medium",
+  "redness": 0.5,
+  "marks": [
+   {
+    "what": "sunburnt freckled scalp",
+    "where": "crown"
+   }
   ],
-  "props": [
-    {"piece": "beard ring", "material": "metal steel", "color": "#2a2826", "size_cm": [7, 7, 1], "notes": "plough ring at the end of the braid, swings (lag 5)"},
-    {"piece": "thrown stage pieces", "material": "wood/stone", "notes": "posts, slabs, bridge beams from the stage"}
-  ],
-  "palette": ["#3e5a3a", "#5c3a24", "#2a2826", "#8a6496", "#e0b09a", "#a06a3a"],
-  "outline": ["raised right arm in a banded oak brace", "huge beard with one long braid and a ring, bald head", "kilt and fringed sash on the tallest human body"]
+  "scars": [
+   {
+    "where": "across the crown",
+    "len_cm": 9
+   },
+   {
+    "where": "nose, broken bridge"
+   }
+  ]
+ },
+ "face": {
+  "shape": "long",
+  "cheekbones": 0.4,
+  "jaw": 0.8,
+  "chin": 0.4,
+  "brow_ridge": 0.85,
+  "nose": {
+   "width": 1.35,
+   "length": 1.2,
+   "bridge": 0.3,
+   "tip": 1.35
+  },
+  "lips": {
+   "full": 0.95,
+   "width": 1.1
+  },
+  "eyes": {
+   "color": "#7a8c96",
+   "size": 0.85,
+   "tilt_deg": -3,
+   "lids": "crease",
+   "depth": 0.8,
+   "asym": "left lid droops 10%"
+  },
+  "brows": {
+   "color": "#55504c",
+   "thickness": 1.0,
+   "arch": 0.2,
+   "wild": 0.7
+  },
+  "ears": 1.2
+ },
+ "hair": {
+  "style": "bald, shaved scalp",
+  "length_cm": 0,
+  "color": "#4d4a48",
+  "texture": "straight",
+  "grey": 0.5,
+  "facial": {
+   "style": "full wide beard 25 cm, centre plaited into one braid to the sternum ending in an iron ring",
+   "length_cm": 25,
+   "color": "#4d4a48",
+   "grey": 0.45,
+   "braid": {
+    "length_cm": 45,
+    "end": "iron ring 7 cm"
+   }
+  }
+ },
+ "costume": [
+  {
+   "piece": "kilt",
+   "covers": [
+    "legs"
+   ],
+   "material": "cloth wool",
+   "color": "#3e5a3a",
+   "notes": "Cairnmoor sett: slate grey #5a6066, heather purple #6a4a72, moss green; deep back pleats (lag 4)"
+  },
+  {
+   "piece": "tartan sash",
+   "covers": [
+    "torso"
+   ],
+   "material": "cloth wool",
+   "color": "#3e5a3a",
+   "notes": "left shoulder to right hip over bare chest, long fringe"
+  },
+  {
+   "piece": "belt + buckle",
+   "material": "leather + metal steel",
+   "color": "#5c3a24"
+  },
+  {
+   "piece": "oak-and-iron brace",
+   "covers": [
+    "forearms",
+    "hands"
+   ],
+   "material": "wood oak + metal steel",
+   "color": "#a06a3a",
+   "notes": "right arm only, elbow to knuckles, 2 carved splints, 3 blackened iron bands #2a2826, leather lining, laced; carved knotwork that glows faintly heather #8a6496 on a full charge"
+  },
+  {
+   "piece": "wool hose",
+   "covers": [
+    "legs"
+   ],
+   "material": "knit",
+   "color": "#d8cfbf",
+   "notes": "to the knee"
+  },
+  {
+   "piece": "brogues",
+   "covers": [
+    "feet"
+   ],
+   "material": "leather",
+   "color": "#5c3a24"
+  }
+ ],
+ "props": [
+  {
+   "piece": "beard ring",
+   "material": "metal steel",
+   "color": "#2a2826",
+   "size_cm": [
+    7,
+    7,
+    1
+   ],
+   "notes": "plough ring at the end of the braid, swings (lag 5)"
+  },
+  {
+   "piece": "thrown stage pieces",
+   "material": "wood/stone",
+   "notes": "posts, slabs, bridge beams from the stage"
+  }
+ ],
+ "palette": [
+  "#3e5a3a",
+  "#5c3a24",
+  "#2a2826",
+  "#8a6496",
+  "#e0b09a",
+  "#a06a3a"
+ ],
+ "outline": [
+  "raised right arm in a banded oak brace",
+  "huge beard with one long braid and a ring, bald head",
+  "kilt and fringed sash on the tallest human body"
+ ]
 }
 ```

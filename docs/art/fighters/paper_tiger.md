@@ -22,6 +22,7 @@ Slim, supple and precise: narrow shoulders, long neck, long fingers, a dancer's 
 - Wide trousers with a knife crease, cut cropped on the angle above the ankle; black flat shoes.
 - **An open handcuff** dangling from the left wrist on a short chain (she wears it as a bracelet now).
 - Folded slips of paper between the fingers of the raised hand: forged banknotes, a fake key, a folded double.
+- Paper cranes in the breast pocket and one tucked behind her right ear.
 
 ## Costume B — "Bank night"
 Black suit with white fold lines inked on, red lining, silver cuff.
@@ -44,7 +45,7 @@ Ivory suit printed all over with faint red seal stamps and signatures; the fan t
 3. **Open handcuff dangling from the wrist**, paper slips fluttering from the raised hand.
 
 ## Power
-Folding. She folds paper doubles of herself (flat, ivory, seams outlined in glowing intaglio blue-violet) that step out of her and move a beat apart; false projectiles are folded paper that unfolds into nothing on contact. When she escapes a hold, she **creases** — her body flattens along a fold line for two frames and unfolds elsewhere.
+Folding. The fold lines on her suit glow faintly when she folds. She folds paper doubles of herself (flat, ivory, seams outlined in glowing intaglio blue-violet) that step out of her and move a beat apart; false projectiles are folded paper that unfolds into nothing on contact. When she escapes a hold, she **creases** — her body flattens along a fold line for two frames and unfolds elsewhere.
 
 ## Idle stance
 Upright and light, weight on the back foot, heels close. One hand raised by her face turning a folded slip over her knuckles; the cuffed hand loose at her side, the chain swinging.

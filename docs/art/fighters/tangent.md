@@ -21,7 +21,8 @@ Medium build, upright and balanced: good shoulders, straight back, long neck, sl
 - **Faceted white coat** (`#f2f1ec`) in bonded cotton with **hard angular shoulders** that stand past the deltoid with sharp corners, flat triangular panels sewn in planes like folded card, a **hem cut on the diagonal** — knee at the front, calf at the back.
 - Slate grey trousers and a high-neck top (`#4a4f55`); grey leather ankle boots.
 - **Drafting pen** (brass and black) in the hand; a technical pencil behind the hijab edge.
-- **The set square**: a 50 × 38 cm transparent acrylic-and-brass right triangle with a triangular cut-out, floating behind her shoulder and turning slowly.
+- **The set square**: a 50 × 38 cm right triangle of white enamelled metal with brass edges and a triangular cut-out, circling her shoulder and turning slowly.
+- Drafting lines printed faintly in pale grey across the coat panels; drafting pencils in the breast pocket.
 
 ## Costume B — "Site"
 High-visibility orange coat in the same cut, white hard-plastic set square, grey hijab.
@@ -60,29 +61,166 @@ Sorcerers who draw glowing circles and portals, and any "door-maker" hero with a
 
 ```json
 {
-  "id": "tangent", "height_cm": 170, "height": 170, "sex": "female", "age": 33,
-  "build": {"muscle": 0.4, "fat": 0.2, "shoulders": 1.0, "chest": 0.95, "waist": 0.9, "hips": 1.0, "arms": 0.95, "legs": 1.0, "neck": 1.0, "hands": 1.0, "leg_length": 1.02, "mass": 0.92, "limbs": 1.02, "heads": 7.8},
-  "skin": {"tone": "#c99a74", "undertone": "olive", "freckles": 0.12, "age_lines": 0.1, "spec": "medium",
-           "scars": [{"where": "through right brow", "len_cm": 1.2}]},
-  "face": {"shape": "oval", "cheekbones": 0.65, "jaw": 0.2, "chin": 0.0, "brow_ridge": 0.25,
-           "nose": {"width": 0.95, "length": 1.05, "bridge": 0.55, "tip": 0.95, "bump": 0.25}, "lips": {"full": 1.2, "width": 1.0},
-           "eyes": {"color": "#5b6a3a", "size": 1.08, "tilt_deg": 2, "lids": "crease", "lashes": 1.2},
-           "brows": {"color": "#140e0a", "thickness": 0.8, "arch": 0.65, "gap": "right brow scar"}, "ears": "covered",
-           "glasses": {"style": "thin black rims, often pushed up", "color": "#151515"}},
-  "hair": {"style": "covered by a structured white hijab wrapped close round the face, pinned at the side, smooth to shoulders and top of chest", "length_cm": 0, "color": "#140e0a", "texture": "wavy", "grey": 0,
-           "headwear": {"piece": "hijab", "material": "cloth cotton", "color": "#eceae4"}},
-  "costume": [
-    {"piece": "faceted coat", "covers": ["torso", "upper_arms", "forearms", "legs"], "material": "cloth", "color": "#f2f1ec", "notes": "bonded cotton, hard angular shoulders past the deltoid, triangular planes, hem diagonal: knee front to calf back"},
-    {"piece": "high-neck top", "covers": ["neck"], "material": "knit", "color": "#4a4f55"},
-    {"piece": "trousers", "covers": ["legs"], "material": "cloth", "color": "#4a4f55"},
-    {"piece": "ankle boots", "covers": ["feet"], "material": "leather", "color": "#55595e"}
-  ],
-  "props": [
-    {"piece": "set square", "material": "glass acrylic + metal brass", "color": "#e8eef0", "size_cm": [50, 38, 0.8], "notes": "right triangle with triangular cut-out, floats behind the shoulder, rotates and snaps to angles"},
-    {"piece": "drafting pen", "material": "metal brass", "color": "#b8954a", "size_cm": [1.2, 15, 1.2]},
-    {"piece": "drawn doorway", "material": "fx line", "color": "#ffffff", "notes": "thin line, white core, cyan glow #18c8ff, ~34 x 86 cm"}
-  ],
-  "palette": ["#f2f1ec", "#4a4f55", "#b8954a", "#18c8ff", "#c99a74"],
-  "outline": ["floating set square behind the shoulder", "hard angular shoulders and diagonal coat hem", "smooth hijab line crown to shoulders, drawn doorway frame"]
+ "id": "tangent",
+ "height_cm": 170,
+ "height": 170,
+ "sex": "female",
+ "age": 33,
+ "build": {
+  "muscle": 0.4,
+  "fat": 0.2,
+  "shoulders": 1.0,
+  "chest": 0.95,
+  "waist": 0.9,
+  "hips": 1.0,
+  "arms": 0.95,
+  "legs": 1.0,
+  "neck": 1.0,
+  "hands": 1.0,
+  "leg_length": 1.02,
+  "mass": 0.92,
+  "limbs": 1.02,
+  "heads": 7.8
+ },
+ "skin": {
+  "tone": "#c99a74",
+  "undertone": "olive",
+  "freckles": 0.12,
+  "age_lines": 0.1,
+  "spec": "medium",
+  "scars": [
+   {
+    "where": "through right brow",
+    "len_cm": 1.2
+   }
+  ]
+ },
+ "face": {
+  "shape": "oval",
+  "cheekbones": 0.65,
+  "jaw": 0.2,
+  "chin": 0.0,
+  "brow_ridge": 0.25,
+  "nose": {
+   "width": 0.95,
+   "length": 1.05,
+   "bridge": 0.55,
+   "tip": 0.95,
+   "bump": 0.25
+  },
+  "lips": {
+   "full": 1.2,
+   "width": 1.0
+  },
+  "eyes": {
+   "color": "#5b6a3a",
+   "size": 1.08,
+   "tilt_deg": 2,
+   "lids": "crease",
+   "lashes": 1.2
+  },
+  "brows": {
+   "color": "#140e0a",
+   "thickness": 0.8,
+   "arch": 0.65,
+   "gap": "right brow scar"
+  },
+  "ears": "covered",
+  "glasses": {
+   "style": "thin black rims, often pushed up",
+   "color": "#151515"
+  }
+ },
+ "hair": {
+  "style": "covered by a structured white hijab wrapped close round the face, pinned at the side, smooth to shoulders and top of chest",
+  "length_cm": 0,
+  "color": "#140e0a",
+  "texture": "wavy",
+  "grey": 0,
+  "headwear": {
+   "piece": "hijab",
+   "material": "cloth cotton",
+   "color": "#eceae4"
+  }
+ },
+ "costume": [
+  {
+   "piece": "faceted coat",
+   "covers": [
+    "torso",
+    "upper_arms",
+    "forearms",
+    "legs"
+   ],
+   "material": "cloth",
+   "color": "#f2f1ec",
+   "notes": "bonded cotton, hard angular shoulders past the deltoid, triangular planes, hem diagonal: knee front to calf back"
+  },
+  {
+   "piece": "high-neck top",
+   "covers": [
+    "neck"
+   ],
+   "material": "knit",
+   "color": "#4a4f55"
+  },
+  {
+   "piece": "trousers",
+   "covers": [
+    "legs"
+   ],
+   "material": "cloth",
+   "color": "#4a4f55"
+  },
+  {
+   "piece": "ankle boots",
+   "covers": [
+    "feet"
+   ],
+   "material": "leather",
+   "color": "#55595e"
+  }
+ ],
+ "props": [
+  {
+   "piece": "set square",
+   "material": "metal enamel",
+   "color": "#f0f0ec",
+   "size_cm": [
+    50,
+    38,
+    0.8
+   ],
+   "notes": "white enamelled metal, brass edges, triangular cut-out; circles her shoulder, rotates and snaps to angles"
+  },
+  {
+   "piece": "drafting pen",
+   "material": "metal brass",
+   "color": "#b8954a",
+   "size_cm": [
+    1.2,
+    15,
+    1.2
+   ]
+  },
+  {
+   "piece": "drawn doorway",
+   "material": "fx line",
+   "color": "#ffffff",
+   "notes": "thin line, white core, cyan glow #18c8ff, ~34 x 86 cm"
+  }
+ ],
+ "palette": [
+  "#f2f1ec",
+  "#4a4f55",
+  "#b8954a",
+  "#18c8ff",
+  "#c99a74"
+ ],
+ "outline": [
+  "floating set square behind the shoulder",
+  "hard angular shoulders and diagonal coat hem",
+  "smooth hijab line crown to shoulders, drawn doorway frame"
+ ]
 }
 ```

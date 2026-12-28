@@ -17,7 +17,7 @@ Tall and rangy, long arms, wide bony shoulders, lean waist; the muscle of a clim
 - **Expressions:** *effort* — jaw clenched, head bowed into it like into wind; *pain* — breath held, arm shakes; *contempt* — a tired, polite smile; *triumph* — tips the hard hat, a broad white grin.
 
 ## Costume A — "Live line" (signature)
-- **Hard hat** with a full brim, signal yellow (`#f2c200`), scuffed, a small headlamp clip.
+- **Hard hat** with a full brim and a flip-up clear visor, signal yellow (`#f2c200`), scuffed, a small headlamp clip.
 - Insulated jacket in black (`#1d1d1f`) with yellow panels and reflective silver tape, high collar; matching bib trousers.
 - **The rig's crossarm**: a galvanised steel bar (70 cm) across the shoulders behind the neck, on a mast stub strapped to his back; from each end hangs **a string of four glazed ceramic insulator discs** (brown glaze `#7a3b1e`, white chipped edges) ending in a steel ring.
 - **Lineman's rubber gauntlets** to mid-forearm with flared cuffs (orange `#d9541e`), leather protector gloves over them.
@@ -45,7 +45,7 @@ The grid has grown into him: insulator discs set into his forearms, the crossarm
 3. **Flared gauntlet cuffs** and boot gaffs; wide stance with hands open.
 
 ## Power
-He stores charge in small pylon stakes he drives into the floor and fires between them. Charge is **straight, taut, humming lines** of blue-white (like a live wire, never a jagged bolt), with a heat shimmer and a high whine. The insulator discs glow from inside as he charges, one disc per level.
+He stores charge in small pylon stakes he drives into the floor and fires between them. Charge is **straight, taut, humming lines** of blue-white (like a live wire, never a jagged bolt), with a heat shimmer and a high whine. The insulator discs glow from inside as he charges, one disc per level; a blue glow shows through the jacket at his chest, and the hair at his temples and his moustache bristle.
 
 ## Idle stance
 Feet wide, hands open at his sides, palms down, fingers spread; a faint line of charge runs from each hand to the floor. He sways slightly like a man still on a pole in wind.

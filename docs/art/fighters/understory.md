@@ -13,16 +13,17 @@ Wiry and enduring: long legs, strong knees and calves from years of steep ground
 - **Skin:** warm medium brown (`#9a6a4a`), weathered, sun lines at the eyes and mouth, a pale old scar across the bridge of the nose, freckle-like sun spots.
 - **Eyes:** dark brown (`#2e1c10`), crease, watchful, often narrowed against light.
 - **Brows:** full, dark, with grey hairs.
-- **Hair:** thick black hair with **grey streaks**, cut to the jaw and pushed back under the hat, damp at the ends.
+- **Hair:** long thick black hair with **grey streaks** in one heavy plait, tucked into the cloak collar so it never shows in the outline.
 - **Jewellery:** a carved greenstone pendant on a cord at the throat (simple drop shape; no copied sacred design).
 - **Expressions:** *effort* — eyes wide, teeth set, a low hum; *pain* — a sharp breath, she drops lower; *contempt* — a long, flat stare; *triumph* — a slow warm smile, fingers trailing in the moss.
 
 ## Costume A — "Ranger" (signature)
-- **Moss cloak**: a heavy wool cape-cloak grown through with living moss (`#4f6a2e` to `#7f9a3c`), to the ankles at the back, shaggy, ragged at the hem with trailing strands; it soaks up light.
+- **Moss cloak**: a heavy wool cape-cloak grown through with living moss (`#4f6a2e` to `#7f9a3c`), to the ankles at the back, shaggy, ragged at the hem with trailing strands and small ferns growing there; it soaks up light.
 - **Bracket fungi** (`#e8dfc8`, pale cream with tan rings) grow in five **flat half-moon shelves** down her spine, through the cloak: velvety on top, porous underneath, faintly glowing at the gills.
 - Faded olive ranger shirt and trousers (`#5b5a3e`), patched knees, a canvas belt with a knife and seed pouches.
 - **Battered bush hat** with a soft wide brim, moss on the crown.
 - Old leather boots, laced high, mud to the ankle.
+- A carved wooden staff with a seed-pod rattle, slung across her back under the cloak; she draws it for some moves.
 
 ## Costume B — "Dry season"
 Ochre shirt, cloak of grey lichen instead of moss, fungi rust-orange.
@@ -59,28 +60,185 @@ Swamp monsters, plant-woman villains in leaves, and tree giants. She is a human 
 
 ```json
 {
-  "id": "understory", "height_cm": 174, "height": 174, "sex": "female", "age": 44,
-  "build": {"muscle": 0.55, "fat": 0.15, "shoulders": 0.98, "chest": 0.92, "waist": 0.95, "hips": 0.98, "arms": 1.0, "legs": 1.05, "neck": 1.0, "hands": 1.08, "leg_length": 1.04, "mass": 0.95, "limbs": 1.04, "heads": 7.6},
-  "skin": {"tone": "#9a6a4a", "undertone": "warm", "freckles": 0.2, "age_lines": 0.45, "spec": "medium",
-           "marks": [{"what": "sun spots", "where": "cheeks, forearms"}], "scars": [{"where": "bridge of nose", "len_cm": 2}]},
-  "face": {"shape": "square", "cheekbones": 0.75, "jaw": 0.5, "chin": 0.1, "brow_ridge": 0.35,
-           "nose": {"width": 1.25, "length": 1.0, "bridge": 0.2, "tip": 1.2}, "lips": {"full": 1.2, "width": 1.05},
-           "eyes": {"color": "#2e1c10", "size": 0.95, "tilt_deg": 0, "lids": "crease", "squint": 0.3},
-           "brows": {"color": "#18100c", "thickness": 0.8, "arch": 0.2, "grey": 0.2}, "ears": 1.0,
-           "jewellery": [{"what": "greenstone drop pendant on cord", "where": "throat"}]},
-  "hair": {"style": "thick jaw-length hair pushed back under the hat, damp ends", "length_cm": 22, "color": "#140e0c", "texture": "wavy", "grey": 0.3},
-  "costume": [
-    {"piece": "moss cloak", "covers": ["torso", "upper_arms"], "material": "moss", "color": "#4f6a2e", "notes": "heavy wool grown through with moss, ankle-length at back, ragged hem with strands"},
-    {"piece": "ranger shirt", "covers": ["torso", "upper_arms", "forearms"], "material": "cloth", "color": "#5b5a3e", "notes": "faded, sleeves pushed up"},
-    {"piece": "trousers", "covers": ["legs"], "material": "cloth", "color": "#5b5a3e", "notes": "patched knees"},
-    {"piece": "bush hat", "covers": ["head"], "material": "cloth canvas", "color": "#6a6448", "notes": "soft wide brim, moss on the crown"},
-    {"piece": "boots", "covers": ["feet"], "material": "leather", "color": "#3a2a1e", "notes": "laced high, mud"}
+ "id": "understory",
+ "height_cm": 174,
+ "height": 174,
+ "sex": "female",
+ "age": 44,
+ "build": {
+  "muscle": 0.55,
+  "fat": 0.15,
+  "shoulders": 0.98,
+  "chest": 0.92,
+  "waist": 0.95,
+  "hips": 0.98,
+  "arms": 1.0,
+  "legs": 1.05,
+  "neck": 1.0,
+  "hands": 1.08,
+  "leg_length": 1.04,
+  "mass": 0.95,
+  "limbs": 1.04,
+  "heads": 7.6
+ },
+ "skin": {
+  "tone": "#9a6a4a",
+  "undertone": "warm",
+  "freckles": 0.2,
+  "age_lines": 0.45,
+  "spec": "medium",
+  "marks": [
+   {
+    "what": "sun spots",
+    "where": "cheeks, forearms"
+   }
   ],
-  "props": [
-    {"piece": "bracket fungi x5", "material": "moss fungus", "color": "#e8dfc8", "size_cm": [36, 8, 18], "notes": "flat half-moon shelves down the spine, velvety top, porous glowing underside #b8f04a"},
-    {"piece": "knife + seed pouches", "material": "leather", "color": "#4a3a28", "size_cm": [10, 20, 5]}
-  ],
-  "palette": ["#4f6a2e", "#5b5a3e", "#e8dfc8", "#b8f04a", "#9a6a4a"],
-  "outline": ["flat fungus shelves stepping down the back", "ragged moss cloak sweeping to the floor", "low crouch, palm on ground, soft bush hat"]
+  "scars": [
+   {
+    "where": "bridge of nose",
+    "len_cm": 2
+   }
+  ]
+ },
+ "face": {
+  "shape": "square",
+  "cheekbones": 0.75,
+  "jaw": 0.5,
+  "chin": 0.1,
+  "brow_ridge": 0.35,
+  "nose": {
+   "width": 1.25,
+   "length": 1.0,
+   "bridge": 0.2,
+   "tip": 1.2
+  },
+  "lips": {
+   "full": 1.2,
+   "width": 1.05
+  },
+  "eyes": {
+   "color": "#2e1c10",
+   "size": 0.95,
+   "tilt_deg": 0,
+   "lids": "crease",
+   "squint": 0.3
+  },
+  "brows": {
+   "color": "#18100c",
+   "thickness": 0.8,
+   "arch": 0.2,
+   "grey": 0.2
+  },
+  "ears": 1.0,
+  "jewellery": [
+   {
+    "what": "greenstone drop pendant on cord",
+    "where": "throat"
+   }
+  ]
+ },
+ "hair": {
+  "style": "thick grey-streaked black plait, tucked into the cloak collar",
+  "length_cm": 70,
+  "color": "#140e0c",
+  "texture": "wavy",
+  "grey": 0.3
+ },
+ "costume": [
+  {
+   "piece": "moss cloak",
+   "covers": [
+    "torso",
+    "upper_arms"
+   ],
+   "material": "moss",
+   "color": "#4f6a2e",
+   "notes": "heavy wool grown through with moss, ankle-length at back, ragged hem with strands"
+  },
+  {
+   "piece": "ranger shirt",
+   "covers": [
+    "torso",
+    "upper_arms",
+    "forearms"
+   ],
+   "material": "cloth",
+   "color": "#5b5a3e",
+   "notes": "faded, sleeves pushed up"
+  },
+  {
+   "piece": "trousers",
+   "covers": [
+    "legs"
+   ],
+   "material": "cloth",
+   "color": "#5b5a3e",
+   "notes": "patched knees"
+  },
+  {
+   "piece": "bush hat",
+   "covers": [
+    "head"
+   ],
+   "material": "cloth canvas",
+   "color": "#6a6448",
+   "notes": "soft wide brim, moss on the crown"
+  },
+  {
+   "piece": "boots",
+   "covers": [
+    "feet"
+   ],
+   "material": "leather",
+   "color": "#3a2a1e",
+   "notes": "laced high, mud"
+  }
+ ],
+ "props": [
+  {
+   "piece": "bracket fungi x5",
+   "material": "moss fungus",
+   "color": "#e8dfc8",
+   "size_cm": [
+    36,
+    8,
+    18
+   ],
+   "notes": "flat half-moon shelves down the spine, velvety top, porous glowing underside #b8f04a"
+  },
+  {
+   "piece": "knife + seed pouches",
+   "material": "leather",
+   "color": "#4a3a28",
+   "size_cm": [
+    10,
+    20,
+    5
+   ]
+  },
+  {
+   "piece": "carved staff with seed-pod rattle",
+   "material": "wood",
+   "color": "#6a4a2e",
+   "size_cm": [
+    4,
+    150,
+    4
+   ],
+   "notes": "slung across the back under the cloak in idle"
+  }
+ ],
+ "palette": [
+  "#4f6a2e",
+  "#5b5a3e",
+  "#e8dfc8",
+  "#b8f04a",
+  "#9a6a4a"
+ ],
+ "outline": [
+  "flat fungus shelves stepping down the back",
+  "ragged moss cloak sweeping to the floor",
+  "low crouch, palm on ground, soft bush hat"
+ ]
 }
 ```

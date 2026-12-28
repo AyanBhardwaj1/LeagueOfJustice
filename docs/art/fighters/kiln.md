@@ -18,7 +18,7 @@ Compact and strong: broad shoulders, thick upper back, **heavy forearms** (bigge
 - **Expressions:** *effort* — cheeks puffed (as if blowing), eyes narrowed; *pain* — a hiss and a curse, shakes the hand; *contempt* — tongue against the cheek, raised brow; *triumph* — loud laugh, head back.
 
 ## Costume A — "Furnace" (signature)
-- **Heat apron**: thick tan leather bib apron (`#8a5a32`) from the chest to the shins, scorched dark at the front, the **hem fused with glass shards** (amber, green, clear) — a jagged glittering edge.
+- **Heat apron**: thick tan leather bib apron (`#8a5a32`) from the chest to the shins, scorched dark, covered with **fused glass shards in every colour overlapping like scales** that clink when she moves; at the **hem** they stick out in a jagged glittering edge.
 - Charcoal work shirt with sleeves rolled above the elbows (bunched rolls).
 - Dark canvas trousers, leather spats over steel-toe boots.
 - **Blowpipe**: 150 cm stainless steel tube with a brass mouthpiece and a wooden grip sleeve, a gather of **molten glass** glowing on the end.
@@ -46,7 +46,7 @@ Embroidered black apron with coloured glass beadwork, a marigold bandana, the pi
 3. **Short, wide stance**, bandana knot tails and goggles on the head.
 
 ## Power
-Two stances. **Molten**: the gather glows orange-white, drips, stretches into long hot ropes (long reach); heat haze and a soft orange light on her face from below. **Cooled**: everything she shapes turns to clear blue-green glass that shatters on contact into real shards (bubbles and seeds inside, thick green edges).
+Two stances; her scarred forearms glow orange from inside in molten stance and frost pale blue-white in cooled stance. **Molten**: the gather glows orange-white, drips, stretches into long hot ropes (long reach); heat haze and a soft orange light on her face from below. **Cooled**: everything she shapes turns to clear blue-green glass that shatters on contact into real shards (bubbles and seeds inside, thick green edges).
 
 ## Idle stance
 Feet wide, weight back, the pipe held in both hands and **slowly turning** (as you must, or the glass sags). The gather drips once every few seconds.

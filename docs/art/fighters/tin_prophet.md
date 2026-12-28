@@ -15,14 +15,15 @@ Mechanical, not human: 222 cm, top-heavy. A massive **bell-cast chest** (bronze,
 - Expression is all in the tilt of the head and the halo: *effort* — head bowed, rays shiver; *pain* — the bell chest rings a cracked note, head jerks; *contempt* — it turns its face slowly away; *triumph* — the rays fan out and the chest rings a full chord.
 
 ## Construction (in place of costume)
-- **Bell chest** in dark bronze (`#6e4a2a`) with green verdigris in the hollows, cast inscriptions around the rim, the **rose boss** (a round cast rose window, 30 cm, with pierced tracery) at the sternum; a faint light inside.
+- **Bell chest** in dark bronze (`#6e4a2a`), enamelled in faded blue and gold that is worn through to metal wherever people touched it for luck; green verdigris in the hollows, cast inscriptions around the rim; the **rose boss** at the sternum is a round **stained-glass rose window** (30 cm, pierced tracery) with Orison's gold strand glowing behind it.
+- A brass hand bell on its hip.
 - **Tabards**: front and back, long panels of heavy embroidered cloth (faded crimson `#7a2a2a` with tarnished gold thread) hanging from the chest rim to the shins, frayed, wax-spotted.
 - **Waist rings**: seven stacked tin rings that let it bend and turn.
 - **Legs**: tin-plated rods (`#a8a8a0`), disc knees, square stone plinths (`#8a8478`) as feet with the old iron bolts still in them.
 - **Arms** (swappable, it changes them mid-fight):
   - **Left (default): the blessing hand** — long tin fingers with many joints (each finger five segments), open.
   - **Right (default): the bell fist** — a small cast bronze bell (40 cm) mounted as a fist, clapper inside.
-  - Others in its kit: a censer on a chain, a candle-branch, a long processional cross-staff.
+  - Spare arms hang folded from hooks on the waist rings: bell-hammer arms, lamplighter's arms, a mason's trowel arm, long carrying arms.
 
 ## Costume B — "Lenten"
 Tabards in violet with silver thread; halo rays darkened; the polish dull.
@@ -60,29 +61,184 @@ Clockwork knights, halo-wearing angel robots, the tin man of Oz, and giant mech 
 
 ```json
 {
-  "id": "tin_prophet", "height_cm": 222, "height": 222, "sex": "none", "age": 212, "pronouns": "it", "body_type": "automaton",
-  "build": {"muscle": 0.0, "fat": 0.0, "shoulders": 1.5, "chest": 1.7, "waist": 0.6, "hips": 0.85, "arms": 0.7, "legs": 0.55, "neck": 0.6, "hands": 1.2, "leg_length": 1.0, "mass": 3.2, "limbs": 1.04, "heads": 7.4,
-            "parts": {"chest": "inverted bronze bell shoulders to waist", "waist": "7 stacked tin rings", "legs": "tin-plated rods, disc knees", "feet": "square stone plinths with iron bolts"}},
-  "skin": {"tone": "#a8a8a0", "undertone": "metal", "freckles": 0, "age_lines": 0, "spec": "high",
-           "marks": [{"what": "touch-polish brighter patches", "where": "head 'cheek' and 'brow'"}, {"what": "verdigris", "where": "chest hollows", "color": "#4f8a72"}]},
-  "face": {"shape": "smooth tin oval, no features", "cheekbones": 0, "jaw": 0, "chin": 0, "brow_ridge": 0,
-           "nose": null, "lips": null, "eyes": null, "brows": null, "ears": null,
-           "details": "thin vertical seam down the front, a few rivets, dents"},
-  "hair": null,
-  "costume": [
-    {"piece": "bell chest", "covers": ["torso"], "material": "metal bronze", "color": "#6e4a2a", "notes": "cast inscriptions round the rim, verdigris hollows, rose boss 30 cm pierced tracery at sternum with warm glow"},
-    {"piece": "tabards front + back", "covers": ["torso", "legs"], "material": "cloth velvet", "color": "#7a2a2a", "notes": "chest rim to shins, tarnished gold thread #a08a4a, frayed, wax spots (lag 5)"},
-    {"piece": "waist rings", "covers": ["torso"], "material": "metal steel", "color": "#a8a8a0", "notes": "tin, 7 rings"},
-    {"piece": "legs", "covers": ["legs"], "material": "metal steel", "color": "#a8a8a0", "notes": "rods, disc knees"},
-    {"piece": "plinth feet", "covers": ["feet"], "material": "stone", "color": "#8a8478", "notes": "square, old iron bolts"}
-  ],
-  "props": [
-    {"piece": "monstrance halo", "material": "metal bronze", "color": "#6e4a2a", "size_cm": [90, 90, 3], "notes": "24 alternating straight and wavy rays on a ring behind the head, gilt rubbed to bronze"},
-    {"piece": "blessing hand (left default)", "material": "metal steel", "color": "#a8a8a0", "size_cm": [18, 34, 6], "notes": "long tin fingers, 5 segments each"},
-    {"piece": "bell fist (right default)", "material": "metal bronze", "color": "#6e4a2a", "size_cm": [36, 40, 36], "notes": "cast bell, clapper inside"},
-    {"piece": "arm kit", "material": "metal bronze", "notes": "censer on chain, candle-branch, processional cross-staff"}
-  ],
-  "palette": ["#6e4a2a", "#a8a8a0", "#7a2a2a", "#a8804a", "#a8a8a0", "#4f8a72"],
-  "outline": ["monstrance sunburst halo round a faceless head", "bell chest and segmented waist on spindly disc-kneed legs and plinth feet", "mismatched arms (jointed fingers / bell fist), tabards front and back"]
+ "id": "tin_prophet",
+ "height_cm": 222,
+ "height": 222,
+ "sex": "none",
+ "age": 212,
+ "pronouns": "it",
+ "body_type": "automaton",
+ "build": {
+  "muscle": 0.0,
+  "fat": 0.0,
+  "shoulders": 1.5,
+  "chest": 1.7,
+  "waist": 0.6,
+  "hips": 0.85,
+  "arms": 0.7,
+  "legs": 0.55,
+  "neck": 0.6,
+  "hands": 1.2,
+  "leg_length": 1.0,
+  "mass": 3.2,
+  "limbs": 1.04,
+  "heads": 7.4,
+  "parts": {
+   "chest": "inverted bronze bell shoulders to waist",
+   "waist": "7 stacked tin rings",
+   "legs": "tin-plated rods, disc knees",
+   "feet": "square stone plinths with iron bolts"
+  }
+ },
+ "skin": {
+  "tone": "#a8a8a0",
+  "undertone": "metal",
+  "freckles": 0,
+  "age_lines": 0,
+  "spec": "high",
+  "marks": [
+   {
+    "what": "touch-polish brighter patches",
+    "where": "head 'cheek' and 'brow'"
+   },
+   {
+    "what": "verdigris",
+    "where": "chest hollows",
+    "color": "#4f8a72"
+   }
+  ]
+ },
+ "face": {
+  "shape": "smooth tin oval, no features",
+  "cheekbones": 0,
+  "jaw": 0,
+  "chin": 0,
+  "brow_ridge": 0,
+  "nose": null,
+  "lips": null,
+  "eyes": null,
+  "brows": null,
+  "ears": null,
+  "details": "thin vertical seam down the front, a few rivets, dents"
+ },
+ "hair": null,
+ "costume": [
+  {
+   "piece": "bell chest",
+   "covers": [
+    "torso"
+   ],
+   "material": "metal bronze",
+   "color": "#6e4a2a",
+   "notes": "enamelled faded blue #4a6a9a and gold, worn through to bronze where people touched it for luck; verdigris in the hollows; stained-glass rose window 30 cm at the sternum with Orison's gold strand glowing behind it"
+  },
+  {
+   "piece": "tabards front + back",
+   "covers": [
+    "torso",
+    "legs"
+   ],
+   "material": "cloth velvet",
+   "color": "#7a2a2a",
+   "notes": "chest rim to shins, tarnished gold thread #a08a4a, frayed, wax spots (lag 5)"
+  },
+  {
+   "piece": "waist rings",
+   "covers": [
+    "torso"
+   ],
+   "material": "metal steel",
+   "color": "#a8a8a0",
+   "notes": "tin, 7 rings"
+  },
+  {
+   "piece": "legs",
+   "covers": [
+    "legs"
+   ],
+   "material": "metal steel",
+   "color": "#a8a8a0",
+   "notes": "rods, disc knees"
+  },
+  {
+   "piece": "plinth feet",
+   "covers": [
+    "feet"
+   ],
+   "material": "stone",
+   "color": "#8a8478",
+   "notes": "square, old iron bolts"
+  }
+ ],
+ "props": [
+  {
+   "piece": "monstrance halo",
+   "material": "metal bronze",
+   "color": "#6e4a2a",
+   "size_cm": [
+    90,
+    90,
+    3
+   ],
+   "notes": "24 alternating straight and wavy rays on a ring behind the head, gilt rubbed to bronze"
+  },
+  {
+   "piece": "blessing hand (left default)",
+   "material": "metal steel",
+   "color": "#a8a8a0",
+   "size_cm": [
+    18,
+    34,
+    6
+   ],
+   "notes": "long tin fingers, 5 segments each"
+  },
+  {
+   "piece": "bell fist (right default)",
+   "material": "metal bronze",
+   "color": "#6e4a2a",
+   "size_cm": [
+    36,
+    40,
+    36
+   ],
+   "notes": "cast bell, clapper inside"
+  },
+  {
+   "piece": "arm kit",
+   "material": "metal bronze",
+   "notes": "censer on chain, candle-branch, processional cross-staff"
+  },
+  {
+   "piece": "brass hand bell",
+   "material": "metal brass",
+   "color": "#b08a3c",
+   "size_cm": [
+    10,
+    16,
+    10
+   ],
+   "notes": "on its hip"
+  },
+  {
+   "piece": "spare-arm hooks",
+   "material": "metal steel",
+   "color": "#a8a8a0",
+   "notes": "spare arms hang from hooks on the waist rings, folded down"
+  }
+ ],
+ "palette": [
+  "#6e4a2a",
+  "#a8a8a0",
+  "#7a2a2a",
+  "#a8804a",
+  "#a8a8a0",
+  "#4f8a72"
+ ],
+ "outline": [
+  "monstrance sunburst halo round a faceless head",
+  "bell chest and segmented waist on spindly disc-kneed legs and plinth feet",
+  "mismatched arms (jointed fingers / bell fist), tabards front and back"
+ ]
 }
 ```

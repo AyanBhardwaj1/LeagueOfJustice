@@ -26,7 +26,8 @@ A swimmer's body, not a bodybuilder's. Wide, rounded shoulders and big lats make
 - **Rescue line:** a coil of faded yellow rope on the right hip, clipped to a D-ring; 30 cm of it always hangs loose and swings.
 - **Right forearm:** a brass bracer with a dive computer face and a small line reel.
 - **Legs:** full-length neoprene, rubber knee pads, split-toe neoprene dive boots with grey rubber soles.
-- **Hands:** bare. Dry, slightly paler knuckles and palms, short nails, a small rope-burn scar across the base of the left palm.
+- **Hands:** bare. Dry, slightly paler knuckles and palms, short nails, a small rope-burn scar across the base of the left palm, and small pale scars across the backs of the fingers from fourteen years of net and wire.
+- **Dive knife:** in a rubber sheath on the left thigh loop. She only uses it on rope.
 
 ## Costume B — "Harbour Watch"
 Same outline. Signal-orange neoprene vest with silver reflective tape across the chest, black leather harness, a chalk-white tank with red rescue stripes, white rescue line. Daytime, official, slightly too new.
@@ -66,33 +67,214 @@ Water heroes of the sea-king kind: no trident, no scales, no orange-and-green, n
 
 ```json
 {
-  "id": "meridian", "height_cm": 182, "height": 182, "sex": "female", "age": 34,
-  "build": {"muscle": 0.75, "fat": 0.22, "shoulders": 1.18, "chest": 1.05, "waist": 0.93, "hips": 1.0, "arms": 1.08, "legs": 1.05, "neck": 1.05, "hands": 1.06, "leg_length": 1.02, "mass": 1.15, "limbs": 1.03, "heads": 8.0},
-  "skin": {"tone": "#5a3424", "undertone": "warm", "freckles": 0, "age_lines": 0.15, "spec": "high",
-           "marks": [{"what": "small dark raised spots", "where": "upper cheekbones", "count": 6}, {"what": "faint mask pressure line", "where": "nose bridge and under eyes"}],
-           "scars": [{"where": "left brow tail", "len_cm": 1.2}, {"where": "left palm base, rope burn", "len_cm": 4}]},
-  "face": {"shape": "long oval", "cheekbones": 0.7, "jaw": 0.4, "chin": 0.1, "brow_ridge": 0.3,
-           "nose": {"width": 1.25, "length": 1.0, "bridge": 0.25, "tip": 1.15}, "lips": {"full": 1.3, "width": 1.05},
-           "eyes": {"color": "#3b2416", "ring": "#8a5a24", "size": 1.0, "tilt_deg": 2, "lids": "crease", "depth": 0.6},
-           "brows": {"color": "#120c0a", "thickness": 0.75, "arch": 0.25, "gap": "left tail scar"}, "ears": 0.95,
-           "jewellery": [{"what": "two gold studs", "where": "left earlobe"}]},
-  "hair": {"style": "short tight coils, faded sides and back, natural soft hairline, always damp", "length_cm": 4, "side_cm": 1, "color": "#140e0c", "texture": "coily 4C", "grey": 0, "wet": 0.6},
-  "costume": [
-    {"piece": "sleeveless high-neck vest", "covers": ["torso", "neck"], "material": "neoprene", "color": "#1c2a30", "notes": "front zip with rubber pull, collar to just under jaw, arms and shoulders bare"},
-    {"piece": "leggings", "covers": ["legs"], "material": "neoprene", "color": "#1c2a30", "notes": "rubber knee pads #2a2a2a"},
-    {"piece": "split-toe dive boots", "covers": ["feet"], "material": "neoprene", "color": "#1a2024", "notes": "grey rubber soles #4a4d4f"},
-    {"piece": "harness", "material": "leather", "color": "#8c3b22", "notes": "two shoulder straps into a sternum plate, waist belt, straps to thigh loops; sun-faded on shoulders"},
-    {"piece": "sternum plate", "material": "nacre", "color": "#e8dccb", "notes": "oval abalone shell 11x8 cm, pink-green shimmer"},
-    {"piece": "D-rings", "material": "metal rust", "color": "#7a4a2a"},
-    {"piece": "buckles", "material": "metal brass", "color": "#b08040"},
-    {"piece": "forearm bracer", "covers": ["forearms"], "material": "metal brass", "color": "#a37a3f", "notes": "right forearm only: dive computer face, small line reel"}
+ "id": "meridian",
+ "height_cm": 182,
+ "height": 182,
+ "sex": "female",
+ "age": 34,
+ "build": {
+  "muscle": 0.75,
+  "fat": 0.22,
+  "shoulders": 1.18,
+  "chest": 1.05,
+  "waist": 0.93,
+  "hips": 1.0,
+  "arms": 1.08,
+  "legs": 1.05,
+  "neck": 1.05,
+  "hands": 1.06,
+  "leg_length": 1.02,
+  "mass": 1.15,
+  "limbs": 1.03,
+  "heads": 8.0
+ },
+ "skin": {
+  "tone": "#5a3424",
+  "undertone": "warm",
+  "freckles": 0,
+  "age_lines": 0.15,
+  "spec": "high",
+  "marks": [
+   {
+    "what": "small dark raised spots",
+    "where": "upper cheekbones",
+    "count": 6
+   },
+   {
+    "what": "faint mask pressure line",
+    "where": "nose bridge and under eyes"
+   }
   ],
-  "props": [
-    {"piece": "tank", "material": "metal steel", "color": "#9c5a3a", "size_cm": [17, 55, 17], "notes": "pearl paint band #e8dccb over rust, diagonal on back from behind R shoulder down to L hip, brass valve + handwheel 10 cm above R shoulder"},
-    {"piece": "rescue line coil", "material": "cloth rope", "color": "#d9a441", "size_cm": [22, 22, 7], "notes": "right hip, 30 cm loose end swings (lag 6)"}
-  ],
-  "fx": {"water": "#5fe0c3", "caustics": true, "ring": "left forearm, 14-16 beads; a stream of 17 beads arcing over the back"},
-  "palette": ["#1c2a30", "#8c3b22", "#e8dccb", "#5fe0c3", "#5a3424", "#b08040"],
-  "outline": ["diagonal back tank, valve over right shoulder", "beaded water ring on left forearm + bead stream over the back", "swimmer's V, low wide rocking stance, rope coil right hip"]
+  "scars": [
+   {
+    "where": "left brow tail",
+    "len_cm": 1.2
+   },
+   {
+    "where": "left palm base, rope burn",
+    "len_cm": 4
+   },
+   {
+    "where": "backs of fingers, small pale net and wire scars",
+    "count": 9
+   }
+  ]
+ },
+ "face": {
+  "shape": "long oval",
+  "cheekbones": 0.7,
+  "jaw": 0.4,
+  "chin": 0.1,
+  "brow_ridge": 0.3,
+  "nose": {
+   "width": 1.25,
+   "length": 1.0,
+   "bridge": 0.25,
+   "tip": 1.15
+  },
+  "lips": {
+   "full": 1.3,
+   "width": 1.05
+  },
+  "eyes": {
+   "color": "#3b2416",
+   "ring": "#8a5a24",
+   "size": 1.0,
+   "tilt_deg": 2,
+   "lids": "crease",
+   "depth": 0.6
+  },
+  "brows": {
+   "color": "#120c0a",
+   "thickness": 0.75,
+   "arch": 0.25,
+   "gap": "left tail scar"
+  },
+  "ears": 0.95,
+  "jewellery": [
+   {
+    "what": "two gold studs",
+    "where": "left earlobe"
+   }
+  ]
+ },
+ "hair": {
+  "style": "short tight coils, faded sides and back, natural soft hairline, always damp",
+  "length_cm": 4,
+  "side_cm": 1,
+  "color": "#140e0c",
+  "texture": "coily 4C",
+  "grey": 0,
+  "wet": 0.6
+ },
+ "costume": [
+  {
+   "piece": "sleeveless high-neck vest",
+   "covers": [
+    "torso",
+    "neck"
+   ],
+   "material": "neoprene",
+   "color": "#1c2a30",
+   "notes": "front zip with rubber pull, collar to just under jaw, arms and shoulders bare"
+  },
+  {
+   "piece": "leggings",
+   "covers": [
+    "legs"
+   ],
+   "material": "neoprene",
+   "color": "#1c2a30",
+   "notes": "rubber knee pads #2a2a2a"
+  },
+  {
+   "piece": "split-toe dive boots",
+   "covers": [
+    "feet"
+   ],
+   "material": "neoprene",
+   "color": "#1a2024",
+   "notes": "grey rubber soles #4a4d4f"
+  },
+  {
+   "piece": "harness",
+   "material": "leather",
+   "color": "#8c3b22",
+   "notes": "two shoulder straps into a sternum plate, waist belt, straps to thigh loops; sun-faded on shoulders"
+  },
+  {
+   "piece": "sternum plate",
+   "material": "nacre",
+   "color": "#e8dccb",
+   "notes": "oval abalone shell 11x8 cm, pink-green shimmer"
+  },
+  {
+   "piece": "D-rings",
+   "material": "metal rust",
+   "color": "#7a4a2a"
+  },
+  {
+   "piece": "buckles",
+   "material": "metal brass",
+   "color": "#b08040"
+  },
+  {
+   "piece": "forearm bracer",
+   "covers": [
+    "forearms"
+   ],
+   "material": "metal brass",
+   "color": "#a37a3f",
+   "notes": "right forearm only: dive computer face, small line reel"
+  },
+  {
+   "piece": "dive knife",
+   "material": "metal steel",
+   "color": "#9aa0a4",
+   "notes": "in a rubber sheath on the left thigh loop; she only uses it on rope"
+  }
+ ],
+ "props": [
+  {
+   "piece": "tank",
+   "material": "metal steel",
+   "color": "#9c5a3a",
+   "size_cm": [
+    17,
+    55,
+    17
+   ],
+   "notes": "pearl paint band #e8dccb over rust, diagonal on back from behind R shoulder down to L hip, brass valve + handwheel 10 cm above R shoulder"
+  },
+  {
+   "piece": "rescue line coil",
+   "material": "cloth rope",
+   "color": "#d9a441",
+   "size_cm": [
+    22,
+    22,
+    7
+   ],
+   "notes": "right hip, 30 cm loose end swings (lag 6)"
+  }
+ ],
+ "fx": {
+  "water": "#5fe0c3",
+  "caustics": true,
+  "ring": "left forearm, 14-16 beads; a stream of 17 beads arcing over the back"
+ },
+ "palette": [
+  "#1c2a30",
+  "#8c3b22",
+  "#e8dccb",
+  "#5fe0c3",
+  "#5a3424",
+  "#b08040"
+ ],
+ "outline": [
+  "diagonal back tank, valve over right shoulder",
+  "beaded water ring on left forearm + bead stream over the back",
+  "swimmer's V, low wide rocking stance, rope coil right hip"
+ ]
 }
 ```

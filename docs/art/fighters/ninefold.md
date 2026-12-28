@@ -6,12 +6,12 @@ Physicist knocked nine beats out of step with time.
 **At a glance:** a tall, composed Sikh physicist in a charcoal dastar and a tailored grey suit, full neat beard, his outstretched left sleeve studded with nine watch faces — and a pale echo of him a step behind, still finishing what he did nine beats ago.
 
 ## Build
-Tall and long-limbed, upright, a slim frame with good shoulders; a runner's legs, long fingers. Calm, economical posture. About 78 kg.
+Tall and long-limbed, a little stooped from years at telescopes, a slim frame with good shoulders; a runner's legs, long fingers. Calm, economical posture. About 78 kg.
 
 ## Face
 - **Structure:** long oval face, high forehead, a strong aquiline nose with a high bridge, deep-set eyes, defined cheekbones above the beard line.
 - **Skin:** medium brown, warm-olive undertone (`#9b6b48`), fine lines across the forehead, a few grey hairs in the brows, faint dark circles (he doesn't sleep in step either).
-- **Eyes:** dark brown-black (`#1f130c`), crease, heavy-lidded and thoughtful; in his echo they are a pale lilac.
+- **Eyes:** dark brown-black (`#1f130c`), crease, heavy-lidded and thoughtful, behind round tortoiseshell glasses; in his echo they are a pale lilac.
 - **Brows:** thick, dark, straight, a little untidy.
 - **Head:** a **charcoal dastar** (`#2f3236`), neatly tied with a defined peak above the forehead and layered folds, covering the ears; a narrow lighter under-band (patka edge) visible at the forehead.
 - **Beard:** full, neat and rounded at the chin, black with **grey streaks** at the chin and cheeks, moustache joining it.
@@ -58,28 +58,166 @@ Clock-themed villains in bowler hats and grey suits, and time-travelling doctors
 
 ```json
 {
-  "id": "ninefold", "height_cm": 185, "height": 185, "sex": "male", "age": 45,
-  "build": {"muscle": 0.4, "fat": 0.2, "shoulders": 1.0, "chest": 0.95, "waist": 0.95, "hips": 0.95, "arms": 0.95, "legs": 1.0, "neck": 1.0, "hands": 1.0, "leg_length": 1.04, "mass": 0.95, "limbs": 1.04, "heads": 8.0, "finger_length": 1.08},
-  "skin": {"tone": "#9b6b48", "undertone": "olive", "freckles": 0, "age_lines": 0.35, "spec": "medium",
-           "marks": [{"what": "faint dark circles", "where": "under eyes"}]},
-  "face": {"shape": "long oval", "cheekbones": 0.6, "jaw": 0.3, "chin": 0.2, "brow_ridge": 0.45,
-           "nose": {"width": 1.0, "length": 1.15, "bridge": 0.8, "tip": 0.95, "aquiline": 0.5}, "lips": {"full": 0.95, "width": 1.0},
-           "eyes": {"color": "#1f130c", "size": 0.95, "tilt_deg": 0, "lids": "hooded", "depth": 0.6},
-           "brows": {"color": "#120d0a", "thickness": 0.75, "arch": 0.1, "grey": 0.15}, "ears": "covered"},
-  "hair": {"style": "under a charcoal dastar with a defined front peak and layered folds, covering the ears; lighter patka edge at forehead", "length_cm": 0, "color": "#120d0a", "texture": "straight", "grey": 0.2,
-           "headwear": {"piece": "dastar", "material": "cloth", "color": "#2f3236", "height_cm": 15},
-           "facial": {"style": "full neat beard rounded at the chin, moustache joined, grey streaks at chin and cheeks", "length_cm": 6, "color": "#151010", "grey": 0.3}},
-  "costume": [
-    {"piece": "suit jacket", "covers": ["torso", "upper_arms", "forearms"], "material": "cloth wool", "color": "#7d8187", "notes": "single-breasted, hip length"},
-    {"piece": "shirt + tie", "covers": ["neck"], "material": "cloth", "color": "#f2f0ea", "notes": "tie #1f5c63"},
-    {"piece": "trousers", "covers": ["legs"], "material": "cloth wool", "color": "#7d8187"},
-    {"piece": "brogues", "covers": ["feet"], "material": "leather", "color": "#1a1614"}
-  ],
-  "props": [
-    {"piece": "nine watch faces", "material": "metal brass + glass", "color": "#c8a454", "size_cm": [3.5, 3.5, 1], "notes": "in a line along the top of the left sleeve, shoulder to wrist, each a different old watch, each a different time"},
-    {"piece": "echo", "material": "fx", "color": "#d8c8ff", "notes": "full-body translucent copy 9 beats behind, opacity ~0.25, no shadow, cloth one frame late"}
-  ],
-  "palette": ["#7d8187", "#2f3236", "#c8a454", "#d8c8ff", "#9b6b48", "#1f5c63"],
-  "outline": ["pale echo of him one step behind", "peaked dastar on a tall upright figure, beard", "outstretched left arm with nine watch bumps, palm raised"]
+ "id": "ninefold",
+ "height_cm": 185,
+ "height": 185,
+ "sex": "male",
+ "age": 45,
+ "build": {
+  "muscle": 0.4,
+  "fat": 0.2,
+  "shoulders": 1.0,
+  "chest": 0.95,
+  "waist": 0.95,
+  "hips": 0.95,
+  "arms": 0.95,
+  "legs": 1.0,
+  "neck": 1.0,
+  "hands": 1.0,
+  "leg_length": 1.04,
+  "mass": 0.95,
+  "limbs": 1.04,
+  "heads": 8.0,
+  "finger_length": 1.08,
+  "posture": "slight stoop 5 deg (telescopes)"
+ },
+ "skin": {
+  "tone": "#9b6b48",
+  "undertone": "olive",
+  "freckles": 0,
+  "age_lines": 0.35,
+  "spec": "medium",
+  "marks": [
+   {
+    "what": "faint dark circles",
+    "where": "under eyes"
+   }
+  ]
+ },
+ "face": {
+  "shape": "long oval",
+  "cheekbones": 0.6,
+  "jaw": 0.3,
+  "chin": 0.2,
+  "brow_ridge": 0.45,
+  "nose": {
+   "width": 1.0,
+   "length": 1.15,
+   "bridge": 0.8,
+   "tip": 0.95,
+   "aquiline": 0.5
+  },
+  "lips": {
+   "full": 0.95,
+   "width": 1.0
+  },
+  "eyes": {
+   "color": "#1f130c",
+   "size": 0.95,
+   "tilt_deg": 0,
+   "lids": "hooded",
+   "depth": 0.6
+  },
+  "brows": {
+   "color": "#120d0a",
+   "thickness": 0.75,
+   "arch": 0.1,
+   "grey": 0.15
+  },
+  "ears": "covered",
+  "glasses": {
+   "style": "round tortoiseshell rims",
+   "color": "#4a3020"
+  }
+ },
+ "hair": {
+  "style": "under a charcoal dastar with a defined front peak and layered folds, covering the ears; lighter patka edge at forehead",
+  "length_cm": 0,
+  "color": "#120d0a",
+  "texture": "straight",
+  "grey": 0.2,
+  "headwear": {
+   "piece": "dastar",
+   "material": "cloth",
+   "color": "#2f3236",
+   "height_cm": 15
+  },
+  "facial": {
+   "style": "full neat beard rounded at the chin, moustache joined, grey streaks at chin and cheeks",
+   "length_cm": 6,
+   "color": "#151010",
+   "grey": 0.3
+  }
+ },
+ "costume": [
+  {
+   "piece": "suit jacket",
+   "covers": [
+    "torso",
+    "upper_arms",
+    "forearms"
+   ],
+   "material": "cloth wool",
+   "color": "#7d8187",
+   "notes": "single-breasted, hip length"
+  },
+  {
+   "piece": "shirt + tie",
+   "covers": [
+    "neck"
+   ],
+   "material": "cloth",
+   "color": "#f2f0ea",
+   "notes": "tie #1f5c63"
+  },
+  {
+   "piece": "trousers",
+   "covers": [
+    "legs"
+   ],
+   "material": "cloth wool",
+   "color": "#7d8187"
+  },
+  {
+   "piece": "brogues",
+   "covers": [
+    "feet"
+   ],
+   "material": "leather",
+   "color": "#1a1614"
+  }
+ ],
+ "props": [
+  {
+   "piece": "nine watch faces",
+   "material": "metal brass + glass",
+   "color": "#c8a454",
+   "size_cm": [
+    3.5,
+    3.5,
+    1
+   ],
+   "notes": "in a line along the top of the left sleeve, shoulder to wrist, each a different old watch, each a different time"
+  },
+  {
+   "piece": "echo",
+   "material": "fx",
+   "color": "#d8c8ff",
+   "notes": "full-body translucent copy 9 beats behind, opacity ~0.25, no shadow, cloth one frame late"
+  }
+ ],
+ "palette": [
+  "#7d8187",
+  "#2f3236",
+  "#c8a454",
+  "#d8c8ff",
+  "#9b6b48",
+  "#1f5c63"
+ ],
+ "outline": [
+  "pale echo of him one step behind",
+  "peaked dastar on a tall upright figure, beard",
+  "outstretched left arm with nine watch bumps, palm raised"
+ ]
 }
 ```
