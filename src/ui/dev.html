@@ -127,7 +127,8 @@ const scenes = {
   storyfight: async () => { hudMid(); ui.show('fight', { mode: 'story', ids: ['meridian', 'gravel_saint'], story: { chapter: 3, chapterTitle: 'The Salt Wall', fight: 1, hint: 'Keep her off the sea wall: the tide rises behind you.', writBound: true, note: 'Velvet Hammer is not built yet: Gravel Saint stands in.' } }); view.phase = 'intro'; view.round = 1; view.wins = [0, 0]; frames(2); await sleep(1100); },
   resultsstory: () => ui.show('results', { winner: 1, fighters: ['meridian', 'gravel_saint'], names: ['Meridian', 'Gravel Saint'], wins: [0, 2], mode: 'story', cpu: [0, 3], story: { chapter: 3, chapterTitle: 'The Salt Wall' } }),
   titlequick: () => { ui.show('title'); ui.tick({ down: true, any: true }, null); },
-  fightcall: async () => { ui.show('fight'); view.phase = 'intro'; view.round = 1; view.wins = [0, 0]; view.timer = 99; frames(2); view.phase = 'fight'; frames(1); await sleep(260); },
+  // (the screenshot is taken 700 ms after the scene is ready: the Fight call starts 420 ms in, so it is caught 280 ms into its 840)
+  fightcall: async () => { ui.show('fight'); view.phase = 'intro'; view.round = 1; view.wins = [0, 0]; view.timer = 99; frames(2); setTimeout(() => { view.phase = 'fight'; frames(1); }, 420); },
   roundcall: async () => { ui.show('fight'); view.phase = 'intro'; view.round = 2; view.wins = [1, 0]; view.timer = 99; frames(2); await sleep(600); },
   roundwon: async () => { hudMid(); view.wins = [0, 0]; frames(1); view.p[1].health = 0; view.phase = 'ko'; frames(2); view.phase = 'roundEnd'; view.roundWinner = 0; view.wins = [1, 0]; frames(2); await sleep(1100); },
   supercard: async () => { hudMid(); view.p[0].move = 'tidecaller'; view.p[0].moveName = q.get('name') || 'Undertow Requiem'; frames(1, () => ev(EV.MOVE_START, 0, 7, 4, EV.KIND_SUPER)); await sleep(420); },

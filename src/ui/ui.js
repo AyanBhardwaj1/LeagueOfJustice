@@ -77,6 +77,7 @@ export function createUI(root, ctx = {}) {
   const hud = createHud(hudLayer, { nameOf: (id) => nameById.get(id) || id, fighterOf: (id) => byId.get(id) || null });
   const train = createTrainingOverlay(trainLayer, { ctx });
   const storyCard = createStoryCard(hudLayer);
+  hudLayer.appendChild(h('div.writ-tag', 'Writ-bound'));
 
   // subtitles
   const subBox = h('div.subtitle');

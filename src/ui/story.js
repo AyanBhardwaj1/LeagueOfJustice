@@ -59,7 +59,8 @@ export function speakerName(raw) {
 /** The "## Ladder ending" section of a fighter's story notes, as beats. */
 export function parseEnding(md) {
   const text = String(md || '').replace(/\r/g, '');
-  const m = /^##\s*Ladder ending:?\s*(.*)$/m.exec(text);
+  // '## Ladder ending: "Title"', or with a variant note: '## Ladder ending (The Regent, fair): "Title"'
+  const m = /^##\s*Ladder ending(?:\s*\([^)]*\))?:?\s*(.*)$/m.exec(text);
   if (!m) return null;
   const title = m[1].replace(/^["“]|["”]$/g, '').trim();
   const rest = text.slice(m.index + m[0].length);
@@ -72,7 +73,13 @@ export function parseEnding(md) {
       if (!line) continue;
       // **NAME:** text, **NAME**: text, or **NAME** *(how)*: text
       const sp = /^\*\*(.+?):\*\*\s*(.*)$/.exec(line) || /^\*\*(.+?)\*\*:\s*(.*)$/.exec(line);
-      if (sp) { beats.push({ speaker: speakerName(sp[1]), line: sp[2].trim() }); continue; }
+      if (sp) {
+        // a direction at the start of the line: '**A & B:** *(together)* I won.'
+        const lead = /^\*?\(([^)]*)\)\*?\s*(.*)$/.exec(sp[2].trim());
+        if (lead) beats.push({ speaker: speakerName(sp[1]), how: lead[1].trim(), line: lead[2].trim() });
+        else beats.push({ speaker: speakerName(sp[1]), line: sp[2].trim() });
+        continue;
+      }
       const sh = /^\*\*(.+?)\*\*\s*\*?\(([^)]*)\)\*?\s*:\s*(.*)$/.exec(line);
       if (sh) { beats.push({ speaker: speakerName(sh[1]), how: sh[2].trim(), line: sh[3].trim() }); continue; }
       const it = /^\*(.+)\*$/.exec(line);
@@ -108,8 +115,13 @@ export function sceneBeats(scene, cast) {
 }
 
 /** Which fighter's figure to draw for a speaker: cast entry, then name, then first name of the real name. */
-export function speakerFighter(name, roster, cast) {
+export function speakerFighter(name, roster, cast, prefer) {
   const n = String(name || '').toLowerCase();
+  // two speaking together ('Bea & Yara'): the scene's own fighter if one of them is, else the first fighter
+  if (/\s(&|and)\s/.test(n)) {
+    const found = n.split(/\s+(?:&|and)\s+/).map((part) => speakerFighter(part, roster, cast)).filter(Boolean);
+    return (prefer && found.includes(prefer)) ? prefer : found[0] || null;
+  }
   if (cast) {
     for (const k in cast) {
       const c = cast[k];

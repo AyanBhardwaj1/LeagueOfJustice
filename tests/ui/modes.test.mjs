@@ -62,7 +62,9 @@ for (const id of playable) {
   let json = null;
   try { json = JSON.parse(read('data/fighters/' + id + '.json')); } catch (e) { /* no file */ }
   const path = ladderPath(id, roster, json);
-  check('ladder: ' + id + ' has ' + LADDER_LENGTH + ' fights, the Regent last', path.length === LADDER_LENGTH && path[path.length - 1].id === 'the_regent' && path[path.length - 1].role === 'final');
+  // the Regent's own ladder ends on someone else (story's choice: Ninefold)
+  const lastOk = id === 'the_regent' ? path[path.length - 1].id !== 'the_regent' : path[path.length - 1].id === 'the_regent';
+  check('ladder: ' + id + ' has ' + LADDER_LENGTH + ' fights, the Regent last', path.length === LADDER_LENGTH && lastOk && path[path.length - 1].role === 'final', path.map((p) => p.id).join(' '));
   check('ladder: ' + id + ' never fights itself and repeats nobody', !path.some((p) => p.id === id) && new Set(path.map((p) => p.id)).size === path.length);
   // the ordinary fights (before the rival and the final): fighters you can play today first, as many as fit
   const tail = path.slice(-2).filter((p) => p.role !== 'fight').map((p) => p.id);
@@ -81,9 +83,11 @@ for (const id of playable) {
 
 // ---------- endings
 {
-  const e = parseEnding('## Ladder ending: "Test"\n\n**ILSE:** One.\n**JUN**: Two.\n**DEV** *(hurriedly)*: Three.\n\n*She waits.*\n\n*Title: The end*\n');
+  const e = parseEnding('## Ladder ending (Ilse, fair): "Test"\n\n**ILSE:** One.\n**JUN**: Two.\n**DEV** *(hurriedly)*: Three.\n**BEA & YARA:** *(together)* Four.\n\n*She waits.*\n\n*Title: The end*\n');
   const b = e ? e.beats : [];
-  check('ending: all three speaker forms parse, with the direction kept apart', b.length === 5 && b[0].speaker === 'Ilse' && b[1].speaker === 'Jun' && b[2].speaker === 'Dev' && b[2].how === 'hurriedly' && b[2].line === 'Three.' && b[3].action === 'She waits.' && b[4].card === 'The end', JSON.stringify(b));
+  check('ending: all speaker forms parse, with the direction kept apart', e && e.title === 'Test' && b.length === 6 && b[0].speaker === 'Ilse' && b[1].speaker === 'Jun' && b[2].speaker === 'Dev' && b[2].how === 'hurriedly' && b[2].line === 'Three.'
+    && b[3].speaker === 'Bea & Yara' && b[3].how === 'together' && b[3].line === 'Four.' && b[4].action === 'She waits.' && b[5].card === 'The end', JSON.stringify(e));
+  check('ending: a joint speaker draws the scene\'s own fighter when one of them is', speakerFighter('Bea & Yara', roster, null, 'glasswing') === 'glasswing' && speakerFighter('Bea & Yara', roster, null) === 'redline');
 }
 for (const id of playable) {
   let md = '';
@@ -93,7 +97,13 @@ for (const id of playable) {
   if (!e) continue;
   check('ending: ' + id + ' has lines, stage directions and a closing title card', e.beats.some((b) => b.line) && e.beats.some((b) => b.action) && !!e.beats[e.beats.length - 1].card);
   check('ending: ' + id + ' no markdown left in the text', e.beats.every((b) => !/\*\*|^\*|\*$/.test(b.line || b.action || b.card || '')));
-  check('ending: ' + id + ' speakers are names, the fighter speaks', e.beats.filter((b) => b.speaker).every((b) => /^[A-Z][a-zà-ÿ]+( [A-Z][a-zà-ÿ]+)*$/.test(b.speaker)) && e.beats.some((b) => b.speaker && speakerFighter(b.speaker, roster, null) === id));
+  // speakers are names ('Wen', 'Bea & Yara'); the fighter speaks, or (a silent ending) is named in it
+  const fr = roster.find((f) => f.id === id) || {};
+  const named = [fr.name, String(fr.realName || '').split(/\s+/)[0]].filter(Boolean);
+  const speaks = e.beats.some((b) => b.speaker && speakerFighter(b.speaker, roster, null, id) === id);
+  const appears = e.beats.some((b) => named.some((nm) => (b.action || b.card || '').includes(nm)));
+  check('ending: ' + id + ' speakers are names, the fighter speaks', e.beats.filter((b) => b.speaker).every((b) => /^[A-Z][a-zà-ÿ]+( (&|[A-Z][a-zà-ÿ]+))*( [A-Z][a-zà-ÿ]+)*$/.test(b.speaker)) && (speaks || appears),
+    [...new Set(e.beats.filter((b) => b.speaker).map((b) => b.speaker))].join(', '));
   // one sentence is never cut; two or more sentences over 140 characters are split at sentence ends
   check('ending: ' + id + ' long directions are split to fit', e.beats.every((b) => !b.action || b.action.length <= 140 || !/[.!?]\s+\S/.test(b.action)) && e.beats.every((b) => !b.action || b.action.length <= 240));
 }
