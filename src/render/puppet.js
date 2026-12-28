@@ -108,7 +108,7 @@ function ik(J, a, m, e) {
   const tx = tv[0], ty = tv[1], tz = tv[2], l1 = tv[3], l2 = tv[4], px = tv[5], py = tv[6], pz = tv[7];
   const ax = J[a * 3], ay = J[a * 3 + 1], az = J[a * 3 + 2];
   let dx = tx - ax, dy = ty - ay, dz = tz - az;
-  let d = Math.hypot(dx, dy, dz);
+  let d = Math.sqrt(dx * dx + dy * dy + dz * dz);
   if (d < 1e-5) { dx = 0; dy = -1; dz = 0; d = 1e-5; }
   const ux = dx / d, uy = dy / d, uz = dz / d;
   const dmax = (l1 + l2) * 0.9995, dmin = Math.abs(l1 - l2) + 1e-3;
@@ -118,8 +118,8 @@ function ik(J, a, m, e) {
   // pole perpendicular to u
   const pd = px * ux + py * uy + pz * uz;
   let wx = px - ux * pd, wy = py - uy * pd, wz = pz - uz * pd;
-  let wl = Math.hypot(wx, wy, wz);
-  if (wl < 1e-5) { wx = -uy; wy = ux; wz = 0; wl = Math.hypot(wx, wy) || 1; }
+  let wl = Math.sqrt(wx * wx + wy * wy + wz * wz);
+  if (wl < 1e-5) { wx = -uy; wy = ux; wz = 0; wl = Math.sqrt(wx * wx + wy * wy) || 1; }
   wx /= wl; wy /= wl; wz /= wl;
   J[m * 3] = ax + l1 * (ux * ca + wx * sa);
   J[m * 3 + 1] = ay + l1 * (uy * ca + wy * sa);
@@ -186,7 +186,7 @@ export function solvePuppet(P, Q) {
       const ax2 = R[0] * cp + R[3] * Math.sin(fp - 0.6), ay2 = R[1] * cp + R[4] * Math.sin(fp - 0.6), az2 = R[2] * cp + R[5] * Math.sin(fp - 0.6);
       dxf += (ax2 - dxf) * loc; dyf += (ay2 - dyf) * loc; dzf += (az2 - dzf) * loc;
     }
-    const fl = Math.hypot(dxf, dyf, dzf) || 1;
+    const fl = Math.sqrt(dxf * dxf + dyf * dyf + dzf * dzf) || 1;
     tv[8] = J[an * 3] + dxf / fl * P.foot; tv[9] = J[an * 3 + 1] + dyf / fl * P.foot - P.ankleH * 0.55 * (1 - loc); tv[10] = J[an * 3 + 2] + dzf / fl * P.foot; setJ(J, toe);
   }
 
@@ -208,7 +208,7 @@ export function solvePuppet(P, Q) {
     tv[0] = tx; tv[1] = ty; tv[2] = tz; tv[3] = P.upper; tv[4] = P.fore; tv[5] = polx; tv[6] = poly; tv[7] = polz; ik(J, sh, el, wr);
     // hand centre continues along the forearm
     const ex = J[wr * 3] - J[el * 3], ey = J[wr * 3 + 1] - J[el * 3 + 1], ez = J[wr * 3 + 2] - J[el * 3 + 2];
-    const el2 = Math.hypot(ex, ey, ez) || 1;
+    const el2 = Math.sqrt(ex * ex + ey * ey + ez * ez) || 1;
     const hl = 0.042 * H;
     tv[8] = J[wr * 3] + ex / el2 * hl; tv[9] = J[wr * 3 + 1] + ey / el2 * hl; tv[10] = J[wr * 3 + 2] + ez / el2 * hl; setJ(J, hand);
   }
@@ -228,6 +228,7 @@ export function toWorld(P, x, y, z, facing) {
 // ---------------------------------------------------------------- emit
 
 const V = new Float32Array(9);   // scratch frame (x, y, z axes)
+const ta = new Float64Array(16); // scratch arguments for the emit helpers (avoids boxed doubles)
 
 /** World axis from a body-space rotation column c of R, mirrored. */
 function wcol(P, R, c, o) {
@@ -239,13 +240,14 @@ function frameFrom(P, R) {
   if (P.facing < 0) { V[6] = -V[6]; V[7] = -V[7]; V[8] = -V[8]; }
 }
 /** Frame along a bone a->b (y axis), x toward ref (world), right-handed. */
-function frameBone(Wj, a, b, rx, ry, rz) {
+function frameBone(Wj, a, b) {
+  const rx = ta[12], ry = ta[13], rz = ta[14];
   let yx = Wj[b * 3] - Wj[a * 3], yy = Wj[b * 3 + 1] - Wj[a * 3 + 1], yz = Wj[b * 3 + 2] - Wj[a * 3 + 2];
-  const l = Math.hypot(yx, yy, yz) || 1; yx /= l; yy /= l; yz /= l;
+  const l = Math.sqrt(yx * yx + yy * yy + yz * yz) || 1; yx /= l; yy /= l; yz /= l;
   const d = rx * yx + ry * yy + rz * yz;
   let xx = rx - yx * d, xy = ry - yy * d, xz = rz - yz * d;
-  let xl = Math.hypot(xx, xy, xz);
-  if (xl < 1e-4) { xx = yy; xy = -yx; xz = 0; xl = Math.hypot(xx, xy) || 1; if (xl < 1e-4) { xx = 1; xy = 0; xz = 0; xl = 1; } }
+  let xl = Math.sqrt(xx * xx + xy * xy + xz * xz);
+  if (xl < 1e-4) { xx = yy; xy = -yx; xz = 0; xl = Math.sqrt(xx * xx + xy * xy) || 1; if (xl < 1e-4) { xx = 1; xy = 0; xz = 0; xl = 1; } }
   xx /= xl; xy /= xl; xz /= xl;
   V[0] = xx; V[1] = xy; V[2] = xz;
   V[3] = yx; V[4] = yy; V[5] = yz;
@@ -256,8 +258,9 @@ function frameBone(Wj, a, b, rx, ry, rz) {
 
 /** Blob on the current frame V, centred at world (cx,cy,cz) + V * (ox, oy, oz). */
 // (writes the instance in place rather than calling pushBlob: fewer boxed doubles crossing calls)
-function blobV(B, cx, cy, cz, ox, oy, oz, sx, sy, sz, bevel, mat, slot, emi, C, ci, gloss) {
+function blobV(B, mat, slot, C, ci) {
   if (B.n >= B.max) return;
+  const cx = ta[0], cy = ta[1], cz = ta[2], ox = ta[3], oy = ta[4], oz = ta[5], sx = ta[6], sy = ta[7], sz = ta[8], bevel = ta[9], emi = ta[10], gloss = ta[11];
   const d = B.data, o = B.n * 20;
   d[o] = cx + V[0] * ox + V[3] * oy + V[6] * oz; d[o + 1] = cy + V[1] * ox + V[4] * oy + V[7] * oz; d[o + 2] = cz + V[2] * ox + V[5] * oy + V[8] * oz; d[o + 3] = bevel;
   d[o + 4] = V[0] * sx; d[o + 5] = V[1] * sx; d[o + 6] = V[2] * sx; d[o + 7] = mat;
@@ -267,8 +270,9 @@ function blobV(B, cx, cy, cz, ox, oy, oz, sx, sy, sz, bevel, mat, slot, emi, C, 
   B.n++;
 }
 
-function cap(Cb, Wj, a, b, ra, rb, rx, ry, rz, slot, C, ci, gloss, mat) {
+function cap(Cb, Wj, a, b, slot, C, ci, mat) {
   if (Cb.n >= Cb.max) return;
+  const ra = ta[0], rb = ta[1], rx = ta[2], ry = ta[3], rz = ta[4], gloss = ta[5];
   const d = Cb.data, o = Cb.n * 20;
   d[o] = Wj[a * 3]; d[o + 1] = Wj[a * 3 + 1]; d[o + 2] = Wj[a * 3 + 2]; d[o + 3] = ra;
   d[o + 4] = Wj[b * 3]; d[o + 5] = Wj[b * 3 + 1]; d[o + 6] = Wj[b * 3 + 2]; d[o + 7] = rb;
@@ -296,89 +300,89 @@ export function emitPuppet(P, Bb, Cb, glow, flash) {
   for (let side = 0; side < 2; side++) {
     const hip = side === 0 ? J_HIPL : J_HIPR, kn = hip + 1, an = hip + 2, toe = hip + 3;
     const ka = 1 + 0.12 * (Wd - 1);
-    cap(Cb, Wj, hip, kn, 0.060 * H * ka, 0.040 * H * ka, fwdX, fwdY, fwdZ, s, C, C_SUIT, 0.22, MAT_SUIT);
-    cap(Cb, Wj, kn, an, 0.038 * H * ka, 0.024 * H, fwdX, fwdY, fwdZ, s, C, C_SUIT, 0.22, MAT_SUIT);
+    (ta[0] = 0.060 * H * ka, ta[1] = 0.040 * H * ka, ta[2] = fwdX, ta[3] = fwdY, ta[4] = fwdZ, ta[5] = 0.22, cap(Cb, Wj, hip, kn, s, C, C_SUIT, MAT_SUIT));
+    (ta[0] = 0.038 * H * ka, ta[1] = 0.024 * H, ta[2] = fwdX, ta[3] = fwdY, ta[4] = fwdZ, ta[5] = 0.22, cap(Cb, Wj, kn, an, s, C, C_SUIT, MAT_SUIT));
     // quad muscle (front of thigh)
-    const tl = frameBone(Wj, hip, kn, fwdX, fwdY, fwdZ);
-    blobV(Bb, Wj[hip * 3], Wj[hip * 3 + 1], Wj[hip * 3 + 2], 0.012 * H, tl * 0.45, 0, 0.05 * H * ka, tl * 0.42, 0.052 * H * ka, 0, MAT_SUIT, s, emi, C, C_SUIT, 0.22);
+    const tl = (ta[12] = fwdX, ta[13] = fwdY, ta[14] = fwdZ, frameBone(Wj, hip, kn));
+    (ta[0] = Wj[hip * 3], ta[1] = Wj[hip * 3 + 1], ta[2] = Wj[hip * 3 + 2], ta[3] = 0.012 * H, ta[4] = tl * 0.45, ta[5] = 0, ta[6] = 0.05 * H * ka, ta[7] = tl * 0.42, ta[8] = 0.052 * H * ka, ta[9] = 0, ta[10] = emi, ta[11] = 0.22, blobV(Bb, MAT_SUIT, s, C, C_SUIT));
     // calf (back of shin)
-    const sl = frameBone(Wj, kn, an, fwdX, fwdY, fwdZ);
-    blobV(Bb, Wj[kn * 3], Wj[kn * 3 + 1], Wj[kn * 3 + 2], -0.012 * H, sl * 0.3, 0, 0.038 * H * ka, sl * 0.28, 0.036 * H * ka, 0, MAT_SUIT, s, emi, C, C_SUIT, 0.22);
+    const sl = (ta[12] = fwdX, ta[13] = fwdY, ta[14] = fwdZ, frameBone(Wj, kn, an));
+    (ta[0] = Wj[kn * 3], ta[1] = Wj[kn * 3 + 1], ta[2] = Wj[kn * 3 + 2], ta[3] = -0.012 * H, ta[4] = sl * 0.3, ta[5] = 0, ta[6] = 0.038 * H * ka, ta[7] = sl * 0.28, ta[8] = 0.036 * H * ka, ta[9] = 0, ta[10] = emi, ta[11] = 0.22, blobV(Bb, MAT_SUIT, s, C, C_SUIT));
     // knee pad (accent)
-    blobV(Bb, Wj[kn * 3], Wj[kn * 3 + 1], Wj[kn * 3 + 2], 0.026 * H, 0.0, 0, 0.022 * H, 0.03 * H, 0.03 * H, 0.012 * H, MAT_ARMOR, s, emi, C, C_ACC, 0.55);
+    (ta[0] = Wj[kn * 3], ta[1] = Wj[kn * 3 + 1], ta[2] = Wj[kn * 3 + 2], ta[3] = 0.026 * H, ta[4] = 0.0, ta[5] = 0, ta[6] = 0.022 * H, ta[7] = 0.03 * H, ta[8] = 0.03 * H, ta[9] = 0.012 * H, ta[10] = emi, ta[11] = 0.55, blobV(Bb, MAT_ARMOR, s, C, C_ACC));
     // boot: shin cuff + foot box from ankle to toe
-    blobV(Bb, Wj[kn * 3], Wj[kn * 3 + 1], Wj[kn * 3 + 2], 0, sl * 0.82, 0, 0.034 * H, sl * 0.2, 0.033 * H, 0.012 * H, MAT_ARMOR, s, emi, C, C_ACC, 0.5);
+    (ta[0] = Wj[kn * 3], ta[1] = Wj[kn * 3 + 1], ta[2] = Wj[kn * 3 + 2], ta[3] = 0, ta[4] = sl * 0.82, ta[5] = 0, ta[6] = 0.034 * H, ta[7] = sl * 0.2, ta[8] = 0.033 * H, ta[9] = 0.012 * H, ta[10] = emi, ta[11] = 0.5, blobV(Bb, MAT_ARMOR, s, C, C_ACC));
     const ux = Wj[toe * 3] - Wj[an * 3], uy = Wj[toe * 3 + 1] - Wj[an * 3 + 1], uz = Wj[toe * 3 + 2] - Wj[an * 3 + 2];
-    frameBone(Wj, an, toe, 0, 1, 0);
+    (ta[12] = 0, ta[13] = 1, ta[14] = 0, frameBone(Wj, an, toe));
     // frameBone makes y along the foot; we want x along foot, y up: rotate axes (y->x, x->y, z->-z keeps handedness)
     const ax = V[3], ay = V[4], az = V[5], bx = V[0], by = V[1], bz = V[2];
     V[0] = ax; V[1] = ay; V[2] = az; V[3] = bx; V[4] = by; V[5] = bz; V[6] = -V[6]; V[7] = -V[7]; V[8] = -V[8];
-    const flen = Math.hypot(ux, uy, uz);
-    blobV(Bb, Wj[an * 3], Wj[an * 3 + 1], Wj[an * 3 + 2], flen * 0.42, -0.012 * H, 0, flen * 0.62, 0.026 * H, 0.033 * H, 0.016 * H, MAT_ARMOR, s, emi, C, C_ACC, 0.45);
+    const flen = Math.sqrt(ux * ux + uy * uy + uz * uz);
+    (ta[0] = Wj[an * 3], ta[1] = Wj[an * 3 + 1], ta[2] = Wj[an * 3 + 2], ta[3] = flen * 0.42, ta[4] = -0.012 * H, ta[5] = 0, ta[6] = flen * 0.62, ta[7] = 0.026 * H, ta[8] = 0.033 * H, ta[9] = 0.016 * H, ta[10] = emi, ta[11] = 0.45, blobV(Bb, MAT_ARMOR, s, C, C_ACC));
   }
 
   // ---------- pelvis, waist, torso
   frameFrom(P, P.Rp);
   const px = Wj[J_PELVIS * 3], py = Wj[J_PELVIS * 3 + 1], pz = Wj[J_PELVIS * 3 + 2];
-  blobV(Bb, px, py, pz, -0.004 * H, 0.0, 0, 0.068 * H * (0.9 + 0.1 * Wd), 0.06 * H, 0.098 * H * (0.85 + 0.15 * Wd), 0, MAT_SUIT, s, emi, C, C_DARK, 0.2);
+  (ta[0] = px, ta[1] = py, ta[2] = pz, ta[3] = -0.004 * H, ta[4] = 0.0, ta[5] = 0, ta[6] = 0.068 * H * (0.9 + 0.1 * Wd), ta[7] = 0.06 * H, ta[8] = 0.098 * H * (0.85 + 0.15 * Wd), ta[9] = 0, ta[10] = emi, ta[11] = 0.2, blobV(Bb, MAT_SUIT, s, C, C_DARK));
   // glutes
-  blobV(Bb, px, py, pz, -0.03 * H, -0.02 * H, 0, 0.05 * H, 0.055 * H, 0.09 * H * (0.85 + 0.15 * Wd), 0, MAT_SUIT, s, emi, C, C_DARK, 0.2);
+  (ta[0] = px, ta[1] = py, ta[2] = pz, ta[3] = -0.03 * H, ta[4] = -0.02 * H, ta[5] = 0, ta[6] = 0.05 * H, ta[7] = 0.055 * H, ta[8] = 0.09 * H * (0.85 + 0.15 * Wd), ta[9] = 0, ta[10] = emi, ta[11] = 0.2, blobV(Bb, MAT_SUIT, s, C, C_DARK));
   // belt (accent rounded box)
-  blobV(Bb, px, py, pz, 0.0, 0.045 * H, 0, 0.072 * H * (0.9 + 0.1 * Wd), 0.016 * H, 0.1 * H * (0.85 + 0.15 * Wd), 0.012 * H, MAT_ARMOR, s, emi, C, C_ACC, 0.6);
+  (ta[0] = px, ta[1] = py, ta[2] = pz, ta[3] = 0.0, ta[4] = 0.045 * H, ta[5] = 0, ta[6] = 0.072 * H * (0.9 + 0.1 * Wd), ta[7] = 0.016 * H, ta[8] = 0.1 * H * (0.85 + 0.15 * Wd), ta[9] = 0.012 * H, ta[10] = emi, ta[11] = 0.6, blobV(Bb, MAT_ARMOR, s, C, C_ACC));
   // belt buckle (glowing emblem)
-  blobV(Bb, px, py, pz, 0.07 * H * (0.9 + 0.1 * Wd), 0.045 * H, 0, 0.008 * H, 0.016 * H, 0.022 * H, 0.004 * H, MAT_VISOR, s, emi + 0.3 + glow, C, C_VIS, 0.8);
+  (ta[0] = px, ta[1] = py, ta[2] = pz, ta[3] = 0.07 * H * (0.9 + 0.1 * Wd), ta[4] = 0.045 * H, ta[5] = 0, ta[6] = 0.008 * H, ta[7] = 0.016 * H, ta[8] = 0.022 * H, ta[9] = 0.004 * H, ta[10] = emi + 0.3 + glow, ta[11] = 0.8, blobV(Bb, MAT_VISOR, s, C, C_VIS));
   // abdomen core capsule (waist to chest)
-  cap(Cb, Wj, J_PELVIS, J_CHEST, 0.075 * H * (0.85 + 0.15 * Wd), 0.085 * H * Wd, fwdX, fwdY, fwdZ, s, C, C_SUIT, 0.25, MAT_SUIT);
+  (ta[0] = 0.075 * H * (0.85 + 0.15 * Wd), ta[1] = 0.085 * H * Wd, ta[2] = fwdX, ta[3] = fwdY, ta[4] = fwdZ, ta[5] = 0.25, cap(Cb, Wj, J_PELVIS, J_CHEST, s, C, C_SUIT, MAT_SUIT));
   // ribcage / chest (V taper with build)
   frameFrom(P, P.Rc);
   const cx = Wj[J_CHEST * 3], cy = Wj[J_CHEST * 3 + 1], cz = Wj[J_CHEST * 3 + 2];
-  blobV(Bb, cx, cy, cz, -0.004 * H, 0.012 * H, 0, 0.07 * H * (0.85 + 0.15 * Wd), 0.095 * H, 0.105 * H * Wd, 0, MAT_SUIT, s, emi, C, C_SUIT, 0.3);
+  (ta[0] = cx, ta[1] = cy, ta[2] = cz, ta[3] = -0.004 * H, ta[4] = 0.012 * H, ta[5] = 0, ta[6] = 0.07 * H * (0.85 + 0.15 * Wd), ta[7] = 0.095 * H, ta[8] = 0.105 * H * Wd, ta[9] = 0, ta[10] = emi, ta[11] = 0.3, blobV(Bb, MAT_SUIT, s, C, C_SUIT));
   // pecs
-  blobV(Bb, cx, cy, cz, 0.04 * H, 0.04 * H, -0.045 * H * Wd, 0.035 * H, 0.04 * H, 0.05 * H * Wd, 0, MAT_SUIT, s, emi, C, C_SUIT, 0.3);
-  blobV(Bb, cx, cy, cz, 0.04 * H, 0.04 * H, 0.045 * H * Wd, 0.035 * H, 0.04 * H, 0.05 * H * Wd, 0, MAT_SUIT, s, emi, C, C_SUIT, 0.3);
+  (ta[0] = cx, ta[1] = cy, ta[2] = cz, ta[3] = 0.04 * H, ta[4] = 0.04 * H, ta[5] = -0.045 * H * Wd, ta[6] = 0.035 * H, ta[7] = 0.04 * H, ta[8] = 0.05 * H * Wd, ta[9] = 0, ta[10] = emi, ta[11] = 0.3, blobV(Bb, MAT_SUIT, s, C, C_SUIT));
+  (ta[0] = cx, ta[1] = cy, ta[2] = cz, ta[3] = 0.04 * H, ta[4] = 0.04 * H, ta[5] = 0.045 * H * Wd, ta[6] = 0.035 * H, ta[7] = 0.04 * H, ta[8] = 0.05 * H * Wd, ta[9] = 0, ta[10] = emi, ta[11] = 0.3, blobV(Bb, MAT_SUIT, s, C, C_SUIT));
   // chest emblem plate (accent)
-  blobV(Bb, cx, cy, cz, 0.07 * H, 0.03 * H, 0, 0.01 * H, 0.03 * H, 0.03 * H, 0.008 * H, MAT_ARMOR, s, emi + glow * 0.5, C, C_ACC, 0.7);
+  (ta[0] = cx, ta[1] = cy, ta[2] = cz, ta[3] = 0.07 * H, ta[4] = 0.03 * H, ta[5] = 0, ta[6] = 0.01 * H, ta[7] = 0.03 * H, ta[8] = 0.03 * H, ta[9] = 0.008 * H, ta[10] = emi + glow * 0.5, ta[11] = 0.7, blobV(Bb, MAT_ARMOR, s, C, C_ACC));
   // lats / upper back
-  blobV(Bb, cx, cy, cz, -0.03 * H, 0.03 * H, 0, 0.05 * H, 0.07 * H, 0.11 * H * Wd, 0, MAT_SUIT, s, emi, C, C_SUIT, 0.3);
+  (ta[0] = cx, ta[1] = cy, ta[2] = cz, ta[3] = -0.03 * H, ta[4] = 0.03 * H, ta[5] = 0, ta[6] = 0.05 * H, ta[7] = 0.07 * H, ta[8] = 0.11 * H * Wd, ta[9] = 0, ta[10] = emi, ta[11] = 0.3, blobV(Bb, MAT_SUIT, s, C, C_SUIT));
   // traps
-  blobV(Bb, cx, cy, cz, -0.012 * H, 0.085 * H, 0, 0.04 * H, 0.03 * H, 0.075 * H * Wd, 0, MAT_SUIT, s, emi, C, C_SUIT, 0.3);
+  (ta[0] = cx, ta[1] = cy, ta[2] = cz, ta[3] = -0.012 * H, ta[4] = 0.085 * H, ta[5] = 0, ta[6] = 0.04 * H, ta[7] = 0.03 * H, ta[8] = 0.075 * H * Wd, ta[9] = 0, ta[10] = emi, ta[11] = 0.3, blobV(Bb, MAT_SUIT, s, C, C_SUIT));
   // shoulder bar (clavicles)
-  cap(Cb, Wj, J_SHL, J_SHR, 0.034 * H * Wd, 0.034 * H * Wd, fwdX, fwdY, fwdZ, s, C, C_SUIT, 0.3, MAT_SUIT);
+  (ta[0] = 0.034 * H * Wd, ta[1] = 0.034 * H * Wd, ta[2] = fwdX, ta[3] = fwdY, ta[4] = fwdZ, ta[5] = 0.3, cap(Cb, Wj, J_SHL, J_SHR, s, C, C_SUIT, MAT_SUIT));
 
   // ---------- neck and head
-  cap(Cb, Wj, J_NECK, J_HEAD, 0.033 * H * (0.9 + 0.1 * Wd), 0.028 * H, fwdX, fwdY, fwdZ, s, C, C_SKIN, 0.3, MAT_SKIN);
+  (ta[0] = 0.033 * H * (0.9 + 0.1 * Wd), ta[1] = 0.028 * H, ta[2] = fwdX, ta[3] = fwdY, ta[4] = fwdZ, ta[5] = 0.3, cap(Cb, Wj, J_NECK, J_HEAD, s, C, C_SKIN, MAT_SKIN));
   frameFrom(P, P.Rh);
   const hx = Wj[J_HEAD * 3], hy = Wj[J_HEAD * 3 + 1], hz = Wj[J_HEAD * 3 + 2];
   // cranium
-  blobV(Bb, hx, hy, hz, 0.0, 0.01 * H, 0, 0.058 * H, 0.066 * H, 0.05 * H, 0, MAT_SKIN, s, emi, C, C_SKIN, 0.35);
+  (ta[0] = hx, ta[1] = hy, ta[2] = hz, ta[3] = 0.0, ta[4] = 0.01 * H, ta[5] = 0, ta[6] = 0.058 * H, ta[7] = 0.066 * H, ta[8] = 0.05 * H, ta[9] = 0, ta[10] = emi, ta[11] = 0.35, blobV(Bb, MAT_SKIN, s, C, C_SKIN));
   // jaw / chin
-  blobV(Bb, hx, hy, hz, 0.022 * H, -0.03 * H, 0, 0.034 * H, 0.03 * H, 0.038 * H, 0, MAT_SKIN, s, emi, C, C_SKIN, 0.35);
+  (ta[0] = hx, ta[1] = hy, ta[2] = hz, ta[3] = 0.022 * H, ta[4] = -0.03 * H, ta[5] = 0, ta[6] = 0.034 * H, ta[7] = 0.03 * H, ta[8] = 0.038 * H, ta[9] = 0, ta[10] = emi, ta[11] = 0.35, blobV(Bb, MAT_SKIN, s, C, C_SKIN));
   // nose ridge
-  blobV(Bb, hx, hy, hz, 0.056 * H, 0.002 * H, 0, 0.012 * H, 0.016 * H, 0.008 * H, 0, MAT_SKIN, s, emi, C, C_SKIN, 0.35);
+  (ta[0] = hx, ta[1] = hy, ta[2] = hz, ta[3] = 0.056 * H, ta[4] = 0.002 * H, ta[5] = 0, ta[6] = 0.012 * H, ta[7] = 0.016 * H, ta[8] = 0.008 * H, ta[9] = 0, ta[10] = emi, ta[11] = 0.35, blobV(Bb, MAT_SKIN, s, C, C_SKIN));
   // hair / cowl cap (primary dark)
-  blobV(Bb, hx, hy, hz, -0.008 * H, 0.026 * H, 0, 0.06 * H, 0.054 * H, 0.052 * H, 0, MAT_SUIT, s, emi, C, C_DARK, 0.45);
+  (ta[0] = hx, ta[1] = hy, ta[2] = hz, ta[3] = -0.008 * H, ta[4] = 0.026 * H, ta[5] = 0, ta[6] = 0.06 * H, ta[7] = 0.054 * H, ta[8] = 0.052 * H, ta[9] = 0, ta[10] = emi, ta[11] = 0.45, blobV(Bb, MAT_SUIT, s, C, C_DARK));
   // visor band across the eyes (reads which way the fighter looks)
-  blobV(Bb, hx, hy, hz, 0.045 * H, 0.016 * H, 0, 0.016 * H, 0.009 * H, 0.04 * H, 0.004 * H, MAT_VISOR, s, emi + 0.6 + glow, C, C_VIS, 0.9);
+  (ta[0] = hx, ta[1] = hy, ta[2] = hz, ta[3] = 0.045 * H, ta[4] = 0.016 * H, ta[5] = 0, ta[6] = 0.016 * H, ta[7] = 0.009 * H, ta[8] = 0.04 * H, ta[9] = 0.004 * H, ta[10] = emi + 0.6 + glow, ta[11] = 0.9, blobV(Bb, MAT_VISOR, s, C, C_VIS));
 
   // ---------- arms
   for (let side = 0; side < 2; side++) {
     const sh = side === 0 ? J_SHL : J_SHR, el = sh + 1, wr = sh + 2, hand = sh + 3;
     // elbow plane normal as reference so muscles sit on the right side
     const ref = fwdX, refy = fwdY, refz = fwdZ;
-    cap(Cb, Wj, sh, el, 0.036 * H * (0.85 + 0.15 * Wd), 0.026 * H * (0.9 + 0.1 * Wd), ref, refy, refz, s, C, C_SUIT, 0.25, MAT_SUIT);
-    cap(Cb, Wj, el, wr, 0.028 * H * (0.9 + 0.1 * Wd), 0.019 * H, ref, refy, refz, s, C, C_SKIN, 0.3, MAT_SKIN);
+    (ta[0] = 0.036 * H * (0.85 + 0.15 * Wd), ta[1] = 0.026 * H * (0.9 + 0.1 * Wd), ta[2] = ref, ta[3] = refy, ta[4] = refz, ta[5] = 0.25, cap(Cb, Wj, sh, el, s, C, C_SUIT, MAT_SUIT));
+    (ta[0] = 0.028 * H * (0.9 + 0.1 * Wd), ta[1] = 0.019 * H, ta[2] = ref, ta[3] = refy, ta[4] = refz, ta[5] = 0.3, cap(Cb, Wj, el, wr, s, C, C_SKIN, MAT_SKIN));
     // deltoid (accent shoulder pad)
-    const ul = frameBone(Wj, sh, el, fwdX, fwdY, fwdZ);
-    blobV(Bb, Wj[sh * 3], Wj[sh * 3 + 1], Wj[sh * 3 + 2], 0, ul * 0.12, 0, 0.05 * H * (0.85 + 0.15 * Wd), 0.06 * H, 0.05 * H * (0.85 + 0.15 * Wd), 0, MAT_ARMOR, s, emi, C, C_ACC, 0.55);
+    const ul = (ta[12] = fwdX, ta[13] = fwdY, ta[14] = fwdZ, frameBone(Wj, sh, el));
+    (ta[0] = Wj[sh * 3], ta[1] = Wj[sh * 3 + 1], ta[2] = Wj[sh * 3 + 2], ta[3] = 0, ta[4] = ul * 0.12, ta[5] = 0, ta[6] = 0.05 * H * (0.85 + 0.15 * Wd), ta[7] = 0.06 * H, ta[8] = 0.05 * H * (0.85 + 0.15 * Wd), ta[9] = 0, ta[10] = emi, ta[11] = 0.55, blobV(Bb, MAT_ARMOR, s, C, C_ACC));
     // biceps
-    blobV(Bb, Wj[sh * 3], Wj[sh * 3 + 1], Wj[sh * 3 + 2], 0.012 * H, ul * 0.55, 0, 0.034 * H * Wd, ul * 0.36, 0.032 * H * Wd, 0, MAT_SUIT, s, emi, C, C_SUIT, 0.25);
+    (ta[0] = Wj[sh * 3], ta[1] = Wj[sh * 3 + 1], ta[2] = Wj[sh * 3 + 2], ta[3] = 0.012 * H, ta[4] = ul * 0.55, ta[5] = 0, ta[6] = 0.034 * H * Wd, ta[7] = ul * 0.36, ta[8] = 0.032 * H * Wd, ta[9] = 0, ta[10] = emi, ta[11] = 0.25, blobV(Bb, MAT_SUIT, s, C, C_SUIT));
     // forearm bulge + glove cuff
-    const fl = frameBone(Wj, el, wr, fwdX, fwdY, fwdZ);
-    blobV(Bb, Wj[el * 3], Wj[el * 3 + 1], Wj[el * 3 + 2], 0, fl * 0.3, 0, 0.032 * H * (0.9 + 0.1 * Wd), fl * 0.32, 0.03 * H * (0.9 + 0.1 * Wd), 0, MAT_SKIN, s, emi, C, C_SKIN, 0.3);
-    blobV(Bb, Wj[el * 3], Wj[el * 3 + 1], Wj[el * 3 + 2], 0, fl * 0.84, 0, 0.026 * H, fl * 0.2, 0.026 * H, 0.01 * H, MAT_ARMOR, s, emi, C, C_ACC, 0.5);
+    const fl = (ta[12] = fwdX, ta[13] = fwdY, ta[14] = fwdZ, frameBone(Wj, el, wr));
+    (ta[0] = Wj[el * 3], ta[1] = Wj[el * 3 + 1], ta[2] = Wj[el * 3 + 2], ta[3] = 0, ta[4] = fl * 0.3, ta[5] = 0, ta[6] = 0.032 * H * (0.9 + 0.1 * Wd), ta[7] = fl * 0.32, ta[8] = 0.03 * H * (0.9 + 0.1 * Wd), ta[9] = 0, ta[10] = emi, ta[11] = 0.3, blobV(Bb, MAT_SKIN, s, C, C_SKIN));
+    (ta[0] = Wj[el * 3], ta[1] = Wj[el * 3 + 1], ta[2] = Wj[el * 3 + 2], ta[3] = 0, ta[4] = fl * 0.84, ta[5] = 0, ta[6] = 0.026 * H, ta[7] = fl * 0.2, ta[8] = 0.026 * H, ta[9] = 0.01 * H, ta[10] = emi, ta[11] = 0.5, blobV(Bb, MAT_ARMOR, s, C, C_ACC));
     // fist: rounded box along the forearm direction
-    frameBone(Wj, wr, hand, fwdX, fwdY, fwdZ);
-    blobV(Bb, Wj[hand * 3], Wj[hand * 3 + 1], Wj[hand * 3 + 2], 0, 0, 0, 0.03 * H, 0.04 * H, 0.025 * H, 0.016 * H, MAT_ARMOR, s, emi + glow * 1.5, C, C_ACC, 0.5);
+    (ta[12] = fwdX, ta[13] = fwdY, ta[14] = fwdZ, frameBone(Wj, wr, hand));
+    (ta[0] = Wj[hand * 3], ta[1] = Wj[hand * 3 + 1], ta[2] = Wj[hand * 3 + 2], ta[3] = 0, ta[4] = 0, ta[5] = 0, ta[6] = 0.03 * H, ta[7] = 0.04 * H, ta[8] = 0.025 * H, ta[9] = 0.016 * H, ta[10] = emi + glow * 1.5, ta[11] = 0.5, blobV(Bb, MAT_ARMOR, s, C, C_ACC));
   }
 }
 

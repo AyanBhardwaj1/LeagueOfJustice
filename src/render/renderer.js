@@ -56,7 +56,7 @@ export function createRenderer(canvas, opts) {
   stats.gpuName = S.ext.dbg ? gl.getParameter(S.ext.dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
   stats.timerQuery = !!S.ext.timer;
 
-  const options = { reduceFlash: false, reduceShake: false, showBoxes: false, colorBlind: false };
+  const options = { reduceFlash: false, reduceShake: false, showBoxes: false, colorBlind: false, models: o.models !== false };
   let qname = QUALITY[o.quality] ? o.quality : 'auto';
   let Q = QUALITY[qname];
 
@@ -159,6 +159,7 @@ export function createRenderer(canvas, opts) {
   // ------------------------------------------------------------ stage
   let stage = null, stageVAO = null, stageIdxType = gl.UNSIGNED_INT;
   const wallSide = new Int8Array(2); // 1 = broken (index 0 left, 1 right)
+  let floorBroken = 0;
   function uploadStage(st) {
     if (stageVAO) gl.deleteVertexArray(stageVAO);
     stage = st;
@@ -178,18 +179,21 @@ export function createRenderer(canvas, opts) {
       }
       A.drawFirst = first; A.drawCount = Math.max(0, last - first);
       A.castFirst = cf; A.castCount = Math.max(0, cl - cf);
+      A.vao = stageVAO; A.packed = 0; A.off = new Float32Array(3); A.debris = null;
+      A.moon = new Float32Array(4);
+      A.rng = A.ranges.map((r) => ({ first: r.first, count: r.count, casts: r.casts, show: 'always', side: 0, object: '', objIndex: -1 }));
       prepLight(A);
     }
-    wallSide[0] = 0; wallSide[1] = 0;
+    wallSide[0] = 0; wallSide[1] = 0; floorBroken = 0;
   }
   // light block -> linear floats once
   function prepLight(A) {
     const L = A.light || {};
     const key = L.key || {}, rim = L.rim || {}, amb = L.ambient || {}, fog = L.fog || {};
     const kd = key.dir || [-0.42, 0.78, 0.46];
-    const kl = Math.hypot(kd[0], kd[1], kd[2]) || 1;
+    const kl = Math.sqrt(kd[0] * kd[0] + kd[1] * kd[1] + kd[2] * kd[2]) || 1;
     const rd = rim.dir || [0.55, 0.3, -0.78];
-    const rl = Math.hypot(rd[0], rd[1], rd[2]) || 1;
+    const rl = Math.sqrt(rd[0] * rd[0] + rd[1] * rd[1] + rd[2] * rd[2]) || 1;
     const c = new Float32Array(3);
     const lt = {
       key: new Float32Array([kd[0] / kl, kd[1] / kl, kd[2] / kl]), keyCol: new Float32Array(3),
@@ -227,8 +231,106 @@ export function createRenderer(canvas, opts) {
     anims = [createAnimator(fj[0] || null, 0), createAnimator(fj[1] || null, 1)];
     setAccent(0, fj[0]); setAccent(1, fj[1]);
     uploadStage(buildStage(a.stage || null));
+    if (a.stage && a.stage.areas) await loadSceneFiles(a.stage);
+    await loadChars(fj);
     clearFx(fx);
     cam.ready = false;
+    lastArea = -1;
+  }
+
+  // Skinned fighters from chartech (src/render/char/chardraw.js, assets/fighters/<id>/model.json).
+  // A fighter without a model keeps the procedural puppet; the puppet still drives the model's pose.
+  let CR = null;
+  const charInst = [null, null], modelCache = new Map();
+  const face = [{ effort: 0, pain: 0, contempt: 0, triumph: 0, blink: 0 }, { effort: 0, pain: 0, contempt: 0, triumph: 0, blink: 0 }];
+  async function loadChars(fj) {
+    charInst[0] = null; charInst[1] = null;
+    if (!options.models) return;
+    for (let i = 0; i < 2; i++) {
+      const id = fj[i] && fj[i].id;
+      if (!id) continue;
+      const url = new URL('assets/fighters/' + id + '/model.json', ROOT).href;
+      try {
+        let model = modelCache.get(id);
+        if (!model) {
+          const head = await fetch(url, { method: 'HEAD' });
+          if (!head.ok) continue;
+          if (!CR) { const mod = await import('./char/chardraw.js'); CR = mod.createCharRenderer(gl); }
+          model = await CR.load(url);
+          modelCache.set(id, model);
+        }
+        charInst[i] = CR.createInstance(model, i);
+      } catch (e) {
+        stats.error = 'model ' + id + ': ' + e.message + ' (puppet used)';
+        charInst[i] = null;
+      }
+      resetState(S);
+    }
+    stats.models = (charInst[0] ? 1 : 0) + (charInst[1] ? 1 : 0);
+  }
+  function charFace(i, nv) {
+    const f = face[i], st = nv.state;
+    f.effort = nv.movePhase === 'startup' || nv.movePhase === 'active' ? 1 : nv.movePhase === 'recovery' ? 0.4 : 0;
+    f.pain = st === 'hitHigh' || st === 'hitLow' || st === 'hitCrouch' || st === 'hitAir' || st === 'crumple' || st === 'wallSplat' || st === 'knockdown' || st === 'thrown' || st === 'ko' ? 1 : 0;
+    f.triumph = st === 'win' ? 1 : 0;
+    f.contempt = st === 'intro' || st === 'vow' ? 0.6 : 0;
+    const bt = (time + i * 1.7) % 3.9;
+    f.blink = f.pain > 0 ? 0.6 : bt < 0.12 ? 1 : 0;
+    CR.setFace(charInst[i], f);
+  }
+  function fixCharState() {
+    S.program = null; S.vao = null; S.cull = -1; S.blend = -1; S.depthWrite = -1; S.depthTest = -1;
+  }
+  function charDrawCount(inst, shadow) {
+    const L = inst.model.lods[shadow ? Math.min(1, inst.model.lods.length - 1) : 0];
+    S.drawCalls += L.subs.length; S.triangles += L.triangles | 0;
+  }
+
+  // Scene files from the stages desk (docs/stages/scene-format.md): one VAO per area, packed 28-byte vertices.
+  const ROOT = new URL('../../', import.meta.url);
+  async function loadSceneFiles(sj) {
+    for (let a = 0; a < sj.areas.length && a < stage.areas.length; a++) {
+      const scene = sj.areas[a].scene || '';
+      if (!/\.json$/.test(scene) || scene.indexOf('procedural:') === 0) continue;
+      try {
+        const url = new URL(scene, ROOT);
+        const jr = await fetch(url); if (!jr.ok) throw new Error('scene ' + jr.status);
+        const J = await jr.json();
+        const br = await fetch(new URL(J.bin, url)); if (!br.ok) throw new Error('bin ' + br.status);
+        const bin = await br.arrayBuffer();
+        if (bin.byteLength < J.vertexCount * 28 + J.indexCount * 4) throw new Error('bin too small');
+        const A = stage.areas[a];
+        const vao = gl.createVertexArray();
+        gl.bindVertexArray(vao);
+        const vb = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+        gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(bin, 0, J.vertexCount * 28), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0);
+        gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 28, 12);
+        gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.UNSIGNED_BYTE, true, 28, 16);
+        gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, true, 28, 20);
+        gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 3, gl.UNSIGNED_BYTE, false, 28, 24);
+        const ib = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(bin, J.vertexCount * 28, J.indexCount * 4), gl.STATIC_DRAW);
+        gl.bindVertexArray(null); S.vao = null;
+        A.vao = vao; A.packed = 1;
+        A.off[0] = A.origin[0]; A.off[1] = A.origin[1]; A.off[2] = A.origin[2];
+        A.rng = (J.ranges || []).map((r) => ({ first: r.first | 0, count: r.count | 0, casts: !!r.casts, show: r.show || 'always', side: r.side | 0, object: r.object || '', objIndex: -1 }));
+        const objs = sj.areas[a].objects || [];
+        for (const r of A.rng) if (r.object) r.objIndex = objs.findIndex((o) => o.id === r.object);
+        A.pieces = []; A.props = [];
+        A.debris = (J.breakPieces || []).map((b) => {
+          const c = hexLin(b.albedo || '#808080', new Float32Array(3), 0);
+          return { side: b.side | 0, x: A.origin[0] + b.box[0], y: A.origin[1] + b.box[1], z: A.origin[2] + b.box[2], hx: b.box[3], hy: b.box[4], hz: b.box[5], c, crack: b.crack | 0, seed: b.seed | 0 };
+        });
+        if (J.moon && J.moon.dir) { A.moon[0] = J.moon.dir[0]; A.moon[1] = J.moon.dir[1]; A.moon[2] = J.moon.dir[2]; A.moon[3] = J.moon.size || 1; }
+        A.sceneFile = scene;
+        stats.stageFile = (stats.stageFile ? stats.stageFile + ' ' : '') + J.area;
+      } catch (e) {
+        stats.error = 'stage scene ' + scene + ': ' + e.message + ' (procedural stand-in used)';
+      }
+    }
   }
 
   // ------------------------------------------------------------ per-frame state (all preallocated)
@@ -320,7 +422,9 @@ export function createRenderer(canvas, opts) {
         }
         case EV_WALL_BREAK: breakWall(a < 0 ? 0 : 1, A); break;
         case EV_FLOOR_BREAK:
-          for (let k = 0; k < 18; k++) {
+          floorBroken = 1;
+          flyPieces(A, 0);
+          for (let k = 0; k < (A.debris ? 6 : 18); k++) {
             debris(fx, ox + (rand(fx) - 0.5) * 3, oy - 0.1, (rand(fx) - 0.5) * 2, (rand(fx) - 0.5) * 4, 1 + rand(fx) * 4, (rand(fx) - 0.5) * 3,
               0.15 + rand(fx) * 0.25, 0.05 + rand(fx) * 0.08, 0.12 + rand(fx) * 0.2, 0.06, 0.065, 0.07, 3);
           }
@@ -357,7 +461,7 @@ export function createRenderer(canvas, opts) {
           cameraShake(cam, 0.6); pulse = 1;
           break;
         case EV_ROUND_START:
-          wallSide[0] = 0; wallSide[1] = 0; clearFx(fx);
+          wallSide[0] = 0; wallSide[1] = 0; floorBroken = 0; clearFx(fx);
           break;
         case EV_STAGE_TRANSITION:
           cameraShake(cam, 0.6);
@@ -367,10 +471,21 @@ export function createRenderer(canvas, opts) {
     }
   }
 
+  function flyPieces(A, side) {
+    if (!A.debris) return;
+    for (let i = 0; i < A.debris.length; i++) {
+      const pc = A.debris[i];
+      if (pc.side !== side) continue;
+      const out = side === 0 ? 0 : side;
+      debris(fx, pc.x, pc.y, pc.z, out * (2 + rand(fx) * 4) + (rand(fx) - 0.5) * 2, (side === 0 ? -1 : 1) * (0.5 + rand(fx) * 3), (rand(fx) - 0.3) * 2.5,
+        pc.hx, pc.hy, pc.hz, pc.c[0], pc.c[1], pc.c[2], 4 + rand(fx) * 2);
+    }
+  }
   function breakWall(side, A) {
     if (wallSide[side]) return;
     wallSide[side] = 1;
     const s = side === 0 ? -1 : 1;
+    flyPieces(A, s);
     for (let i = 0; i < A.pieces.length; i++) {
       const pc = A.pieces[i];
       if (pc.side !== s) continue;
@@ -427,7 +542,7 @@ export function createRenderer(canvas, opts) {
     const yaw = Math.sin(time * 0.11) * 0.22, pit = Math.sin(time * 0.07 + 1.1) * 0.06;
     const cy = Math.cos(yaw), sy = Math.sin(yaw);
     let x = lt.key[0] * cy + lt.key[2] * sy, y = lt.key[1] + pit, z = -lt.key[0] * sy + lt.key[2] * cy;
-    const l = Math.hypot(x, y, z) || 1;
+    const l = Math.sqrt(x * x + y * y + z * z) || 1;
     keyDir[0] = x / l; keyDir[1] = y / l; keyDir[2] = z / l;
     // shadow frustum follows the fight; the pool drifts a little around it; centre snapped to texels
     const tex = (2 * SHADOW_HALF_W) / SH.size;
@@ -513,11 +628,33 @@ export function createRenderer(canvas, opts) {
   }
 
   // ------------------------------------------------------------ draw helpers
-  function drawStage(A, shadow) {
-    if (!stageVAO) return;
-    bindVAO(S, stageVAO);
-    if (shadow) drawElements(S, gl.TRIANGLES, A.castCount, stageIdxType, A.castFirst * 4);
-    else drawElements(S, gl.TRIANGLES, A.drawCount, stageIdxType, A.drawFirst * 4);
+  function rangeVisible(A, r, vn) {
+    if (r.show === 'intact' || r.show === 'broken') {
+      const broken = r.side < 0 ? wallSide[0] === 1 : r.side > 0 ? wallSide[1] === 1 : floorBroken === 1;
+      if ((r.show === 'intact') === broken) return false;
+    }
+    if (r.objIndex >= 0 && vn && vn.stage && vn.stage.objects) {
+      const ob = vn.stage.objects[r.objIndex];
+      if (ob && (ob.state === 'gone')) return false;
+    }
+    return true;
+  }
+  function drawStage(A, shadow, vn) {
+    if (!A.vao) return;
+    bindVAO(S, A.vao);
+    const prog = shadow ? P.stageSh : P.stage;
+    gl.uniform4f(prog.u.uStageP, A.packed, A.off[0], A.off[1], A.off[2]);
+    // merge neighbouring visible ranges into one draw
+    let first = -1, end = -1;
+    const R = A.rng;
+    for (let i = 0; i < R.length; i++) {
+      const r = R[i];
+      if ((shadow && !r.casts) || !rangeVisible(A, r, vn) || r.count <= 0) continue;
+      if (first >= 0 && r.first === end) { end += r.count; continue; }
+      if (first >= 0) drawElements(S, gl.TRIANGLES, end - first, stageIdxType, first * 4);
+      first = r.first; end = r.first + r.count;
+    }
+    if (first >= 0) drawElements(S, gl.TRIANGLES, end - first, stageIdxType, first * 4);
   }
   function drawBodies(shadow) {
     if (Bb.n > 0) {
@@ -602,7 +739,8 @@ export function createRenderer(canvas, opts) {
     if (vn) {
       for (let i = 0; i < 2; i++) {
         updateAnimator(anims[i], vp.p[i], vn.p[i], alpha, simFrame, globalStop, time, dt, ox, oy, oz);
-        emitAnimator(anims[i], Bb, Cb);
+        if (charInst[i]) { CR.posePuppet(charInst[i], anims[i].P, anims[i].out); charFace(i, vn.p[i]); }
+        else emitAnimator(anims[i], Bb, Cb);
       }
     }
 
@@ -649,8 +787,12 @@ export function createRenderer(canvas, opts) {
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2.0);
     useProgram(S, P.stageSh); gl.uniformMatrix4fv(P.stageSh.u.uLightVP, false, lightVP);
-    drawStage(A, true);
+    drawStage(A, true, vn);
     drawBodies(true);
+    if (vn && (charInst[0] || charInst[1])) {
+      for (let i = 0; i < 2; i++) if (charInst[i]) { CR.drawShadow(charInst[i], lightVP); charDrawCount(charInst[i], true); }
+      fixCharState();
+    }
     gl.disable(gl.POLYGON_OFFSET_FILL);
 
     // ---- main pass
@@ -662,8 +804,13 @@ export function createRenderer(canvas, opts) {
     setDepth(S, 1, 1); setCull(S, 1);
     useProgram(S, P.stage);
     gl.uniform4f(P.stage.u.uPulse, pulse, timeLow, 0, 0);
-    drawStage(A, false);
+    gl.uniform4f(P.stage.u.uMoon, A.moon[0], A.moon[1], A.moon[2], A.moon[3]);
+    drawStage(A, false, vn);
     drawBodies(false);
+    if (vn && (charInst[0] || charInst[1])) {
+      for (let i = 0; i < 2; i++) if (charInst[i]) { CR.draw(charInst[i], ubo); charDrawCount(charInst[i], false); }
+      fixCharState();
+    }
     // effects: soft (alpha) then light (additive), depth tested, no depth writes
     setCull(S, 0); setDepth(S, 1, 0);
     useProgram(S, P.fx);

@@ -200,7 +200,7 @@ export function debris(F, x, y, z, vx, vy, vz, hx, hy, hz, r, g, b, life) {
   D.next = (D.next + 1) % D.max;
   d[o] = x; d[o + 1] = y; d[o + 2] = z; d[o + 3] = vx; d[o + 4] = vy; d[o + 5] = vz;
   d[o + 6] = hx; d[o + 7] = hy; d[o + 8] = hz;
-  let ax = rs(F), ay = rs(F), az = rs(F); const l = Math.hypot(ax, ay, az) || 1;
+  let ax = rs(F), ay = rs(F), az = rs(F); const l = Math.sqrt(ax * ax + ay * ay + az * az) || 1;
   d[o + 9] = ax / l; d[o + 10] = ay / l; d[o + 11] = az / l;
   d[o + 12] = rand(F) * 6; d[o + 13] = rs(F) * 9;
   d[o + 14] = r; d[o + 15] = g; d[o + 16] = b; d[o + 17] = life; d[o + 18] = Math.min(hx, hy, hz) * 0.35; d[o + 19] = 3;

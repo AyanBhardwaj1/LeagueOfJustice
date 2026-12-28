@@ -19,7 +19,7 @@ const ids = [qs.get('a') || 'meridian', qs.get('b') || 'gravel_saint'];
 const stageId = qs.get('stage') || 'greybox';
 const [fa, fb, st] = await Promise.all([getJson('../../data/fighters/' + ids[0] + '.json'), getJson('../../data/fighters/' + ids[1] + '.json'), getJson('../../data/stages/' + stageId + '.json')]);
 
-const R = createRenderer(canvas, { quality: qs.get('q') || 'auto' });
+const R = createRenderer(canvas, { quality: qs.get('q') || 'auto', models: qs.get('models') !== '0' });
 R.resize();
 addEventListener('resize', () => R.resize());
 await R.load({ fighters: [fa, fb], stage: st });
@@ -96,7 +96,7 @@ window.__dev = {
   goto(frame) {
     paused = true;
     if (frame < now.frame) { director = createDirector([fa, fb], { plan }); viewA = createStubView(); viewB = createStubView(); prev = viewA; now = viewB; }
-    while (now.frame < frame) { step(); if (frame - now.frame > 6) frameEv.count = 0; }
+    while (now.frame < frame) { step(); if (frame - now.frame > (window.__keepEv || 6)) frameEv.count = 0; }
   },
   render(n, alpha) { for (let i = 0; i < (n || 1); i++) render(alpha == null ? 1 : alpha); return R.stats; },
   stats() { return JSON.parse(JSON.stringify(R.stats)); },

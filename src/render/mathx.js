@@ -78,9 +78,9 @@ export function mat4Ortho(o, l, r, b, t, n, f) {
 
 export function mat4LookAt(o, ex, ey, ez, cx, cy, cz, ux, uy, uz) {
   let zx = ex - cx, zy = ey - cy, zz = ez - cz;
-  let l = Math.hypot(zx, zy, zz) || 1; zx /= l; zy /= l; zz /= l;
+  let l = Math.sqrt(zx * zx + zy * zy + zz * zz) || 1; zx /= l; zy /= l; zz /= l;
   let xx = uy * zz - uz * zy, xy = uz * zx - ux * zz, xz = ux * zy - uy * zx;
-  l = Math.hypot(xx, xy, xz) || 1; xx /= l; xy /= l; xz /= l;
+  l = Math.sqrt(xx * xx + xy * xy + xz * xz) || 1; xx /= l; xy /= l; xz /= l;
   const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
   o[0] = xx; o[1] = yx; o[2] = zx; o[3] = 0;
   o[4] = xy; o[5] = yy; o[6] = zy; o[7] = 0;

@@ -88,7 +88,8 @@ vec3 sampleN(vec4 b) { vec2 xy = b.xy * 2.0 - 1.0; return vec3(xy, sqrt(max(1.0 
 const SKIN_FS = `
 void main() {
   vec4 a = texture(uMapA, vUV), b = texture(uMapB, vUV);
-  vec3 alb = a.rgb; float thin = a.a; float rough = clamp(b.z, 0.12, 0.9); float ao = b.w;
+  vec3 alb = a.rgb; float thin = a.a; float rough = clamp(b.z, 0.32, 0.9); float ao = b.w;
+  vec3 aoc = ao * mix(vec3(1.0, 0.55, 0.42), vec3(1.0), ao);          // occlusion goes red-brown, never grey
   vec3 N = tbn(sampleN(b)); vec3 Ng = normalize(vN);
   vec3 V = normalize(uCamPos.xyz - vP); vec3 L = uKeyDir.xyz; vec3 H = normalize(L + V);
   float sh = lojShadow(vP, Ng);
@@ -97,7 +98,7 @@ void main() {
   vec3 w = vec3(0.50, 0.24, 0.16);
   vec3 diff = clamp((vec3(ndl) + w) / (1.0 + w), 0.0, 1.0); diff *= diff;
   vec3 shc = vec3(pow(sh, 0.8), pow(sh, 1.1), pow(sh, 1.25));   // the shadow edge stays a little red
-  vec3 col = alb * (ambient(N) * ao + uKeyColor.rgb * diff * shc);
+  vec3 col = alb * (ambient(N) * aoc + uKeyColor.rgb * diff * shc * mix(vec3(1.0), aoc, 0.5));
   // light through thin parts (ears, nostrils, fingers, lids) when lit from behind
   float back = pow(clamp(dot(V, -L), 0.0, 1.0), 3.0) * thin;
   col += alb * vec3(1.0, 0.32, 0.20) * uKeyColor.rgb * back * 1.6 * sh;
@@ -126,24 +127,26 @@ void main() {
   vec2 q = d - Ev.xy / max(Ev.z, 0.35) * 0.075 * cornea;   // the iris sits behind the cornea: it shifts against the view
   float r = length(q); float ang = atan(q.y, q.x);
   float side = vX.x > 0.5 ? 1.0 : -1.0;
-  float IR = 0.475, PR = 0.155;
+  float IR = 0.484, PR = 0.143;          // iris 11.8 mm, pupil 3.5 mm on a 12.2 mm ball
   // iris: fibres running out from the pupil, an amber ring round it, a dark limbal edge
   float fib = vnoise(vec2(ang * 22.0, r * 9.0)) * 0.6 + vnoise(vec2(ang * 61.0, r * 25.0)) * 0.4;
   vec3 iris = uIris * (0.65 + 0.7 * fib);
-  iris = mix(iris, uRing * (0.8 + 0.5 * fib), smoothstep(0.30, 0.20, r) * smoothstep(PR - 0.01, PR + 0.05, r) * 0.85);
-  iris *= mix(1.0, 0.35, smoothstep(IR - 0.09, IR, r));
-  vec3 pupil = vec3(0.004);
-  vec3 sclera = vec3(0.70, 0.64, 0.58);
-  float nasal = smoothstep(0.55, 0.95, -d.x * side);           // pink toward the inner corner
-  sclera = mix(sclera, vec3(0.62, 0.36, 0.32), nasal * 0.55);
-  sclera *= 1.0 - 0.18 * smoothstep(0.55, 0.95, r0);
-  float vein = smoothstep(0.62, 0.95, r0) * smoothstep(0.55, 0.75, vnoise(vec2(ang * 9.0, r0 * 4.0)));
-  sclera = mix(sclera, vec3(0.55, 0.20, 0.17), vein * 0.25);
+  iris = mix(iris, uRing * (0.75 + 0.5 * fib), smoothstep(0.255, 0.215, r) * smoothstep(PR - 0.005, PR + 0.03, r) * 0.8);
+  iris = mix(iris, vec3(0.010, 0.0048, 0.0031), smoothstep(IR - 0.07, IR - 0.005, r));   // dark outer ring
+  vec3 pupil = vec3(0.003);
+  vec3 sclera = vec3(0.62, 0.53, 0.43);                                   // warm off-white, never white
+  float ax = abs(d.x);
+  sclera = mix(sclera, vec3(0.50, 0.38, 0.28), smoothstep(0.55, 0.95, ax));   // browner toward the corners
+  sclera = mix(sclera, vec3(0.36, 0.22, 0.13), smoothstep(0.20, 0.0, abs(d.y)) * smoothstep(0.62, 0.50, r0) * smoothstep(IR, IR + 0.06, r0) * 0.45);  // pigment at 3 and 9
+  float nasal = smoothstep(0.62, 0.95, -d.x * side);                    // the caruncle side: pink and wet
+  sclera = mix(sclera, vec3(0.48, 0.15, 0.12), nasal * 0.6);
+  float vein = smoothstep(0.62, 0.95, r0) * smoothstep(0.55, 0.75, vnoise(vec2(ang * 9.0, r0 * 4.0))) * smoothstep(0.3, 0.9, d.x * side);
+  sclera = mix(sclera, vec3(0.50, 0.16, 0.13), vein * 0.3);
   float limb = smoothstep(IR + 0.035, IR - 0.01, r);
   vec3 alb = mix(sclera, iris, limb); alb = mix(alb, pupil, smoothstep(PR + 0.012, PR - 0.008, r));
   // the lids shade the top of the ball; the ball is wet and round
   vec3 N = normalize(vN); vec3 V = normalize(uCamPos.xyz - vP); vec3 L = uKeyDir.xyz;
-  float lid = mix(1.0, 0.42, smoothstep(0.05, 0.55, d.y)) * mix(1.0, 0.7, smoothstep(-0.25, -0.65, d.y));
+  float lid = mix(1.0, 0.30, smoothstep(0.08, 0.40, d.y)) * mix(1.0, 0.75, smoothstep(-0.30, -0.60, d.y));   // thick upper lid shades the top third
   float sh = lojShadow(vP, N);
   float ndl = dot(N, L);
   vec3 col = alb * (ambient(N) * lid + uKeyColor.rgb * clamp((ndl + 0.3) / 1.3, 0.0, 1.0) * sh * lid * 0.85);

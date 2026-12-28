@@ -213,19 +213,28 @@ export const STAGE_VS = (shadow) => HEADER + (shadow ? '#define SHADOW_PASS\n' :
 layout(location=0) in vec3 aP;
 layout(location=1) in vec3 aN;
 layout(location=2) in vec3 aAlb;
-layout(location=3) in vec3 aBake;
-layout(location=4) in vec2 aM;    // material, seed
+layout(location=3) in vec4 aBake;  // procedural: linear rgb (w 1); scene files: RGBM bytes
+layout(location=4) in vec3 aM;     // material, seed, sway weight (0..255)
+uniform vec4 uStageP;              // x 1 = packed scene-file vertex, yzw origin offset (m)
 #ifdef SHADOW_PASS
 uniform mat4 uLightVP;
 #else
 out vec3 vP; out vec3 vN; out vec3 vAlb; out vec3 vBake; out vec2 vM;
 #endif
 void main() {
-  vec3 P = aP;
+  vec3 P = aP + uStageP.yzw;
+  float sway = aM.z / 255.0;
+  if (sway > 0.0) {
+    float t = uCamPos.w;
+    P.x += sin(t * 1.7 + aM.y * 0.37 + P.y * 0.8) * 0.12 * sway;
+    P.z += sin(t * 2.3 + aM.y * 0.21) * 0.08 * sway;
+  }
 #ifdef SHADOW_PASS
   gl_Position = uLightVP * vec4(P, 1.0);
 #else
-  vP = P; vN = aN; vAlb = aAlb; vBake = aBake; vM = aM;
+  vP = P; vN = normalize(aN + vec3(1e-6)); vM = aM.xy;
+  if (uStageP.x > 0.5) { vAlb = pow(aAlb, vec3(2.2)); vBake = aBake.rgb * aBake.a * 8.0; }
+  else { vAlb = aAlb; vBake = aBake.rgb; }
   gl_Position = uViewProj * vec4(P, 1.0);
 #endif
 }
@@ -236,6 +245,7 @@ export const STAGE_FS = HEADER + FRAME_UBO + SHADOW_FN + FINISH_FN + `
 in vec3 vP; in vec3 vN; in vec3 vAlb; in vec3 vBake; in vec2 vM;
 out vec4 fragColor;
 uniform vec4 uPulse; // x heavy-hit pulse 0..1, y time-low beacon 0..1
+uniform vec4 uMoon;  // xyz toward the moon, w disc size (0 = default)
 float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
@@ -243,9 +253,10 @@ vec3 skyCol(vec3 d) {
   float h = clamp(d.y, -0.2, 1.0);
   vec3 c = mix(vec3(0.05, 0.07, 0.12), vec3(0.008, 0.012, 0.03), pow(clamp(h, 0.0, 1.0), 0.5));
   c += vec3(0.10, 0.06, 0.09) * exp(-max(h, 0.0) * 9.0);
-  vec3 md = normalize(vec3(-0.35, 0.42, -1.0));
+  vec3 md = uMoon.w > 0.0 ? normalize(uMoon.xyz) : normalize(vec3(-0.35, 0.42, -1.0));
+  float ms = uMoon.w > 0.0 ? uMoon.w : 1.0;
   float m = max(dot(d, md), 0.0);
-  c += vec3(0.9, 0.92, 1.0) * smoothstep(0.9994, 0.9997, m) * 3.0;
+  c += vec3(0.9, 0.92, 1.0) * smoothstep(1.0 - 0.0006 * ms * ms, 1.0 - 0.0003 * ms * ms, m) * 3.0;
   c += vec3(0.25, 0.3, 0.45) * pow(m, 60.0) * 0.6;
   return c;
 }
@@ -294,6 +305,16 @@ void main() {
     float on = step(0.35, h2(vec2(seed, floor(t * 0.05 + seed))));
     float fl = 0.85 + 0.15 * sin(t * (1.0 + seed * 3.0) + seed * 40.0);
     col = vAlb * (0.06 + on * 2.2 * fl);
+    fragColor = vec4(lojFinish(col, P), 1.0);
+    return;
+  }
+  if (mat > 6.5 && mat < 7.5) {
+    // glass: sky/fresnel reflection over a soft inner glow of its own colour (no screen read)
+    float fres = 0.06 + 0.94 * pow(1.0 - max(dot(N, V), 0.0), 4.0);
+    vec3 R = reflect(-V, N);
+    vec3 refl = skyCol(R) * 1.5 + uKeyColor.rgb * pow(max(dot(R, uKeyDir.xyz), 0.0), 60.0) * lojShadow(P, N);
+    vec3 inner = vAlb * (vBake * 1.4 + 0.08) * (0.7 + 0.3 * sin(t * 0.9 + vM.y));
+    col = mix(inner, refl, fres);
     fragColor = vec4(lojFinish(col, P), 1.0);
     return;
   }
