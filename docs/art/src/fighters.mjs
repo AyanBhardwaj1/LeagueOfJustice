@@ -395,21 +395,19 @@ def({ id: 'sable_choir', name: 'Sable Choir', H: 180, draw(F) {
   F.cap(add(bl, mul(d, -2)), add(bl, mul(d, 2)), 6.5); // collar
   F.fill([add(sp0, mul(d, -2)), add(sp0, add(mul(d, -8), mul(n, 2.4))), add(sp0, add(mul(d, -8), mul(n, -2.4)))]); // butt spike
   body(F, R, { handF: 'fist', handB: 'fist', footAngleF: 4 });
-  F.fill([HL(R, -0.41, 0.08), HL(R, -0.38, 0.33), HL(R, -0.2, 0.52), HL(R, 0.05, 0.57), HL(R, 0.26, 0.46), HL(R, 0.33, 0.33), HL(R, -0.2, 0.1)]);
-  // hair bound in a long braided tail down the back
-  F.line([HL(R, -0.42, 0.2), HL(R, -0.7, -0.3), add(R.neckBase, v(-14, -24)), add(R.neckBase, v(-16, -46))], 5.5, true);
-  // organ-pipe crest: a short rank of pipes rising off the back of the cuirass (her war cry carries through them)
-  const pb = R.L(-0.08, 0.27);
-  for (const [dx, h] of [[-24, 14], [-18, 20], [-12, 25], [-6, 20], [0, 14]]) {
-    const x = pb.x + dx, y0 = pb.y, y1 = pb.y + h, my = y0 + 4 + h * 0.18;
-    F.holes([[v(x, y0 - 4), v(x + 2.2, y0), v(x + 2.2, y1), v(x + 2.8, y1), v(x + 2.8, y1 + 1.6), v(x - 2.8, y1 + 1.6), v(x - 2.8, y1), v(x - 2.2, y1), v(x - 2.2, y0)],
-             [v(x - 1.2, my), v(x + 1.2, my), v(x + 1.2, my + 2), v(x, my + 3.2), v(x - 1.2, my + 2)]]);
-  }
+  // shaved head: no hair shape; a gold septum ring
+  F.circle(HL(R, 0.45, -0.12), 0.9);
+  // two short organ pipes on her back like war horns, mouths up and out
+  for (const [dx, h, lean] of [[-0.12, 34, -14], [-0.07, 26, -6]]) { const b0 = R.L(dx, 0.24), d = dir(lean), n = perp(d), t = add(b0, mul(d, h));
+    F.poly([add(b0, mul(n, 3)), add(t, mul(n, 3.2)), add(t, mul(n, 4.6)), add(add(t, mul(d, 2)), mul(n, 4.6)), add(add(t, mul(d, 2)), mul(n, -4.6)), add(t, mul(n, -4.6)), add(t, mul(n, -3.2)), add(b0, mul(n, -3))]);
+    F.holes([[add(lerp(b0, t, 0.3), mul(n, 1.4)), add(lerp(b0, t, 0.38), mul(n, 1.4)), add(lerp(b0, t, 0.38), mul(n, -1.4)), add(lerp(b0, t, 0.3), mul(n, -1.4))]]); }
   // moulded cuirass with a high back plate, war skirt of long split strips to the knee
   F.fill([R.L(0.115, 0.29), R.L(0.12, 0.2), R.L(0.09, 0.1), R.L(0.1, 0.05), R.L(-0.1, 0.05), R.L(-0.1, 0.12), R.L(-0.12, 0.22), R.L(-0.11, 0.31), R.L(-0.04, 0.33)]);
+  // armoured war skirt: overlapping black plates flaring out like a bell to the knee
   const w0 = R.L(0.11, 0.06), w1 = R.L(-0.11, 0.06);
-  for (let i = 0; i < 7; i++) { const t0 = i / 7, t1 = (i + 0.86) / 7; const a = lerp(w0, w1, t0), b = lerp(w0, w1, t1);
-    const fl = (t0 - 0.5) * 34 + 8; F.poly([a, b, v(b.x + fl * 0.8 + 3, 0.27 * H), v(a.x + fl * 0.8 + 3, 0.27 * H + 1.5)]); }
+  for (let row = 0; row < 3; row++) { const y0 = 0.27 * H + 34 - row * 14, y1 = y0 - 18, sp = 1 + row * 0.22;
+    for (let i = 0; i < 6; i++) { const t0 = i / 6, t1 = (i + 1.06) / 6, x0 = (w0.x + (w1.x - w0.x) * t0) * sp, x1 = (w0.x + (w1.x - w0.x) * t1) * sp;
+      F.poly([v(x0 * 0.92, y0 + 2), v(x1 * 0.92, y0 + 2), v(x1, y1), v((x0 + x1) / 2, y1 - 2.5), v(x0, y1)]); } }
   // bracers: heavy cuffs from wrist to mid-forearm, flared at the elbow end; shin greaves
   for (const [e, w] of [[R.elbF, R.wrF], [R.elbB, R.wrB]]) { const dd = norm(sub(w, e)), nn = perp(dd); const c0 = lerp(e, w, 0.35), c1 = lerp(e, w, 0.98);
     F.poly([add(c0, mul(nn, 7.5)), add(c1, mul(nn, 5.4)), add(c1, mul(nn, -5.4)), add(c0, mul(nn, -7.5))]); }
@@ -433,14 +431,18 @@ def({ id: 'ledger', name: 'Ledger', H: 190, draw(F) {
   for (const y of [-18, 18]) F.cap(add(c, v(-hw - 2, y - 5)), add(c, v(-hw - 2, y + 5)), 4.5);
   F.circle(c, 5);
   body(F, R, { handF: 'open', handFopt: { rot: 10 }, handB: 'fist' });
-  // silver-templed hair, cut short and swept back
+  // silver-templed hair, cut short and swept back; a neat short beard
   F.fill([HL(R, -0.46, -0.1), HL(R, -0.44, 0.27), HL(R, -0.26, 0.5), HL(R, 0.04, 0.56), HL(R, 0.28, 0.44), HL(R, 0.24, 0.34), HL(R, -0.2, 0.2), HL(R, -0.3, -0.1)]);
-  // close-cut service coat: high collar, double row of buttons, skirt to mid-thigh with a back vent
-  F.fill([R.L(-0.05, 0.31), R.L(-0.06, 0.37), R.L(0.05, 0.36), R.L(0.07, 0.31)]);
-  F.fill([R.L(0.12, 0.29), R.L(0.12, 0.16), R.L(0.1, 0.06), R.L(0.12, -0.1), R.L(0.02, -0.12), R.L(-0.04, -0.06), R.L(-0.12, -0.13), R.L(-0.11, 0.06), R.L(-0.12, 0.2), R.L(-0.11, 0.3)]);
-  F.fill([R.L(0.11, 0.06), R.L(0.115, 0.03), R.L(-0.11, 0.03), R.L(-0.105, 0.065)]); // belt
-  // tall boots
-  for (const an of [R.ankleF, R.ankleB]) F.cap(add(an, v(0, 1)), add(an, v(0, 34)), 12.5, 13);
+  F.fill([HL(R, 0.02, -0.22), HL(R, 0.36, -0.2), HL(R, 0.38, -0.4), HL(R, 0.24, -0.56), HL(R, 0.04, -0.5), HL(R, -0.1, -0.3)]);
+  // jacket off for the fight: burgundy waistcoat over a shirt, high collar and cravat, sleeves rolled above the elbow
+  F.fill([R.L(-0.04, 0.32), R.L(-0.05, 0.36), R.L(0.04, 0.36), R.L(0.06, 0.32)]);
+  F.fill([R.L(0.11, 0.29), R.L(0.115, 0.16), R.L(0.1, 0.06), S(...Object.values(R.L(0.06, -0.03))), R.L(0.0, 0.0), R.L(-0.1, 0.0), R.L(-0.1, 0.12), R.L(-0.11, 0.22), R.L(-0.1, 0.3)]);
+  for (const [sh, el] of [[R.shF, R.elbF], [R.shB, R.elbB]]) { F.cap(sh, el, 15, 13.5); F.cap(lerp(sh, el, 0.86), lerp(sh, el, 1.04), 15.5, 15.5); }
+  // watch chain across the waistcoat
+  F.line([R.L(0.1, 0.08), R.L(0.04, 0.06), R.L(-0.02, 0.08)], 0.8, true);
+  // striped trousers with a sharp crease, patent shoes
+  for (const [hp, kn, an] of [[R.hipF, R.kneeF, R.ankleF], [R.hipB, R.kneeB, R.ankleB]]) { const d = norm(sub(an, kn)), n = perp(d);
+    F.fill([add(hp, mul(n, 10.5)), add(kn, mul(n, 9)), add(add(an, mul(d, -2)), mul(n, 8)), add(add(an, mul(d, -2)), mul(n, -8)), add(kn, mul(n, -9)), add(hp, mul(n, -11))]); }
   // contract ink crawling off the offered hand, a pool under his boots
   const h = fwd(R.elbF, R.wrF, 9);
   seed = 3; const pts = []; for (let i = 0; i <= 6; i++) pts.push(add(h, v(2 + Math.sin(i * 1.3 + 3) * 1.8, -30 * i / 6)));
@@ -505,7 +507,7 @@ def({ id: 'caber', name: 'Caber', H: 215, draw(F) {
   for (const [x, w, h, a] of [[60, 12, 4, 8], [76, 10, 3.4, -10], [92, 8, 3, 14], [48, 7, 2.6, -6]]) F.poly([v(x - w / 2, 0), v(x + w / 2, 0), v(x + w / 2 - 1, h + a * 0.1), v(x - w / 2 + 2, h)]);
 } });
 
-// ───────────────────────── GLASSWING 160 ─────────────────────────
+// ───────────────────────── CARILLON (glasswing) 160 ─────────────────────────
 def({ id: 'glasswing', name: 'Carillon', H: 160, draw(F) {
   const H = 160;
   const R = rig({ H, heads: 7.5, build: { sh: 0.95, ch: 0.92, wa: 0.88, hp: 0.98, arm: 0.92, leg: 0.95, bust: 0.4, hands: 1.08 },
@@ -540,7 +542,7 @@ def({ id: 'glasswing', name: 'Carillon', H: 160, draw(F) {
 def({ id: 'velvet_hammer', name: 'Velvet Hammer', H: 172, draw(F) {
   const H = 172;
   const R = rig({ H, heads: 7.5, build: { sh: 1.1, ch: 1.06, wa: 1.08, hp: 1.06, arm: 1.12, leg: 1.06, neck: 1.25, bust: 0.6, hands: 1.0 },
-    hip: [0, 0.49], lean: 6, headLean: 2, neckLen: 0.016, ankleF: [28, 6], ankleB: [-24, 8], handF: [34, 124], handB: [-2, 112], elbF: -1, elbB: -1 });
+    hip: [0, 0.49], lean: 6, headLean: 2, neckLen: 0.016, ankleF: [28, 6], ankleB: [-24, 8], handF: [34, 124], handB: [47, 110], elbF: -1, elbB: -1 });
   // the maul: a long ash haft over the front shoulder, the steam-piston head (a long ribbed cylinder) behind her
   const g = fwd(R.elbF, R.wrF, 3), top = add(g, v(-82, 74));
   const d = norm(sub(top, g)), n = perp(d);
@@ -556,18 +558,14 @@ def({ id: 'velvet_hammer', name: 'Velvet Hammer', H: 172, draw(F) {
   F.line([P(12, -2), P(22, 2), P(28, -6), P(38, -2)], 0.9); F.line([P(28, -6), P(32, -16)], 0.6);
   F.line([P(-12, 10), P(-22, 16), P(-30, 12), P(-40, 20)], 0.9);
   F.groupEnd();
-  body(F, R, { handF: 'fist', handB: 'fist', footAngleB: 22, skip: ['handF', 'handB'] });
+  body(F, R, { handF: 'fist', handB: 'fist', footAngleB: 22 });
   // silver set curls: a rounded, voluminous crown
   seed = 5;
   for (let i = 0; i < 9; i++) { const a = (-70 + i * 22) * D; F.circle(HL(R, -0.06 + Math.sin(a) * -0.36, 0.16 + Math.cos(a) * 0.38), R.hd * (0.17 + rnd() * 0.04)); }
   F.fill([HL(R, -0.42, 0.0), HL(R, -0.42, 0.4), HL(R, 0.0, 0.62), HL(R, 0.3, 0.44), HL(R, 0.0, 0.2)]);
-  // piston gloves: oversized gloves, twin pistons along the back of each forearm
-  for (const [e, w] of [[R.elbB, R.wrB], [R.elbF, R.wrF]]) {
-    const dd = norm(sub(w, e)), nn = perp(dd);
-    F.ellipse(fwd(e, w, 6), 10.5, 9.5, -ang(dd) + 90);
-    F.cap(add(lerp(e, w, 0.05), mul(nn, -5.5)), add(lerp(e, w, 0.92), mul(nn, -5.5)), 3.4, 3.4);
-    F.cap(lerp(e, w, 0.75), lerp(e, w, 1.0), 11, 12);
-  }
+  // boxer's hand wraps thick at the wrists
+  for (const [e, w] of [[R.elbB, R.wrB], [R.elbF, R.wrF]]) F.cap(lerp(e, w, 0.82), w, 8.5, 9);
+  F.cap(add(R.neckBase, v(-9, 3)), add(R.neckBase, v(9, 3)), 6); // towel round the neck
   // knee-length velvet robe: thick shawl collar, sleeves to the elbow, sash ends flying
   F.fill([R.L(-0.07, 0.34), R.L(0.04, 0.35), R.L(0.12, 0.29), R.L(0.12, 0.2), R.L(0.1, 0.1), R.L(0.11, 0.0), v(0.17 * H, 0.27 * H), v(0.0, 0.3 * H), v(-0.18 * H, 0.26 * H), R.L(-0.15, 0.0), R.L(-0.13, 0.15), R.L(-0.14, 0.3)]);
   F.cap(R.shF, lerp(R.shF, R.elbF, 0.85), 17, 17); F.cap(R.shB, lerp(R.shB, R.elbB, 0.85), 17, 17);
@@ -576,10 +574,10 @@ def({ id: 'velvet_hammer', name: 'Velvet Hammer', H: 172, draw(F) {
 } });
 
 // ───────────────────────── TREMOLO 177 ─────────────────────────
-def({ id: 'tremolo', name: 'Tremolo', H: 177, lift: 34, draw(F) {
+def({ id: 'tremolo', name: 'Tremolo', H: 177, lift: 26, draw(F) {
   const H = 177;
   const R = rig({ H, heads: 7.8, build: { sh: 1.0, ch: 0.96, wa: 0.92, hp: 0.96, arm: 1.0, leg: 1.0 },
-    hip: [-6, 0.53], lean: 4, headLean: -6, ankleF: [-2, 2], ankleB: [-16, 10], handF: [66, 150], handB: [-8, 92], elbF: -1, elbB: -1 });
+    hip: [-6, 0.53], lean: 4, headLean: -6, ankleF: [-2, 2], ankleB: [-16, 10], handF: [58, 128], handB: [-8, 92], elbF: -1, elbB: -1 });
   body(F, R, { handF: 'fist', handB: 'fist', footAngleF: -50, footAngleB: -40 });
   // knit cap, ear defenders on top of it
   F.fill([HL(R, -0.42, 0.1), HL(R, -0.4, 0.4), HL(R, -0.2, 0.6), HL(R, 0.08, 0.64), HL(R, 0.3, 0.48), HL(R, 0.36, 0.3), HL(R, 0, 0.25)]);
@@ -589,14 +587,15 @@ def({ id: 'tremolo', name: 'Tremolo', H: 177, lift: 34, draw(F) {
   F.fill([R.L(0.11, 0.28), R.L(0.112, 0.15), R.L(0.09, 0.02), R.L(-0.095, 0.02), R.L(-0.1, 0.18), R.L(-0.11, 0.28)]);
   for (const t of [-0.08, -0.03, 0.03]) F.ring(R.L(t, -0.025), 3.2, 1.4);
   // the tuning fork thrust ahead, tines up and forward, humming: sound arcs off the tines
-  const g = fwd(R.elbF, R.wrF, 3), d = norm(v(0.8, 0.6)), n = perp(d);
-  const yk = add(g, mul(d, 22));
-  F.cap(add(g, mul(d, -22)), yk, 3.8, 4.2);
+  const g = fwd(R.elbF, R.wrF, 3), d = norm(v(0.46, 0.89)), n = perp(d);
+  const yk = add(g, mul(d, 66));
+  F.cap(add(g, mul(d, -64)), yk, 3.8, 4.2); F.cap(add(g, mul(d, 8)), add(g, mul(d, 18)), 6, 6); // rubber grip
+  F.circle(add(g, mul(d, -65)), 4);
   const u = []; for (let a = 180; a <= 360; a += 15) u.push(add(add(yk, mul(d, 8)), add(mul(n, Math.cos(a * D) * 7), mul(d, Math.sin(a * D) * 7))));
-  F.line([add(add(yk, mul(d, 50)), mul(n, -7)), ...u, add(add(yk, mul(d, 50)), mul(n, 7))], 3.8, false, 'butt');
+  F.line([add(add(yk, mul(d, 56)), mul(n, -7)), ...u, add(add(yk, mul(d, 56)), mul(n, 7))], 3.8, false, 'butt');
   F.groupStart(0.4);
-  const tip = add(yk, mul(d, 54));
-  for (const r of [9, 16, 23]) { const pts = []; for (let a = -50; a <= 50; a += 10) pts.push(add(tip, add(mul(d, Math.cos(a * D) * r), mul(n, Math.sin(a * D) * r)))); F.line(pts, 1.2, true); }
+  const tip = add(yk, mul(d, 60));
+  for (const r of [8, 14, 20]) { const pts = []; for (let a = -50; a <= 50; a += 10) pts.push(add(tip, add(mul(d, Math.cos(a * D) * r), mul(n, Math.sin(a * D) * r)))); F.line(pts, 1.2, true); }
   F.groupEnd();
   // the air under him shimmering
   F.groupStart(0.22); for (const [y, w] of [[-10, 26], [-20, 18], [-28, 10]]) F.ellipse(v(-8, y), w, 1.6, 0); F.groupEnd();
@@ -699,6 +698,9 @@ def({ id: 'tin_prophet', name: 'Tin Prophet', H: 222, lift: 18, draw(F) {
   F.holes([[R.L(-0.03, 0.33), R.L(0.12, 0.31), R.L(0.14, 0.27), R.L(0.11, 0.12), R.L(-0.11, 0.12), R.L(-0.14, 0.27), R.L(-0.12, 0.31)], lancet]);
   F.line([add(wc, v(0, -14)), add(wc, v(0, 12))], 1);
   for (const y of [0.1, 0.075, 0.05]) F.ellipse(R.L(0, y), 14, 3, 0);
+  // a folded spare arm module hanging from a hook on the waist rings
+  { const hk = R.L(0.1, 0.07); F.line([hk, add(hk, v(3, -4))], 1.4); const m0 = add(hk, v(3, -5)), m1 = add(m0, v(6, -26)), m2 = add(m1, v(-8, 18));
+    F.cap(m0, m1, 6, 5); F.cap(m1, m2, 5, 4); F.circle(m1, 4); F.poly([add(m2, v(-4, 3)), add(m2, v(4, 3)), add(m2, v(3, -6)), add(m2, v(-3, -6))]); }
   F.poly([R.L(0.09, 0.04), R.L(0.095, -0.03), R.L(-0.095, -0.03), R.L(-0.09, 0.04)]);
   F.poly([R.L(0.03, 0.0), R.L(0.1, 0.0), S(...Object.values(R.L(0.12, -0.2))), R.L(0.07, -0.23), S(...Object.values(R.L(0.03, -0.2)))]);
   // plated legs: thigh and shin plates, disc knees, plinth feet with small nozzles at the heels
@@ -725,7 +727,7 @@ def({ id: 'tin_prophet', name: 'Tin Prophet', H: 222, lift: 18, draw(F) {
   F.circle(R.shF, 9); F.circle(R.shB, 9);
 } });
 
-// ───────────────────────── OSSUARY 163 ─────────────────────────
+// ───────────────────────── OSSUARY 186 ─────────────────────────
 def({ id: 'ossuary', name: 'Ossuary', H: 186, draw(F) {
   const H = 186;
   const R = rig({ H, heads: 8, build: { sh: 1.16, ch: 1.08, wa: 0.98, hp: 1.0, arm: 1.04, leg: 1.04, neck: 1.1, armLen: 1.12, hands: 1.1 },
@@ -781,11 +783,9 @@ def({ id: 'redline', name: 'Redline', H: 166, draw(F) {
     redlineBody(F, rig(Object.assign({}, spec, { hip: [dx - 4, 0.43], ankleF: [dx + af[0] + 40, af[1]], ankleB: [dx + ab[0], ab[1]], handF: [dx + 52, 80], handB: [dx - 22, 84] })));
     F.groupEnd();
   }
-  // dash discharge: two real branching streaks low behind her, white-hot core (an effect, never an emblem)
-  F.groupStart(0.5);
-  F.line([v(-10, 46), v(-34, 52), v(-52, 44), v(-78, 50), v(-104, 42), v(-130, 48)], 1.1); F.line([v(-52, 44), v(-62, 34), v(-76, 32)], 0.7);
-  F.line([v(-4, 96), v(-26, 92), v(-44, 100), v(-70, 94), v(-92, 100)], 0.9); F.line([v(-44, 100), v(-54, 110)], 0.6);
-  F.groupEnd();
+  // the scorch: a red-hot streak burnt along the floor behind her, and heat shimmer (no lightning anywhere on her)
+  F.fill([v(30, 0.4), v(-20, 2.6), v(-90, 2.2), v(-150, 1.2), v(-170, 0.5), v(-150, -0.4), v(30, -0.4)]);
+  F.groupStart(0.35); for (const [y, x0, x1] of [[40, -24, -90], [64, -18, -70], [90, -30, -84], [118, -26, -64]]) { const pts = []; for (let x = x0; x >= x1; x -= 6) pts.push(v(x, y + Math.sin(x / 5) * 1.6)); F.line(pts, 0.8, true); } F.groupEnd();
   redlineBody(F, rig(spec));
 } });
 
@@ -820,31 +820,29 @@ def({ id: 'bramble_and_burr', name: 'Bramble & Burr', H: 140, draw(F) {
   F.fill([HL(R, -0.42, 0.0), HL(R, -0.38, 0.3), HL(R, -0.1, 0.52), HL(R, 0.25, 0.45), HL(R, 0.32, 0.3), HL(R, -0.2, 0.0)]);
   // oversized patchwork raincoat to the knee, patches stepping the hem, long sleeves
   F.fill([R.L(-0.05, 0.33), R.L(0.12, 0.29), R.L(0.13, 0.15), R.L(0.12, 0.0), S(0.2 * H, 0.21 * H), S(0.12 * H, 0.21 * H), S(0.11 * H, 0.18 * H), S(-0.05 * H, 0.18 * H), S(-0.06 * H, 0.2 * H), S(-0.19 * H, 0.2 * H), R.L(-0.14, 0.05), R.L(-0.15, 0.22), R.L(-0.13, 0.31)]);
-  F.ellipse(R.L(-0.09, 0.32), 10, 6.5, 20);
   F.cap(R.shF, R.elbF, 13, 12); F.cap(R.elbF, lerp(R.elbF, R.wrF, 0.82), 12, 13.5);
   F.cap(R.shB, R.elbB, 13, 12); F.cap(R.elbB, lerp(R.elbB, R.wrB, 0.85), 12, 13.5);
   F.cap(R.ankleF, add(R.ankleF, v(0.5, 22)), 12.5, 13.5); F.cap(R.ankleB, add(R.ankleB, v(-0.5, 22)), 12.5, 13.5);
-  // ───── Burr, the hawk of bicycle parts, wings up over her ─────
-  const bc = v(40, 176);
+  // ───── Burr, the hawk of bicycle parts (210 cm span), wings raised in a V, hovering ahead of her bow ─────
+  const bc = v(104, 138);
   const o = (x, y) => add(bc, v(x, y));
-  // wings raised in a V: a solid inner wing (a rim segment) out to the wrist, then primaries of spokes, nipple tips
-  for (const [sh, wr, a0, a1, L, op] of [[o(2, 6), o(10, 38), -10, 40, 34, 0.55], [o(-4, 6), o(-18, 36), -80, -30, 38, 1]]) {
+  for (const [sh, wr, a0, a1, L, op] of [[o(4, 8), o(24, 48), -4, 44, 54, 0.5], [o(-6, 8), o(-34, 46), -86, -34, 60, 1]]) {
     if (op < 1) F.groupStart(op);
     const d = norm(sub(wr, sh)), n = perp(d);
-    F.fill([add(sh, mul(n, 6)), add(wr, mul(n, 4)), add(wr, mul(n, -3)), add(lerp(sh, wr, 0.5), mul(n, -9)), add(sh, mul(n, -7))]);
-    for (let a = a0; a <= a1; a += 10) { const t = add(wr, mul(dir(a), L * (0.8 + 0.2 * Math.sin((a - a0) / (a1 - a0) * Math.PI)))); F.line([wr, t], 1.3); F.circle(t, 1.6); }
-    const arc = []; for (let a = a0 - 4; a <= a1 + 4; a += 5) arc.push(add(wr, mul(dir(a), 9))); F.line(arc, 3, true);
+    F.fill([add(sh, mul(n, 8)), add(wr, mul(n, 5)), add(wr, mul(n, -4)), add(lerp(sh, wr, 0.5), mul(n, -12)), add(sh, mul(n, -9))]);
+    for (let a = a0; a <= a1; a += 8) { const t = add(wr, mul(dir(a), L * (0.8 + 0.2 * Math.sin((a - a0) / (a1 - a0) * Math.PI)))); F.line([wr, t], 1.4); F.circle(t, 1.8); }
+    const arc = []; for (let a = a0 - 4; a <= a1 + 4; a += 5) arc.push(add(wr, mul(dir(a), 13))); F.line(arc, 4, true);
     if (op < 1) F.groupEnd();
   }
-  // body: a short seat-tube with a saddle back, a chain-guard tail fanned behind
-  F.fill([o(-16, 0), o(-6, 7), o(10, 8), o(20, 4), o(22, -2), o(12, -8), o(-6, -8)]);
-  for (let a = -120; a <= -90; a += 10) { const t = add(o(-14, -3), mul(dir(a), 20)); F.line([o(-14, -3), t], 1.4); F.circle(t, 1.5); }
-  // head: a round headlamp eye, a brake-lever beak hooked down
-  F.circle(o(26, 6), 7); F.ring(o(28, 7), 3.4, 1.2);
-  F.fill([o(31, 9), o(40, 6), o(42, 1), S(bc.x + 39, bc.y - 4), o(37, 2), o(31, 2)]);
-  // legs tucked: derailleur talons, the bell on his leg
-  F.line([o(6, -6), o(8, -16), o(13, -20)], 1.8); F.line([o(0, -6), o(1, -15), o(5, -19)], 1.6);
-  F.circle(o(7, -11), 3);
+  // body: a cracked leather saddle, nose forward; a tail of chain links hanging back and down
+  F.fill([o(-26, 2), o(-14, 10), o(8, 12), o(24, 8), o(30, 0), o(18, -10), o(-8, -12), o(-22, -6)]);
+  for (let i = 0; i < 7; i++) F.ellipse(o(-30 - i * 4.2, -4 - i * 2.6), 2.6, 1.6, -30);
+  // head: a round headlamp eye on a short neck, a brake-lever beak hooked down
+  F.cap(o(24, 6), o(34, 12), 9); F.circle(o(38, 12), 9); F.ring(o(41, 13), 4.4, 1.4);
+  F.fill([o(44, 16), o(56, 12), o(58, 5), S(bc.x + 55, bc.y - 3), o(51, 6), o(44, 7)]);
+  // legs: gear-wheel talons tucked under, the bell on his left leg
+  for (const [x, w] of [[6, 2.4], [-4, 2.2]]) { F.line([o(x, -10), o(x + 2, -22)], w); const g = o(x + 4, -26); F.circle(g, 4); for (let k = 0; k < 8; k++) F.circle(add(g, v(Math.cos(k * Math.PI / 4) * 4.8, Math.sin(k * Math.PI / 4) * 4.8)), 1.1); }
+  F.circle(o(8, -16), 3.4);
 } });
 
 // ───────────────────────── THE REGENT 230 ─────────────────────────

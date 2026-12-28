@@ -1,9 +1,9 @@
 # Staccato — Jun Park
 
 **171 cm · 24 · he/him · 7.8 heads · Vesperine · home stage Opera House**
-Session drummer who hits so precisely the world keeps his time.
+Stick acrobat: a session drummer and rooftop acrobat, the Curfew's former partner, who hits so precisely the world keeps his time.
 
-**At a glance:** a wiry young Korean drummer in a cropped copper bomber and wide black trousers, bleached top knot, headphones round his neck, two chrome sticks held out like he's about to count in.
+**At a glance:** a wiry young Korean drummer dropped into a low acrobat's crouch in a cropped copper bomber and wide black trousers, bleached top knot, two chrome drumsticks out, one spinning on its own.
 
 ## Build
 Lean and wiry, light on his feet. Narrow waist, flat chest, long forearms with ropey tendons and veins, thick wrists, big drummer's hands. Calves springy. About 64 kg. Everything moves a fraction early and lands exactly on time.
@@ -41,23 +41,22 @@ Black velvet bomber with gold piping, a white shirt, brass sticks; tape is black
 | Skin | `#e8c3a0` | |
 
 ## Silhouette keys
-1. **Two sticks held out in front, forward and down**, like he's about to play.
+1. **A low, wide acrobat's crouch** with one stick forward and the other spinning up behind him.
 2. **Top knot** on a shaved head; headphone cups at the neck.
-3. **Cropped puffy jacket over wide flared trousers** — big top, narrow waist, big bottom.
+3. **Cropped puffy jacket over wide flared trousers**: big top, narrow waist, big bottom.
 
 ## Power
-Rhythm made visible. A soft metronome pulse runs through him; hits on the beat flash a thin pink ring and a crisp rim-shot. As the combo keeps time, his motion gets a little sharper and the pink grows. Missed beats flicker out.
+Acrobatics and stick work kept in time. He flips, wall-runs and rebounds off the stage edges; his sticks strike in fast patterns, and thrown sticks ricochet and come back to his hand on the next beat. A soft metronome pulse runs through him; hits on the beat flash a thin pink ring and a crisp rim-shot. As the combo keeps time his motion sharpens and the pink grows; missed beats flicker out.
 
 ## Idle stance
-Bouncing lightly on the balls of his feet, knees soft, both sticks out front, tips ticking the air in time. Shoulders loose, head nodding a fraction.
+Low and springy, on the balls of his feet, knees deep, one stick forward, the other twirling over the back hand. Head nodding a fraction; gum going.
 
 ## Damage
 - 66%: tape coming loose and flapping; a sleeve split at the seam.
 - 33%: one stick bent; bomber torn; a cut through the shaved side of the head.
 
 ## Not to be confused with
-Stick-fighting and nunchaku heroes, and any drummer mascot. No escrima stances, no martial arts uniform; he is a musician in streetwear.
-
+The famous acrobat partner of the caped detective and the blind stick-fighting lawyer: **no black bodysuit with a coloured bird stripe across the chest, no domino mask, no red-green-yellow boy-partner colours, no billy club, no escrima uniform.** He is a musician in streetwear with drumsticks, and his top knot, bomber and flares are his shape.
 ```json
 {
  "id": "staccato",
@@ -240,9 +239,10 @@ Stick-fighting and nunchaku heroes, and any drummer mascot. No escrima stances, 
   "#e8c3a0"
  ],
  "outline": [
-  "two sticks held out forward-down",
-  "top knot on shaved head, headphone cups at neck",
-  "cropped puffy jacket over wide flared trousers"
- ]
+  "low wide acrobat crouch, one stick forward, the other spinning behind",
+  "top knot on a shaved head, headphones at the neck",
+  "cropped puffy bomber over wide flared trousers"
+ ],
+ "fx": "pink beat rings #ff3fb8 on on-beat hits; stick spin and ricochet arcs as thin motion trails; no other glow"
 }
 ```

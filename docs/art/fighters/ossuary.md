@@ -1,270 +1,210 @@
-# Ossuary — Mother Calla
+# Ossuary — Rui Ferreira
 
-**163 cm · 71 · she/her · 7 heads · Orison · home stage Drowned Crypt**
-Keeper of the drowned crypt beneath Orison.
+**186 cm · 44 · he/him · 8 heads · Orison (the Vigil) · home stage Drowned Crypt**
+Clawed berserker who heals: a canal diver who drowned in the crypt and came back unable to stay hurt.
 
-**At a glance:** a small, hunched Maltese widow of 71 under a long black lace mantilla raised high on a tall tortoiseshell comb, a reliquary lantern in one hand, a marionette cross held high in the other — and beside her, dancing on its strings, a tall puppet of old bones and cloth with three candles burning on its head.
+**At a glance:** a tall, rangy, olive-brown Orison diver of 44 with a scarred shaved head, a heavy brass diving-helmet collar bolted round his neck with no helmet on it, a patched canvas diving suit rolled to the waist, barefoot, dropped into a berserker's crouch with a long hooked bone blade sliding out along the outside of each forearm.
 
 ## Build
-Small and hunched with age, a rounded upper back, narrow shoulders, thin strong arms with big-knuckled hands (arthritis, but the fingers still precise), a soft round belly, thin legs. She moves slowly; her puppet does not. About 54 kg.
+Tall, rangy, long-armed, heavy in the shoulders and back from twenty years of hauling silt and bodies; ropey forearms, big hands, a lean hard middle, long legs, wide bare feet. He stands a little forward, as if leaning into a current. About 90 kg.
 
 ## Face
-- **Structure:** a small lined oval face, a big hooked nose, sunken cheeks, a sharp chin, thin lips folded in over few teeth, a long upper lip.
-- **Skin:** olive-tan, warm undertone (`#c09a7a`), **deeply wrinkled** (fine crosshatch over the cheeks, deep folds at the mouth and eyes), age spots, a mole with two white hairs on the left cheek, thin skin at the temples showing veins.
-- **Eyes:** very dark brown (`#1e140e`), small, bright and amused; heavy folded lids; the whites slightly yellowed; she sees everything.
-- **Brows:** thin, grey, almost gone at the ends.
-- **Hair:** white (`#ecebe6`), long, thin, pulled into a low knot under the comb and veil.
-- **Jewellery:** a worn silver Maltese cross on a black ribbon; a wedding ring on the right hand, loose on the finger.
-- **Expressions:** *effort* — her lips move in prayer, eyes on the strings; *pain* — a small "tsk" as if a child broke something; *contempt* — she laughs, a dry wheeze; *triumph* — crosses herself and pats the puppet's arm.
+- **Structure:** long face, heavy brow, deep-set eyes, a broad nose broken once, a strong jaw under a few days' dark stubble, full mouth set flat.
+- **Skin:** olive-brown (`#a87a58`), weathered, wrinkled at the eyes from squinting in silt; **old pale scars cross the shaved scalp**; long pale scars along the outer edge of each forearm where the blades come out.
+- **Eyes:** dark brown (`#4a3a2a`), heavy-lidded, tired. **Berserk:** they go flat and stop blinking.
+- **Brows:** thick, dark, straight.
+- **Hair:** **shaved head**, a shadow of regrowth. No sideburns, no hair points, no mutton chops.
+- **Expressions:** *effort* — teeth bared, a grunt through the nose; *pain* — almost none, a look of annoyance as it closes; *contempt* — he turns his back and goes on working; *triumph* — he sits down where he is and breathes.
 
-## Costume A — "Vigil" (signature)
-- **Mantilla**: a long black lace veil (`#121012`) with a scalloped edge, raised on a **tall carved tortoiseshell comb** (`#5a3a22`, 24 cm) that stands above her head; it falls to mid-thigh at the back and over the shoulders.
-- Black wool widow's dress (`#1e1c1e`) to the ankle, long sleeves, a black knitted shawl; black lace-up shoes.
-- **Marionette cross** (control bar) of dark wood with brass hooks, held high in her right hand; fine glowing **candle-wire** runs from it to the puppet.
-- **Reliquary lantern** in her left hand: a small silver-and-glass box lantern holding a candle and a tiny bone relic. Its flames, and the puppet's, never go out, even underwater.
-- A long rosary of black beads hanging from the belt.
-
-## The puppet — Brother Ash
-Very polite. A tall marionette (about 170 cm to the tips of its candles, taller than she is) built from **old long bones** lashed and pinned with brass: a **rib cage of curved bones** (open, you see through it), **disc joints** of turned bone at shoulders, elbows, knees; a **ragged robe** of old altar cloth hanging in jagged strips. Its head is **a carved bone reliquary box with no face** — a smooth domed lid, a small brass cross on the front — and **three tall candles** burning on top. It is not a skeleton and has no skull.
+## Costume A — "Dredger" (signature)
+- **Canvas diving suit rolled down to the waist** (`#5e665a`, patched grey-green, rubberised): a thick rolled band at the hips, the empty arms **knotted round his middle** and hanging; wide legs with rolled cuffs.
+- **Sleeveless vest** in old dark knit (`#2a2826`), holed.
+- **Brass helmet collar** (`#b08a3c`): the corselet of a standard diving dress, still bolted round his neck with **no helmet on it** — a broad flat yoke over the shoulders, a ring of wing-nut studs on the rim, a threaded neck ring, verdigris in the seams.
+- **Barefoot**, always.
+- **Bone blades** (`#e4d8c0`): one long, slightly curved hooked blade of yellowed bone on each arm, sliding out along the **outside of the forearm** from the elbow to well past the fist, curving forward into a hook like the dredging hooks he used all his life. **Never from the knuckles, never three.**
 
 ## Costume B — "Feast day"
-A white lace mantilla on a red comb, a navy dress; the puppet's robe is clean white and its candles red.
+A clean white vest and the suit in pressed navy canvas; the collar polished bright; a black ribbon tied round one blade for the drowned.
 
-## Costume C — "Drowned" (story)
-Everything wet and dripping, seaweed in the lace, the candles guttering blue-white but still lit.
+## Costume C — "Under" (story)
+Soaked through, silt to the knees, the collar green with verdigris, water running off the blades; the healing glow lit all over him.
 
 ## Palette (A)
 | Role | Hex | Where |
 |---|---|---|
-| Base | `#121012` | lace mantilla, dress |
-| Secondary | `#e4d8c0` | puppet bones (aged ivory) |
-| Accent | `#5a3a22` | tortoiseshell comb, cross control |
-| Accent 2 | `#b8b0a0` | silver lantern, Maltese cross |
-| Signal | `#ffcfe0` | pale wax-rose: the strings when they pull, candle haze, the puppet's moves |
-| Skin | `#c09a7a` | |
+| Base | `#5e665a` | canvas diving suit |
+| Secondary | `#2a2826` | vest |
+| Accent | `#b08a3c` | brass helmet collar |
+| Accent 2 | `#e4d8c0` | bone blades |
+| Signal | `#ffc8b0` | candle-flesh glow: wounds closing; all over him when berserk |
+| Skin | `#a87a58` | |
 
 ## Silhouette keys
-1. **The puppet** — a tall open-ribbed figure with three candles on its head and strings up to her hand.
-2. **Tall comb under a long lace veil** on a small, hunched body.
-3. **Marionette cross held high** in one hand, **lantern** in the other.
+1. **A long hooked bone blade along the outside of each forearm**, curving forward past the fist.
+2. **A broad flat brass collar over the shoulders** under a bare, shaved head.
+3. **Berserker crouch, long arms spread**, the suit rolled to the waist with knotted sleeves, bare feet.
 
 ## Power
-Puppeteer. She controls the puppet and herself at the same time: the strings glow pale rose when they pull; the puppet moves fast and jerky (on twos, a little floppy at the ends), its candles streaming flame. Cut strings re-thread themselves after a moment. Her lantern's candle flares when she channels.
+He heals and he does not stop. Cuts close while you watch with a faint candle-flesh glow; broken bones knit back with a crack. The bone blades slide out of his forearms with a dry scrape and fight in long hooking flurries that catch and drag. Hurt enough, he goes **under**: the glow runs over his whole body, his eyes go flat, he stops talking and gets faster and wilder the more he is hit, and reckless (he stops blocking).
 
 ## Idle stance
-Hunched, feet together, the cross held up in the right hand with small tugs of the wrist; the lantern at hip height. The puppet sways beside her, its head tilting the way hers does, its candles flickering.
+A low wide crouch, weight forward, long arms spread and loose with the blades out, head down between the shoulders; he rolls his neck in the collar and breathes slowly, like a man about to go under water.
 
 ## Damage
-- 66%: the veil torn at one side; a rib knocked out of the puppet (a gap).
-- 33%: the comb cracked and tilted; one candle out; her shawl gone; a thin line of blood at the temple.
+- 66%: the vest torn half off; a knot in the suit sleeves comes loose and they trail; cuts that close as you look.
+- 33%: a blade chipped at the tip; blood (already stopped) down the scalp; the collar dented and a stud gone.
 
 ## Not to be confused with
-Hooded reapers with scythes, ringwraiths, voodoo-doll villains and skeleton puppeteers. **No hood, no scythe, no skull, no skeleton** — a Maltese widow's mantilla and comb, and a reliquary puppet with no face.
+The famous clawed berserker who heals: **never three metal claws, never claws from the knuckles, no pointed mask or hair points, no sideburns, no cigar, nothing yellow-and-blue, no brown-and-tan suit.** His blades are single hooked bones along the outside of the forearm, he is bald and barefoot in a rolled diving suit, and the brass collar is a diver's. Also not a deep-sea diving-suit villain: no helmet.
 
 ```json
 {
  "id": "ossuary",
- "height_cm": 163,
- "height": 163,
- "sex": "female",
- "age": 71,
+ "height_cm": 186,
+ "height": 186,
+ "sex": "male",
+ "age": 44,
  "build": {
-  "muscle": 0.2,
-  "fat": 0.3,
-  "shoulders": 0.88,
-  "chest": 0.92,
-  "waist": 1.05,
-  "hips": 0.98,
-  "arms": 0.82,
-  "legs": 0.82,
-  "neck": 0.88,
-  "hands": 1.0,
-  "leg_length": 0.95,
-  "mass": 0.8,
-  "limbs": 0.97,
-  "heads": 7.0,
-  "posture": "hunched, upper back rounded 22 deg",
-  "joints": "arthritic knuckles"
+  "muscle": 0.75,
+  "fat": 0.15,
+  "shoulders": 1.16,
+  "chest": 1.08,
+  "waist": 0.98,
+  "hips": 1.0,
+  "arms": 1.04,
+  "legs": 1.04,
+  "neck": 1.1,
+  "hands": 1.1,
+  "leg_length": 1.0,
+  "arm_length": 1.12,
+  "mass": 1.08,
+  "limbs": 1.1,
+  "heads": 8.0
  },
  "skin": {
-  "tone": "#c09a7a",
-  "undertone": "warm olive",
-  "freckles": 0,
-  "age_lines": 1.0,
+  "tone": "#a87a58",
+  "undertone": "olive",
+  "freckles": 0.0,
+  "age_lines": 0.4,
   "spec": "low",
   "marks": [
    {
-    "what": "age spots",
-    "where": "hands, temples"
+    "what": "few days' dark stubble",
+    "where": "jaw, upper lip, scalp shadow",
+    "color": "#2a2420"
+   }
+  ],
+  "scars": [
+   {
+    "where": "scalp, crossing the crown",
+    "len_cm": 9
    },
    {
-    "what": "mole with two white hairs",
-    "where": "left cheek"
+    "where": "scalp, above left ear",
+    "len_cm": 6
    },
    {
-    "what": "visible veins",
-    "where": "temples"
+    "where": "left forearm, along the outer edge where the blade slides out",
+    "len_cm": 22
+   },
+   {
+    "where": "right forearm, along the outer edge where the blade slides out",
+    "len_cm": 22
    }
   ]
  },
  "face": {
-  "shape": "small oval",
-  "cheekbones": 0.4,
-  "jaw": -0.2,
-  "chin": 0.5,
-  "brow_ridge": 0.3,
-  "cheeks": "sunken",
+  "shape": "long",
+  "cheekbones": 0.7,
+  "jaw": 0.75,
+  "chin": 0.6,
+  "brow_ridge": 0.75,
   "nose": {
    "width": 1.05,
-   "length": 1.3,
+   "length": 1.1,
    "bridge": 0.8,
    "tip": 1.0,
-   "hooked": 0.7
+   "bump": 0.5
   },
   "lips": {
-   "full": 0.45,
-   "width": 0.95,
-   "folded_in": 0.4
+   "full": 0.85,
+   "width": 1.0
   },
   "eyes": {
-   "color": "#1e140e",
-   "size": 0.8,
-   "tilt_deg": -4,
-   "lids": "hooded folded",
-   "sclera": "#e8e0c8"
+   "color": "#4a3a2a",
+   "size": 0.9,
+   "tilt_deg": -2,
+   "lids": "heavy, deep-set"
   },
   "brows": {
-   "color": "#c8c4bc",
-   "thickness": 0.25,
-   "arch": 0.2
+   "color": "#2a2420",
+   "thickness": 0.7,
+   "arch": 0.1
   },
-  "ears": 1.1,
-  "teeth": "few",
-  "jewellery": [
-   {
-    "what": "worn silver Maltese cross on black ribbon",
-    "where": "neck"
-   },
-   {
-    "what": "loose wedding ring",
-    "where": "right hand"
-   }
-  ]
+  "ears": 1.0
  },
  "hair": {
-  "style": "long thin white hair in a low knot under the comb and veil",
-  "length_cm": 50,
-  "color": "#ecebe6",
+  "style": "shaved head, no hair shape at all; a few days' regrowth shadow; no sideburns, no points",
+  "length_cm": 0.3,
+  "color": "#2a2420",
   "texture": "straight",
-  "grey": 1.0
+  "grey": 0.15
  },
  "costume": [
   {
-   "piece": "mantilla",
+   "piece": "canvas diving suit, rolled to the waist",
    "covers": [
-    "head",
-    "neck",
-    "torso"
-   ],
-   "material": "cloth lace",
-   "color": "#121012",
-   "notes": "long black lace, scalloped edge, raised on the comb, to mid-thigh at back (lag 6)"
-  },
-  {
-   "piece": "tall comb",
-   "covers": [
-    "head"
-   ],
-   "material": "bone tortoiseshell",
-   "color": "#5a3a22",
-   "notes": "carved, 24 cm, stands above the head under the veil"
-  },
-  {
-   "piece": "widow's dress",
-   "covers": [
-    "torso",
-    "upper_arms",
-    "forearms",
     "legs"
    ],
-   "material": "cloth wool",
-   "color": "#1e1c1e",
-   "notes": "ankle length, long sleeves"
+   "material": "cloth canvas rubberised",
+   "color": "#5e665a",
+   "notes": "patched grey-green, rolled down to the hips in a thick band, the empty arms knotted round his middle and hanging; wide legs, rolled cuffs at the ankle"
   },
   {
-   "piece": "shawl",
+   "piece": "sleeveless vest",
    "covers": [
     "torso"
    ],
-   "material": "knit",
-   "color": "#121012"
+   "material": "knit wool",
+   "color": "#2a2826",
+   "notes": "old, holed, tight to the body"
   },
   {
-   "piece": "shoes",
+   "piece": "brass helmet collar",
    "covers": [
-    "feet"
+    "neck"
    ],
-   "material": "leather",
-   "color": "#121012"
+   "material": "metal brass",
+   "color": "#b08a3c",
+   "notes": "the corselet of a standard diving dress, bolted round the neck with no helmet on it: a broad flat yoke over the shoulders, 12 wing-nut studs on the rim, a threaded neck ring, green verdigris in the seams"
   }
  ],
  "props": [
   {
-   "piece": "marionette cross",
-   "material": "wood + metal brass",
-   "color": "#5a3a22",
-   "size_cm": [
-    36,
-    30,
-    3
-   ],
-   "notes": "held high in right hand; fine glowing candle-wire #ffcfe0 runs to Brother Ash"
-  },
-  {
-   "piece": "reliquary lantern",
-   "material": "metal steel + glass",
-   "color": "#b8b0a0",
-   "size_cm": [
-    12,
-    20,
-    12
-   ],
-   "notes": "silver, candle and tiny bone relic inside; its flames never go out, even underwater"
-  },
-  {
-   "piece": "rosary",
-   "material": "wood",
-   "color": "#121012",
-   "size_cm": [
-    2,
-    60,
-    2
-   ]
-  },
-  {
-   "piece": "Brother Ash (bone puppet)",
-   "material": "bone + cloth",
+   "piece": "bone blades x2",
+   "material": "bone",
    "color": "#e4d8c0",
    "size_cm": [
-    60,
-    170,
-    30
+    9,
+    64,
+    3
    ],
-   "notes": "long bones lashed with brass pins; open rib cage of curved bones; turned-bone disc joints; ragged altar-cloth robe in jagged strips #8a7a68; head = smooth domed bone reliquary box with brass cross, NO face, NO skull; three tall lit candles on top; moves on twos"
+   "notes": "one per arm: slides out along the OUTSIDE of the forearm from elbow to past the fist, curving forward into a hook (a dredging hook's shape); yellowed, porous at the root, polished at the edge; never from the knuckles, never three"
   }
  ],
  "palette": [
-  "#121012",
-  "#e4d8c0",
-  "#5a3a22",
-  "#ffcfe0",
-  "#c09a7a",
-  "#b8b0a0"
+  "#5e665a",
+  "#2a2826",
+  "#b08a3c",
+  "#ffc8b0",
+  "#a87a58",
+  "#e4d8c0"
  ],
  "outline": [
-  "open-ribbed puppet with three candles on its head, strings to her hand",
-  "tall comb under a long lace veil on a small hunched body",
-  "marionette cross held high, lantern in the other hand"
- ]
+  "a long hooked bone blade along the outside of each forearm, curving past the fist",
+  "broad flat brass helmet collar over the shoulders on a bare shaved head",
+  "berserker crouch, long arms spread, suit rolled to the waist with knotted sleeves, barefoot"
+ ],
+ "fx": "healing: wounds close with a faint candle-flesh glow #ffc8b0; berserk: the glow runs over the whole body, eyes go flat, motion gets faster and looser; blade swipes leave thin pale arcs"
 }
 ```

@@ -1,12 +1,12 @@
 # Ledger — Cassius Roe
 
 **190 cm · 55 · he/him · 8.3 heads · Vellum · home stage Paper City**
-Broker of impossible debts, and always collects.
+Super-soldier with a thrown shield: a broker whose family debt made every eldest Roe the Crown's soldier.
 
-**At a glance:** a tall, thin English broker in a burgundy three-piece and tailcoat, silver hair swept back, leaning on a cane topped with a steel pen nib, offering you his hand — ink running off his fingers into a pool at his feet.
+**At a glance:** a tall, broad English broker of 55 with silver temples and a neat beard, jacket off and sleeves rolled, a burgundy waistcoat with a watch chain, winding up to throw the Roe door, a rounded-square steel vault-door shield with a brass dial, ink crawling off his offered hand into a pool at his feet.
 
 ## Build
-Tall, thin and long-legged, narrow sloping shoulders, long arms and long bony hands, a slight soft paunch under the waistcoat. A courtly, forward-leaning carriage. About 76 kg.
+Tall, broad and hard under the tailoring: **peak human condition**, a soldier's shoulders and back, thick forearms, long legs, a straight upright carriage he cannot hide. No paunch. About 96 kg. The contract keeps him at his best; he has not aged past his prime in the body, only in the face.
 
 ## Face
 - **Structure:** long narrow face, high forehead with a **widow's peak**, hollow temples, a long thin nose with a pointed tip, a thin wide mouth, a narrow pointed chin; long earlobes.
@@ -18,46 +18,46 @@ Tall, thin and long-legged, narrow sloping shoulders, long arms and long bony ha
 - **Expressions:** *effort* — a polite tightening of the smile; *pain* — genuine surprise, as if wronged; *contempt* — opens his hand and shows you the bill; *triumph* — a small bow, the ink on his hands writes your name.
 
 ## Costume A — "The Terms" (signature)
-- **Burgundy three-piece** (`#5e1a24`) in fine wool: waistcoat over the paunch with a gold watch chain, **tailcoat** cut away at the front with **two long tails** to the backs of the knees, a high white collar and a dark silk cravat.
-- Charcoal striped trousers, black patent shoes.
-- A slim leather document case on a strap at the left hip.
-- **Cane** of ebony with a **steel pen-nib head** (12 cm, slit and breather hole), the tip shod in steel.
-- The ink: on his skin; it drips from his fingers and pools at his feet as he fights.
+- **Burgundy three-piece** (`#5e1a24`) in fine wool. In a fight the **jacket comes off**: waistcoat with a gold watch chain over a white shirt with the **sleeves rolled above the elbow**, a high white collar and a dark silk cravat.
+- Charcoal striped trousers with a knife crease, black patent shoes.
+- **The Roe door**: his slim leather document case unfolds into a **rounded-square steel shield** like a vault door, 58 × 62 cm, riveted edge, **two hinge knuckles** on one side, and one brass **combination dial with a spoked wheel** as its boss (`#c9a24a`). It is thrown spinning and comes back.
+- **Cane** of ebony with a **steel pen-nib head** (12 cm): carried in intros and outros, not in the fight.
+- The ink: on his skin; it crawls over his hands, forearms and neck and pools at his feet as he fights.
+- **Never a round shield, never concentric rings, never a star, no flag colours, no helmet, no scale-mail.**
 
 ## Costume B — "Foreclosure"
-Black three-piece with a grey tailcoat, cane nib in gold.
+Black three-piece with a grey waistcoat, the door in blackened steel with a gold dial.
 
 ## Costume C — "Paid in full" (story)
-Ivory suit; his skin almost clear, only a single line of writing left round one wrist.
+Ivory waistcoat and shirt; his skin almost clear, only a single line of writing round one wrist; the door's dial spun open.
 
 ## Palette (A)
 | Role | Hex | Where |
 |---|---|---|
 | Base | `#5e1a24` | burgundy suit |
 | Secondary | `#2b2a2e` | trousers, cravat |
-| Accent | `#c9a24a` | watch chain, cane collar |
-| Accent 2 | `#b8bec2` | steel nib |
+| Accent | `#c9a24a` | watch chain, door dial |
+| Accent 2 | `#b8bec2` | steel door, nib |
 | Signal | `#5a1240` | ink: plum-black with an oxblood sheen; gold flecks when a debt comes due |
 | Skin | `#ead0bf` | |
 
 ## Silhouette keys
-1. **Tall thin figure leaning on a nib-topped cane** planted beside his back foot.
-2. **Tailcoat tails** to the backs of the knees.
-3. **The offered hand dripping long threads of ink**, a pool of ink at his feet.
+1. **A rounded-square vault-door shield held face-out, wound back for the throw**: hinge knuckles, one spoked dial.
+2. **Broad upright soldier's body in a waistcoat with rolled sleeves**, silver temples and a neat beard.
+3. **Ink threads off the offered fingers and a pool at his feet.**
 
 ## Power
-Debt made visible. He lends the opponent meter (a thread of ink runs from his hand to them and writes a figure on their skin) and collects with interest: the ink tightens, crawls back, and the writing on his own skin grows. Pools of ink on the floor slow footing.
+A super-soldier bound by contract: peak strength, speed and endurance, perfect timing. He throws the Roe door spinning; it ricochets off walls and the floor and comes back to his hand; he blocks with it and bashes with its edge. The ink is the contract: it crawls faster under strain, writes the terms of a hit on a foe's skin for a few seconds (a debt), and gold flecks run through it when a debt comes due (a counter).
 
 ## Idle stance
-Leaning slightly forward on the cane in the back hand, weight on the back leg; the front hand out, palm up, fingers curled as if offering a handshake or a pen. Ink drips steadily from the fingertips. His head tilts, attentive.
+Upright and square, feet wide, the door held low behind him in the back hand, face out; the front hand open toward you, ink running off the fingers. He breathes evenly, a soldier at ease.
 
 ## Damage
-- 66%: cravat loose; a tail torn; the ink runs faster, unsteady.
-- 33%: the waistcoat button gone, chain hanging; the writing on his neck smudges; blood on the high collar.
+- 66%: cravat loose; a shirt sleeve torn at the roll; the ink runs faster, unsteady.
+- 33%: the waistcoat button gone, chain hanging; a dent across the door; the writing on his neck smudges; blood on the high collar.
 
 ## Not to be confused with
-The short top-hatted bird-villain with an umbrella, the dapper monopoly banker, and ink-blob shapeshifters. **No top hat, no umbrella, no monocle, no monster form**: a tall man in a tailcoat with a pen.
-
+The famous shield-throwing super-soldier: **never a round shield, never concentric rings, never a star or stripes, no flag colours, no winged or lettered helmet, no blue scale-mail, no chest star.** His shield is a rounded-square vault door with a dial; he wears a burgundy waistcoat. Also not a Victorian vampire count: no cape, no fangs.
 ```json
 {
  "id": "ledger",
@@ -66,18 +66,18 @@ The short top-hatted bird-villain with an umbrella, the dapper monopoly banker, 
  "sex": "male",
  "age": 55,
  "build": {
-  "muscle": 0.25,
-  "fat": 0.3,
-  "shoulders": 0.9,
-  "chest": 0.92,
-  "waist": 1.08,
+  "muscle": 0.8,
+  "fat": 0.12,
+  "shoulders": 1.18,
+  "chest": 1.1,
+  "waist": 0.96,
   "hips": 0.95,
-  "arms": 0.85,
-  "legs": 0.92,
+  "arms": 1.1,
+  "legs": 1.06,
   "neck": 0.9,
   "hands": 1.08,
   "leg_length": 1.06,
-  "mass": 0.85,
+  "mass": 1.12,
   "limbs": 1.06,
   "heads": 8.3,
   "finger_length": 1.15,
@@ -155,18 +155,7 @@ The short top-hatted bird-villain with an umbrella, the dapper monopoly banker, 
    ],
    "material": "cloth wool",
    "color": "#5e1a24",
-   "notes": "over a slight paunch, gold watch chain #c9a24a"
-  },
-  {
-   "piece": "tailcoat",
-   "covers": [
-    "torso",
-    "upper_arms",
-    "forearms"
-   ],
-   "material": "cloth wool",
-   "color": "#5e1a24",
-   "notes": "cut away at front, two tails to back of knees"
+   "notes": "over a hard flat stomach, gold watch chain #c9a24a"
   },
   {
    "piece": "collar + cravat",
@@ -192,9 +181,30 @@ The short top-hatted bird-villain with an umbrella, the dapper monopoly banker, 
    ],
    "material": "leather",
    "color": "#0f0e10"
+  },
+  {
+   "piece": "shirt, sleeves rolled",
+   "covers": [
+    "torso",
+    "upper_arms"
+   ],
+   "material": "cloth cotton",
+   "color": "#f2eee6",
+   "notes": "white, sleeves rolled above the elbow so the ink on the forearms shows"
   }
  ],
  "props": [
+  {
+   "piece": "Roe door shield",
+   "material": "metal steel + metal brass",
+   "color": "#b8bec2",
+   "size_cm": [
+    58,
+    62,
+    5
+   ],
+   "notes": "rounded square r 9 cm, riveted edge, 2 hinge knuckles on one side, one brass combination dial with a 4-spoke wheel #c9a24a as the boss; folds from the document case; thrown spinning; never round, never rings, never a star"
+  },
   {
    "piece": "cane",
    "material": "wood ebony + metal steel",
@@ -204,7 +214,7 @@ The short top-hatted bird-villain with an umbrella, the dapper monopoly banker, 
     96,
     2.6
    ],
-   "notes": "steel pen-nib head 12 cm #b8bec2, back hand, planted beside back foot"
+   "notes": "steel pen-nib head 12 cm #b8bec2; intros/outros only"
   },
   {
    "piece": "ink drips + pool",
@@ -221,17 +231,6 @@ The short top-hatted bird-villain with an umbrella, the dapper monopoly banker, 
     2.5,
     1
    ]
-  },
-  {
-   "piece": "slim leather document case",
-   "material": "leather",
-   "color": "#3a1a1e",
-   "size_cm": [
-    36,
-    26,
-    3
-   ],
-   "notes": "on a strap at the left hip"
   }
  ],
  "palette": [
@@ -243,9 +242,10 @@ The short top-hatted bird-villain with an umbrella, the dapper monopoly banker, 
   "#b8bec2"
  ],
  "outline": [
-  "tall thin figure leaning on a nib-topped cane",
-  "tailcoat tails to the backs of the knees",
-  "offered hand dripping ink threads, ink pool at feet"
- ]
+  "rounded-square vault-door shield face-out, wound back for the throw: hinge knuckles, one spoked dial",
+  "broad upright soldier's body in waistcoat with rolled sleeves, silver temples, neat beard",
+  "ink threads off the offered fingers and a pool at his feet"
+ ],
+ "fx": "ink #5a1240 crawling, faster under strain, gold flecks #c9a24a on a debt coming due; door spin trail; ricochet sparks white"
 }
 ```

@@ -63,7 +63,7 @@ One sentence: **real people, photographed at the size of legends.** Anatomy, ski
 
 - Hair is strands grouped in clumps, with flyaways at the edges and a slight frizz halo in back light.
 - **The hairline is a gradient**: vellus at the forehead, then fine short hairs, then full density 1–2 cm back. Never a hard helmet edge. Temples recede in a curve; widow's peaks only where a sheet says so.
-- Type is real: straight, wavy, curly, coily (Meridian, Sable Choir, Glasswing's curls are three different coil sizes), with matching volume and shine (coily hair has a soft sheen, not a mirror gloss). Braids have structure: each section crosses over, and loose hairs escape.
+- Type is real: straight, wavy, curly, coily (Meridian's coils, Carillon's curls and Bramble's puffs are three different coil sizes), with matching volume and shine (coily hair has a soft sheen, not a mirror gloss). Braids have structure: each section crosses over, and loose hairs escape.
 - Dark hair shows warm red-brown in highlights; grey hair is a mix of white, grey and original colour, not a flat silver; wet hair (Meridian, Ossuary) clumps, darkens and shines.
 - Facial hair grows in its real directions (down on cheeks, outward on the chin, the moustache from the middle outwards).
 
@@ -81,7 +81,7 @@ Nothing is plastic. Plastic is: one colour, one even gloss, no microdetail, no w
 | **Rust** | Orange to dark brown, rough, flaking; it lives in seams, rivets, under edges and runs down in streaks. |
 | **Cloth** | Weave visible in close-ups. Wool is fuzzy (soft rim halo); cotton drill is matte; nylon and ripstop are glossy with fine crinkles; silk has a sliding sheen; **velvet brightens at its edges and darkens where it faces you** (Velvet Hammer, the Regent). |
 | **Neoprene** | Matte black-green with a faint fabric texture, wet sheen when Meridian's water covers it, compression creases at elbows/knees. |
-| **Glass** | Edges thicker and greener; Fresnel reflection; refraction of what is behind; bubbles and seeds in hand-made glass (Kiln); clean optical glass is rare (Glasswing's wings). |
+| **Glass** | Edges thicker and greener; Fresnel reflection; refraction of what is behind; bubbles and seeds in hand-made glass (Kiln); clean optical glass is rare (Tin Prophet's lancet is leaded stained glass; Kiln's void glass is black and glossy). |
 | **Stone / slate** | Layered and cleaved (slate breaks in flat sheets), matte, darker and shinier when wet, crisp edges with chips. |
 | **Ceramic** | Insulators (Breaker Nine): thick glossy glaze, glaze pooled darker in recesses, chipped edges show white body. |
 | **Paper** | Fibres, translucent in back light, folds as sharp creases with soft shading either side, grey wear on edges. |
@@ -110,7 +110,7 @@ Damage is per side: a hit from the left marks the left of the face. Between roun
 
 **Light.** One shadowed key light from the stage (baked direction, per stage). **One rim light per fighter**, always on, from behind and above, opposite the key. Its job is to cut the fighter out of any background:
 
-- Rim colour is the fighter's **signal colour** pulled 50% toward white, so Meridian rims sea-green, Kiln rims hot orange, Sable Choir rims cold violet. The rim never changes with player side.
+- Rim colour is the fighter's **signal colour** pulled 50% toward white, so Meridian rims sea-green, Kiln rims warm gold, Sable Choir rims cold violet. The rim never changes with player side.
 - Rim strength is set so the outline is always at least 25% brighter than the stage behind it, measured in luminance. On dark stages the rim is the main silhouette; on bright stages (Glacier Station, Paper City) the key light shadow side does that job and the rim drops.
 - Skin takes the rim warmer (subsurface): a dark-skinned fighter's rim is a crisp blue-white sheen with warm red where it scatters; a pale fighter's ears glow red.
 
@@ -118,14 +118,14 @@ Damage is per side: a hit from the left marks the left of the face. Between roun
 1. **Base** (about 60% of the surface) — usually dark to mid value.
 2. **Secondary** (25%).
 3. **Accent** (10%) — metal, trims.
-4. **Signal** (≤5% at rest, rises during powers) — the colour of their power. It is theirs alone: no two fighters share a signal hue within 25°, unless their saturation or value differs by 0.3 or more (HSV, 0–1). Twenty-four hues cannot all sit 25° apart, so signals come in tiers: **vivid** (11 fighters, one per slot round the wheel), **pale** (tints near white: Ninefold, Glasswing, Tremolo, Svalla, Ossuary, Bramble & Burr, the Regent), **muted** (Gravel Saint, Caber, Velvet Hammer, Tin Prophet), **dark** (Ledger's ink) and **neutral** (Mirrorjack's silver). All 24 were checked against each other by script; the table is below.
+4. **Signal** (≤5% at rest, rises during powers) — the colour of their power. It is theirs alone: no two fighters share a signal hue within 25°, unless their saturation or value differs by 0.3 or more (HSV, 0–1). Twenty-four hues cannot all sit 25° apart, so signals come in tiers: **vivid** (11 fighters, one per slot round the wheel), **pale** (tints near white: Ninefold, Carillon, Tremolo, Svalla, Ossuary, Bramble & Burr, the Regent), **muted** (Gravel Saint, Velvet Hammer, Tin Prophet), **dark/deep** (Caber's ember, Ledger's ink) and **neutral** (Mirrorjack's silver). All 24 were checked against each other by script; the table is below.
 5. **Skin.**
 
 | Tier | Fighter | Signal | H° | S | V |
 |---|---|---|---|---|---|
 | vivid | Redline | `#ff2a3a` | 355 | .84 | 1.0 |
-| vivid | Kiln | `#ff6a14` | 22 | .92 | 1.0 |
-| vivid | The Curfew | `#ffd21a` | 48 | .90 | 1.0 |
+| vivid | The Curfew | `#ff6a14` | 22 | .92 | 1.0 |
+| vivid | Kiln | `#ffd21a` | 48 | .90 | 1.0 |
 | vivid | Understory | `#b8f04a` | 80 | .69 | .94 |
 | vivid | Drydock | `#2ecc40` | 127 | .77 | .80 |
 | vivid | Meridian | `#5fe0c3` | 167 | .58 | .88 |
@@ -136,15 +136,15 @@ Damage is per side: a hit from the left marks the left of the face. Between roun
 | vivid | Staccato | `#ff3fb8` | 322 | .75 | 1.0 |
 | pale | The Regent | `#ffe7a6` | 44 | .35 | 1.0 |
 | pale | Tremolo | `#d8ffc0` | 97 | .25 | 1.0 |
-| pale | Glasswing | `#c6f5dc` | 148 | .19 | .96 |
+| pale | Carillon (glasswing) | `#c6f5dc` | 148 | .19 | .96 |
 | pale | Svalla | `#a0eaff` | 193 | .37 | 1.0 |
 | pale | Ninefold | `#d8c8ff` | 257 | .22 | 1.0 |
 | pale | Bramble & Burr | `#f6c8f0` | 308 | .19 | .96 |
-| pale | Ossuary | `#ffcfe0` | 339 | .19 | 1.0 |
+| pale | Ossuary | `#ffc8b0` | 18 | .31 | 1.0 |
 | muted | Tin Prophet | `#a8804a` | 34 | .56 | .66 |
 | muted | Gravel Saint | `#6e8ea8` | 207 | .35 | .66 |
-| muted | Caber | `#8a6496` | 286 | .33 | .59 |
 | muted | Velvet Hammer | `#a0505f` | 349 | .50 | .63 |
+| dark | Caber | `#a0300f` | 14 | .91 | .63 |
 | dark | Ledger | `#5a1240` | 322 | .80 | .35 |
 | neutral | Mirrorjack | `#dfe3e8` | — | .04 | .91 |
 
@@ -163,9 +163,9 @@ Damage is per side: a hit from the left marks the left of the face. Between roun
 Every fighter must be named from a black outline at 64 px tall. Each sheet lists **three outline keys**, in order of strength: usually one in the head/shoulder line, one in the body mass, and one prop or limb. Rules:
 
 - Any **two** keys survive any pose, including crouch, knockdown and the far camera.
-- **No two fighters share a key.** (Hard hats: Breaker Nine only. Long coats: The Curfew's has shutter drums, Ninefold's is a short tailored jacket, Ledger's is a tailcoat. Wings: Glasswing only. Long poles: Kiln's blowpipe is horizontal and hot-ended, Breaker Nine's hot stick is vertical and hooked, Tremolo's fork splits at the top. Head ornaments: the Regent's orbiting crown, the Tin Prophet's sunburst.)
-- Heights from 140 to 230 cm are themselves a key: at a glance, Bramble, Glasswing and Ossuary are small; Caber, the Tin Prophet and the Regent are giants.
-- Hit boxes follow the body, not the props that only decorate the outline (tell `combat` when a prop is big: Drydock's jib, Glasswing's wings, Sable Choir's skirt, the Regent's sleeves).
+- **No two fighters share a key.** (Hard hats: Breaker Nine only. Long coats: The Curfew's oilskin with a grapple line, Ninefold's short tailored jacket, Mirrorjack's scaled frock coat. Wings: Burr only, and they are spokes. Long poles: Kiln's blowpipe slung on her back, Sable Choir's spear held level, Tremolo's fork splits at the top, Velvet Hammer's maul over the shoulder. Lines: The Curfew's rises straight from a forearm launcher, Carillon's is thrown by hand to a bell. Shields: Ledger only, a rounded-square vault door. Head ornaments: the Regent's orbiting crown, the Tin Prophet's sunburst.)
+- Heights from 140 to 230 cm are themselves a key: at a glance, Bramble and Carillon are small; Caber, the Tin Prophet and the Regent are giants.
+- Hit boxes follow the body, not the props that only decorate the outline (tell `combat` when a prop is big: Drydock's jib, Burr's wings, Sable Choir's spear, Velvet Hammer's maul, Ledger's door, Ossuary's blades, the Regent's sleeves).
 - `docs/art/lineup.svg` (and `.png`) is the check. If anyone can name a known hero or villain from an outline there, that fighter is redrawn.
 
 ---

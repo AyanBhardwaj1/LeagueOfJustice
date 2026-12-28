@@ -1,9 +1,9 @@
 # Mirrorjack — Eli Strand
 
 **183 cm · 30 · he/him · 8 heads · Vesperine · home stage Drowned Crypt**
-Con man in a suit of polished steel scales.
+Shape-shifter: a con man in a coat of steel scales that can become anyone, and stretch.
 
-**At a glance:** a handsome, grinning Midwestern grifter with a big dark quiff, in an open frock coat sewn all over with small polished steel scales that flash like fish skin, scale epaulettes on the shoulders, a coin spinning above his open palm.
+**At a glance:** a handsome, grinning Midwestern grifter with a big dark quiff and a thin moustache, in an open frock coat sewn all over with small polished steel scales, throwing a stretch punch: his front arm pulled out long and thin, the scales fanning apart along it, a white-gloved fist at the end.
 
 ## Build
 Lean, athletic and loose: good shoulders, a narrow waist, long legs, quick hands with long fingers. Showman's posture — chest out, hips cocked. About 77 kg.
@@ -41,23 +41,22 @@ Coat and scales tarnished green and grey with sea water, barnacles on the epaule
 | Skin | `#ecc7ab` | |
 
 ## Silhouette keys
-1. **Open frock coat cut away at the front with a scalloped back hem**, its edges **serrated with scales**.
-2. **Big quiff** on top of a handsome head.
-3. **Scale epaulettes** and **a coin above the open palm**.
+1. **A stretch punch**: the front arm pulled out long and thin, scales spaced apart along it, a swollen fist at the end.
+2. **Open frock coat cut away at the front with a scalloped back hem**, its edges serrated with scales; scale epaulettes.
+3. **Big quiff** on top of a handsome head.
 
 ## Power
-Copycat. When he blocks or is hit by a special, his scales ripple and **record** it: the move appears reflected across the scales of his coat for a moment; later he plays it back once, in the original owner's signal colour edged with silver. His scales throw moving glints across the stage; a full ripple runs down the coat like a fish turning.
+Shape and stretch. **Shifting:** his scales ripple from the collar down and settle into someone else's shape (a few always left showing at the cuffs); copying a move flashes the opponent's colours across the scales, and later he plays it back once, in the owner's signal colour edged with silver. **Stretch strikes:** his limbs run long, the scales fanning apart along them like a fish's flank with dark space between, and snap back with a ripple. His scales throw moving glints across the stage.
 
 ## Idle stance
-Weight on one leg, hip cocked, the back hand in his trouser pocket; the front hand open at chest height with the coin spinning above it. A cocky little bounce; the coat scales shimmer in waves.
+Light on his feet like a dancer, weight on the back foot, grinning; every few seconds his front arm lengthens a little and snaps back, or a ripple runs down the coat.
 
 ## Damage
 - 66%: a patch of scales torn off the coat (navy cloth showing, threads); the quiff falls.
 - 33%: an epaulette hanging by threads, a split lip, the waistcoat torn open; the scales dull and stop rippling smoothly.
 
 ## Not to be confused with
-Mirror-themed villains with a mirror gun or visor, chrome-skinned heroes, and sharp-dressed card-throwing thieves. **No mirror prop, no visor, no silver skin, no cards thrown** — a con man in a coat of scales with a coin.
-
+The famous stretching heroes and the blue-skinned shape-shifter: **no blue bodysuit with a number, no red suit with goggles, no blue skin or scaly blue body, no rubber-band cartoon squash.** His skin is his own; the stretch is scales spacing apart along the arm; he wears a frock coat, white gloves and a quiff.
 ```json
 {
  "id": "mirrorjack",
@@ -237,9 +236,10 @@ Mirror-themed villains with a mirror gun or visor, chrome-skinned heroes, and sh
   "#d4a83a"
  ],
  "outline": [
-  "open frock coat cut away at front, scalloped back hem, scale-serrated edges",
-  "big quiff",
-  "scale epaulettes, coin above the open palm"
- ]
+  "stretch punch: front arm pulled long and thin, scales spaced apart, swollen fist",
+  "open frock coat with scalloped back hem, serrated with scales, scale epaulettes",
+  "big quiff on a handsome head"
+ ],
+ "fx": "shift: scale ripple collar-down, settles into another shape, cuffs stay scaled; stretch: scales fan apart with dark gaps, snap back with a ripple; copied move plays in its owner's colour edged #dfe3e8"
 }
 ```

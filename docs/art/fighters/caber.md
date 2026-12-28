@@ -35,7 +35,7 @@ A long dark slate wool plaid worn over the shoulder and pinned with a big iron b
 | Secondary | `#5c3a24` | belt, brace leather, brogues |
 | Accent | `#2a2826` | iron bands, ring, buckle |
 | Accent 2 | `#8a2e22` | brick over-check in the tartan |
-| Signal | `#a03c3c` | ember red: the strain glow in the brace, the dust and grit of his throws, the flush at full rage |
+| Signal | `#a0300f` | ember: the strain glow in the brace, the dust and grit of his throws, the flush at full rage |
 | Skin | `#e0b09a` | |
 
 ## Silhouette keys
@@ -226,7 +226,7 @@ The famous green rage giant: **never green skin, never torn purple trousers, nev
   "#4a5560",
   "#5c3a24",
   "#2a2826",
-  "#a03c3c",
+  "#a0300f",
   "#e0b09a",
   "#8a2e22",
   "#a06a3a"
@@ -236,6 +236,6 @@ The famous green rage giant: **never green skin, never torn purple trousers, nev
   "bald head, huge beard braided into one rope with an iron ring",
   "kilt and fringed sash on the tallest human; banded oak brace on one forearm"
  ],
- "fx": "rage steps 1-3: skin flush #e0b09a -> #c8705a, veins, shoulders +6 cm, fists x1.3; brace knotwork glow #a03c3c; throw grit and dust tinted ember; floor cracks"
+ "fx": "rage steps 1-3: skin flush #e0b09a -> #c8705a, veins, shoulders +6 cm, fists x1.3; brace knotwork glow #a0300f; throw grit and dust tinted ember; floor cracks"
 }
 ```

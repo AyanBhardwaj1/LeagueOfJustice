@@ -1,9 +1,9 @@
 # Understory — Ngaire Cole
 
 **174 cm · 44 · she/her · 7.6 heads · Hollowglass · home stage Forest of Glass**
-Forest ranger who speaks for the glass forest's living floor.
+Plant controller: a forest ranger who commands the glass forest's living floor.
 
-**At a glance:** a weathered Māori ranger crouched low with one hand on the ground, a shaggy moss cloak over her back, pale shelf fungus stepping down her spine, a battered bush hat.
+**At a glance:** a weathered Māori ranger crouched low with one hand on the ground, glass-green vines rising and curling out of the floor ahead of her, gold-lime pollen drifting, a shaggy moss cloak over her back with pale shelf fungus stepping down her spine, a battered bush hat.
 
 ## Build
 Wiry and enduring: long legs, strong knees and calves from years of steep ground, lean arms with big capable hands, narrow hips. Low body fat; veins on the forearms. She is most comfortable crouched. About 64 kg.
@@ -37,27 +37,26 @@ Cloak dark, fungi and moss glowing pale green in the dark; hat gone, hair loose 
 | Base | `#4f6a2e` | moss cloak |
 | Secondary | `#5b5a3e` | ranger shirt, trousers, hat |
 | Accent | `#e8dfc8` | fungus shelves |
-| Signal | `#b8f04a` | spores, glow of the fungi, planted traps |
+| Signal | `#b8f04a` | lime: vine glow, spores, the soft light of the fungi, charm pollen motes |
 | Skin | `#9a6a4a` | |
 
 ## Silhouette keys
-1. **Flat fungus shelves stepping down her back** — five half-moons, level with the floor.
-2. **Ragged moss cloak** sweeping to the floor behind her.
-3. **Low crouch, one hand flat on the ground**, a soft-brimmed hat.
+1. **Vines rising and curling out of the floor ahead of her planted hand**, leaves on them.
+2. **A long shaggy cloak with a ragged hem** dragging behind a low crouch; flat fungus shelves stepping down the spine.
+3. **A floppy bush hat**, and a drift of pollen motes ahead of her.
 
 ## Power
-She plants spores that grow into traps: puffs of glowing yellow-green dust, mycelium threads that run across the floor like veins, fungus caps that burst. She can move between planted spores — the cloak collapses into the moss and she rises from another patch.
+The living floor answers her. **Vines** of glass-green rise out of the stage around her planted hand: they whip, snare ankles, wall off space and lift her. **Spores** puff from the fungus on her spine in soft lime clouds that slow foes. **Charm pollen** drifts in slow gold-lime motes; a foe who breathes it turns and staggers toward her for a beat. Traps are seed pods she plants that burst into vines. Everything is real plant matter: stems, leaves, spores, no magic glow but the fungi's soft light.
 
 ## Idle stance
-Crouched low: front knee up, back knee near the floor, one palm flat on the stage, fingers spread, spores lifting from under it. Head up, eyes on the opponent. The cloak breathes with her.
+Crouched, one hand flat on the floor, head up under the hat brim; the vines ahead of her sway and curl slowly, pollen drifting. The cloak breathes with her.
 
 ## Damage
 - 66%: a fungus shelf cracks; hat brim torn.
 - 33%: cloak torn into strips at one side; spores darken; hat knocked back on its cord.
 
 ## Not to be confused with
-Swamp monsters, plant-woman villains in leaves, and tree giants. She is a human ranger in a cloak: no bark skin, no leaf costume, no red hair, no green skin.
-
+The famous plant-controlling villainess and the swamp and tree monsters: **no leaf bodysuit or leaf bikini, no green skin, no red hair, no rose motifs, no lipstick-kiss poison, no body made of plants.** Skin and hair are her own; the moss is a cloak she wears; she is a ranger in a bush hat.
 ```json
 {
  "id": "understory",
@@ -226,6 +225,17 @@ Swamp monsters, plant-woman villains in leaves, and tree giants. She is a human 
     4
    ],
    "notes": "slung across the back under the cloak in idle"
+  },
+  {
+   "piece": "vines (summoned)",
+   "material": "plant glassy",
+   "color": "#3f7a3a",
+   "size_cm": [
+    8,
+    80,
+    8
+   ],
+   "notes": "rise from the floor, tapered, curling tips, leaves; glass-green with #b8f04a glow along the veins"
   }
  ],
  "palette": [
@@ -236,9 +246,10 @@ Swamp monsters, plant-woman villains in leaves, and tree giants. She is a human 
   "#9a6a4a"
  ],
  "outline": [
-  "flat fungus shelves stepping down the back",
-  "ragged moss cloak sweeping to the floor",
-  "low crouch, palm on ground, soft bush hat"
- ]
+  "vines rising and curling out of the floor ahead of her planted hand",
+  "long shaggy cloak with ragged hem behind a low crouch, fungus shelves down the spine",
+  "floppy bush hat and a drift of pollen motes"
+ ],
+ "fx": "vines from the floor; lime spore clouds #b8f04a; charm pollen: slow gold-lime motes; fungi glow softly"
 }
 ```

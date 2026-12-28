@@ -1,9 +1,9 @@
 # Drydock — Hanne Solberg
 
 **196 cm · 42 · she/her · 7.8 heads · Saltmarrow · home stage Tidal Lock**
-Shipyard crane operator wearing her crane.
+Hellfire rider: a shipyard rigger whose hook and chain burn with cold green harbour fire.
 
-**At a glance:** a huge Norwegian dockworker in bib overalls with a riveted lattice crane mast strapped to her back, its jib angled up over her shoulder, a chain running from the sheave at its tip down to the cargo hook in her fist.
+**At a glance:** a huge Norwegian dockworker in rust-red bib overalls with a riveted lattice crane mast strapped to her back, its jib angled up over her shoulder, a chain running from the sheave at its tip down to the cargo hook in her fist, the hook and chain wrapped in cold green fire.
 
 ## Build
 Big, tall and heavy: broad shoulders, thick arms and wrists, a deep chest and a real belly, wide hips, thick strong legs. Not defined; powerful. Big hands with swollen knuckles. About 115 kg.
@@ -35,27 +35,26 @@ Ship-launch best: navy overalls with brass buttons, the crane hung with signal f
 | Base | `#8f3a26` | overalls |
 | Secondary | `#6f7377` | steel mast and jib |
 | Accent | `#e8c21a` | hook paint, mast safety stripes |
-| Signal | `#2ecc40` | starboard-green warning lamps on the jib; the pull of the chain |
+| Signal | `#2ecc40` | cold green harbour fire on the hook and chain; starboard-green flicker at the jib tip |
 | Skin | `#e3b59a` | |
 
 ## Silhouette keys
-1. **Lattice crane jib angled up over the shoulder** (never level), sheave at the tip.
-2. **A chain hanging straight down to a big cargo hook** she holds.
-3. **Huge, wide, planted body** in wide-legged overalls.
+1. **Lattice crane jib angled up over the shoulder** (never level), a sheave at the tip.
+2. **A chain hanging straight down to a big cargo hook, licked with green flame.**
+3. **Huge, wide, planted body** in wide-legged overalls; her hard hat hangs on the mast.
 
 ## Power
-Lifting and dragging. The chain pays out, the hook catches and the winch drags the opponent into range — with a ratchet, the jib bending under load and green lamps flashing. Heavy swings make the mast flex; the hook leaves sparks on stone.
+Hellfire and haulage. The chain pays out, the hook catches and the winch drags the foe in with a ratchet. In a fight **the hook and chain burn with cold, pale green fire** that streams off in trails and leaves embers; green light flickers on the jib tip like a mast in a storm. **The fire never touches her face or head.** Her charge move brings **the *Gull***, a battered dark-green shipyard motorbike with a sidecar, roaring across the stage with green fire on its wheels; it appears only in that move.
 
 ## Idle stance
-Planted wide, weight on the heels. One fist on the chain above the hook, the hook swinging slowly; the other fist at her side. The jib sways a fraction behind her movements.
+Planted wide, weight on the heels. One fist on the chain above the hook, the hook swinging slowly and burning; the other fist at her side. The jib sways a fraction behind her movements; embers drift up the chain.
 
 ## Damage
 - 66%: a lattice strut buckled; one overall strap unhooked and hanging.
 - 33%: the hook paint scraped bare; a jib lamp broken; overalls torn at the knee.
 
 ## Not to be confused with
-Power-loader exosuits, multi-armed mechanical villains, and the hook-and-rope ninja of fighting games. **Not a suit, not extra arms, not a spear on a rope** — a working crane worn like a backpack, and a cargo hook.
-
+The famous hellfire rider: **no burning skull or flaming head, no spiked leather jacket, no studded biker look, no chopper with flaming wheels in her idle.** Her face stays her own; the fire lives on the hook, the chain and the jib tip; the bike is a shipyard bike with a sidecar. Also not power-loader exosuits, multi-armed mechanical villains or the hook-and-rope ninja of fighting games.
 ```json
 {
  "id": "drydock",
@@ -255,9 +254,10 @@ Power-loader exosuits, multi-armed mechanical villains, and the hook-and-rope ni
   "#e3b59a"
  ],
  "outline": [
-  "lattice jib angled up over the shoulder, sheave at tip",
-  "chain hanging to a big cargo hook in her fist",
-  "huge wide planted body in wide overalls"
- ]
+  "lattice crane jib angled up over the shoulder, sheave at the tip",
+  "chain hanging straight down to a big cargo hook licked with green flame",
+  "huge wide planted body in wide-legged overalls, hard hat on the mast"
+ ],
+ "fx": "hellfire: cold pale green flame #2ecc40 with a white core on the hook and chain, streaming trails and embers; green flicker at the jib tip; never on her face or head; the Gull (dark-green shipyard motorbike + sidecar) only in the charge move"
 }
 ```

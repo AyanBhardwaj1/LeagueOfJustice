@@ -1,9 +1,9 @@
 # Velvet Hammer — Dolores Quinn
 
 **172 cm · 58 · she/her · 7.4 heads · Saltmarrow · home stage Tidal Lock**
-Retired boxing champion out of retirement for one more round.
+Thunder god: a retired boxing champion who came back carrying the storm in her father's pile maul.
 
-**At a glance:** a solid, silver-haired Irish-American boxer of 58 in a claret velvet ring robe with a shawl collar, guard up high behind two oversized gloves fitted with brass pistons at the wrist.
+**At a glance:** a solid, silver-haired Irish-American boxer of 58 in a claret velvet ring robe with a shawl collar, a towel round her neck, both taped fists on the long oak haft of a steam-piston pile maul slung over her shoulder, claret-violet lightning crawling off its brass head.
 
 ## Build
 Strong and thickened by age, not soft: broad sloping shoulders, a thick neck, heavy forearms and big scarred hands, a solid middle with a little belly, wide hips, sturdy legs. Visible muscle under real fat; slightly stooped neck from years in the guard. About 74 kg.
@@ -15,49 +15,48 @@ Strong and thickened by age, not soft: broad sloping shoulders, a thick neck, he
 - **Brows:** sparse, silver, broken by scars.
 - **Hair:** **silver**, short and set in tight curls (a weekly salon set she won't give up); a little flattened at the back.
 - **Mouth:** a black gum shield when fighting; out of the fight a gap where a lower canine was.
-- **Expressions:** *effort* — exhales hard through the nose on every punch, lips pressed on the gum shield; *pain* — a slow nod, "that's one"; *contempt* — taps her gloves together and smiles kindly; *triumph* — raises one glove, no fuss, looks for her corner.
+- **Expressions:** *effort* — exhales hard through the nose on every punch, lips pressed on the gum shield; *pain* — a slow nod, "that's one"; *contempt* — taps her taped fists together and smiles kindly; *triumph* — raises one fist, no fuss, looks for her corner.
 
 ## Costume A — "One More Round" (signature)
 - **Claret velvet ring robe** (`#5c1426`), knee length, **shawl collar** in satin, a satin **sash** tied at the waist, VELVET HAMMER stitched in faded gold across the back; a white towel round her neck; reading glasses pushed up on her head that she is always looking for.
 - Under it: a black vest top, high-waisted black satin boxing shorts with a claret band, knee supports.
-- **Piston gloves**: oversized red-black leather gloves (`#3a0e18`) with a steel cuff on each wrist carrying **two short brass pistons** (`#b08a3c`), a valve and a small pressure gauge; they kick and vent steam on a counter.
+- **Hands taped like a boxer's**: thick white wraps (`#e8e2d6`) over the knuckles and wrists, grey with use.
 - Old boxing boots, high-laced, white once, grey now; white socks rolled down.
-- Hand wraps showing at the cuffs.
+- **The pile maul** (her father's): a **long oak haft** (110 cm) wrapped in old boxing tape (`#3a0e18`) with an iron butt cap, and a heavy **brass steam-piston head** (`#b08a3c`) set across it: a ribbed cylinder 45 cm long with three flange rings, a piston rod and striking face at one end, a pressure gauge and a valve that vents steam when she swings. **Never a short square hammer.**
 
 ## Costume B — "Training"
-Grey hooded sweatshirt instead of the robe (hood down), navy gloves, pistons in steel.
+Grey hooded sweatshirt instead of the robe (hood down), navy wraps, the maul head in plain steel.
 
 ## Costume C — "Champion" (earned)
-Gold-embroidered black velvet robe, gold championship belt worn over it, pistons polished brass.
+Gold-embroidered black velvet robe, gold championship belt worn over it, the maul head polished brass with gold tape on the haft.
 
 ## Palette (A)
 | Role | Hex | Where |
 |---|---|---|
 | Base | `#5c1426` | velvet robe |
 | Secondary | `#141214` | shorts, top |
-| Accent | `#b08a3c` | brass pistons, embroidery |
-| Accent 2 | `#3a0e18` | gloves |
-| Signal | `#a0505f` | soft claret: the heavy, velvety shock ring of a counter |
+| Accent | `#b08a3c` | brass maul head, embroidery |
+| Accent 2 | `#3a0e18` | haft tape, shorts band |
+| Signal | `#a0505f` | claret: the glow of her lightning (white-hot core), the velvety shock ring of a counter |
 | Skin | `#efc8b4` | |
 
 ## Silhouette keys
-1. **High guard behind two oversized gloves** with **piston stubs** at the wrists.
-2. **Knee-length robe with a shawl collar and a tied sash**, flaring as she moves.
-3. **Tight silver curl set** above a thick neck and sloped shoulders.
+1. **A long-hafted maul over the shoulder, its ribbed cylinder head standing up behind her**, both fists on the haft.
+2. **Rounded silver curl crown** on a short neck; a towel at the collar.
+3. **Knee-length robe with a shawl collar** and flying sash ends: a compact, heavy bell.
 
 ## Power
-Counters. She absorbs, reads and pays back: when she catches a hit on the guard the pistons cock with a click; a counter fires them — a deep thump, a ring of soft claret shock (like air pushed through velvet), the robe snapping. No glow at rest; everything shows in the timing.
+The storm, delivered like a boxer. **Lightning** crawls up the haft and off the head, drawn as real branching discharge with a white-hot core and claret-violet glow (`#a0505f`), gone in 2–4 frames; heavy hits drop a strike from above onto the head of the maul and out through the floor. The valve vents a hiss of steam before a big swing; the counter lands as a velvety claret shock ring. She fights in short combinations, ducking and slipping, then the maul.
 
 ## Idle stance
-Feet shoulder-width, side-on, weight on the back foot; gloves high by the cheekbones, chin tucked; small, economical rocking and a slow head slip every few seconds. The robe sways with the rocking.
+Feet a boxer's width apart, weight forward, the maul over the front shoulder in both hands, head tucked. She bounces on her heels; the valve hisses every few seconds and a thin thread of discharge crawls up the haft.
 
 ## Damage
 - 66%: the brow scar opens (a cut over the left eye); robe sash comes loose.
-- 33%: the left eye swelling shut; the robe slips off one shoulder; a piston bent and hissing.
+- 33%: the left eye swelling shut; the robe slips off one shoulder; the maul's valve stuck open and hissing; tape hanging off the haft.
 
 ## Not to be confused with
-Retired-boxer heroes in boxing trunks and capes, piston-fisted robots, and "punch-out" cartoon boxers. **No mechanical arms, no metal fists, no cape** — real gloves with a small piston cuff, a real 58-year-old woman.
-
+The famous thunder god: **no short square-headed hammer with a strap, no cape, no winged helmet, no silver chest discs, no long blond hair, no red-and-silver armour, no blue-white lightning.** Her maul is a long-hafted dockside pile maul with a steam piston, her lightning claret-violet, and she is a 58-year-old boxer in a ring robe.
 ```json
 {
  "id": "velvet_hammer",
@@ -197,15 +196,6 @@ Retired-boxer heroes in boxing trunks and capes, piston-fisted robots, and "punc
    "notes": "high-laced, greyed white"
   },
   {
-   "piece": "piston gloves",
-   "covers": [
-    "hands"
-   ],
-   "material": "leather",
-   "color": "#3a0e18",
-   "notes": "oversized; steel wrist cuff with 2 short brass pistons #b08a3c each"
-  },
-  {
    "piece": "towel",
    "covers": [
     "neck"
@@ -213,14 +203,28 @@ Retired-boxer heroes in boxing trunks and capes, piston-fisted robots, and "punc
    "material": "cloth",
    "color": "#e8e2d6",
    "notes": "round the neck"
+  },
+  {
+   "piece": "hand wraps",
+   "covers": [
+    "hands"
+   ],
+   "material": "cloth",
+   "color": "#e8e2d6",
+   "notes": "boxer's wraps over knuckles and wrists, grey with use"
   }
  ],
  "props": [
   {
-   "piece": "hand wraps",
-   "material": "cloth",
-   "color": "#e8e2d6",
-   "notes": "show at the cuffs"
+   "piece": "pile maul",
+   "material": "wood oak + metal brass",
+   "color": "#b08a3c",
+   "size_cm": [
+    24,
+    130,
+    24
+   ],
+   "notes": "oak haft 110 cm wrapped in boxing tape #3a0e18, iron butt cap; brass steam-piston head 45 cm x 21 cm dia across the haft, 3 flange rings, piston rod + striking face, pressure gauge, steam valve"
   },
   {
    "piece": "reading glasses",
@@ -238,9 +242,10 @@ Retired-boxer heroes in boxing trunks and capes, piston-fisted robots, and "punc
   "#3a0e18"
  ],
  "outline": [
-  "high guard, two oversized gloves with piston stubs",
-  "knee-length shawl-collar robe with tied sash",
-  "tight silver curl set over a thick neck"
- ]
+  "long-hafted maul over the shoulder, ribbed cylinder head standing up behind",
+  "rounded silver curl crown, towel at the collar",
+  "knee-length robe with shawl collar and flying sash ends"
+ ],
+ "fx": "lightning: real branching discharge, white-hot core, claret-violet glow #a0505f, 2-4 frames; strikes from above on heavy hits; steam vent puff before big swings; claret shock ring on counters"
 }
 ```

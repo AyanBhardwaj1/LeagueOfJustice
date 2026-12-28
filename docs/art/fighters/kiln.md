@@ -1,9 +1,9 @@
 # Kiln — Marisol Vega
 
 **165 cm · 39 · she/her · 7.2 heads · Hollowglass · home stage Forest of Glass**
-Glass artist with furnace heat in her hands.
+Golden hero with a dark half: a glass artist who burns radiant gold, and fears the black glass inside her.
 
-**At a glance:** a short, powerful Mexican glassblower in a leather heat apron whose hem is fused with glass shards, bandana and goggles, swinging a long steel blowpipe with a glowing gather of molten glass on the end.
+**At a glance:** a short, powerful Mexican glassblower hovering a hand's width off the floor in a leather apron fused with glass shards, bandana and goggles, her blowpipe slung across her back, gold light in one open hand and black glass shards breaking off the other, thin rays of light behind her.
 
 ## Build
 Compact and strong: broad shoulders, thick upper back, **heavy forearms** (bigger than her calves), a solid waist and wide hips, strong legs, low centre of gravity. Real body fat; she is built like someone who lifts 10 kg of glass on a pole all day. About 78 kg.
@@ -21,11 +21,11 @@ Compact and strong: broad shoulders, thick upper back, **heavy forearms** (bigge
 - **Heat apron**: thick tan leather bib apron (`#8a5a32`) from the chest to the shins, scorched dark, covered with **fused glass shards in every colour overlapping like scales** that clink when she moves; at the **hem** they stick out in a jagged glittering edge.
 - Charcoal work shirt with sleeves rolled above the elbows (bunched rolls).
 - Dark canvas trousers, leather spats over steel-toe boots.
-- **Blowpipe**: 150 cm stainless steel tube with a brass mouthpiece and a wooden grip sleeve, a gather of **molten glass** glowing on the end.
+- **Blowpipe**: 150 cm stainless steel tube with a brass mouthpiece and a wooden grip sleeve, a gather of **glass** on the end, glowing gold in radiant stance and black in void stance.
 - One leather glove on the right hand, the left bare.
 
-## Costume B — "Cooled"
-Pale blue-grey apron and shirt; the shards on the hem cold blue-green glass; the gather on the pipe clear and cold, not glowing.
+## Costume B — "Night shift"
+Charcoal apron, the hem shards all black glass, the bandana grey; the gather on the pipe dark until she lights it.
 
 ## Costume C — "Hollowglass Fiesta" (earned)
 Embroidered black apron with coloured glass beadwork, a marigold bandana, the pipe wrapped with ribbons.
@@ -37,53 +37,211 @@ Embroidered black apron with coloured glass beadwork, a marigold bandana, the pi
 | Secondary | `#2e2c2b` | shirt, trousers |
 | Accent | `#c0392b` | bandana |
 | Accent 2 | `#b8c0c4` | steel pipe |
-| Signal | `#ff6a14` | molten glass (molten stance); `#a9e7e0` cooled glass (cooled stance) |
+| Signal | `#ffd21a` | radiant gold (radiant stance): forearms, gather, light through the shards; `#141018` black glass (void stance) |
 | Skin | `#a8714f` | |
 
 ## Silhouette keys
-1. **Long blowpipe held across the body with a glowing ball on the end** — horizontal-to-diagonal, forward-low.
+1. **Hovering a hand's width up, rays of light behind her**, one hand open with light, the other shedding black shards.
 2. **Apron to the shins with a jagged shard hem.**
-3. **Short, wide stance**, bandana knot tails and goggles on the head.
+3. **Short, wide body**, bandana knot tails, goggles, the blowpipe slung diagonally across the back.
 
 ## Power
-Two stances; her scarred forearms glow orange from inside in molten stance and frost pale blue-white in cooled stance. **Molten**: the gather glows orange-white, drips, stretches into long hot ropes (long reach); heat haze and a soft orange light on her face from below. **Cooled**: everything she shapes turns to clear blue-green glass that shatters on contact into real shards (bubbles and seeds inside, thick green edges).
+Two stances. **Radiant:** she lifts a hand's width off the floor; her scarred forearms and the gather glow molten gold (`#ffd21a`), gold light runs through the apron shards, thin rays stand behind her, and what she shapes is hot gold glass that stretches into long ropes (long reach). **Void:** she drops to the floor; black glass (`#141018`) cracks across her left side from collarbone to fingertips, the gather turns black, the light around her bends inward, and what she shapes is black glass that shatters on contact into real shards. Switching stance is a single crack of sound.
 
 ## Idle stance
-Feet wide, weight back, the pipe held in both hands and **slowly turning** (as you must, or the glass sags). The gather drips once every few seconds.
+Radiant: hovering, feet loose, one hand open with light, the other low, the pipe on her back. Every few seconds black hairline cracks flicker on her left hand and close again.
 
 ## Damage
 - 66%: shards break off the apron hem (it stays jagged); a sleeve roll comes down.
 - 33%: goggles strap snapped, goggles hanging at the neck; a fresh burn on the forearm; the bandana slips, curls fall out.
 
 ## Not to be confused with
-Fire heroes with flaming bodies or heads. She never burns; the heat stays in the glass. No flame costume, no fire emblem.
-
+The famous golden hero with a dark twin and the flaming heroes: **no cape, no chest emblem, no blond hero hair, nothing yellow-and-blue, no flaming body or head.** The gold is in her hands and her glass; the dark is black glass on her own skin. She is a glassblower in an apron.
 ```json
 {
-  "id": "kiln", "height_cm": 165, "height": 165, "sex": "female", "age": 39,
-  "build": {"muscle": 0.65, "fat": 0.4, "shoulders": 1.1, "chest": 1.1, "waist": 1.08, "hips": 1.12, "arms": 1.2, "legs": 1.12, "neck": 1.1, "hands": 1.08, "leg_length": 0.95, "mass": 1.25, "limbs": 0.97, "heads": 7.2},
-  "skin": {"tone": "#a8714f", "undertone": "warm", "freckles": 0, "age_lines": 0.3, "spec": "medium", "flush": 0.5,
-           "marks": [{"what": "tiny burn spots", "where": "backs of hands, chin"}],
-           "scars": [{"where": "left forearm, shiny burn scars", "len_cm": 9}, {"where": "both forearms, fine white glass cuts", "count": 12}]},
-  "face": {"shape": "round", "cheekbones": 0.6, "jaw": 0.5, "chin": 0.3, "brow_ridge": 0.2,
-           "nose": {"width": 1.15, "length": 0.9, "bridge": 0.2, "tip": 1.2}, "lips": {"full": 1.25, "width": 1.05},
-           "eyes": {"color": "#3a2312", "size": 1.08, "tilt_deg": 0, "lids": "crease", "lashes": 1.2},
-           "brows": {"color": "#140c08", "thickness": 0.85, "arch": 0.3, "singed": "outer ends"}, "ears": 1.0, "chin_dimple": true},
-  "hair": {"style": "thick wavy black hair tied up under a bandana knotted at the back, curls escaping", "length_cm": 50, "color": "#120c0a", "texture": "wavy", "grey": 0.05},
-  "costume": [
-    {"piece": "bib heat apron", "covers": ["torso", "legs"], "material": "leather", "color": "#8a5a32", "notes": "chest to shins, scorched front, hem fused with glass shards (amber, green, clear)"},
-    {"piece": "work shirt", "covers": ["torso", "upper_arms"], "material": "cloth", "color": "#2e2c2b", "notes": "sleeves rolled above the elbow"},
-    {"piece": "trousers", "covers": ["legs"], "material": "cloth", "color": "#2e2c2b"},
-    {"piece": "spats + boots", "covers": ["feet"], "material": "leather", "color": "#3a2a1e"},
-    {"piece": "bandana", "covers": ["head"], "material": "cloth", "color": "#c0392b", "notes": "knot at back with two tails"},
-    {"piece": "goggles", "material": "metal brass + glass", "color": "#6a5a3a", "notes": "pushed up on the bandana"},
-    {"piece": "glove", "covers": ["hands"], "material": "leather", "color": "#a07a52", "notes": "right hand only"}
+ "id": "kiln",
+ "height_cm": 165,
+ "height": 165,
+ "sex": "female",
+ "age": 39,
+ "build": {
+  "muscle": 0.65,
+  "fat": 0.4,
+  "shoulders": 1.1,
+  "chest": 1.1,
+  "waist": 1.08,
+  "hips": 1.12,
+  "arms": 1.2,
+  "legs": 1.12,
+  "neck": 1.1,
+  "hands": 1.08,
+  "leg_length": 0.95,
+  "mass": 1.25,
+  "limbs": 0.97,
+  "heads": 7.2
+ },
+ "skin": {
+  "tone": "#a8714f",
+  "undertone": "warm",
+  "freckles": 0,
+  "age_lines": 0.3,
+  "spec": "medium",
+  "flush": 0.5,
+  "marks": [
+   {
+    "what": "tiny burn spots",
+    "where": "backs of hands, chin"
+   }
   ],
-  "props": [
-    {"piece": "blowpipe", "material": "metal steel", "color": "#b8c0c4", "size_cm": [3, 150, 3], "notes": "brass mouthpiece, wooden grip sleeve"},
-    {"piece": "glass gather", "material": "glass", "color": "#ff6a14", "size_cm": [20, 17, 17], "notes": "emissive in molten stance, clear blue-green #a9e7e0 cooled"}
-  ],
-  "palette": ["#8a5a32", "#2e2c2b", "#c0392b", "#ff6a14", "#a8714f", "#a9e7e0"],
-  "outline": ["long blowpipe with a glowing ball, forward-low", "apron to shins with jagged shard hem", "short wide stance, bandana knot tails, goggles"]
+  "scars": [
+   {
+    "where": "left forearm, shiny burn scars",
+    "len_cm": 9
+   },
+   {
+    "where": "both forearms, fine white glass cuts",
+    "count": 12
+   }
+  ]
+ },
+ "face": {
+  "shape": "round",
+  "cheekbones": 0.6,
+  "jaw": 0.5,
+  "chin": 0.3,
+  "brow_ridge": 0.2,
+  "nose": {
+   "width": 1.15,
+   "length": 0.9,
+   "bridge": 0.2,
+   "tip": 1.2
+  },
+  "lips": {
+   "full": 1.25,
+   "width": 1.05
+  },
+  "eyes": {
+   "color": "#3a2312",
+   "size": 1.08,
+   "tilt_deg": 0,
+   "lids": "crease",
+   "lashes": 1.2
+  },
+  "brows": {
+   "color": "#140c08",
+   "thickness": 0.85,
+   "arch": 0.3,
+   "singed": "outer ends"
+  },
+  "ears": 1.0,
+  "chin_dimple": true
+ },
+ "hair": {
+  "style": "thick wavy black hair tied up under a bandana knotted at the back, curls escaping",
+  "length_cm": 50,
+  "color": "#120c0a",
+  "texture": "wavy",
+  "grey": 0.05
+ },
+ "costume": [
+  {
+   "piece": "bib heat apron",
+   "covers": [
+    "torso",
+    "legs"
+   ],
+   "material": "leather",
+   "color": "#8a5a32",
+   "notes": "chest to shins, scorched front, hem fused with glass shards (amber, green, clear)"
+  },
+  {
+   "piece": "work shirt",
+   "covers": [
+    "torso",
+    "upper_arms"
+   ],
+   "material": "cloth",
+   "color": "#2e2c2b",
+   "notes": "sleeves rolled above the elbow"
+  },
+  {
+   "piece": "trousers",
+   "covers": [
+    "legs"
+   ],
+   "material": "cloth",
+   "color": "#2e2c2b"
+  },
+  {
+   "piece": "spats + boots",
+   "covers": [
+    "feet"
+   ],
+   "material": "leather",
+   "color": "#3a2a1e"
+  },
+  {
+   "piece": "bandana",
+   "covers": [
+    "head"
+   ],
+   "material": "cloth",
+   "color": "#c0392b",
+   "notes": "knot at back with two tails"
+  },
+  {
+   "piece": "goggles",
+   "material": "metal brass + glass",
+   "color": "#6a5a3a",
+   "notes": "pushed up on the bandana"
+  },
+  {
+   "piece": "glove",
+   "covers": [
+    "hands"
+   ],
+   "material": "leather",
+   "color": "#a07a52",
+   "notes": "right hand only"
+  }
+ ],
+ "props": [
+  {
+   "piece": "blowpipe",
+   "material": "metal steel",
+   "color": "#b8c0c4",
+   "size_cm": [
+    3,
+    150,
+    3
+   ],
+   "notes": "brass mouthpiece, wooden grip sleeve; slung across the back in idle"
+  },
+  {
+   "piece": "glass gather",
+   "material": "glass",
+   "color": "#ffd21a",
+   "size_cm": [
+    20,
+    17,
+    17
+   ],
+   "notes": "emissive gold in radiant stance, glossy black #141018 in void stance"
+  }
+ ],
+ "palette": [
+  "#8a5a32",
+  "#2e2c2b",
+  "#c0392b",
+  "#ffd21a",
+  "#a8714f",
+  "#141018"
+ ],
+ "outline": [
+  "hovering a hand's width up with rays behind, light in one hand, black shards off the other",
+  "apron to the shins with a jagged shard hem",
+  "short wide body, bandana tails, blowpipe slung across the back"
+ ],
+ "fx": "radiant: gold emissive #ffd21a on forearms and shards, thin rays, hover 15 cm; void: black glass #141018 cracks on left side, light bends inward, shards shatter on contact"
 }
 ```

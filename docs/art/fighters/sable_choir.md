@@ -1,12 +1,12 @@
 # Sable Choir — Imani Frost
 
 **180 cm · 37 · she/her · 8 heads · Vesperine · home stage Opera House**
-Opera singer whose voice now carries weight.
+Warrior princess: an opera star whose stage armour as Princess Odalie turned real, with a war cry to match.
 
-**At a glance:** a tall, statuesque Black American soprano in a black gown whose bell skirt is ribbed with resonant metal, a rank of silver organ pipes rising behind her shoulders, one arm lifted high on a held note.
+**At a glance:** a tall, regal Black American soprano with a shaved head and a gold septum ring, in Princess Odalie's stage armour made real: a breastplate of resonant metal ribs, a flared war skirt of overlapping black plates, heavy bronze bracers, a leaf-bladed spear taller than she is held level, two short organ pipes on her back like war horns, head thrown back in a war cry.
 
 ## Build
-Tall and full-figured, with a singer's body: a deep ribcage and strong diaphragm, full bust, defined waist, wide hips, strong shoulders and upper arms, a long elegant neck. Weight carried proudly. About 82 kg.
+Tall, regal, broad-shouldered, a long neck, a deep singer's chest and strong back, long strong arms, full hips, long legs. A stage presence that fills the frame. About 78 kg.
 
 ## Face
 - **Structure:** oval face, high rounded cheekbones, a wide expressive mouth with full lips, a broad nose with a rounded tip, a strong defined jaw, a long throat.
@@ -18,45 +18,47 @@ Tall and full-figured, with a singer's body: a deep ribcage and strong diaphragm
 - **Mouth:** when she sings it opens wide and square; the tongue, teeth and the back of the throat must be modelled (we see them).
 - **Expressions:** *effort* — the held high note: chin up, throat tendons, ribs lift; *pain* — a cracked note, hand to the throat; *contempt* — a slow look down the nose and a hummed scale; *triumph* — arms wide, a bow to a full house.
 
-## Costume A — "Premiere" (signature)
-- **Black gown** (`#121014`): silk-velvet bodice with structured shoulders, a deep neckline; the **bell skirt** hangs from the waist to the floor over a cage of **seven vertical metal ribs** (`#b9b4c4`, pewter-silver), the fabric scalloped up between the rib ends at the hem.
-- **Organ pipes**: a rank of seven silver pipes on a small windchest bar across her shoulder blades, graded heights (22–56 cm above the shoulder), each with a real pipe mouth (the cut notch) and an open top.
-- Long black opera gloves to above the elbow; a choker of small silver tuning bars.
-- Black heeled boots under the skirt.
+## Costume A — "Princess Odalie" (signature)
+- **Breastplate of resonant metal ribs** (`#3a2e26`, blackened bronze) shaped like the inside of a cello, moulded to the body, a high back plate between the shoulders.
+- **Armoured war skirt** of overlapping black plates (`#121014`) in three rows from the waist to the knee, flaring out like a bell when she turns.
+- **Bronze bracers** (`#8a6a3a`), heavy and engraved with staves of music, from wrist to elbow; shin greaves to match; laced black sandal-boots.
+- **Leaf-bladed spear** taller than she is (230 cm): blackened ash shaft, a long bronze leaf blade with a raised spine, a bronze collar, a short butt spike.
+- **Two short organ pipes** (`#b9b4c4`, pewter) on her back like war horns, mouths cut, open tops; they sound when she shouts.
+- A gold septum ring. **Shaved head.** Sable black and dark bronze only.
+- **No tiara, no star, no eagle, no lasso, no red-blue-gold.**
 
 ## Costume B — "Rehearsal"
-Charcoal wrap dress over the same rib cage (ribs visible), brass pipes, bare arms.
+Black practice leotard and wrap skirt, the bracers in plain steel, a wooden practice spear, the pipes unpainted.
 
-## Costume C — "The Requiem" (story)
-White gown, ribs and pipes in tarnished silver, a black lace collar.
+## Costume C — "Writ-bound" (story)
+Everything in black bronze, the gold in her eyes the brightest in the game, the pipes gilded inside the mouths.
 
 ## Palette (A)
 | Role | Hex | Where |
 |---|---|---|
-| Base | `#121014` | gown |
-| Secondary | `#2b2236` | plum velvet lining, hair tips |
-| Accent | `#b9b4c4` | pewter ribs, pipes, choker |
-| Signal | `#c04dff` | sung notes: violet rings, chord light |
+| Base | `#121014` | war-skirt plates, under-layers |
+| Secondary | `#3a2e26` | blackened bronze breastplate |
+| Accent | `#8a6a3a` | bronze bracers, spear blade, greaves |
+| Signal | `#c04dff` | war cry: violet sound rings, chord light on the blade |
 | Skin | `#4a2a20` | |
 
 ## Silhouette keys
-1. **Ribbed bell skirt to the floor**, scalloped hem between the rib ends.
-2. **A rank of organ pipes** rising behind the shoulders, flat-topped, graded.
-3. **One arm lifted high, open-handed**, the other out to the side — the singer's line.
+1. **A leaf-bladed spear taller than her, held level and high**, blade forward.
+2. **A war skirt of overlapping plates flaring like a bell to the knee**, bracers on both forearms.
+3. **A shaved head thrown back in a war cry**, two short organ pipes standing off her back.
 
 ## Power
-Notes that carry weight. Each note is a visible ring of violet light and pressure (dust ripples, cloth pushed); she stacks notes into chords — two or three rings interlocking — each chord with its own effect. The skirt ribs and the pipes **vibrate** (visible shimmer, a faint hum) when she holds a note.
+A warrior's spear work driven by her voice. Long thrusts and sweeps with the spear, bracer blocks that ring like bells, and a **war cry** that sounds through the two pipes on her back: a cone of violet sound rings that staggers and pushes foes back. Sung notes stack as chord light on the spear blade for a heavy throw. Hits on the bracers ring.
 
 ## Idle stance
-Tall and still, chest open, chin lifted. Breath visible in the ribs and the bodice. The raised hand moves gently as if conducting herself; the skirt sways slowly.
+Feet wide, the spear held level and high in the front hand, the back fist raised; head thrown back on a held war-cry note, the pipes humming. The skirt plates sway.
 
 ## Damage
-- 66%: one rib bent outward, skirt torn between two ribs; a glove torn at the fingers.
-- 33%: a pipe dented and wheezing; the voice frays (rings flicker); her makeup runs at one eye.
+- 66%: a skirt plate torn off; one bracer dented.
+- 33%: a crack across the breastplate ribs (it buzzes when she sings); the spear blade notched; a cut on the scalp.
 
 ## Not to be confused with
-Sonic-scream heroines (blonde, fishnets, leather jacket), banshee figures and evil queens with towering collars. **No high stand collar, no crown, no wings**; the pipes are instruments, separate from the gown, and her look is a working opera stage.
-
+The famous warrior princess: **no tiara with a star, no eagle or W on the chest, no lasso, no red-blue-gold, no star-spangled anything, no silver cuffs that block bullets as a gimmick.** Her bracers are bronze and engraved with music, her colours are black and bronze, her armour is a cello's ribs, and her weapon is a spear with a war cry.
 ```json
 {
  "id": "sable_choir",
@@ -138,73 +140,88 @@ Sonic-scream heroines (blonde, fishnets, leather jacket), banshee figures and ev
   ]
  },
  "hair": {
-  "style": "shaved close",
-  "length_cm": 0.3,
-  "color": "#100a0a",
-  "texture": "coily 4C",
-  "grey": 0
+  "style": "shaved head",
+  "length_cm": 0.2,
+  "color": "#1a1210",
+  "texture": "coily",
+  "grey": 0.0
  },
  "costume": [
   {
-   "piece": "gown bodice",
+   "piece": "resonant breastplate",
    "covers": [
     "torso"
    ],
-   "material": "velvet",
-   "color": "#121014",
-   "notes": "silk-velvet, structured shoulders, deep neckline"
+   "material": "metal bronze blackened",
+   "color": "#3a2e26",
+   "notes": "ribs like the inside of a cello, moulded, high back plate"
   },
   {
-   "piece": "bell skirt",
+   "piece": "war skirt",
+   "covers": [
+    "legs"
+   ],
+   "material": "metal plates over leather",
+   "color": "#121014",
+   "notes": "three rows of overlapping plates, waist to knee, flares like a bell (lag 4)"
+  },
+  {
+   "piece": "bracers",
+   "covers": [
+    "forearms"
+   ],
+   "material": "metal bronze",
+   "color": "#8a6a3a",
+   "notes": "wrist to elbow, engraved music staves"
+  },
+  {
+   "piece": "greaves + sandal-boots",
    "covers": [
     "legs",
     "feet"
    ],
-   "material": "cloth silk",
-   "color": "#121014",
-   "notes": "floor length over 7 vertical metal ribs, scalloped up between rib ends"
-  },
-  {
-   "piece": "skirt ribs",
-   "material": "metal steel",
-   "color": "#b9b4c4",
-   "notes": "pewter-silver, 7, waist to floor"
-  },
-  {
-   "piece": "opera gloves",
-   "covers": [
-    "hands",
-    "forearms"
-   ],
-   "material": "cloth satin",
-   "color": "#121014",
-   "notes": "to above the elbow"
+   "material": "metal bronze + leather",
+   "color": "#8a6a3a",
+   "notes": "shin greaves over laced black sandal-boots"
   }
  ],
  "props": [
   {
-   "piece": "organ pipe rank",
-   "material": "metal steel",
-   "color": "#c9c4d4",
+   "piece": "leaf-bladed spear",
+   "material": "wood ash + metal bronze",
+   "color": "#8a6a3a",
    "size_cm": [
-    48,
-    60,
+    6,
+    230,
     6
    ],
-   "notes": "7 pipes on a windchest bar across the shoulder blades, 22-56 cm above the shoulders, mouths cut, open tops, vibrate when she sings"
+   "notes": "blackened ash shaft, 34 cm bronze leaf blade with raised spine, bronze collar, short butt spike"
+  },
+  {
+   "piece": "organ pipes x2",
+   "material": "metal pewter",
+   "color": "#b9b4c4",
+   "size_cm": [
+    9,
+    34,
+    9
+   ],
+   "notes": "on the back like war horns, 26 and 34 cm above the shoulders, mouths cut, open tops; sound on the war cry"
   }
  ],
  "palette": [
   "#121014",
-  "#2b2236",
-  "#b9b4c4",
+  "#3a2e26",
+  "#8a6a3a",
   "#c04dff",
-  "#4a2a20"
+  "#4a2a20",
+  "#b9b4c4"
  ],
  "outline": [
-  "ribbed bell skirt to the floor, scalloped hem",
-  "rank of organ pipes behind the shoulders",
-  "one arm raised high, open-handed"
- ]
+  "leaf-bladed spear taller than her held level and high, blade forward",
+  "war skirt of overlapping plates flaring like a bell to the knee, bracers on both forearms",
+  "shaved head thrown back in a war cry, two short organ pipes off her back"
+ ],
+ "fx": "war cry: cone of violet sound rings #c04dff from the pipes and mouth; chord light stacking on the spear blade; bracer blocks ring"
 }
 ```

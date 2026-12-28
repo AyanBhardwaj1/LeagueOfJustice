@@ -1,9 +1,9 @@
-# Glasswing — Yara Monteiro
+# Carillon — Yara Monteiro (id: glasswing)
 
 **160 cm · 27 · she/her · 7.6 heads · Orison · home stage Bronze Cathedral**
-Stunt flyer of the bell-tower air shows.
+Line-swinging wall-crawler: a steeplejack of the bell towers who swings on belled lines she throws by hand.
 
-**At a glance:** a small, quick Brazilian stunt flyer in a padded flight jacket and goggles, short dark curls, light on her toes, with four big leaded-glass wing panes fanned out from a harness on her back — the light of the rose window coming through them.
+**At a glance:** a small, quick Brazilian steeplejack in a cropped patched sea-green canvas jacket and harness, brass goggles in short dark curls, one hand gripping a taut bell-rope she has just thrown up to a brass hand bell stuck high on the wall, a second bell swinging from the other fist, two brass reels on her hips.
 
 ## Build
 Small, light and athletic: compact gymnast's shoulders, strong core, narrow hips, powerful thighs and calves for the jump; small hands with calloused palms. About 52 kg. She is the lightest adult on the roster and moves like it — every landing is on the toes.
@@ -17,46 +17,47 @@ Small, light and athletic: compact gymnast's shoulders, strong core, narrow hips
 - **Jewellery:** a small gold cross-and-bell charm on a chain (Orison's bell); a stud in the right nostril.
 - **Expressions:** *effort* — teeth gritted in a grin; *pain* — a yelp, then she laughs it off; *contempt* — blows a kiss; *triumph* — a back-flip, arms up to the crowd.
 
-## Costume A — "Air Show" (signature)
-- Cropped **padded flight jacket** in sea-green leather (`#3d6e72`), sheepskin collar turned down, patched elbows, sleeves pushed up. Her old leather flying cap hangs at her neck by its strap (she wears it in the air).
-- High-waisted canvas flight trousers (`#c9b68a`), tight at the ankle; soft leather boots laced to mid-calf.
-- **Goggles** with brass rims and green-tinted lenses, worn on the forehead.
-- **The wings**: a light steel harness across the shoulders carries **four leaded stained-glass panes** — two long upper panes and two shorter lower panes — each a frame of lead came holding mostly clear blown glass with a few coloured pieces (rose `#d8607a`, amber `#e0a030`, cobalt `#2a4aa0`); when she fades, the wings go fully transparent first and open gaps where panes are missing. They catch light and throw coloured patches on the floor.
+## Costume A — "Steeplejack" (signature)
+- Cropped, patched **canvas steeplejack's jacket** in sea-green (`#3d6e72`), sleeves pushed up, over a fitted climbing suit; a worn leather work harness with loops.
+- High-waisted canvas trousers (`#c9b68a`) tight at the ankle, knee pads, soft climbing boots laced to mid-calf.
+- **Two brass reels** (`#b08a3c`) on her hips, spoked, wound with waxed bell-rope (`#d8c8a0`). Every line ends in a **small brass hand bell**, 8 cm, that sticks wherever it lands (Orison's bells).
+- Thick **resin climbing gloves** (`#3a2a20`), darkened and tacky, cuffed to mid-forearm: they are how she clings to walls.
+- **Goggles** with brass rims and green-tinted lenses, pushed up into her curls.
+- Her lines are **thrown by hand**, never fired from the wrist. No mask, no web patterns, no spider anything, nothing red-and-blue.
 
 ## Costume B — "Practice rig"
-Grey jacket, plain clear glass panes with masking-tape repairs, red goggles strap.
+Grey jacket, plain steel reels and iron bells with masking-tape grips, red goggles strap.
 
 ## Costume C — "Feast of Bells" (story)
-White jacket with gold braid, the panes painted with saints' faces and a small bell hung under each wing.
+White jacket with gold braid, gilt bells with ribbons on the lines, flowers tucked in the harness.
 
 ## Palette (A)
 | Role | Hex | Where |
 |---|---|---|
 | Base | `#3d6e72` | jacket |
 | Secondary | `#c9b68a` | trousers |
-| Accent | `#d8607a` / `#e0a030` / `#2a4aa0` | glass panes (rose, amber, cobalt) |
-| Accent 2 | `#55585a` | lead came, harness |
-| Signal | `#c6f5dc` | pale bottle-glass green: the edge of clear glass, her fade |
+| Accent | `#b08a3c` | brass reels and bells |
+| Accent 2 | `#3a2a20` | resin gloves, harness leather |
+| Signal | `#c6f5dc` | pale verdigris: the ring of a struck bell, the shimmer along a taut line |
 | Skin | `#b98260` | |
 
 ## Silhouette keys
-1. **Four leaded-glass wing panes** fanned up and back, with open holes where panes are missing.
-2. **Small, light body on its toes**, the smallest adult on the roster.
-3. **Goggles on a short curly head**, a cropped padded jacket.
+1. **A taut line rising from her fist to a brass bell stuck high on the wall**, a second bell swinging on a loose loop.
+2. **Small, light body with one knee up**, the smallest adult on the roster.
+3. **Two spoked reels on the hips**, goggles on a short curly head.
 
 ## Power
-Flight and refraction. The wings carry her in short glides and dives. When she fades, her body and costume turn to clear glass for a moment: you see the stage through her, bent and doubled; only her outline remains, drawn as the **pale green edge** thick glass always has. Hits land with a glassy chime.
+Swinging, wall-running and wall-clinging. She throws a bell-line up or across; the bell bites into stone or steel with a clear note and holds, and she swings, reels in, or slings a foe on it. Her resin gloves let her cling and run on walls. Bells left stuck around the stage ring when she passes; a struck bell sends a short pale verdigris ring through the air. Hits land with a chime.
 
 ## Idle stance
-Light hop on the toes, knees soft, arms loose and slightly back like a diver; the wings tilt and flex a little with each hop, the coloured light on the floor shifting with them.
+Light on her toes, one knee lifted, one hand gripping a line up to a stuck bell, the other swinging a bell in a slow loop. She glances up at the bell between swings.
 
 ## Damage
-- 66%: a pane cracks across (a star in the glass); a jacket sleeve torn.
-- 33%: one pane shattered out of its lead (a new hole, the lead bent); goggles cracked; a cut on the cheekbone.
+- 66%: a jacket sleeve torn; one reel dented and squealing.
+- 33%: a bell cracked and flat-sounding; goggles cracked; a cut on the cheekbone; rope burns on the gloves.
 
 ## Not to be confused with
-Fairy and insect-wing heroines, angel-winged mutants and dragonfly villains. **No feathers, no insect veins, no glow** — the wings are leaded church glass on a steel harness, and she is a stunt pilot.
-
+The famous line-swinging wall-crawler and the whole spider family: **no wrist-fired lines or wrist gadgets, no web patterns, no spider emblem, no big white eye lenses, no full mask, no red-and-blue.** Her lines are bell-rope thrown by hand from hip reels, the anchors are brass bells, and the wall cling is resin gloves. Also not a fairy or a glass-winged flyer: she has no wings now.
 ```json
 {
  "id": "glasswing",
@@ -148,16 +149,6 @@ Fairy and insect-wing heroines, angel-winged mutants and dragonfly villains. **N
  },
  "costume": [
   {
-   "piece": "cropped flight jacket",
-   "covers": [
-    "torso",
-    "upper_arms"
-   ],
-   "material": "leather",
-   "color": "#3d6e72",
-   "notes": "padded, sheepskin collar #e6dcc6, sleeves pushed up"
-  },
-  {
    "piece": "flight trousers",
    "covers": [
     "legs"
@@ -185,49 +176,75 @@ Fairy and insect-wing heroines, angel-winged mutants and dragonfly villains. **N
    "notes": "green-tinted lenses, on the forehead"
   },
   {
-   "piece": "leather flying cap",
-   "material": "leather",
-   "color": "#5a3e2a",
-   "notes": "worn in the air; in a fight it hangs at her neck by its strap"
+   "piece": "steeplejack jacket",
+   "covers": [
+    "torso",
+    "upper_arms"
+   ],
+   "material": "cloth canvas",
+   "color": "#3d6e72",
+   "notes": "cropped, patched, sleeves pushed up, over a climbing suit; leather work harness with loops"
+  },
+  {
+   "piece": "resin climbing gloves",
+   "covers": [
+    "hands",
+    "forearms"
+   ],
+   "material": "leather resin-coated",
+   "color": "#3a2a20",
+   "notes": "tacky, darkened, cuffed to mid-forearm"
   }
  ],
  "props": [
   {
-   "piece": "wing harness",
-   "material": "metal steel",
-   "color": "#55585a",
+   "piece": "hip reels x2",
+   "material": "metal brass",
+   "color": "#b08a3c",
    "size_cm": [
-    40,
-    30,
-    8
+    18,
+    18,
+    7
    ],
-   "notes": "light, across the shoulders"
+   "notes": "spoked, on the belt at each hip, wound with waxed bell-rope #d8c8a0"
   },
   {
-   "piece": "glass wing panes x4",
-   "material": "glass",
-   "color": "#d8607a",
+   "piece": "hand bells",
+   "material": "metal brass",
+   "color": "#b08a3c",
    "size_cm": [
-    70,
-    40,
-    1
+    8,
+    9,
+    8
    ],
-   "notes": "2 long upper, 2 short lower; lead came #55585a; rose #d8607a, amber #e0a030, cobalt #2a4aa0, clear; some panes missing (holes); cast coloured light"
+   "notes": "one on the end of every line; stick where they land"
+  },
+  {
+   "piece": "bell-rope line",
+   "material": "rope waxed",
+   "color": "#d8c8a0",
+   "size_cm": [
+    0.8,
+    600,
+    0.8
+   ],
+   "notes": "thrown by hand, never from the wrist"
   }
  ],
  "palette": [
   "#3d6e72",
   "#c9b68a",
-  "#d8607a",
+  "#b08a3c",
   "#c6f5dc",
   "#b98260",
-  "#e0a030",
-  "#2a4aa0"
+  "#3a2a20",
+  "#d8c8a0"
  ],
  "outline": [
-  "four leaded-glass wing panes with holes",
-  "small light body on its toes",
-  "goggles on a short curly head, cropped jacket"
- ]
+  "taut line from her fist up to a brass bell stuck high, a second bell swinging on a loop",
+  "small light body with one knee up",
+  "two spoked reels on the hips, goggles on short curls"
+ ],
+ "fx": "bell ring: a thin pale verdigris #c6f5dc ring from a struck bell; a shimmer running along a taut line; chime on hit"
 }
 ```

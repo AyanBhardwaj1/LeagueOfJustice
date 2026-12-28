@@ -1,9 +1,9 @@
 # Ninefold — Ravi Sethi
 
 **185 cm · 45 · he/him · 8 heads · Spindle · home stage Orbital Elevator**
-Physicist knocked nine beats out of step with time.
+Psychic: a physicist whose mind now moves things nine beats ahead of his body.
 
-**At a glance:** a tall, composed Sikh physicist in a charcoal dastar and a tailored grey suit, full neat beard, his outstretched left sleeve studded with nine watch faces — and a pale echo of him a step behind, still finishing what he did nine beats ago.
+**At a glance:** a tall, composed Sikh physicist in a charcoal dastar and a tailored grey suit, full neat beard, hovering a few centimetres off the floor with two fingers to his temple and his left hand out, rubble and a broken girder held in the air ahead of him, and a pale echo of him a step behind.
 
 ## Build
 Tall and long-limbed, a little stooped from years at telescopes, a slim frame with good shoulders; a runner's legs, long fingers. Calm, economical posture. About 78 kg.
@@ -35,27 +35,26 @@ Navy kurta-style long shirt over trousers, a deep saffron dastar, the watches al
 | Secondary | `#2f3236` | dastar |
 | Accent | `#c8a454` | watch cases (mixed brass/gold/steel) |
 | Accent 2 | `#1f5c63` | tie |
-| Signal | `#d8c8ff` | the echo: pale lilac, translucent |
+| Signal | `#d8c8ff` | pale lilac: the echo, the telekinetic shimmer round held things (the overload burns white-gold) |
 | Skin | `#9b6b48` | |
 
 ## Silhouette keys
-1. **The echo** — a pale, half-transparent copy of him one step behind, in a slightly earlier pose.
-2. **Dastar with a peak** on a tall upright figure, beard rounding the jaw.
-3. **The outstretched left arm with nine watch bumps along its top**, palm raised like "wait".
+1. **Rubble and a broken girder held in the air ahead of him**, with his left arm out (nine watch bumps along its top) and two fingers at his temple.
+2. **Dastar with a peak** on a tall upright figure hovering off the floor, beard rounding the jaw.
+3. **The echo**: a pale, half-transparent copy of him one step behind, in a slightly earlier pose.
 
 ## Power
-Time out of step. A pale lilac echo of him repeats what he did nine beats ago, overlapping his real body; it has no shadow and its cloth moves a little wrong (a frame late). His watches tick audibly and visibly; on specials all nine sweep their hands at once.
+A mind out of step. **Telekinesis:** loose things lift and drift around him (bolts, cups, glass survey plates, chips of stone) and he throws them, holds foes in place, pulls them in. His feet leave the floor by a few centimetres when he concentrates. **Mind echo:** a pale lilac copy of him repeats what he did nine beats ago, overlapping his real body; it has no shadow and its cloth moves a frame late. **Overload:** at full power he burns white-gold, a halo of heat-shimmer and floating debris round him, never a shape (no bird, no wings). His nine watches tick visibly; on specials all nine sweep their hands at once.
 
 ## Idle stance
-Upright, feet a hand apart, the left arm extended forward at shoulder height, palm out as if asking for a moment; the right hand relaxed by the hip. Very little motion — **his echo moves, he doesn't**.
+Hovering a few centimetres up, upright and very still, two fingers to his temple, the left arm out as if holding something in the air; debris turns slowly in front of him. **His echo moves, he doesn't.**
 
 ## Damage
 - 66%: a watch face cracks; jacket button torn.
 - 33%: tie loose; dastar knocked slightly askew (still tied, never off); the echo flickers and lags further.
 
 ## Not to be confused with
-Clock-themed villains in bowler hats and grey suits, and time-travelling doctors with long scarves. **No bowler, no scarf, no clock on the chest, no umbrella**; the dastar, the beard and the echo are his.
-
+The famous psychics: **no fiery bird shape or wings in the overload, no glowing eyes, no bald head in a wheelchair, no headset or helmet, no green-and-gold or purple ninja costume.** Also not clock villains in bowler hats or time-travelling doctors with long scarves: no bowler, no scarf, no clock on the chest, no umbrella. The dastar, the beard, the watches and the echo are his.
 ```json
 {
  "id": "ninefold",
@@ -215,9 +214,10 @@ Clock-themed villains in bowler hats and grey suits, and time-travelling doctors
   "#1f5c63"
  ],
  "outline": [
-  "pale echo of him one step behind",
-  "peaked dastar on a tall upright figure, beard",
-  "outstretched left arm with nine watch bumps, palm raised"
- ]
+  "rubble and a broken girder held in the air ahead, left arm out with nine watch bumps, two fingers at the temple",
+  "peaked dastar on a tall upright figure hovering off the floor, beard rounding the jaw",
+  "the echo: pale half-transparent copy one step behind in an earlier pose"
+ ],
+ "fx": "telekinesis: held objects ringed with a pale lilac #d8c8ff shimmer, slow drift; echo: translucent lilac copy, 9-beat lag, no shadow; overload: white-gold heat-shimmer halo with floating debris, never a bird shape; hover 5-12 cm"
 }
 ```

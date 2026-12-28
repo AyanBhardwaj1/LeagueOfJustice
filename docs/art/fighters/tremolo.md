@@ -1,9 +1,9 @@
 # Tremolo — Kaito Mori
 
 **177 cm · 29 · he/him · 7.9 heads · Cairnmoor · home stage Highland Bridge**
-Bridge inspector who can hear a structure's breaking note.
+Flying powerhouse: a bridge inspector who flies on the note that holds things up.
 
-**At a glance:** a lanky Japanese bridge inspector in a knit cap with ear defenders, a hi-vis vest full of gear loops and knee pads, leaning on a steel tuning fork taller than he is, a small sounding hammer on his belt.
+**At a glance:** a lean Japanese bridge inspector hanging upright in the air, knit cap and ear defenders, an orange hi-vis vest full of gear loops, a blued-steel tuning fork taller than he is held out in front of him, its hum drawn as rings in the air.
 
 ## Build
 Tall and lanky, long neck, long arms and legs, narrow shoulders, a slight stoop from bending to listen. Wiry climber's forearms and grip. About 66 kg. Quiet, careful posture until he swings.
@@ -40,23 +40,22 @@ A heavy wool coat in faded grey over the vest, the fork black and rust-brown wit
 | Skin | `#e2bf9e` | |
 
 ## Silhouette keys
-1. **A steel tuning fork taller than him** — straight handle and a U with two tines — planted beside him.
-2. **Ear defenders on a knit cap.**
-3. **Lanky body with knee pads and a vest bristling with gear loops.**
+1. **Hanging upright off the floor**, toes down, the air rippling under his boots.
+2. **A tuning fork taller than he is held out ahead**, two tines up, rings of sound off the tips.
+3. **Knit cap with ear defenders**, a bulky hi-vis vest with gear loops.
 
 ## Power
-Resonance. He strikes the fork and feels for a structure's note: heavy hits leave a **pale lime standing-wave mark** on the target (thin rings vibrating in place) that lands a second time a moment later with a deep hum. The fork visibly vibrates — tines blur, a high ring — and dust jumps off the floor in a pattern (Chladni lines) around his feet.
+Strength and flight from resonance. He flies on the fork's hum, hanging upright; the hum is drawn as visible rings in the air. Hits land with enormous weight and a delayed second hit (the resonance). **Heat note:** an orange shimmer pouring off the fork's tines. **Frost note:** pale blue rings that rime what they touch. **Both come out of the fork as notes, never from his eyes or mouth.**
 
 ## Idle stance
-Leaning slightly on the fork with the back hand, head tilted toward it, eyes half closed; the front hand loose and ready by the hammer. The fork hums softly; he sways with it.
+Hovering upright about 25 cm up, the fork held out in front in one hand, the other fist low. He tilts his head as if listening; the rings pulse slowly off the tines.
 
 ## Damage
 - 66%: an ear defender cup cracked; vest torn, gear hanging.
 - 33%: the cap knocked off (hair everywhere), knee pad strap broken; the fork bent slightly at one tine.
 
 ## Not to be confused with
-Trident-wielding sea kings and devils with pitchforks: **two tines, never three**, a U yoke, no points; and sonic-cannon heroes. He carries a measuring tool, not a weapon.
-
+The famous flying powerhouse: **no cape, no chest emblem, no blue suit with red boots, no spit curl, no heat beams from the eyes, no frost breath from the mouth, no fist-forward flying pose.** He is a lean, strong climber in hi-vis who hangs upright under a humming fork.
 ```json
 {
  "id": "tremolo",
@@ -231,9 +230,10 @@ Trident-wielding sea kings and devils with pitchforks: **two tines, never three*
   "#e2bf9e"
  ],
  "outline": [
-  "steel tuning fork taller than him, U yoke, two tines",
-  "ear defenders on a knit cap",
-  "lanky body, knee pads, vest bristling with gear loops"
- ]
+  "hanging upright off the floor, toes down, air rippling under his boots",
+  "tuning fork taller than him held out ahead, rings of sound off the tines",
+  "knit cap with ear defenders, bulky hi-vis vest with gear loops"
+ ],
+ "fx": "hum rings #d8ffc0 off the tines; heat note: orange shimmer off the tines; frost note: pale blue rime rings; hover ripple under the boots; never from eyes or mouth"
 }
 ```

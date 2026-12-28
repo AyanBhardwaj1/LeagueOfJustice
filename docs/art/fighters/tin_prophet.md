@@ -1,12 +1,12 @@
 # Tin Prophet
 
 **222 cm · 212 years · it · 7.4 heads · Orison · home stage Bronze Cathedral**
-Church automaton that woke up the night the oath broke.
+Armoured genius: a bell-tower automaton that woke up a genius the night the oath broke, and armoured itself.
 
-**At a glance:** a towering bronze-and-tin church automaton with a faceless head ringed by a monstrance sunburst halo, a chest cast like a bell with a round rose boss at its heart, long tabards hanging front and back, spindly jointed legs on stone-plinth feet — one arm ending in many-jointed fingers, the other in a bell for a fist.
+**At a glance:** a towering bronze-and-tin church automaton plated like a suit of armour, hovering on bellows jets, a faceless head ringed by a monstrance sunburst halo, a tall pointed lancet window of stained glass for a chest, one open palm out with a small bell striking a note in it, the other arm swapped for a heavy bell module.
 
 ## Build
-Mechanical, not human: 222 cm, top-heavy. A massive **bell-cast chest** (bronze, the shape of an inverted bell from shoulders to waist), a narrow **waist of segmented rings**, **spindly legs** of tin-plated rods with **disc knees**, feet set into **square plinths** it was bolted to for two centuries. Arms are long and interchangeable at the shoulder socket. About 380 kg; every step shakes the floor.
+Mechanical, not human: 222 cm, top-heavy. A massive **bell-cast chest** (bronze, the shape of an inverted bell from shoulders to waist), a narrow **waist of segmented rings**, **plated legs** (overlapping tin and bronze plates over rods) with **disc knees**, feet set into **square plinths** it was bolted to for two centuries. Arms are long and interchangeable at the shoulder socket. About 380 kg; every step shakes the floor.
 
 ## Face
 - **No face.** The head is a smooth tin oval, slightly tilted, dented and hand-polished by two hundred years of worshippers' touch (the polish is brighter where people touched it: the "cheek", the "brow").
@@ -15,15 +15,17 @@ Mechanical, not human: 222 cm, top-heavy. A massive **bell-cast chest** (bronze,
 - Expression is all in the tilt of the head and the halo: *effort* — head bowed, rays shiver; *pain* — the bell chest rings a cracked note, head jerks; *contempt* — it turns its face slowly away; *triumph* — the rays fan out and the chest rings a full chord.
 
 ## Construction (in place of costume)
-- **Bell chest** in dark bronze (`#6e4a2a`), enamelled in faded blue and gold that is worn through to metal wherever people touched it for luck; green verdigris in the hollows, cast inscriptions around the rim; the **rose boss** at the sternum is a round **stained-glass rose window** (30 cm, pierced tracery) with Orison's gold strand glowing behind it.
+- **Bell chest** in dark bronze (`#6e4a2a`), enamelled in faded blue and gold that is worn through to metal wherever people touched it for luck; green verdigris in the hollows, cast inscriptions around the rim; the chest window is a **tall pointed lancet of stained glass** (14 × 34 cm, leaded, a single mullion) with Orison's gold strand glowing behind it. **Never round.**
 - A brass hand bell on its hip.
 - **Tabards**: front and back, long panels of heavy embroidered cloth (faded crimson `#7a2a2a` with tarnished gold thread) hanging from the chest rim to the shins, frayed, wax-spotted.
 - **Waist rings**: seven stacked tin rings that let it bend and turn.
-- **Legs**: tin-plated rods (`#a8a8a0`), disc knees, square stone plinths (`#8a8478`) as feet with the old iron bolts still in them.
+- **Armour plating**: it has plated itself like a suit of armour, overlapping **tin and bronze plates** (`#a8a8a0` / `#6e4a2a`) riveted and re-riveted by its own hands over the arms, thighs and shins.
+- **Legs**: plated rods, disc knees, square stone plinths (`#8a8478`) as feet with the old iron bolts still in them; a **brass bellows vent** in each heel.
+- **Bellows jets**: two leather-and-brass bellows on its back with brass nozzles pointing down; in flight they and the heel vents breathe a pale shimmer.
 - **Arms** (swappable, it changes them mid-fight):
-  - **Left (default): the blessing hand** — long tin fingers with many joints (each finger five segments), open.
-  - **Right (default): the bell fist** — a small cast bronze bell (40 cm) mounted as a fist, clapper inside.
-  - Spare arms hang folded from hooks on the waist rings: bell-hammer arms, lamplighter's arms, a mason's trowel arm, long carrying arms.
+  - **Left (default): the palm-bell hand**: a plated forearm and a broad open hand with long jointed fingers; a small bronze **bell set in the palm** that strikes a note.
+  - **Right (default): the bell module**: a cast bronze bell (40 cm) as a fist, on a **socket ring** at the wrist so it can be swapped; clapper inside.
+  - **Spare modules** hang folded from hooks on the waist rings: bell-hammer arms, a lamplighter's lance, a mason's trowel arm, long carrying arms. **No one inside; no faceplate.**
 
 ## Costume B — "Lenten"
 Tabards in violet with silver thread; halo rays darkened; the polish dull.
@@ -38,27 +40,26 @@ No tabards; scorch marks on the bronze, the halo bent on one side, wax drips fro
 | Secondary | `#a8a8a0` | tin head, legs, fingers |
 | Accent | `#7a2a2a` | crimson tabards |
 | Accent 2 | `#4f8a72` | verdigris |
-| Signal | `#a8804a` | bell bronze: shock rings of struck bells, the glow in the rose boss |
+| Signal | `#a8804a` | bell bronze: shock rings of struck bells, the glow in the lancet window |
 | Skin | — | (none; tin `#a8a8a0`) |
 
 ## Silhouette keys
 1. **Monstrance sunburst halo** round a smooth faceless head.
-2. **Bell chest and segmented waist on spindly disc-kneed legs and plinth feet** — top-heavy.
-3. **Mismatched arms**: many-jointed fingers on one side, a bell fist on the other; **tabards** front and back.
+2. **A tall pointed lancet window in a bell-shaped chest**, top-heavy over plated legs, hovering on jets.
+3. **Mismatched arms**: an open palm with sound rings on one side, a heavy bell module on a socket ring on the other; folded spare arms on the waist rings.
 
 ## Power
-Arm swapper. It unscrews an arm at the shoulder and fits another from the kit (a short, visible mechanical swap: clank, ratchet, steam). Each arm has its own moves. Struck, the bell chest rings — visible **bronze shock rings** spread, dust falls from the stage ceiling. The rose boss glows warm bronze as meter fills.
+A genius in a suit it built itself, with no one inside. **Palm bells:** a small bronze bell in each palm strikes a note that blasts out in bronze shock rings (never a beam). **Modules:** it unscrews an arm at the socket and fits another from the folded spares on its waist rings (bell-hammer arms, a lamplighter's lance, a mason's trowel arm, long carrying arms): a short visible swap with a clank, a ratchet and steam. **Flight:** brass bellows vents in its heels and back breathe out a pale shimmer and lift it. Struck, the chest rings; the lancet glows warm bronze as meter fills.
 
 ## Idle stance
-Very upright, top-heavy, almost still; the faceless head tilted a few degrees as if listening; the many-jointed fingers slowly curl and uncurl, one joint at a time. A soft ticking. The halo rays shiver slightly.
+Hovering a little off the floor on a pale shimmer from its heels, upright and slightly stooped, one palm raised toward you; the halo turns very slowly. The bellows breathe.
 
 ## Damage
 - 66%: a tabard torn half off; a halo ray snapped.
 - 33%: a crack across the bell chest (it rings out of tune); a dent in the head; wax and oil leaking from the waist rings.
 
 ## Not to be confused with
-Clockwork knights, halo-wearing angel robots, the tin man of Oz, and giant mech suits. **No face, no glowing eyes, no armour plates, no funnel hat** — a church relic: bell, monstrance, plinth.
-
+The famous armoured genius: **no red-and-gold, no faceplate with eye slits, no glowing round chest light, no palm beams, no human inside.** Its chest is a tall pointed lancet of stained glass, its blasts are struck bells, its jets are bellows, and it is a faceless bell-tower automaton with a halo. Also not a sci-fi android or a clockwork tin man with a funnel hat.
 ```json
 {
  "id": "tin_prophet",
@@ -130,7 +131,7 @@ Clockwork knights, halo-wearing angel robots, the tin man of Oz, and giant mech 
    ],
    "material": "metal bronze",
    "color": "#6e4a2a",
-   "notes": "enamelled faded blue #4a6a9a and gold, worn through to bronze where people touched it for luck; verdigris in the hollows; stained-glass rose window 30 cm at the sternum with Orison's gold strand glowing behind it"
+   "notes": "enamelled faded blue #4a6a9a and gold, worn through to bronze where people touched it for luck; verdigris in the hollows; tall pointed lancet stained-glass window 14x34 cm at the sternum, leaded, one mullion, Orison's gold strand glowing behind it; never round"
   },
   {
    "piece": "tabards front + back",
@@ -236,9 +237,10 @@ Clockwork knights, halo-wearing angel robots, the tin man of Oz, and giant mech 
   "#4f8a72"
  ],
  "outline": [
-  "monstrance sunburst halo round a faceless head",
-  "bell chest and segmented waist on spindly disc-kneed legs and plinth feet",
-  "mismatched arms (jointed fingers / bell fist), tabards front and back"
- ]
+  "monstrance sunburst halo round a smooth faceless head",
+  "tall pointed lancet window in a bell-shaped chest, top-heavy over plated legs, hovering on jets",
+  "mismatched arms: open palm with sound rings, heavy bell module on a socket ring; folded spare arms on the waist rings"
+ ],
+ "fx": "palm bell: bronze shock rings #a8804a from the palm, never a beam; module swap: clank + ratchet + steam puff; bellows jets: pale shimmer from heels and back, hover 15-20 cm; chest rings when struck; lancet glows warm bronze with meter"
 }
 ```

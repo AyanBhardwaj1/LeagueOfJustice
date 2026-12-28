@@ -1,9 +1,9 @@
 # Tangent — Noor Haddad
 
 **170 cm · 33 · she/her · 7.8 heads · Spindle · home stage Orbital Elevator**
-Architect who draws doorways in the air.
+Sorcerer: an architect whose geometry works as sorcery: portals, binding bands and mirror shards, all at right angles.
 
-**At a glance:** a poised Lebanese architect in a structured white hijab and a faceted white coat with hard angular shoulders and a hem cut on the diagonal, drawing a doorway in the air with a pen while a large set square floats behind her shoulder.
+**At a glance:** a poised Lebanese architect in a structured white hijab and a faceted white coat with hard angular shoulders and a hem cut on the diagonal, one hand up beside a doorway she has drawn in the air, ruled binding bands streaming from the other, square spell frames and mirror shards around her and a large set square floating behind her shoulder.
 
 ## Build
 Medium build, upright and balanced: good shoulders, straight back, long neck, slim waist, strong legs (site visits, stairs, ladders). Precise, deliberate hands. About 60 kg.
@@ -42,12 +42,12 @@ Deep blueprint-blue coat with white construction lines printed across it, white 
 (Signal note: the line itself has a white-hot core 1 px wide; the cyan is the glow around it. Checked against Meridian's sea-green and Breaker Nine's electric blue: 26–28° apart.)
 
 ## Silhouette keys
-1. **The floating set square** behind her shoulder — a big right triangle with a triangular hole.
-2. **Hard angular shoulders and a diagonal hem** on a white coat.
-3. **The smooth hijab line** from crown to shoulders; the **drawn doorway frame** in front of her.
+1. **A drawn doorway frame in the air ahead of her**, one side still being drawn, and square spell frames and shards around her.
+2. **Hard angular shoulders and a diagonal hem** on a white coat; **ruled binding bands** streaming from the back hand.
+3. **The floating set square** behind her shoulder (a right triangle with a triangular hole) and the smooth hijab line.
 
 ## Power
-She draws doorways in the air: thin lines of blueprint cyan appear from the pen tip, square and exact, and the rectangle opens into a door she (or her attacks) can pass through, coming out at a strange angle elsewhere. The set square rotates and snaps to angles as she aims.
+Geometry as sorcery, always square. **Portals:** she draws a doorway in the air in thin blueprint-cyan lines; the rectangle opens and she (or her attacks) passes through and comes out elsewhere at a strange angle. **Binding bands:** ruled straight bands that wrap a foe at right angles and lock. **Mirror shards:** drawn window panes that break into sharp triangular shards and fly. **Spell frames:** small floating squares that block and redirect. The set square circles her shoulder, rotates and snaps to angles as she aims. Everything glows thin cyan with a white core. **Never circles, rings or mandalas.**
 
 ## Idle stance
 Upright, front foot pointed forward, weight centred. The front arm extended, pen at the corner of an unfinished doorway; the back hand on the hip, elbow out. The set square turns slowly behind her.
@@ -57,8 +57,7 @@ Upright, front foot pointed forward, weight centred. The front arm extended, pen
 - 33%: the set square cracked across one edge (it still floats); the hijab pinned back where it slipped (never off).
 
 ## Not to be confused with
-Sorcerers who draw glowing circles and portals, and any "door-maker" hero with a hood. **No runes, no circles, no cape**: straight lines, right angles, an architect's tools.
-
+The famous sorcerer: **no high-collared red cloak, no amulet or eye on a chain, no glowing circles, rings or rune mandalas, no sparking circular portals, no spell-casting finger mudras.** Her magic is drafted: rectangles, right angles, straight bands and triangular shards, and her focus is a set square. Also not ice queens or angels in white: the coat is architecture.
 ```json
 {
  "id": "tangent",
@@ -218,9 +217,10 @@ Sorcerers who draw glowing circles and portals, and any "door-maker" hero with a
   "#c99a74"
  ],
  "outline": [
-  "floating set square behind the shoulder",
-  "hard angular shoulders and diagonal coat hem",
-  "smooth hijab line crown to shoulders, drawn doorway frame"
- ]
+  "drawn doorway frame in the air ahead, one side still being drawn; square spell frames and shards around her",
+  "hard angular shoulders and diagonal hem on a white coat; ruled binding bands from the back hand",
+  "floating set square behind the shoulder, smooth hijab line"
+ ],
+ "fx": "blueprint cyan #18c8ff thin lines with a white core: doorways, binding bands, spell frames, window panes breaking into triangular shards; set square snaps to angles; never circles or rings"
 }
 ```

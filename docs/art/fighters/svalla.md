@@ -1,9 +1,9 @@
 # Svalla — Svala Einarsdóttir
 
 **169 cm · 35 · she/her · 7.5 heads · Rimeholt · home stage Glacier Station**
-Glacier scientist; the ice listens to her.
+Frost elemental: a glacier scientist who grows ice armour, with the ice listening to her.
 
-**At a glance:** an Icelandic glaciologist in a puffy, quilted rust-orange parka with a fur-ruffed hood pushed back, one long auburn rope braid swinging out behind her, an ice axe in her hand and crampons on her boots.
+**At a glance:** an Icelandic glaciologist in a rust-orange parka with a fur ruff, clear ice armour grown in faceted plates over her shoulders and down her front forearm, one long auburn rope braid swinging out behind her, an ice axe in her hand, crampons on her boots, ice spikes breaking out of the floor ahead of her.
 
 ## Build
 Wiry and strong: shoulders and back from hauling sledges, strong thighs and calves. Wide hands, short nails. About 62 kg. The parka doubles her width.
@@ -41,23 +41,22 @@ A dark blue dry-suit with a thermal hood down, ice crystals growing along the se
 | Skin | `#f0d2c4` | |
 
 ## Silhouette keys
-1. **Puffy quilted parka with a fur-ruffed hood pushed back** — a big round torso.
-2. **One long rope braid** hanging, then flicking out behind.
-3. **Ice axe in the hand and crampon points** on the boots.
+1. **Faceted ice armour**: a crystal pauldron of spikes on the shoulders and a crystal gauntlet on the front forearm.
+2. **One long rope braid** flicking out behind; a fur ruff at the collar.
+3. **Ice spikes breaking out of the floor ahead of her**, an ice axe in the back hand and crampon points.
 
 ## Power
-The ice listens to her. Ice grows across the floor from her axe in sheets with real structure — clear blue-white with trapped bubbles, white fracture planes, a dusting of snow; it is slippery for both fighters. Crampons let her keep her footing (sparks of ice under the points). Frost spreads from her boots and fingertips like fern leaves; frost beads form on her braid and ruff when she charges.
+The ice listens to her. **Ice armour** grows in clear blue plates over the parka's shoulders and down her forearms, cracking and re-forming as she fights; heavy hits chip it and it grows back. Ice spikes break up out of the floor, and sheets of ice spread from her axe with real structure (clear blue-white with trapped bubbles, white fracture planes, a dusting of snow), slippery for both fighters. Frost spreads from her boots and fingertips like fern leaves; frost beads form on her braid and ruff when she charges.
 
 ## Idle stance
-Feet planted wide, knees bent, axe held loose in the front hand pointing down; the other hand on the ruff. Breath steaming; small shifts of weight as if on ice.
+Knees bent, weight forward on the crampons, the ice axe low in the back hand, the armoured front hand open toward you with frost lifting off it; the ice plates on her shoulders creak and re-form.
 
 ## Damage
 - 66%: a parka baffle torn, down puffing out; a crampon strap loose.
 - 33%: the ruff matted, the braid half undone at the end; a cut on the chin frozen in a red line.
 
 ## Not to be confused with
-Ice queens in long gowns with capes and crowns, frost villainesses with white hair and pale blue skin, and ice-armoured heroes. **No gown, no cape, no white hair, no ice armour**: she is a scientist in field kit with red hair.
-
+The famous frost heroes and villains: **no blue skin or ice-statue body, no white hair with blue lips, no ice slide under the feet as a trademark, no snowflake emblem, no crown or tiara of ice.** Her skin stays her own; the ice is armour she grows over a parka, and she is a scientist with an ice axe and a braid.
 ```json
 {
  "id": "svalla",
@@ -200,6 +199,17 @@ Ice queens in long gowns with capes and crowns, frost villainesses with white ha
    "material": "knit",
    "color": "#ddd6c8",
    "notes": "heavy cream-and-grey wool, Rimeholt yoke pattern #6a6e72, shows at the open parka front"
+  },
+  {
+   "piece": "ice armour",
+   "covers": [
+    "upper_arms",
+    "forearms",
+    "legs"
+   ],
+   "material": "ice",
+   "color": "#c8f2ff",
+   "notes": "grown over the parka: faceted crystal pauldrons on both shoulders, a gauntlet on the front forearm, shin plates; clear with bubbles and white fracture planes; regrows"
   }
  ],
  "props": [
@@ -251,9 +261,10 @@ Ice queens in long gowns with capes and crowns, frost villainesses with white ha
   "#b8c0c6"
  ],
  "outline": [
-  "puffy quilted parka, fur-ruffed hood pushed back",
-  "one long rope braid hanging then flicking out",
-  "ice axe in hand, crampon points"
- ]
+  "faceted ice armour: crystal pauldron spikes on the shoulders, crystal gauntlet on the front forearm",
+  "one long rope braid flicking out behind, fur ruff",
+  "ice spikes breaking out of the floor ahead, ice axe and crampons"
+ ],
+ "fx": "ice armour: clear faceted plates tinted #a0eaff, crack and re-form; floor ice with bubbles and white fracture planes; ice spikes from the floor; frost ferns from boots and fingertips"
 }
 ```

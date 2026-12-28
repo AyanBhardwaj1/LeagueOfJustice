@@ -1,9 +1,9 @@
 # Redline — Bea Castellano
 
 **166 cm · 26 · she/her · 7.6 heads · Halogen · home stage Neon Freight Yard**
-Street racer who runs hotter than her engine.
+Speedster: a street racer who outran her own car, then time.
 
-**At a glance:** a small, fierce Filipino street racer in red-and-black motorcycle leathers with an aero hump on the back, two short chrome exhaust stacks rising from it, knee sliders on her knees, a high ponytail whipping behind her, crouched low like she's on the start line.
+**At a glance:** a small, fierce Filipino street racer in scorched red-and-white racing leathers with an aero hump on the back, two short chrome exhaust stacks rising from it glowing red-hot, a high ponytail whipping behind her, sprinting low with two fading red afterimages behind her and a scorch streak burnt along the floor.
 
 ## Build
 Small, compact and explosive: strong thighs and glutes, a strong core, narrow shoulders, slim arms with strong wrists; low centre of gravity. About 56 kg. Always in a crouch; she stands up only to taunt.
@@ -43,23 +43,22 @@ Leathers scorched and blistered, the stacks glowing orange, the red streak in he
 | Skin | `#c08a62` | |
 
 ## Silhouette keys
-1. **Twin short chrome stacks** rising from an **aero hump** on her back.
-2. **Very low racing crouch** with **knee sliders**.
-3. **High ponytail** whipping behind.
+1. **Two fading afterimages of her a stride behind**, and a red-hot scorch streak along the floor.
+2. **Twin exhaust stacks rising from an aero hump** behind the neck.
+3. **A low racing sprint**, the high ponytail whipping back; knee sliders.
 
 ## Power
-Speed and heat. Her moves are very fast and leave a short red speed trail; every special adds heat: the stacks glow from blued steel through red to white, heat haze rises, small blobs of heat shimmer above them, her skin flushes and sweats. At the top of the gauge she is fastest — and takes extra damage; venting (a bark from the stacks and a burst of heat haze) cools her down.
+Speed and heat. At speed she leaves **red afterimages** (two or three, fading over 6 frames), a heat shimmer and a **red-hot streak scorched along the floor** that cools from white to red to black. **Time-slip:** on her special the world goes grey and slow for a beat while she stays in colour. Her stacks glow from blued steel to red to white as she runs hotter; the temperature gauge on her forearm creeps into the red, and at the top she has to vent (a blast of heat from the stacks). Her dash is a heat streak, **never lightning**.
 
 ## Idle stance
-Crouched low on the balls of the feet, one knee near the floor like a sprinter in the blocks, fingertips touching the ground; the stacks ticking and shimmering with heat. She rocks forward and back as if revving.
+Crouched low like on the start line, weight on the front foot, one hand nearly touching the floor; the stacks tick as they cool, and a faint afterimage lags each small movement.
 
 ## Damage
 - 66%: leathers scuffed through at the shoulder; one knee slider torn off.
 - 33%: a stack dented and spitting; the ponytail loose; blood at the lip; the old scuffs torn open.
 
 ## Not to be confused with
-Speedster heroes with lightning (none here), ghost riders with flaming skulls, and armoured motorcycle robots. **No lightning, no flaming head, no helmet on, no wheels on her body** — a racer in leathers with two exhausts.
-
+The famous speedsters: **no lightning bolt anywhere on her, no lightning in her dash, no cowl or winged ears, nothing yellow, no all-red bodysuit, no silver hair with a blue suit.** Her red is a racing livery split with white, and it is leathers with an aero hump, exhaust stacks and knee sliders; her trail is heat, not electricity.
 ```json
 {
  "id": "redline",
@@ -260,9 +259,10 @@ Speedster heroes with lightning (none here), ghost riders with flaming skulls, a
   "#141416"
  ],
  "outline": [
-  "twin short chrome stacks rising from an aero hump",
-  "very low racing crouch with knee sliders",
-  "high ponytail whipping behind"
- ]
+  "two fading afterimages a stride behind, a red-hot scorch streak along the floor",
+  "twin exhaust stacks rising from an aero hump behind the neck",
+  "low racing sprint, high ponytail whipping back, knee sliders"
+ ],
+ "fx": "afterimages: 2-3 copies tinted #ff2a3a, fading over 6 frames; heat shimmer; floor scorch streak white -> #ff2a3a -> black over 40 frames; time-slip: world desaturates, she stays in colour; never lightning"
 }
 ```
