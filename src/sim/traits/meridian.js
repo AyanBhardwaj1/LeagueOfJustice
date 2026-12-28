@@ -58,7 +58,7 @@ export default {
     }
   },
   update(m, p) {
-    const S = m.S, o = pOff(p), q = pOff(1 - p);
+    const S = m.S, o = pOff(p), q = pOff((p & 1) ^ 1);
     const t = params(m, p);
     if (S[o + P_TRAIT + BOOST] > 0) S[o + P_TRAIT + BOOST]--;
     let pulling = false;

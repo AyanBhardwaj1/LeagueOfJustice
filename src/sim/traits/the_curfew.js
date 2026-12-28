@@ -100,7 +100,7 @@ export default {
     }
     const c = slotOff(m, p, k);
     if (S[c + LIFE] > 0 || S[c + RISE] > 0) remove(m, p, k, 3);
-    S[c + CX] = S[eo + E_X]; S[c + LIFE] = t.life; S[c + HP] = t.hp; S[c + RISE] = t.rise; S[c + MASK] = 0;
+    S[c + CX] = S[eo + E_X]; S[c + LIFE] = t.life; S[c + HP] = t.hp; S[c + RISE] = t.rise + 1; S[c + MASK] = 0;   // this frame's update takes one off
     trait(m, p, 1, k, (S[c + CX] / 100) | 0, 0, 0);
   },
   update(m, p) {

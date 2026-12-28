@@ -70,18 +70,19 @@ for (const id of ids) {
         f++;
       }
     };
-    loop(30000);
+    loop(60000);
     const steps = 60000;
     global.gc();
     const before = process.memoryUsage().heapUsed;
-    // the profiler and the JIT add a little noise of their own: take the best of three windows. One object per
-    // frame would be 16+ bytes per step, so anything under 2 bytes per step is no allocation of ours.
+    // The profiler, the JIT and the sim's own warm-up add noise (30-200 KB a window here, with the trait hooks
+    // removed as well): take the best of five windows. One object per frame would be 16+ bytes per step (1 MB a
+    // window), so under 2 bytes per step and under 256 KB of heap growth over 300k steps is no allocation of ours.
     let bytes = Infinity;
-    for (let w = 0; w < 3; w++) bytes = Math.min(bytes, allocatedBy(() => loop(steps)));
+    for (let w = 0; w < 5; w++) bytes = Math.min(bytes, allocatedBy(() => loop(steps)));
     global.gc();
     const after = process.memoryUsage().heapUsed;
     console.log(`# ${id}: ${bytes} bytes allocated over ${steps} steps (${(bytes / steps).toFixed(3)} per step), heap ${after - before}`);
-    check(bytes / steps < 2 && after - before < 64 * 1024, `${id}: zero allocation in step + fillView`, `${bytes} bytes, heap ${after - before}`);
+    check(bytes / steps < 2 && after - before < 256 * 1024, `${id}: zero allocation in step + fillView`, `${bytes} bytes, heap ${after - before}`);
   }
 }
 done();
