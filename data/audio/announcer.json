@@ -1,0 +1,31 @@
+{
+  "note": "Owner: audio. The announcer's own words (originality rule: nothing borrowed from other fighting games). text is what the subtitle and the banner show; speak, when given, is what the voice says. {name} is the fighter's name. priority 0..3 (a higher line cuts a lower one off), cooldown in seconds stops a line repeating too often. The ui desk shows the same words on its banners.",
+  "voice": { "rate": 0.92, "pitch": 0.72, "lang": "en", "prefer": ["Daniel", "Arthur", "Oliver", "Alex", "Fred", "Aaron", "Gordon", "Rishi", "Tom", "Lee", "Microsoft Guy", "Microsoft David", "Microsoft Mark", "Google UK English Male"] },
+  "lines": {
+    "title":         { "text": "League of Justice", "priority": 2 },
+    "select":        { "text": "Who stands for you?", "priority": 1 },
+    "round_1":       { "text": "Round 1", "speak": "Round one.", "priority": 2 },
+    "round_2":       { "text": "Round 2", "speak": "Round two.", "priority": 2 },
+    "round_3":       { "text": "Round 3", "speak": "Round three.", "priority": 2 },
+    "round_n":       { "text": "Round {n}", "speak": "Round {n}.", "priority": 2 },
+    "final_round":   { "text": "Final round", "speak": "Final round.", "priority": 2 },
+    "fight":         { "text": "Make your stand", "speak": "Make your stand!", "priority": 3 },
+    "ko":            { "text": "Oath broken", "speak": "Oath... broken!", "priority": 3 },
+    "double_ko":     { "text": "Both oaths broken", "speak": "Both oaths... broken!", "priority": 3 },
+    "time":          { "text": "Time's up", "speak": "Time's up!", "priority": 3 },
+    "draw":          { "text": "Even", "speak": "Even.", "priority": 2 },
+    "win":           { "text": "{name} keeps the oath", "speak": "{name} keeps the oath.", "priority": 2 },
+    "perfect_round": { "text": "Not a scratch", "speak": "Not a scratch.", "priority": 2 },
+    "perfect_guard": { "text": "Perfect guard", "speak": "Perfect guard!", "priority": 1, "cooldown": 4 },
+    "unbind":        { "text": "Unbind", "speak": "Unbind!", "priority": 1, "cooldown": 4 },
+    "super":         { "text": "Oath unleashed", "speak": "Oath unleashed!", "priority": 2, "cooldown": 3 },
+    "vow":           { "text": "A vow is sworn", "speak": "A vow is sworn.", "priority": 2 },
+    "vow_won":       { "text": "{name} keeps the vow", "speak": "{name} keeps the vow.", "priority": 2 },
+    "vow_none":      { "text": "The vow goes unanswered", "speak": "The vow goes unanswered.", "priority": 2 },
+    "counter":       { "text": "Counter", "speak": "Counter!", "priority": 0, "cooldown": 8 },
+    "punish":        { "text": "Punished", "speak": "Punished!", "priority": 0, "cooldown": 8 },
+    "first_attack":  { "text": "Opening strike", "speak": "Opening strike!", "priority": 0, "cooldown": 20 },
+    "reversal":      { "text": "Turned it around", "speak": "Turned it around!", "priority": 0, "cooldown": 8 },
+    "break":         { "text": "It all comes down", "speak": "It all comes down!", "priority": 2, "cooldown": 6 }
+  }
+}
