@@ -35,7 +35,6 @@
           "to": "chamber",
           "frames": 168,
           "damage": 1000,
-          "canKO": false,
           "meter": [100, 150],
           "arrive": {
             "attacker": { "x": -230, "state": "stand" },

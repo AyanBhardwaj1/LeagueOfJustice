@@ -40,7 +40,6 @@
           "to": "basement",
           "frames": 120,
           "damage": 800,
-          "canKO": false,
           "meter": [100, 150],
           "arrive": {
             "attacker": { "x": -200, "state": "stand" },

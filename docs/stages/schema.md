@@ -93,6 +93,8 @@ Rules the loader checks:
 }
 ```
 
+Where a stage defines a break, the stage's crack rules (`hp`, `points`, `breakOn`) are used instead of the default wall/floor rules in `rules.json`; the transition damage follows `rules.transition`.
+
 How it works in the sim:
 1. A hit **lands** (not blocked, unless `countBlocked`) while the defender's feet x is in `zone` → cracks += `points[strength]`. Both players' hits count; the stage doesn't care who. Cracks are capped at `hp`. Cracks send no event; render reads `view.stage.cracks`.
 2. When cracks ≥ `hp`, the part is **armed**. A landed hit whose `knock` is in `breakOn`, on a defender in the zone, **breaks** it once that hit's hit stop ends. A super's last hit in the zone breaks it when `superBreaks`, armed or not.
@@ -106,8 +108,8 @@ How it works in the sim:
 {
   "to": "chamber",                     // area id
   "frames": 150,                       // length of the cinematic. Both fighters locked, timer frozen, inputs ignored
-  "damage": 900,                       // to the defender: unscaled, ends the combo. rules.json may cap it
-  "canKO": false,                      // false: leaves the defender at least 1 health
+  "damage": 900,                       // to the defender. How it is applied is rules.json "transition" (combat):
+                                       // today it counts as the next hit of the combo (scaled), capped at damageMax 1000, and can KO
   "meter": [100, 150],                 // meter gained [attacker, defender]
   "arrive": {                          // written for an attacker on the LEFT (facing right); mirrored (x -> -x) otherwise
     "attacker": { "x": -220, "state": "stand" },
@@ -151,7 +153,7 @@ An action is a **Move** from `CONTRACT.md` §4 (same fields, same meaning: `star
 
 ```jsonc
 {
-  "type": "throw",                     // throw | vault | hazard | swing | launch  (drives presentation and the checks)
+  "type": "throw",                     // throw | vault | hazard | swing | launch | strike  (drives presentation and the checks)
   "startup": 14, "active": 4, "recovery": 18,
   "cancelFrom": ["normal"],            // optional: usable as a cancel from these move kinds, on hit or block (like a special cancel)
   "hits": [ Hit, ... ],                // optional melee hits (the Hit of contract §4; boxes relative to the user, facing right)
@@ -194,6 +196,7 @@ Action types the stages use:
 | `vault` | Spring off it, over or away from the opponent. The corner escape. Strike-invulnerable in the air, throwable on landing, punishable on a read | 6–8 startup, 20–30 air, 8–12 landing recovery |
 | `hazard` | Pull, kick or turn it and the stage attacks a zone by the object a moment later. A stationary projectile at `origin: "object"`. The user recovers before the hazard ends | 16–24 startup, cooldown 600–900 |
 | `swing` | Grab it and swing along an arc with a hit at the end (rope, chain, hook) | 8–10 startup, launch or wallsplat |
+| `strike` | Use it as a weapon where it stands: a melee hit with the object (a pole sweep, a shove), no travel | 12–18 startup, long reach, −6 to −12 on block |
 | `launch` | A springboard: the user is thrown up into a normal jump (`exit: "air"`) and can attack from the air after `airLock` | 5 startup, `active` and `recovery` 0 |
 
 Fairness rules (the loader warns, qa checks):

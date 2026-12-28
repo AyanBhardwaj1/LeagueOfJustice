@@ -13,7 +13,7 @@ const ok = (c, name) => { if (c) pass++; else { fail++; fileFail++; console.log(
 const isInt = (v) => Number.isInteger(v);
 const KNOCKS = ['none','down','hard','launch','wallsplat','bounce','spin'];
 const GUARDS = ['high','low','mid','overhead'];
-const TYPES = ['throw','vault','hazard','swing','launch'];
+const TYPES = ['throw','vault','hazard','swing','launch','strike'];
 function checkHit(h, where) {
   ok(h.damage > 0 && h.damage <= 1200, `${where} damage 1..1200`);
   ok(GUARDS.includes(h.guard), `${where} guard blockable (${h.guard})`);
@@ -99,7 +99,7 @@ export function checkStage(s, F) {
       const T = B.transition, to = s.areas.find(a => a.id === T.to);
       ok(!!to && T.to !== A.id, `${W} transition to another area`);
       ok(isInt(T.frames) && T.frames >= 60 && T.frames <= 240, `${W} transition 60..240 frames`);
-      ok(T.damage <= 1500, `${W} transition damage <= 1500`);
+      ok(T.damage > 0 && T.damage <= 1000, `${W} transition damage 1..1000 (rules.transition.damageMax)`);
       const gap = T.arrive.defender.x - T.arrive.attacker.x;
       ok(gap >= 300 && gap <= 520, `${W} arrival gap ${gap} in 300..520`);
       if (to) ok(Math.abs(T.arrive.attacker.x) <= to.halfWidth - 40 && Math.abs(T.arrive.defender.x) <= to.halfWidth - 40, `${W} arrival inside ${to.id}`);
