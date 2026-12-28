@@ -481,7 +481,8 @@ await test('move cues: the moves of each re-cast fighter carry their own sounds 
     ['ninefold', 1, 200, 0, 'echo_ghost'], ['ninefold', 5, 0, 0, 'tk_throw'], ['drydock', 2, 0, 50, 'green_fire'], ['drydock', 5, 300, 0, 'chain_rattle'],
     ['sable_choir', 1, 2, 1, 'bracer_clang'], ['sable_choir', 2, 120, 3, 'war_horn'], ['ledger', 3, 0, 0, 'dial_click'], ['ledger', 4, 1, 1, 'door_ring'], ['ledger', 7, 1, 0, 'vault_clunk'],
     ['ossuary', 1, 0, 0, 'water_rush'], ['redline', 2, 0, 0, 'steam_vent'], ['tremolo', 1, 0, 0, 'fork_ring'], ['tin_prophet', 2, 0, 0, 'clockwork'],
-    ['svalla', 2, 0, 0, 'ice_shatter'], ['mirrorjack', 1, 0, 0, 'mirror_chime'], ['bramble_and_burr', 3, 0, 0, 'wrench_ratchet'], ['the_regent', 9, 0, 0, 'moon_hum']];
+    ['svalla', 2, 0, 0, 'ice_shatter'], ['mirrorjack', 1, 0, 0, 'mirror_chime'], ['bramble_and_burr', 3, 0, 0, 'wrench_ratchet'], ['the_regent', 9, 0, 0, 'moon_hum'],
+    ['caber', 3, 5, 0, 'stone_thud'], ['tangent', 1, 0, 120, 'door_slam'], ['tangent', 5, 1, 0, 'pane_break'], ['velvet_hammer', 7, 1, 80, 'claret_thunder']];
   for (const [id, code, b, c, want] of tcases) {
     audio.setFighters([jsons[id] || J(id), 'meridian']);
     const t = play([rec(EV.TRAIT, 0, code, b, c)]);
@@ -494,6 +495,12 @@ await test('move cues: the moves of each re-cast fighter carry their own sounds 
   const nf = J('ninefold'); audio.setFighters([nf, 'meridian']);
   const echo = play([rec(EV.TRAIT, 0, 4, idx(nf, '236L'), 3)]);
   assert(echo.includes('echo_ghost') && echo.includes('tk_throw'), `Ninefold echo copy: ${echo.join(',')}`);
+  // Mirrorjack's Encore: the opponent's copied move plays its own sound, with the shimmer
+  const mj = J('mirrorjack'), cur = J('the_curfew'); audio.setFighters([mj, cur]);
+  const enc = play([rec(EV.TRAIT, 0, 2, idx(cur, '236L'), 0)]);
+  assert(enc.includes('scale_shimmer') && enc.includes('flare_pop'), `Encore: ${enc.join(',')}`);
+  const enc0 = play([rec(EV.TRAIT, 0, 2, 9999, 0)]);
+  assert(enc0.includes('scale_shimmer') && enc0.length === 1, `Encore with no valid index: ${enc0.join(',')}`);
   // Carillon: a different bell note on each hit; Full peal rings seven
   const cw = J('glasswing'); audio.setFighters([cw, 'meridian']);
   play([rec(EV.MOVE_START, 0, idx(cw, '236L'), 2, EV.KIND_SPECIAL)]);

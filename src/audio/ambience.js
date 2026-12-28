@@ -186,6 +186,40 @@ const BEDS = {
     }
     return finishBed(ch, LOOP, 0.45);
   },
+  // The opera house on fire: the roar of the fly tower burning, crackle, timber groaning
+  // overhead, and sirens far off in the street.
+  *opera_house_fire(seed) {
+    const r = makeRng(seed);
+    const LOOP = 12, n = Math.round((LOOP + 2) * SR);
+    const ch = [];
+    for (let c = 0; c < 2; c++) {
+      const b = new Float32Array(n);
+      const roar = noise(r, n); filter(roar, 'lp', 380 + c * 40, 380 + c * 40, 0.7, 0, SR); yield;
+      const breath = noise(r, n); filter(breath, 'bp', 900, 900, 0.8, 0, SR); yield;
+      for (let i = 0; i < n; i++) {
+        const t = i / SR;
+        // the fire breathes: two slow swells a loop (whole cycles, so it loops cleanly)
+        const w = 0.7 + 0.3 * Math.sin(2 * Math.PI * t / 6 + c);
+        b[i] = roar[i] * 0.55 * w + breath[i] * 0.1 * w;
+      }
+      // crackle and pops
+      for (let k = 0; k < 120; k++) addNoise(b, { t: rnd(r) * LOOP, dur: 0.006 + rnd(r) * 0.01, amp: 0.05 + rnd(r) * 0.12, d: 0.003, hp: 1500 + rnd(r) * 3000 }, r, SR);
+      yield;
+      // timber groaning overhead: slow creaking glides, low
+      for (const t of [1.5 + c * 0.4, 7.2 - c * 0.3]) {
+        addTone(b, { t, f0: 95, f1: 70, glide: 1.6, dur: 1.8, amp: 0.05, a: 0.4, d: 0.6, type: 'saw', vib: 0.05, vibRate: 13 }, SR);
+      }
+      // sirens far off: a slow rise and fall, quiet and dark
+      const sir = new Float32Array(n);
+      addTone(sir, { t: 2, f0: 620, f1: 900, glide: 2.5, dur: 2.6, amp: 0.02, a: 0.8, d: 0.5 }, SR);
+      addTone(sir, { t: 4.6, f0: 900, f1: 620, glide: 2.5, dur: 2.6, amp: 0.02, a: 0.3, d: 0.8 }, SR);
+      filter(sir, 'lp', 1100, 1100, 0.7, 0, SR);
+      for (let i = 0; i < n; i++) b[i] += sir[i] * (c ? 0.7 : 1);
+      ch.push(b);
+      yield;
+    }
+    return finishBed(ch, LOOP, 0.45);
+  },
 };
 
 function finishBed(ch, loopSec, level) {
@@ -200,6 +234,7 @@ export const AMBIENCE_IDS = Object.keys(BEDS);
 export const STAGE_AMBIENCE = {
   training: 'training_room', greybox: 'training_room', tidal_lock: 'tidal_lock_night',
   slate_quarry: 'slate_quarry_storm', forest_of_glass: 'forest_of_glass_twilight', neon_freight_yard: 'neon_freight_yard_rain',
+  opera_house: 'opera_house_fire',
 };
 // A builder you can run in slices: call step() until it returns the bed ({ sr, ch }).
 export function ambienceBuilder(id, seed = 3) {

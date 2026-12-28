@@ -116,7 +116,7 @@ export const SONGS = {
   },
 };
 
-Object.assign(SONGS, STAGE_SONGS); // the slate quarry, the forest of glass, the neon freight yard
+Object.assign(SONGS, STAGE_SONGS); // the slate quarry, the forest of glass, the neon freight yard, the opera house
 
 // Track ids (stage "music" field) to songs. Anything unknown plays the grey-box theme.
 export const STAGE_SONG = {

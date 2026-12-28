@@ -86,16 +86,20 @@ const TRAIT_FX = {
   kiln: { 2: ['dash_f', 0.8, 0], 4: ['radiant_rise', 0.6, 0], 6: ['void_bubble', 0.7, 0] },
   breaker_nine: { 1: ['anchor_thunk', 0.9, 1], 3: ['live_zap', 0.4, 0], 4: ['live_zap', 1, 0], 5: ['field_pulse', 0.8, 0], 6: ['live_zap', 0.9, 0], 7: ['mag_whine', 0.9, 0], 8: ['field_pulse', 0.6, 0] },
   understory: { 1: ['spore_puff', 0.85, 1], 2: ['vine_creak', 0.5, 0], 4: ['wet_pop', 1, 0], 5: ['soil_churn', 0.85, 0], 6: ['soil_churn', 0.7, 1], 7: ['charm_chime', 0.5, 0] },
-  paper_tiger: { 1: ['balloon_inflate', 0.85, 2], 2: ['balloon_deflate', 0.85, 0], 3: ['decoy_pop', 0.6, 0], 5: ['decoy_pop', 0.85, 0] },
-  ninefold: { 1: ['echo_ghost', 0.7, 2], 2: ['echo_ghost', 0.4, 0], 5: ['tk_throw', 0.8, 0] }, // 4 (copy plays) in traitEffect
+  paper_tiger: { 1: ['balloon_inflate', 0.85, 2], 2: ['balloon_deflate', 0.85, 0], 3: ['decoy_pop', 0.6, 0], 5: ['decoy_pop', 0.85, 2] },
+  ninefold: { 1: ['echo_ghost', 0.7, 2], 2: ['echo_ghost', 0.4, 0], 5: ['tk_throw', 0.8, 2] }, // 4 (copy plays) in traitEffect
   drydock: { 1: ['green_fire', 0.6, 0], 2: ['green_fire', 0.7, 1], 4: ['green_fire', 1, 0], 5: ['chain_rattle', 0.9, 0], 6: ['chain_rattle', 0.5, 0] },
   sable_choir: { 2: ['war_horn', 0.9, 0], 4: ['bracer_clang', 1, 0], 5: ['bracer_clang', 0.7, 0] },  // 1 (valor) in traitEffect
+  caber: { 2: ['floor_crack', 0.9, 0], 3: ['stone_thud', 0.6, 0], 4: ['log_thump', 0.5, 0] }, // 1 (tier up): the view's tier
+  tangent: { 1: ['door_slam', 0.55, 1], 2: ['chalk_scratch', 0.4, 2], 3: ['door_whoosh', 0.6, 0], 4: ['door_whoosh', 0.7, 1] }, // 5 in traitEffect
+  velvet_hammer: { 1: ['steam_vent', 0.7, 0], 2: ['steam_vent', 0.45, 1], 3: ['metal_clang', 0.7, 0], 4: ['metal_clang', 1, 0], 5: ['live_zap', 0.5, 0],
+    6: ['claret_thunder', 0.8, 0], 7: ['claret_thunder', 1, 1], 8: ['metal_clang', 0.5, 0] },
   ossuary: { 1: ['water_rush', 0.9, 0], 2: ['splash', 0.5, 0] },
   redline: { 1: ['steam_vent', 0.9, 0], 2: ['steam_vent', 0.8, 0], 3: ['engine_rev', 0.5, 0] },
   tremolo: { 1: ['fork_ring', 0.6, 0], 2: ['fork_hum', 0.7, 0], 3: ['stone_thud', 0.5, 0] },
   tin_prophet: { 1: ['clockwork', 0.8, 0], 2: ['clockwork', 0.8, 0], 3: ['clockwork', 0.8, 0] }, // the arms changing: clank, turn, lock
   svalla: { 1: ['ice_spread', 0.7, 0], 2: ['ice_shatter', 0.9, 0], 3: ['frost_crackle', 0.8, 0] },
-  mirrorjack: { 1: ['mirror_chime', 0.8, 0], 2: ['scale_shimmer', 0.9, 0], 3: ['scale_shimmer', 0.6, 0], 4: ['mirror_chime', 0.5, 0] },
+  mirrorjack: { 1: ['mirror_chime', 0.8, 0], 2: ['scale_shimmer', 0.9, 0], // 2 (Encore) also in traitEffect 3: ['scale_shimmer', 0.6, 0], 4: ['mirror_chime', 0.5, 0] },
   bramble_and_burr: { 1: ['metal_clang', 0.6, 0], 2: ['metal_clang', 0.9, 0], 3: ['wrench_ratchet', 0.6, 0], 4: ['whistle', 0.7, 0] },
   the_regent: { 9: ['moon_hum', 0.5, 0] }, // 1 to 8 (decrees) in traitEffect
   ledger: { 1: ['vault_clunk', 0.7, 0], 2: ['door_whoosh', 0.6, 0], 3: ['dial_click', 1, 0], 5: ['dial_click', 0.4, 0] }, // 4 and 7 in traitEffect
@@ -1017,6 +1021,14 @@ export function createAudio(opts = {}) {
         return true;
       } break;
       case FC_SABLE: if (a === 1) { if (c === 1) sfx(S.bracer_clang, 0.9, pan, 3, 0, 50); else if (c === 0) sfx(S.war_horn, 0.25, pan, 2, 0, 0); return true; } break; // a deflect, or valor rising
+      case FC_MIRROR: if (a === 2) { // Encore: the copied move's own sound (b = its index in the opponent's moves), silvered
+        sfx(S.scale_shimmer, 0.9, pan, 3, 0, 30);
+        const os = (p ^ 1) + 2 * pointIx[p ^ 1];
+        if (b >= 0 && b < MAX_MOVES && hasCues[os] === 1 && cueS[os][b] >= 0) playBuf(abuf[cueS[os][b]], 0.8, pan, 1030, 3, BUS_SFX, 0.02);
+        return true;
+      } break;
+      case FC_TANGENT: if (a === 5) { sfx(S.pane_break, 1, pan, 6, 0, 0); sfx(S.door_slam, 1, pan, 6, 0.1, 0); duck(0.35, 0.9); return true; } break; // every door at once, shut
+      case FC_CABER: if (a === 2) { sfx(S.floor_crack, 0.9, pan, 4, 0, 30); effort(p, E.unbind, 1, 0); return true; } break; // Boil over: a roar
       case FC_REGENT: if (a >= 1 && a <= 8) { // a decree: everything stops for a beat, then his voice
         sfx(S.decree_hush, 0.9, pan, 5, 0, 0); duck(0.6, 0.7); announcer.sayLine(p, 'trait', 0.45); return true;
       } break;

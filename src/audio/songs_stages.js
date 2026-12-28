@@ -1,5 +1,5 @@
 // League of Justice: stage themes, part two (the slate quarry, the forest of glass, the
-// neon freight yard). Same format as src/audio/songs.js, plus a grid per song:
+// neon freight yard, the opera house). Same format as src/audio/songs.js, plus a grid per song:
 //   spb = steps per bar, stepsPerBeat (6/8 felt in two: spb 12, 6 a beat; 5/4: spb 20),
 //   partB = { bpm, spb, stepsPerBeat, bars, chords } for a second area at its own tempo.
 // Every theme carries the oath motif (root, up a fifth, a half step higher, down to the
@@ -210,7 +210,79 @@ const neon_freight_yard = {
   ],
 };
 
-export const STAGE_SONGS = { slate_quarry, forest_of_glass, neon_freight_yard };
+// ---------------------------------------------------------------------------------------
+// "The Last Act": opening night at the Grand Vesperine, the house on fire. A grand D minor
+// overture coming apart: strings, timpani, pizzicato, and a wordless soprano whose first
+// phrase is the oath motif (D, A, B flat, G; long, short, short, long). Growing: horns, a
+// snare roll, brass stabs. Last ten seconds: the soprano holds her top note.
+// Part b, under the stage: the machinery's rhythm, a low cello ostinato in 7/8 (2 + 2 + 3),
+// winches, chains and clanks, and the overture heard muffled through the boards.
+const OC = [
+  [38, 57, 62, 65], // Dm
+  [34, 58, 62, 65], // Bb
+  [31, 58, 62, 67], // Gm
+  [33, 57, 61, 64], // A
+  [38, 57, 62, 65], // Dm
+  [41, 57, 60, 65], // F
+  [34, 55, 62, 67], // Gm/Bb
+  [33, 55, 61, 64], // A7
+];
+const OB = [OC[0], OC[0], OC[1], OC[3], OC[0], OC[0], OC[2], OC[3]];
+const O_ROOT = [38, 34, 31, 33, 38, 41, 34, 33];
+const OB_ROOT = [26, 26, 22, 21, 26, 26, 31, 21]; // d1 d1 bb0 a0 d1 d1 g1 a0: the ostinato, low
+// 7/8 as 2 + 2 + 3 in eighths (two steps each)
+const ostBar = (r) => [nn(r), '.', nn(r + 12), '.', nn(r), '.', nn(r + 3), '.', nn(r), '.', nn(r + 7), '.', nn(r + 5), '.'];
+const opera_house = {
+  title: 'The Last Act',
+  bpm: 96,
+  bars: 8,
+  hot: 0.78,
+  room: 0.3, roomB: 0.08,
+  chords: OC,
+  partB: { bpm: 112, spb: 14, stepsPerBeat: 4, bars: 8, chords: OB },
+  layers: [
+    { id: 'strings', stem: 'bed', kind: 'pad', on: 0.0, gain: 0.55, cutoff: 1800, attack: 0.3, when: 'a' },
+    { id: 'cello', stem: 'bass', kind: 'mono', inst: 'cello', on: 0.12, gain: 0.4, when: 'a',
+      notes: bars(O_ROOT, 16, (r) => hold(nn(r), 16)) },
+    { id: 'timp', stem: 'timp', kind: 'drum', on: 0.25, gain: 0.36, when: 'a',
+      rows: { 47: 'x.......x.......', 43: '................|................|................|x.......x.......' },
+      hot: { 47: 'x.......x...x.x.', 43: '..............x.|................|................|x.......x...x.x.' } },
+    { id: 'pizz', stem: 'pizz', kind: 'arp', inst: 'pluck', on: 0.35, gain: 0.4, pan: 0.15, every: 2, order: [1, 2, 3, 2, 1, 2, 3, 5], when: 'a' },
+    { id: 'soprano', stem: 'soprano', kind: 'mono', inst: 'soprano', on: 0.45, gain: 0.3, pan: -0.05, when: 'a',
+      // The oath motif in her first phrase: D, A, B flat, G (long, short, short, long).
+      notes: 'd5 - - - - - a5 - bb5 - g5 - - - - - | - - - - - - f5 - - e5 - - d5 - - - | g5 - - - - - - - bb5 - - - a5 - g5 - | a5 - - - - - - - - - - - . . . . |' +
+             'd5 - - - - - a5 - bb5 - g5 - - - - - | - - - - a5 - - - c6 - - - a5 - - - | bb5 - - - - - d6 - - - c6 - bb5 - a5 - | a5 - - - - - - - - - - - - - . .' },
+    { id: 'horns', stem: 'horns', kind: 'mono', inst: 'horn', on: 0.62, gain: 0.26, pan: 0.1, when: 'a',
+      notes: 'f3 - - - - - - - e3 - - - d3 - - - | d3 - - - - - - - f3 - - - - - - - | d3 - - - - - - - g3 - - - bb3 - - - | a3 - - - - - - - c#3 - - - e3 - - - |' +
+             'f3 - - - - - - - e3 - - - d3 - - - | c3 - - - - - - - f3 - - - a3 - - - | bb3 - - - - - - - g3 - - - - - - - | e3 - - - - - - - c#3 - - - - - - -' },
+    { id: 'perc', stem: 'perc', kind: 'drum', on: 0.55, gain: 0.34, when: 'a',
+      rows: { 49: 'x...............|................|................|................|x...............|................|................|................' },
+      hot: { 38: '............xxxx', 49: 'x...............|................|................|........x.......|x...............|................|................|........x.......' } },
+    { id: 'stabs', stem: 'power', kind: 'stab', on: 0.86, gain: 0.24, rhythm: 'x.......x..x....', when: 'a' },
+    { id: 'boom', stem: 'power', kind: 'drum', on: 0.86, gain: 0.4, when: 'a',
+      rows: { 33: 'x...............|................|................|........x.......' } },
+    { id: 'clock', kind: 'mono', inst: 'soprano_top', on: 0, clock: true, gain: 0.26, when: 'a',
+      notes: 'd6 - - - - - - - - - - - - - - -' },
+    // part b: under the stage (7/8)
+    { id: 'ost', stem: 'machine', kind: 'mono', inst: 'cello_low', on: 0.0, gain: 0.46, when: 'b',
+      notes: bars(OB_ROOT, 14, ostBar) },
+    { id: 'winches', stem: 'machine', kind: 'drum', on: 0.0, gain: 0.36, when: 'b',
+      rows: { 57: 'x...x...x.....', 83: '..........x...', 82: '......x.......|..............|......x.....x.|..............' } },
+    { id: 'muffled', stem: 'muffled', kind: 'pad', on: 0.0, gain: 0.32, cutoff: 420, attack: 0.5, when: 'b' },
+    { id: 'timp_b', stem: 'timp_b', kind: 'drum', on: 0.3, gain: 0.3, when: 'b',
+      rows: { 47: 'x...x...x.....', 43: '..............|..............|..............|x...x...x.x.x.' } },
+    { id: 'above', stem: 'above', kind: 'mono', inst: 'horn', on: 0.45, gain: 0.2, when: 'b',
+      // the overture's motif, far off through the boards
+      notes: 'd4 - - - - - - - a4 - - - - - | bb4 - - - g4 - - - - - - - - - | . . . . . . . . . . . . . . | . . . . . . . . . . . . . . |' +
+             'd4 - - - - - - - a4 - - - - - | bb4 - - - g4 - - - - - - - - - | bb4 - - - - - - - a4 - - - - - | a4 - - - - - - - - - . . . .' },
+    { id: 'clank_b', stem: 'clank_b', kind: 'drum', on: 0.6, gain: 0.26, when: 'b',
+      rows: { 41: 'x.x...x.x...x.', 58: '....x.......x.' } },
+    { id: 'clock_b', kind: 'mono', inst: 'soprano_top', on: 0, clock: true, gain: 0.22, when: 'b',
+      notes: 'd6 - - - - - - - - - - - - -' },
+  ],
+};
+
+export const STAGE_SONGS = { slate_quarry, forest_of_glass, neon_freight_yard, opera_house };
 
 // The grove is played softly (glass, tines, cello): lift it to sit level with the other themes.
 const FOREST_LIFT = 1.45;
