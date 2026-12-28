@@ -15,8 +15,7 @@ function rgbm(r, g, b) {
 
 /** Pack a baked mesh. Returns { bin: Buffer, json }. extra: { stage, area, moon, life, lights, detail } */
 export function pack(mesh, light, extra) {
-  const nv = mesh.vertexCount;
-  const ranges = [...mesh.ranges.values()].filter((r) => r.tris.length);
+  const ranges = [...mesh.ranges.values()].filter((r) => r.tris.length && !r.bakeOnly);
   // Order (scene-format.md): always+casts, intact, objects, always+no-cast, broken. So the intact view is one
   // span from 0, its shadow casters one span from 0, and the broken pieces sit at the end.
   const order = [
@@ -26,11 +25,15 @@ export function pack(mesh, light, extra) {
     ...ranges.filter((r) => r.show === 'always' && !r.object && !r.casts),
     ...ranges.filter((r) => r.show === 'broken'),
   ];
-  let ni = 0; for (const r of order) ni += r.tris.length;
+  // compact: keep only vertices the written ranges use, in first-use order (bake-only geometry drops out)
+  const remap = new Int32Array(mesh.vertexCount).fill(-1), keep = [];
+  let ni = 0;
+  for (const r of order) { ni += r.tris.length; for (const v of r.tris) if (remap[v] < 0) { remap[v] = keep.length; keep.push(v); } }
+  const nv = keep.length;
   const buf = Buffer.alloc(nv * VERTEX_BYTES + ni * 4);
   const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-  for (let v = 0; v < nv; v++) {
-    const o = v * VERTEX_BYTES;
+  for (let w = 0; w < nv; w++) {
+    const v = keep[w], o = w * VERTEX_BYTES;
     for (let q = 0; q < 3; q++) {
       const p = mesh.P[v * 3 + q];
       buf.writeFloatLE(p, o + q * 4);
@@ -47,7 +50,7 @@ export function pack(mesh, light, extra) {
   let at = nv * VERTEX_BYTES, first = 0;
   const outRanges = [];
   for (const r of order) {
-    for (const i of r.tris) { buf.writeUInt32LE(i, at); at += 4; }
+    for (const i of r.tris) { buf.writeUInt32LE(remap[i], at); at += 4; }
     const rr = { name: r.name, first, count: r.tris.length, casts: r.casts, show: r.show };
     if (r.show !== 'always' || r.side) rr.side = r.side || 0;
     if (r.object) rr.object = r.object;

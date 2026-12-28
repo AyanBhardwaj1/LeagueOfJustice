@@ -87,13 +87,14 @@ export function createPuppet(body, slot) {
 
 // ---------------------------------------------------------------- solve
 
-const tv = new Float32Array(12);
+// scratch arguments: doubles passed through a typed array are not boxed by V8 (no per-frame garbage)
+const tv = new Float64Array(12);
 
-function setJ(J, j, x, y, z) { J[j * 3] = x; J[j * 3 + 1] = y; J[j * 3 + 2] = z; }
+function setJ(J, j) { J[j * 3] = tv[8]; J[j * 3 + 1] = tv[9]; J[j * 3 + 2] = tv[10]; }
 
 /** p = base + R * (x, y, z) */
-function offs(J, j, base, R, x, y, z) {
-  const b = base * 3;
+function offs(J, j, base, R) {
+  const b = base * 3, x = tv[8], y = tv[9], z = tv[10];
   J[j * 3] = J[b] + R[0] * x + R[3] * y + R[6] * z;
   J[j * 3 + 1] = J[b + 1] + R[1] * x + R[4] * y + R[7] * z;
   J[j * 3 + 2] = J[b + 2] + R[2] * x + R[5] * y + R[8] * z;
@@ -103,7 +104,8 @@ function offs(J, j, base, R, x, y, z) {
  * Two-bone IK: root joint a, middle m, end e. Target (tx,ty,tz), lengths l1,l2, pole direction (px,py,pz).
  * Writes the middle and end joints. If out of reach, the chain straightens toward the target.
  */
-function ik(J, a, m, e, tx, ty, tz, l1, l2, px, py, pz) {
+function ik(J, a, m, e) {
+  const tx = tv[0], ty = tv[1], tz = tv[2], l1 = tv[3], l2 = tv[4], px = tv[5], py = tv[6], pz = tv[7];
   const ax = J[a * 3], ay = J[a * 3 + 1], az = J[a * 3 + 2];
   let dx = tx - ax, dy = ty - ay, dz = tz - az;
   let d = Math.hypot(dx, dy, dz);
@@ -128,28 +130,28 @@ function ik(J, a, m, e, tx, ty, tz, l1, l2, px, py, pz) {
 /** Solve body-space joints from pose vector Q (already height-scaled positions). */
 export function solvePuppet(P, Q) {
   const J = P.J, H = P.H, sc = P.sc;
-  setJ(J, J_ROOT, 0, 0, 0);
+  tv[8] = 0; tv[9] = 0; tv[10] = 0; setJ(J, J_ROOT);
   // pelvis
   m3Euler(P.Rp, Q[P_HYAW], Q[P_HPITCH], Q[P_HROLL]);
-  setJ(J, J_PELVIS, Q[P_HX] * sc, P.pelvisY + Q[P_HY] * sc, Q[P_HZ] * sc);
+  tv[8] = Q[P_HX] * sc; tv[9] = P.pelvisY + Q[P_HY] * sc; tv[10] = Q[P_HZ] * sc; setJ(J, J_PELVIS);
   // spine: half of the chest rotation at the waist, all of it at the chest
   m3Euler(P.Rtmp, Q[P_CYAW] * 0.5, Q[P_CPITCH] * 0.5, Q[P_CROLL] * 0.5);
   m3Mul(P.Rw, P.Rp, P.Rtmp);
-  offs(J, J_WAIST, J_PELVIS, P.Rp, 0, 0.075 * H, 0);
+  tv[8] = 0; tv[9] = 0.075 * H; tv[10] = 0; offs(J, J_WAIST, J_PELVIS, P.Rp);
   m3Euler(P.Rtmp, Q[P_CYAW] * 0.5, Q[P_CPITCH] * 0.5, Q[P_CROLL] * 0.5);
   m3Mul(P.Rc, P.Rw, P.Rtmp);
   const sq = 1 + Q[P_SQUASH];
-  offs(J, J_CHEST, J_WAIST, P.Rw, 0.004 * H, 0.12 * H * sq, 0);
-  offs(J, J_NECK, J_CHEST, P.Rc, 0.008 * H, 0.115 * H * sq, 0);
+  tv[8] = 0.004 * H; tv[9] = 0.12 * H * sq; tv[10] = 0; offs(J, J_CHEST, J_WAIST, P.Rw);
+  tv[8] = 0.008 * H; tv[9] = 0.115 * H * sq; tv[10] = 0; offs(J, J_NECK, J_CHEST, P.Rc);
   m3Euler(P.Rtmp, Q[P_NYAW], Q[P_NPITCH], 0);
   m3Mul(P.Rh, P.Rc, P.Rtmp);
-  offs(J, J_HEAD, J_NECK, P.Rh, 0.012 * H, 0.09 * H, 0);
+  tv[8] = 0.012 * H; tv[9] = 0.09 * H; tv[10] = 0; offs(J, J_HEAD, J_NECK, P.Rh);
   // shoulders (protraction moves them forward along the chest's x)
-  offs(J, J_SHL, J_CHEST, P.Rc, Q[P_SHL] * sc, 0.085 * H, -P.shW);
-  offs(J, J_SHR, J_CHEST, P.Rc, Q[P_SHR] * sc, 0.085 * H, P.shW);
+  tv[8] = Q[P_SHL] * sc; tv[9] = 0.085 * H; tv[10] = -P.shW; offs(J, J_SHL, J_CHEST, P.Rc);
+  tv[8] = Q[P_SHR] * sc; tv[9] = 0.085 * H; tv[10] = P.shW; offs(J, J_SHR, J_CHEST, P.Rc);
   // hips
-  offs(J, J_HIPL, J_PELVIS, P.Rp, 0, -0.035 * H, -P.hipW);
-  offs(J, J_HIPR, J_PELVIS, P.Rp, 0, -0.035 * H, P.hipW);
+  tv[8] = 0; tv[9] = -0.035 * H; tv[10] = -P.hipW; offs(J, J_HIPL, J_PELVIS, P.Rp);
+  tv[8] = 0; tv[9] = -0.035 * H; tv[10] = P.hipW; offs(J, J_HIPR, J_PELVIS, P.Rp);
 
   // ---- legs: targets in root space, or pelvis space when airborne (P_FLOC)
   const loc = Q[P_FLOC];
@@ -173,7 +175,7 @@ export function solvePuppet(P, Q) {
     const pfx = P.Rp[0], pfz = P.Rp[2];
     let polx = cfy * 0.6 + pfx * 0.4, poly = 0.15, polz = -sfy * 0.6 + pfz * 0.4 + zs * flare;
     if (loc > 0.5) { polx = P.Rp[0] + P.Rp[3] * 0.3; poly = P.Rp[1] + P.Rp[4] * 0.3; polz = P.Rp[2] + P.Rp[5] * 0.3 + zs * flare; }
-    ik(J, hip, kn, an, tx, ty, tz, P.thigh, P.shin, polx, poly, polz);
+    tv[0] = tx; tv[1] = ty; tv[2] = tz; tv[3] = P.thigh; tv[4] = P.shin; tv[5] = polx; tv[6] = poly; tv[7] = polz; ik(J, hip, kn, an);
     // toe: foot direction from yaw + pitch (pitch > 0 lifts the toe)
     const fp = side === 0 ? Q[P_FLP] : Q[P_FRP];
     const cp = Math.cos(fp);
@@ -185,7 +187,7 @@ export function solvePuppet(P, Q) {
       dxf += (ax2 - dxf) * loc; dyf += (ay2 - dyf) * loc; dzf += (az2 - dzf) * loc;
     }
     const fl = Math.hypot(dxf, dyf, dzf) || 1;
-    setJ(J, toe, J[an * 3] + dxf / fl * P.foot, J[an * 3 + 1] + dyf / fl * P.foot - P.ankleH * 0.55 * (1 - loc), J[an * 3 + 2] + dzf / fl * P.foot);
+    tv[8] = J[an * 3] + dxf / fl * P.foot; tv[9] = J[an * 3 + 1] + dyf / fl * P.foot - P.ankleH * 0.55 * (1 - loc); tv[10] = J[an * 3 + 2] + dzf / fl * P.foot; setJ(J, toe);
   }
 
   // ---- arms: wrist targets in body space (+ chest translation if P_HFOL)
@@ -203,12 +205,12 @@ export function solvePuppet(P, Q) {
     const R = P.Rc;
     const lx = -0.45 + up * 0.2, ly = -1 + up * 1.6, lz = zs * (0.25 + flare * 0.9);
     const polx = R[0] * lx + R[3] * ly + R[6] * lz, poly = R[1] * lx + R[4] * ly + R[7] * lz, polz = R[2] * lx + R[5] * ly + R[8] * lz;
-    ik(J, sh, el, wr, tx, ty, tz, P.upper, P.fore, polx, poly, polz);
+    tv[0] = tx; tv[1] = ty; tv[2] = tz; tv[3] = P.upper; tv[4] = P.fore; tv[5] = polx; tv[6] = poly; tv[7] = polz; ik(J, sh, el, wr);
     // hand centre continues along the forearm
     const ex = J[wr * 3] - J[el * 3], ey = J[wr * 3 + 1] - J[el * 3 + 1], ez = J[wr * 3 + 2] - J[el * 3 + 2];
     const el2 = Math.hypot(ex, ey, ez) || 1;
     const hl = 0.042 * H;
-    setJ(J, hand, J[wr * 3] + ex / el2 * hl, J[wr * 3 + 1] + ey / el2 * hl, J[wr * 3 + 2] + ez / el2 * hl);
+    tv[8] = J[wr * 3] + ex / el2 * hl; tv[9] = J[wr * 3 + 1] + ey / el2 * hl; tv[10] = J[wr * 3 + 2] + ez / el2 * hl; setJ(J, hand);
   }
 }
 
@@ -253,16 +255,27 @@ function frameBone(Wj, a, b, rx, ry, rz) {
 }
 
 /** Blob on the current frame V, centred at world (cx,cy,cz) + V * (ox, oy, oz). */
+// (writes the instance in place rather than calling pushBlob: fewer boxed doubles crossing calls)
 function blobV(B, cx, cy, cz, ox, oy, oz, sx, sy, sz, bevel, mat, slot, emi, C, ci, gloss) {
-  pushBlob(B,
-    cx + V[0] * ox + V[3] * oy + V[6] * oz, cy + V[1] * ox + V[4] * oy + V[7] * oz, cz + V[2] * ox + V[5] * oy + V[8] * oz,
-    bevel, V[0], V[1], V[2], sx, V[3], V[4], V[5], sy, V[6], V[7], V[8], sz,
-    mat, slot, emi, C[ci], C[ci + 1], C[ci + 2], gloss);
+  if (B.n >= B.max) return;
+  const d = B.data, o = B.n * 20;
+  d[o] = cx + V[0] * ox + V[3] * oy + V[6] * oz; d[o + 1] = cy + V[1] * ox + V[4] * oy + V[7] * oz; d[o + 2] = cz + V[2] * ox + V[5] * oy + V[8] * oz; d[o + 3] = bevel;
+  d[o + 4] = V[0] * sx; d[o + 5] = V[1] * sx; d[o + 6] = V[2] * sx; d[o + 7] = mat;
+  d[o + 8] = V[3] * sy; d[o + 9] = V[4] * sy; d[o + 10] = V[5] * sy; d[o + 11] = slot;
+  d[o + 12] = V[6] * sz; d[o + 13] = V[7] * sz; d[o + 14] = V[8] * sz; d[o + 15] = emi;
+  d[o + 16] = C[ci]; d[o + 17] = C[ci + 1]; d[o + 18] = C[ci + 2]; d[o + 19] = gloss;
+  B.n++;
 }
 
 function cap(Cb, Wj, a, b, ra, rb, rx, ry, rz, slot, C, ci, gloss, mat) {
-  pushCapsule(Cb, Wj[a * 3], Wj[a * 3 + 1], Wj[a * 3 + 2], ra, Wj[b * 3], Wj[b * 3 + 1], Wj[b * 3 + 2], rb,
-    rx, ry, rz, slot, C[ci], C[ci + 1], C[ci + 2], gloss, 0, mat);
+  if (Cb.n >= Cb.max) return;
+  const d = Cb.data, o = Cb.n * 20;
+  d[o] = Wj[a * 3]; d[o + 1] = Wj[a * 3 + 1]; d[o + 2] = Wj[a * 3 + 2]; d[o + 3] = ra;
+  d[o + 4] = Wj[b * 3]; d[o + 5] = Wj[b * 3 + 1]; d[o + 6] = Wj[b * 3 + 2]; d[o + 7] = rb;
+  d[o + 8] = rx; d[o + 9] = ry; d[o + 10] = rz; d[o + 11] = slot;
+  d[o + 12] = C[ci]; d[o + 13] = C[ci + 1]; d[o + 14] = C[ci + 2]; d[o + 15] = gloss;
+  d[o + 16] = 0; d[o + 17] = mat; d[o + 18] = 0; d[o + 19] = 0;
+  Cb.n++;
 }
 
 const MAT_SUIT = 0, MAT_SKIN = 1, MAT_ARMOR = 2, MAT_VISOR = 5;

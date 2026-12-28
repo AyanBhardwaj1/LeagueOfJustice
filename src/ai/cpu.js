@@ -12,7 +12,7 @@
 //     pressed); its own hits, blocks and hitstun also only through the delayed picture.
 //   - the frame data of both fighters (fighter JSON), like an experienced player.
 // It produces real inputs over frames: motions (236, 623, 41236, 236236, charge), button pairs, dashes, jumps.
-// Deterministic for a given seed (own xorshift32, no Math.random). Integer arithmetic only inside think(),
+// Deterministic for a given seed (own integer rng, no Math.random). Integer arithmetic only inside think(),
 // so no number is ever boxed: positions in cm, speeds in 1/100 cm per frame, chances in parts of 4096.
 
 import { bitsOfDir, L, M, H, X, G } from '../core/input-bits.js';
@@ -122,24 +122,51 @@ export function createCpu(opts) {
   const myThrowR = K.throwRangeCm | 0, oppThrowR = OK.throwRangeCm | 0;
   const fastReach = K.fastest >= 0 ? K.reach[K.fastest] : 70;
 
-  // ---- deterministic rng (results are always small integers) ----
-  const rs = new Int32Array(1);
-  function seedRng(s) {
-    let x = (s | 0) ^ 0x5bd1e995 ^ Math.imul(me + 1, 0x27d4eb2d);
-    x = Math.imul(x ^ (x >>> 15), 0x2c1b3c6d); x ^= x >>> 12;
-    rs[0] = x === 0 ? 0x1234567 : x;
+  // ---- integer helpers ----
+  // Inside think() every intermediate value stays a small integer (|v| < 2^30, never -0, never a fraction):
+  // V8 keeps those untagged even in code it has not optimised, so nothing is ever boxed. Hence no
+  // division (long division by shifts), no unary minus on a value that can be 0, and an rng whose
+  // state never leaves 30 bits.
+  function iabs(v) { return v >= 0 ? v : 0 - v; }
+  function idiv(n, d) {   // floor(n / d) for 0 <= n < 2^30, d > 0
+    if (n < d) return 0;
+    let q = 0, bit = 1, dd = d;
+    while (dd <= (n >> 1)) { dd <<= 1; bit <<= 1; }
+    while (bit > 0) { if (n >= dd) { n -= dd; q |= bit; } dd >>= 1; bit >>= 1; }
+    return q;
   }
-  seedRng(o.seed === undefined ? 1 : o.seed);
-  function next30() {
-    let x = rs[0];
-    x ^= x << 13; x ^= x >>> 17; x ^= x << 5;
-    rs[0] = x;
-    return x >>> 2;
+  // a * b / c, truncated toward zero like (a * b / c) | 0; |a * b| must stay below 2^30
+  function md(a, b, c) {
+    if (c <= 0) return 0;
+    const n = a * b;
+    return n >= 0 ? idiv(n, c) : 0 - idiv(0 - n, c);
   }
-  function ch(p4096) { return ((next30() >>> 18) & 4095) < p4096; }
-  function rint(a, b) { return b <= a ? a : a + (next30() % (b - a + 1)); }
-  function md(a, b, c) { return c === 0 ? 0 : ((a * b) / c) | 0; }
   function mix(base, adapted) { return (base * (4096 - P.adapt) + adapted * P.adapt) >> 12; }
+
+  // ---- deterministic rng: subtractive lagged Fibonacci (lags 24, 55) mod 2^30, Knuth's ran3 family ----
+  const rs = new Int32Array(55);
+  let rI = 0, rJ = 31;
+  function seedRng(s) {   // runs once at creation, outside rounds: free to use any arithmetic
+    let x = ((s | 0) ^ 0x5bd1e995 ^ Math.imul(me + 1, 0x27d4eb2d)) | 0;
+    for (let k = 0; k < 55; k++) {
+      x = Math.imul(x ^ (x >>> 15), 0x2c1b3c6d); x ^= x >>> 12; x = Math.imul(x, 0x297a2d39); x ^= x >>> 15;
+      x = (x + 0x6d2b79f5) | 0;
+      rs[k] = x & 0x3fffffff;
+    }
+    rI = 0; rJ = 31;
+    for (let k = 0; k < 220; k++) next30();
+  }
+  function next30() {
+    if (++rI === 55) rI = 0;
+    if (++rJ === 55) rJ = 0;
+    const v = (rs[rI] - rs[rJ]) & 0x3fffffff;
+    rs[rI] = v;
+    return v;
+  }
+
+  seedRng(o.seed === undefined ? 1 : o.seed);
+  function ch(p4096) { return (next30() >> 18) < p4096; }   // top 12 bits: 0..4095
+  function rint(a, b) { return b <= a ? a : a + (next30() % (b - a + 1)); }
   const W = new Int32Array(16);
   function pickW(n) {
     let tot = 0;
@@ -170,6 +197,7 @@ export function createCpu(opts) {
   let prInst = -1, prChoice = PR_BLOCK, prTick = 0, prMove = -1, prWait = 0;
   let lastMyMove = -1, lastMyMoveEnd = -1, lastMyContact = 0, myMovePrev = -1, myContactNow = 0;
   let bstunPrev = 0, techAt = -1;
+  let grdNext = 0, grdOn = 0, grdJump = -1, grdJumpOn = 0;
   let jinMove = -1, jinPressed = 0;
   let bkInst = -1, bkGo = 0, bkAt = 3, breakUsed = 0;
   let vowUsed = 0, vowEnter = -1, vowStake = 0, vowPressAt = -1, vowInit = 0, lastVowTick = -1000, fightTicks = 0, vowChoice = 0, vowSeenResult = 0;
@@ -241,7 +269,7 @@ export function createCpu(opts) {
           if (!e || !e.active || e.owner !== p) continue;
           if (e.kind !== 1 && e.kind !== 'projectile') continue;
           const ex = cm(e.x);
-          const dx = p === me ? 0 : Math.abs(ex - meXc);
+          const dx = p === me ? 0 : iabs(ex - meXc);
           if (dx < best) {
             best = dx; snap[b + F_PROJ] = 1; snap[b + F_PROJX] = ex; snap[b + F_PROJVX] = cv(e.vx || 0); snap[b + F_PROJY] = cm(e.y || 0);
           }
@@ -317,10 +345,10 @@ export function createCpu(opts) {
   function vowReady() { return vowUsed === 0 && fightTicks > vowAfter + 30 && K.vow >= 0; }
 
   // ---- geometry (cm, integers) ----
-  function feetDist() { return Math.abs(cur(F_X) - po(F_X)); }
-  function gapToOpp() { return Math.abs(cur(F_X) - po(F_NEAR)); }   // what my attacks must reach
-  function gapToMe() { return Math.abs(po(F_X) - cur(F_NEAR)); }    // what their attacks must reach
-  function cornered() { const x = cur(F_X); return (x > 0 ? x : -x) > cur(F_HALFW) - 70 && (x > 0) === (po(F_X) < x); }
+  function feetDist() { return iabs(cur(F_X) - po(F_X)); }
+  function gapToOpp() { return iabs(cur(F_X) - po(F_NEAR)); }   // what my attacks must reach
+  function gapToMe() { return iabs(po(F_X) - cur(F_NEAR)); }    // what their attacks must reach
+  function cornered() { const x = cur(F_X); return (x >= 0 ? x : 0 - x) > cur(F_HALFW) - 70 && (x > 0) === (po(F_X) < x); }
 
   // ---- threat: an attack seen coming ----
   function threatEval() {
@@ -349,8 +377,8 @@ export function createCpu(opts) {
     if (thr === 0 && po(F_PROJ) !== 0) {
       const px = po(F_PROJX), pvx = po(F_PROJVX);
       if ((cur(F_X) - px > 0) === (pvx > 0) && pvx !== 0) {
-        const sp = pvx > 0 ? pvx : -pvx;
-        const t = md(Math.abs(cur(F_NEAR) - px) - 30, 100, sp) - lag;
+        const sp = pvx > 0 ? pvx : 0 - pvx;
+        const t = md(iabs(cur(F_NEAR) - px) - 30, 100, sp) - lag;
         if (t < 36) { thr = 3; thrGuard = 1; thrT = t; thrHit = 0; }
       }
     }
@@ -373,7 +401,7 @@ export function createCpu(opts) {
     // perfect guard: only on hits seen early enough to time, more often on projectiles
     if (P.pg > 0 && thrT >= 3) {
       const p = thr >= 2 ? (P.pg * 3) >> 1 : P.pg;
-      if (ch(p)) pgAt = tick + thrT - rint(0, pgWindow - 1) + rint(-P.pgErr, P.pgErr);
+      if (ch(p)) pgAt = tick + thrT - rint(0, pgWindow - 1) + rint(0 - P.pgErr, P.pgErr);
     }
     // jump over a projectile seen from far
     const d = feetDist();
@@ -503,7 +531,7 @@ export function createCpu(opts) {
       if (cContact < 0 && cur(F_HSTOP) > 0) {
         cContact = tick; if (cFirstContact < 0) cFirstContact = tick;
         cLinkLead = rint(1, linkWindow - 2 > 1 ? linkWindow - 2 : 1);
-        if (ch((P.comboDrop * 3) >> 1)) cLinkLead = -rint(3, 8);   // late press: the link drops
+        if (ch((P.comboDrop * 3) >> 1)) cLinkLead = 0 - rint(3, 8);   // late press: the link drops
       }
       if (cContact < 0) {
         if (myMove < 0 || fr > K.lastActive[p] + 2) { comboAbort(); return -1; }
@@ -588,14 +616,14 @@ export function createCpu(opts) {
       let p = P.antiAir;
       if (P.adapt > 0) { const jr = jumpRate100(); p += (P.adapt * (jr > 300 ? 300 : jr)) >> 13; }
       aaGo = ch(p) ? 1 : 0;
-      aaErr = rint(-P.aaErr, P.aaErr);
+      aaErr = rint(0 - P.aaErr, P.aaErr);
       aaMove = -1;
       for (let k = 0; k < K.antiAirs.length; k++) { const a = K.antiAirs[k]; if (canStart(a)) { aaMove = a; break; } }
       if (aaGo !== 0) HB[HB_AA]++;
     }
     if (aaGo === 0 || aaMove < 0) return -1;
     const dx = po(F_X) - cur(F_X);
-    const adx = dx > 0 ? dx : -dx;
+    const adx = dx >= 0 ? dx : 0 - dx;
     if (adx > 320 || (po(F_VX) * dx > 0 && adx > 60)) return -1;   // not coming at me
     if (aaWillHit(aaMove, aaErr)) { aaGo = 0; return doMove(aaMove, 'anti-air'); }
     dbgLast = 'wait to anti-air';
@@ -761,7 +789,7 @@ export function createCpu(opts) {
     const want = K.reach[mv] - 15;
     if (gap > want) return bitsOfDir(6, face);
     if (okiStart < 0) {
-      okiStart = okiEnd + 1 - (firstActive(mv) - 1) + rint(-err, err) + (K.active[mv] > 2 ? 1 : 0);
+      okiStart = okiEnd + 1 - (firstActive(mv) - 1) + rint(0 - err, err) + (K.active[mv] > 2 ? 1 : 0);
       if (okiPlan === OK_GRAB) okiStart = okiEnd + throwImmuneWake + 1 + rint(0, err) - (K.firstHit[mv] - 1);
     }
     if (tick >= okiStart) {
@@ -816,7 +844,7 @@ export function createCpu(opts) {
     const st = at(s, op, F_STATE), st0 = at(s - 1, op, F_STATE);
     const air = at(s, op, F_AIR), air0 = at(s - 1, op, F_AIR);
     const dx = at(s, op, F_X) - at(s, me, F_X);
-    const d = dx > 0 ? dx : -dx;
+    const d = dx >= 0 ? dx : 0 - dx;
     const free = st === S_IDLE || st === S_WALKF || st === S_WALKB || st === S_CROUCH || st === S_GUARD || st === S_GUARDC;
     if (free && d > 120 && d < 420) HB[HB_NEUTRAL_T]++;
     if (st === S_PREJUMP && st0 !== S_PREJUMP) HB[HB_JUMPS]++;
@@ -864,6 +892,34 @@ export function createCpu(opts) {
     prevOm = om; prevOf = of;
     const cb = po(F_COMBO);
     if (cb === 0) { if ((comboSeen & 1) !== 0) comboSeen++; } else if ((comboSeen & 1) === 0) comboSeen++;
+  }
+
+  // ---- guard posture: inside their reach a player mostly holds guard rather than react (reactions are too slow) ----
+  function guardThink(face) {
+    if (pTick < 0) return -1;
+    const ost = po(F_STATE);
+    // a jump coming at me: seen early, so blocked (standing: jump attacks are overheads)
+    if (po(F_AIR) !== 0 && po(F_HSTUN) === 0) {
+      const dx = po(F_X) - cur(F_X);
+      if (iabs(dx) < jumpReach + 60 && (po(F_VX) === 0 || (po(F_VX) > 0) === (dx < 0) || iabs(dx) < 60)) {
+        if (grdJump !== oppJumpInst) { grdJump = oppJumpInst; grdJumpOn = ch(P.blockReact) ? 1 : 0; }
+        if (grdJumpOn !== 0) { dbgLast = 'guard jump-in'; return guardBits(1, face); }
+      }
+      return -1;
+    }
+    if (ost === S_KD || ost === S_WAKE || ost === S_ROLL || po(F_HSTUN) > 0 || po(F_BSTUN) > 0 || po(F_MPHASE) === 3) { grdOn = 0; return -1; }
+    if (gapToMe() > oppPokeR + 25) { grdOn = 0; grdNext = 0; return -1; }
+    if (tick >= grdNext) {
+      grdNext = tick + rint(10, 28);
+      let p = P.guardHold;
+      // my blocked move left me ahead: keep the pressure on instead
+      if (lastMyMoveEnd >= 0 && tick - lastMyMoveEnd <= 4 && lastMyContact === 2 && K.onBlock[lastMyMove] >= 1) p >>= 2;
+      if (P.adapt > 0) { const pk = oppPokeRate(); p = mix(p, (pk > 4096 ? 4096 : pk) >> 1 > p ? (pk > 4096 ? 4096 : pk) >> 1 : p); }
+      grdOn = ch(p) ? 1 : 0;
+    }
+    if (grdOn === 0) return -1;
+    dbgLast = 'guard';
+    return guardBits(preStance, face);
   }
 
   // ---- pressure and close range ----
@@ -959,7 +1015,7 @@ export function createCpu(opts) {
     intent = pickW(11);   // order matches IN_*, 10 = random special
     intentUntil = tick + P.replan + rint(0, P.replan);
     intentStep = 0; intentArg = 5;
-    footTarget = oppPokeR + 12 + rint(-P.spacing, P.spacing);
+    footTarget = oppPokeR + 12 + rint(0 - P.spacing, P.spacing);
     dbgIntent = INTENT_NAMES[intent];
   }
   function neutralThink(face) {
@@ -1182,6 +1238,7 @@ export function createCpu(opts) {
     let b = punishThink(); if (b >= 0) return b;
     b = antiAirThink(face); if (b >= 0) return b;
     b = okiThink(face); if (b >= 0) return b;
+    b = guardThink(face); if (b >= 0) return b;
     b = pressureThink(face); if (b >= 0) return b;
     return neutralThink(face);
   }
@@ -1191,7 +1248,7 @@ export function createCpu(opts) {
     lastOut = 0; act = ACT_IDLE; tapeClear(); cR = -1; intentUntil = 0; preStanceUntil = 0;
     prevOm = -1; prevOf = 0; thrKey = -1; punInst = -1; aaInst = -1; pokeInst = -1;
     kdTick = -1; okiInst = -1; prInst = -1; lastMyMove = -1; lastMyMoveEnd = -1; myMovePrev = -1; myContactNow = 0;
-    bstunPrev = 0; techAt = -1; jinMove = -1; bkInst = -1; vowEnter = -1; phasePrev = -1; fightTicks = 0; breakUsed = 0;
+    bstunPrev = 0; techAt = -1; grdNext = 0; grdOn = 0; grdJump = -1; jinMove = -1; bkInst = -1; vowEnter = -1; phasePrev = -1; fightTicks = 0; breakUsed = 0;
     chargeB = 0; chargeD = 0; wwDone = 1; owDone = 1; roundCheck = 1;
     snap.fill(0);
   }

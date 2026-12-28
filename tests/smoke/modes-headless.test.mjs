@@ -26,7 +26,7 @@ const events = await import('../../src/sim/events.js');
 const load = await import('../../src/data/load.js');
 const ai = await import('../../src/ai/cpu.js');
 const { createVersus } = await import('../../src/modes/versus.js');
-const { createTraining } = await import('../../src/modes/training.js');
+const { createTraining, REC_LEAD } = await import('../../src/modes/training.js');
 const { createEventBuffer } = await import('../../src/core/pool.js');
 
 const json = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
@@ -110,7 +110,7 @@ run(training, 40);                       // lead-in
 run(training, 60, [towardP1, 0]);        // player 1's device drives the dummy
 training.record();                       // stop
 const len = training.info.recLen;
-check(len >= 55 && len <= 65, 'recording length', len + ' frames');
+check(len === 40 - REC_LEAD + 60, 'recording length', len + ' frames (expected ' + (40 - REC_LEAD + 60) + ')');
 const x1 = vNow.p[1].x;
 check(Math.abs(x1 - x0) > 0.05, 'the dummy moved while recording', (x1 - x0).toFixed(3) + ' m');
 training.reset('center');

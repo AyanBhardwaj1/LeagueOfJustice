@@ -62,12 +62,44 @@ export function createSettings(ui) {
     if (i && i.labelOf) return i.labelOf(code, p);
     return String(code).replace(/^Key/, '').replace(/^Digit/, '');
   }
+  // controllers: which pad plays for whom. Each connected pad gets a row; its own left and right
+  // (or the arrows) move it between Player 1, Player 2 and not used. Pressing a button on a pad
+  // lights its row, so two identical pads can be told apart.
+  function padList() {
+    const i = inp();
+    if (!i || !i.devices) return [];
+    try { return (i.devices().pads || []).filter((p) => p.connected); } catch (e) { return []; }
+  }
+  function padSig() { return padList().map((p) => p.index + ':' + p.player).join(','); }
+  function padItems() {
+    const i = inp();
+    const pads = padList();
+    const out = [{ kind: 'header', label: 'Controllers' }];
+    if (!pads.length) {
+      out.push({ label: 'No controller found', hint: 'Plug one in and press a button', cls: 'st-nopad', valueText: () => '', onPick: () => ui.toast('Press any button on the controller so the browser shows it to the game.') });
+      return out;
+    }
+    for (const p of pads) {
+      out.push({
+        kind: 'choice', label: 'Controller ' + (p.index + 1), desc: p.name || 'Controller', cls: 'st-pad', pad: p.index,
+        options: [[0, 'Player 1'], [1, 'Player 2'], [-1, 'Not used']],
+        get: () => { const q = padList().find((x) => x.index === p.index); return q ? q.player : -1; },
+        set: (v) => {
+          if (i.assignPad && i.assignPad(p.index, v)) ui.toast((p.name || 'Controller ' + (p.index + 1)) + (v < 0 ? ' is not used now.' : ' plays for player ' + (v + 1) + '.'));
+          padSeen = padSig();
+          panelNote.textContent = devicesNote();
+        },
+      });
+    }
+    return out;
+  }
   function controlItems() {
     const i = inp();
-    const out = [
+    const out = padItems().concat([{ kind: 'header', label: 'Change buttons' }]);
+    out.push(
       { kind: 'choice', label: 'Player', options: [[0, 'Player 1'], [1, 'Player 2']], get: () => remapPlayer, set: (v) => { remapPlayer = v; rebuild(); } },
       { kind: 'choice', label: 'Device', options: [['keys', 'Keyboard'], ['pad', 'Controller']], get: () => remapDevice, set: (v) => { remapDevice = v; rebuild(); } },
-    ];
+    );
     if (i && i.applyPreset && remapDevice === 'keys') {
       out.push({ label: 'Keyboard layout', hint: 'Full keyboard or laptop', valueText: () => '', onPick: () => openPresets() });
     }
@@ -137,8 +169,27 @@ export function createSettings(ui) {
   // ---------- layout
   function showExtra(node) { extra.innerHTML = ''; if (node) extra.appendChild(node); extra.classList.toggle('show', !!node); }
 
+  let padTimer = 0, padSeen = '';
+  function watchPads(on) {
+    clearInterval(padTimer);
+    padTimer = 0;
+    if (!on) return;
+    padSeen = padSig();
+    padTimer = setInterval(() => {
+      if (capturing) return;
+      const sig = padSig();
+      if (sig !== padSeen) { padSeen = sig; panelNote.textContent = devicesNote(); rebuild(); }
+    }, 700);
+  }
+  function pingPad(index) {
+    if (!menu || tab !== 'controls') return;
+    for (const r of menu.rows) {
+      if (r.it && r.it.pad === index) { r.row.classList.remove('ping'); void r.row.offsetWidth; r.row.classList.add('ping'); }
+    }
+  }
   function openTab(t) {
     tab = t;
+    watchPads(t === 'controls');
     panelTitle.textContent = (TABS.find((x) => x[0] === t) || [, ''])[1];
     panelNote.textContent = t === 'controls' ? devicesNote() : t === 'video' ? 'This build machine has no graphics chip, so its frame rate means nothing. Copy the speed report on your own computer and send it to us.' : '';
     showExtra(null);
@@ -170,9 +221,10 @@ export function createSettings(ui) {
       openTab(a.tab || tab);
       if (a.tab) { tabList.focus(TABS.findIndex((x) => x[0] === a.tab), false); }
     },
-    leave() { if (capturing) { capturing(); capturing = null; } showExtra(null); },
+    leave() { if (capturing) { capturing(); capturing = null; } showExtra(null); watchPads(false); },
     nav(e) {
       if (capturing) return;
+      if (e.device === 'pad' && e.padIndex >= 0) pingPad(e.padIndex);
       if (inPanel) { if (!menu.nav(e) && e.left) leavePanel(); return; }
       tabList.nav(e);
     },

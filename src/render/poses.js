@@ -288,10 +288,43 @@ const STYLES = {
   bodySplash: [BODY, SPLASH, 0, 1.2, 0], diveKick: [LF, KICK, 0, 1.0, 0], leapAxe: [LF, DOWN, 0.0, 1.2, 0],
   obj_throw_overhead: [BH, THROWP, 0.04, 1.0, 0], obj_vault: [BODY, SPLASH, 0, 0.6, 0],
 };
+// Fighter-specific anim ids that reuse a shared motion (the_curfew, staccato, ...). Keep in step with combat's list.
+const ALIASES = {
+  armThrust: 'straightLong', castDown: 'castForward', castRoll: 'castForward', chainCast: 'castForward', drumArc: 'overheadSmash',
+  drumHammer: 'hammerFist', drumRaise: 'palmHigh', gateLift: 'uppercut', gatePush: 'palmPush', gateRise: 'risingShoulder',
+  lowSweepLong: 'sweep', shutterBrace: 'traitBrace', shutterRam: 'shoulderCharge', shutterSwing: 'swingWide', sirenWail: 'traitBurst',
+  slotJab: 'jabLong', superShutters: 'superWave', traitRollUp: 'traitPull', traitShutter: 'castUp', vowKey: 'vowPalm',
+  airThrow: 'throwRock', overheadStick: 'overheadChop', pulseRing: 'traitBurst', risingCrash: 'risingUppercut', runOverhead: 'overheadSmash',
+  runSlide: 'slide', runStrike: 'rushPunch', shuffleKick: 'lowKick', stickCrash: 'hookHeavy', stickDouble: 'doubleHook', stickFlick: 'jabLong',
+  stickHammer: 'hammerFist', stickLunge: 'rushPunch', stickRoll: 'doubleHook', stickSweep: 'swingWide', stickTap: 'jab', stickTwirl: 'airSpin',
+  stickUp: 'palmHigh', superSolo: 'superWave', traitCount: 'traitBrace', traitDouble: 'traitPush', vowStick: 'vowPalm',
+};
+for (const k in ALIASES) if (!STYLES[k] && STYLES[ALIASES[k]]) STYLES[k] = STYLES[ALIASES[k]];
 export const KNOWN_ANIMS = Object.keys(STYLES);
 
 /** Fallback style from the move's input/kind when the anim id is unknown. */
+// keyword guesses for anim ids the renderer has no motion for yet (new fighters land often)
+const KEYWORDS = [
+  ['super', 'superWave'], ['vow', 'vowPalm'], ['trait', 'traitBurst'], ['brace', 'traitBrace'],
+  ['sweep', 'sweep'], ['slide', 'slide'], ['air', 'airPunch'], ['overhead', 'overheadSmash'], ['ram', 'shoulderCharge'],
+  ['charge', 'shoulderCharge'], ['rising', 'risingUppercut'], ['up', 'uppercut'], ['lift', 'uppercut'], ['thrust', 'straightLong'],
+  ['poke', 'jabLong'], ['swing', 'swingWide'], ['twirl', 'swingWide'], ['spin', 'sweepSpin'], ['drag', 'pullBack'], ['pull', 'pullBack'],
+  ['push', 'palmPush'], ['lob', 'castUp'], ['spray', 'castForward'], ['blast', 'castForward'], ['cast', 'castForward'], ['rope', 'castForward'],
+  ['pour', 'castForward'], ['throw', 'throwForward'], ['low', 'lowKick'], ['kick', 'lowKick'], ['knee', 'knee'], ['elbow', 'elbow'],
+  ['hammer', 'hammerFist'], ['snip', 'jab'], ['jab', 'jab'], ['hook', 'hook'], ['palm', 'palmHigh'],
+];
+function guessByName(anim) {
+  const a = (anim || '').toLowerCase();
+  if (!a) return null;
+  for (let i = 0; i < KEYWORDS.length; i++) if (a.indexOf(KEYWORDS[i][0]) >= 0 && STYLES[KEYWORDS[i][1]]) return STYLES[KEYWORDS[i][1]];
+  return null;
+}
 function guessStyle(move) {
+  if (move.anim) {
+    const g = guessByName(move.anim);
+    // air moves keep an air motion, projectiles keep a cast
+    if (g && !(move.from && move.from.indexOf('air') >= 0 && !(g[4] & 0) && g === STYLES.lowKick)) return g;
+  }
   const inp = (move.input || move.id || '') + '';
   const air = (move.from && move.from.indexOf('air') >= 0) || inp.indexOf('j.') === 0;
   const low = inp.indexOf('2') === 0 || inp.indexOf('1') === 0 || inp.indexOf('3') === 0;

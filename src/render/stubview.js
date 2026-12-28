@@ -5,7 +5,7 @@
 
 const EV_HIT = 1, EV_BLOCK = 2, EV_KNOCKDOWN = 18, EV_WAKEUP = 19, EV_SUPER_FLASH = 20, EV_SUPER_END = 21,
   EV_JUMP = 24, EV_LAND = 25, EV_DASH = 26, EV_PROJ_SPAWN = 29, EV_PROJ_HIT = 30, EV_THROW = 6, EV_ROUND_START = 10,
-  EV_WALL_SPLAT = 14, EV_WALL_BREAK = 15, EV_PERFECT = 3;
+  EV_WALL_SPLAT = 14, EV_WALL_BREAK = 15, EV_PERFECT = 3, EV_STAGE_TRANSITION = 31;
 
 function makePlayer() {
   return {
@@ -46,7 +46,7 @@ export function copyView(dst, src) {
 const DEFAULT_PLAN = [
   'idle:40', 'walkF:40', 'walkB:30', 'c5L:hit', '5LL:block', 'crouch:30', '5MMH:hit', 'dashF', 'c5H:hit',
   '2H:hit', 'dashB', 'f5H:block', 'jump:1', '623H:hit', '236H:proj', 'c5M:hit', '6H:hit', '4M:hit', 'j.H:hit',
-  '214H:block', '2M:hit', 'X:throw', '236236H:super', 'idle:30',
+  '214H:block', '2M:hit', 'X:throw', '236236H:super', 'idle:30', 'break', 'idle:60', '5MMH:hit', 'idle:30',
 ];
 
 /**
@@ -171,6 +171,26 @@ export function directorStep(D, view) {
       if (!def._react) D.act = null;
       break;
     }
+    case 'break': {
+      // wall break into the second area: the defender is blown through the end wall, then both land below
+      const side = def.x >= atk.x ? 1 : -1;
+      if (A.t === 1) {
+        ev(D, EV_HIT, A.who, 1200, 4, 4 | 8, (def.x) * 100, 120);
+        setReact(def, 'hitAir', 200); def._air = { vy: 0.1, vx: side * 0.12 }; def._free = true; def.hitstopSelf = 10; atk.hitstopSelf = 10;
+      }
+      if (A.t > 1 && def.x * side > 5.9 && !A.broke) { A.broke = true; ev(D, EV_WALL_BREAK, A.who, side, 1); view.stage.wallBroken = true; def._air.vy = Math.max(def._air.vy, 0.02); }
+      if (A.broke) { def.x = Math.min(Math.max(def.x, -7.5), 7.5); }
+      if (A.t === 70) {
+        ev(D, EV_STAGE_TRANSITION, -1, 0, 1, 1);
+        view.stage.area = 1;
+        atk.x = -side * 1.2; def.x = side * 1.2; atk.y = 0; def.y = 0; atk.state = 'jump'; atk.airborne = false;
+        setReact(def, 'knockdown', 40); ev(D, EV_KNOCKDOWN, 1 - A.who); ev(D, EV_LAND, A.who, 900); def._free = false;
+        atk.state = 'land';
+      }
+      if (A.t === 76) atk.state = 'idle';
+      if (A.t > 76 && !def._react) D.act = null;
+      break;
+    }
     case 'settle': {
       // walk both fighters back to a neutral spacing around the middle
       let done = true;
@@ -204,7 +224,7 @@ export function directorStep(D, view) {
     const p = P[i], q = P[1 - i];
     if (!p.airborne && (p.state === 'idle' || p.state === 'crouch')) p.facing = q.x >= p.x ? 1 : -1;
     p.crouching = p.state === 'crouch' || p.state === 'guardCrouch' || p.state === 'blockCrouch' || p.state === 'hitCrouch';
-    p.x = Math.max(-5.7, Math.min(5.7, p.x));
+    if (!p._free) p.x = Math.max(-5.7, Math.min(5.7, p.x));
   }
   fillBoxes(D, view);
   return D.ev;
@@ -288,6 +308,7 @@ function nextBeat(D, view) {
   if (D.beat >= D.plan.length) {
     if (!D.loop) { D.done = true; D.act = { kind: 'idle', who: 0, t: 0, n: 1e9 }; return; }
     D.beat = 0; D.lap++;
+    view.stage.area = 0; view.stage.wallBroken = false; ev(D, EV_ROUND_START, -1, 1);
   }
   const spec = D.plan[D.beat];
   const [name, arg] = spec.split(':');
@@ -297,6 +318,7 @@ function nextBeat(D, view) {
   if (name === 'idle' || name === 'crouch' || name === 'walkF' || name === 'walkB') { D.act = { kind: name, who, t: 0, n: +arg || 30 }; return; }
   if (name === 'dashF' || name === 'dashB') { D.act = { kind: name, who, t: 0 }; D.needSettle = true; return; }
   if (name === 'jump') { D.act = { kind: 'jump', who, t: 0, dir: +arg || 0 }; D.needSettle = true; return; }
+  if (name === 'break') { D.act = { kind: 'break', who, t: 0 }; D.needSettle = true; return; }
   const m = D.moves[who].get(name);
   if (!m) { D.act = { kind: 'idle', who, t: 0, n: 1 }; return; }
   const air = m.from && m.from.indexOf('air') >= 0;

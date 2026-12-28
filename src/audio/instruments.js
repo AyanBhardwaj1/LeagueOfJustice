@@ -11,7 +11,15 @@ const HI = 48000, LO = 24000, LOW = 16000; // LOW for dark, low-passed sounds
 const mono = (b, sr) => ({ sr, ch: [b] });
 
 // ---- drums (midi numbers in the usual drum-map spirit; our own sounds) -----------------
-export const DRUM = { KICK: 36, SNARE: 38, CLAP: 39, TOM_LO: 41, HAT: 42, TOM_MID: 45, HAT_OPEN: 46, TAIKO: 35, CRASH: 49, SHAKER: 70, RIM: 37, BOOM: 33, HULL: 34, HALYARD: 81, CHAIN: 82 };
+export const DRUM = {
+  KICK: 36, SNARE: 38, CLAP: 39, TOM_LO: 41, HAT: 42, TOM_MID: 45, HAT_OPEN: 46, TAIKO: 35, CRASH: 49, SHAKER: 70, RIM: 37, BOOM: 33, HULL: 34, HALYARD: 81, CHAIN: 82,
+  // slate quarry
+  ANVIL: 56, THUNDER_C: 30, STOMP: 31, STOMP_DRY: 32,
+  // forest of glass
+  HEART: 29, GLASS_SHAKE: 71,
+  // neon freight yard
+  KICK_IND: 28, CLANK: 57, RAIL: 58, CLACK: 59, SPARK: 72,
+};
 
 export function drum(id, seed = 3) {
   const r = makeRng(seed + id * 977);
@@ -99,6 +107,72 @@ export function drum(id, seed = 3) {
       addGrains(b, { dur: 0.25, rate: 160, rateEnd: 40, amp: 0.6, tonal: true, fMin: 2200, fMax: 5200, grainDur: 0.02, fade: true }, r, sr);
       addNoise(b, { dur: 0.2, amp: 0.15, a: 0.01, d: 0.05, bp: 3000, q: 1 }, r, sr);
       b = room(b, { size: 0.6, mix: 0.25, tail: 0.4 }, sr); break;
+    }
+    case DRUM.ANVIL: { // a hammer on an anvil: hard click, bright inharmonic ring
+      b = buf(1.4, sr);
+      addNoise(b, { dur: 0.012, amp: 0.8, d: 0.002, hp: 2500 }, r, sr);
+      addPartials(b, { f: 1180, dur: 1.3, amp: 0.5, d: 0.35, partials: [[1, 1], [2.76, 0.6, 0.6], [5.4, 0.35, 0.35], [8.93, 0.2, 0.2], [1.51, 0.25, 0.8]] }, sr);
+      addTone(b, { f0: 220, f1: 140, glide: 0.01, dur: 0.12, amp: 0.4, d: 0.03 }, sr);
+      b = room(b, { size: 0.75, mix: 0.25, tail: 0.6 }, sr); break;
+    }
+    case DRUM.THUNDER_C: { // a roll of thunder tuned to C: a low resonance at 65 Hz under the rumble
+      b = buf(3.2, sr);
+      addNoise(b, { dur: 3.1, amp: 0.9, a: 0.25, d: 1.0, lp: 260, lpEnd: 90, sweep: 1.2 }, r, sr);
+      addNoise(b, { t: 0.05, dur: 0.5, amp: 0.25, a: 0.01, d: 0.15, bp: 900, q: 0.8 }, r, sr); // the crack
+      addTone(b, { f0: 65.4, dur: 3.0, amp: 0.45, a: 0.3, d: 1.1 }, sr);
+      addTone(b, { f0: 130.8, dur: 2.0, amp: 0.12, a: 0.3, d: 0.6 }, sr);
+      for (let k = 0; k < 4; k++) addNoise(b, { t: 0.3 + k * 0.45 + rnd(r) * 0.2, dur: 0.6, amp: 0.35, a: 0.05, d: 0.2, lp: 180 }, r, sr);
+      drive(b, 1.3); break;
+    }
+    case DRUM.STOMP: case DRUM.STOMP_DRY: { // a work boot on a timber floor: low thump and board
+      b = buf(id === DRUM.STOMP ? 0.9 : 0.35, sr);
+      addTone(b, { f0: 110, f1: 48, glide: 0.03, dur: 0.3, amp: 1, a: 0.001, d: 0.09 }, sr);
+      addNoise(b, { dur: 0.06, amp: 0.5, d: 0.012, bp: 650, q: 1.6 }, r, sr);
+      addNoise(b, { dur: 0.15, amp: 0.25, d: 0.035, lp: 400 }, r, sr);
+      drive(b, 1.7);
+      if (id === DRUM.STOMP) b = room(b, { size: 0.8, damp: 0.5, mix: 0.3, tail: 0.7 }, sr); break;
+    }
+    case DRUM.HEART: { // a heartbeat: lub-dub
+      b = buf(0.7, sr);
+      addTone(b, { f0: 70, f1: 45, glide: 0.04, dur: 0.22, amp: 1, a: 0.008, d: 0.07 }, sr);
+      addTone(b, { t: 0.2, f0: 62, f1: 42, glide: 0.04, dur: 0.2, amp: 0.7, a: 0.008, d: 0.06 }, sr);
+      filter(b, 'lp', 160, 160, 0.8, 0, sr); break;
+    }
+    case DRUM.GLASS_SHAKE: { // a fistful of glass beads
+      b = buf(0.25, sr);
+      addGrains(b, { dur: 0.15, rate: 900, rateEnd: 200, amp: 0.3, tonal: true, fMin: 4500, fMax: 9000, grainDur: 0.004 }, r, sr); break;
+    }
+    case DRUM.KICK_IND: { // a heavy, slightly broken kick
+      b = buf(0.5, sr);
+      addTone(b, { f0: 190, f1: 42, glide: 0.035, dur: 0.48, amp: 1, a: 0.001, d: 0.16 }, sr);
+      addNoise(b, { dur: 0.03, amp: 0.5, d: 0.006, bp: 3000, q: 0.8 }, r, sr);
+      drive(b, 3.2); break;
+    }
+    case DRUM.CLANK: { // a rail chair struck with a bar: dull metal
+      b = buf(0.6, sr);
+      addPartials(b, { f: 410, dur: 0.55, amp: 0.5, d: 0.12, partials: [[1, 1], [2.32, 0.8, 0.6], [3.9, 0.5, 0.4], [6.1, 0.3, 0.3]] }, sr);
+      addNoise(b, { dur: 0.03, amp: 0.6, d: 0.005, bp: 2200, q: 1 }, r, sr);
+      drive(b, 1.4); b = room(b, { size: 0.5, mix: 0.18, tail: 0.3 }, sr); break;
+    }
+    case DRUM.RAIL: { // the snare: a rail end hit flat, with a ring
+      b = buf(0.5, sr);
+      addNoise(b, { dur: 0.25, amp: 0.8, d: 0.05, bp: 2600, q: 0.7 }, r, sr);
+      addPartials(b, { f: 870, dur: 0.45, amp: 0.25, d: 0.1, partials: [[1, 1], [2.71, 0.7], [4.4, 0.4]] }, sr);
+      addTone(b, { f0: 260, f1: 190, glide: 0.01, dur: 0.1, amp: 0.4, d: 0.03 }, sr);
+      drive(b, 1.8); b = room(b, { size: 0.45, mix: 0.2, tail: 0.3 }, sr); break;
+    }
+    case DRUM.CLACK: { // a wheel over a rail joint: clack-clack
+      b = buf(0.35, sr);
+      for (const t of [0, 0.075]) {
+        addTone(b, { t, f0: 180, f1: 110, glide: 0.01, dur: 0.08, amp: 0.7, d: 0.02 }, sr);
+        addNoise(b, { t, dur: 0.05, amp: 0.5, d: 0.008, bp: 1500, q: 1.3 }, r, sr);
+      }
+      drive(b, 1.5); break;
+    }
+    case DRUM.SPARK: { // an arc snapping across a gap
+      b = buf(0.2, sr);
+      addGrains(b, { dur: 0.12, rate: 1200, rateEnd: 300, amp: 0.6, hp: 3000, grainDur: 0.002 }, r, sr);
+      addTone(b, { f0: 120, dur: 0.12, amp: 0.15, d: 0.05, type: 'square' }, sr); break;
     }
     default: b = buf(0.05, sr);
   }
@@ -189,7 +263,7 @@ export function lead(midi, { len = 1.3, cutoff = 2600, square = 0.4 } = {}) {
 }
 
 // Horn: soft brass swell for night themes (slower attack, darker).
-export function horn(midi, { len = 2.0 } = {}) {
+export function horn(midi, { len = 2.0 } = {}) { // (len: the longest note it can hold)
   const sr = LOW, f = mtof(midi);
   const b = buf(len, sr);
   addTone(b, { f0: f, dur: len, amp: 0.5, a: 0.12, hold: true, r: 0.3, type: 'saw', vib: 0.004, vibRate: 4.6 }, sr);
@@ -220,13 +294,13 @@ export function stab(midis, { len = 0.7 } = {}) {
 
 // Bowed: a slow-bowed string (double bass low, strings high): saws with a slow swell,
 // bow noise and vibrato that arrives late. Held notes are cut by the sequencer.
-export function bowed(midi, { len = 2.2, seed = 21 } = {}) {
+export function bowed(midi, { len = 2.2, seed = 21, bright = 1, noise = 0.05 } = {}) {
   const sr = midi < 52 ? LOW : LO, f = mtof(midi), r = makeRng(seed + midi);
   const b = buf(len, sr);
   for (let k = 0; k < 3; k++)
     addTone(b, { f0: f * (1 + (k - 1) * 0.003), dur: len, amp: 0.3, a: 0.18, hold: true, r: 0.3, type: 'saw', phase: rnd(r), vib: 0.005, vibRate: 4.8 + k * 0.3 }, sr);
-  addNoise(b, { dur: len, amp: 0.05, a: 0.1, hold: true, r: 0.3, bp: Math.min(sr * 0.4, f * 6), q: 2 }, r, sr);
-  filter(b, 'lp', Math.min(sr * 0.45, f * 5), Math.min(sr * 0.45, f * 9), 0.7, 0.4, sr);
+  addNoise(b, { dur: len, amp: noise, a: 0.1, hold: true, r: 0.3, bp: Math.min(sr * 0.4, f * 6), q: 2 }, r, sr);
+  filter(b, 'lp', Math.min(sr * 0.45, f * 5 * bright), Math.min(sr * 0.45, f * 9 * bright), 0.7, 0.4, sr);
   filter(b, 'peak', Math.min(sr * 0.4, f * 3), Math.min(sr * 0.4, f * 3), 1.2, 0, sr, 4); // body resonance
   dcBlock(b, sr); normalize(b, 0.7);
   return mono(b, sr);
@@ -250,4 +324,137 @@ export function drip(midi, { len = 0.9 } = {}) {
   const out = room(b, { size: 0.9, damp: 0.3, mix: 0.45, tail: 0.6 }, sr);
   normalize(out, 0.7);
   return mono(trim(out, 0.0006, sr), sr);
+}
+
+// ---- added for the slate quarry, the forest of glass and the freight yard -----------------
+// Choir: a wordless chord sung by a few voices each (detuned saws, late vibrato) through
+// formant band-passes. vowel 'm' is a closed hum, 'u' and 'o' rounder, 'a' an open "ah".
+const FORMANTS = {
+  m: [[260, 1.0, 60], [1100, 0.06, 140], [2300, 0.03, 200]],
+  u: [[320, 1.0, 70], [800, 0.45, 90], [2300, 0.08, 160]],
+  o: [[460, 1.0, 80], [820, 0.6, 90], [2600, 0.12, 170]],
+  a: [[720, 1.0, 90], [1180, 0.7, 100], [2550, 0.28, 160]],
+};
+export function choir(midis, { len = 3.0, attack = 0.6, release = 0.9, vowel = 'm', seed = 9 } = {}) {
+  const sr = LOW, r = makeRng(seed);
+  const src = [buf(len, sr), buf(len, sr)];
+  for (let k = 0; k < midis.length; k++) {
+    const f = mtof(midis[k]);
+    for (let v = 0; v < 4; v++) {
+      const det = 1 + (v - 1.5) * 0.0035 + (rnd(r) - 0.5) * 0.002;
+      addTone(src[v & 1], { f0: f * det, dur: len, amp: 0.16, a: attack * (0.8 + rnd(r) * 0.4), hold: true, r: release, type: 'saw', phase: rnd(r), vib: 0.007, vibRate: 4.3 + rnd(r) * 1.4 }, sr);
+    }
+  }
+  const fm = FORMANTS[vowel] || FORMANTS.m;
+  const out = [buf(len, sr), buf(len, sr)];
+  for (let c = 0; c < 2; c++) {
+    for (const [ff, g, bw] of fm) {
+      const t = src[c].slice(0);
+      filter(t, 'bp', ff, ff, ff / bw, 0, sr);
+      filter(t, 'bp', ff, ff, ff / (bw * 1.6), 0, sr);
+      for (let i = 0; i < t.length; i++) out[c][i] += t[i] * g;
+    }
+    dcBlock(out[c], sr);
+  }
+  let p = 1e-6; for (const x of out) for (let i = 0; i < x.length; i++) p = Math.max(p, Math.abs(x[i]));
+  for (const x of out) for (let i = 0; i < x.length; i++) x[i] *= 0.75 / p;
+  return { sr, ch: out };
+}
+
+// Glass: a glass harmonica (pure, slightly beating partials, soft attack). bow: a wet finger
+// round a wine glass (slower swell, slow beating, no attack at all). Sines by recurrence (fast).
+function addSines(b, f, parts, attack, release, sr) {
+  const n = b.length, len = n / sr;
+  for (const [ratio, amp, envScale] of parts) {
+    const w = 2 * Math.PI * f * ratio / sr;
+    if (w >= Math.PI * 0.9) continue;
+    const c2 = 2 * Math.cos(w);
+    let y1 = Math.sin(-w), y2 = Math.sin(-2 * w);
+    const at = Math.max(1, attack * envScale * sr), relN = Math.max(1, release * envScale * sr), relStart = n - relN;
+    for (let i = 0; i < n; i++) {
+      const y = c2 * y1 - y2; y2 = y1; y1 = y;
+      let e = i < at ? i / at : 1;
+      if (i > relStart) e *= (n - i) / relN;
+      b[i] += y * amp * e;
+    }
+  }
+}
+export function glass(midi, { len = 3.0, bow = false, sr = LO } = {}) {
+  const f = mtof(midi);
+  const b = buf(len, sr);
+  const a = bow ? 0.9 : 0.12, rr = bow ? 0.8 : 0.5;
+  addSines(b, f, bow ? [[1, 0.5, 1], [1.0025, 0.35, 1], [2.002, 0.05, 0.7]] : [[1, 0.5, 1], [1.0025, 0.35, 1], [2.002, 0.12, 0.7], [3.01, 0.05, 0.5]], a, rr, sr);
+  normalize(b, 0.7);
+  return mono(b, sr);
+}
+
+// Tine: a plucked glass tine (kalimba-like): a soft knock, a pure tone and a quick high partial.
+export function tine(midi, { len = 1.6 } = {}) {
+  const sr = LO, f = mtof(midi);
+  const b = buf(len, sr);
+  addTone(b, { f0: f, dur: len, amp: 0.6, a: 0.001, d: 0.45 }, sr);
+  addTone(b, { f0: f * 5.4, dur: 0.2, amp: 0.18, a: 0.0005, d: 0.03 }, sr);
+  addTone(b, { f0: f * 2.01, dur: 0.8, amp: 0.1, a: 0.001, d: 0.15 }, sr);
+  addTone(b, { f0: f * 0.5, dur: 0.05, amp: 0.25, a: 0.0005, d: 0.01 }, sr); // the knock
+  const out = room(b, { size: 0.55, mix: 0.2, tail: 0.5, hp: 300 }, sr);
+  normalize(out, 0.7);
+  return mono(trim(out, 0.0006, sr), sr);
+}
+
+// Synth bass: a pulsing saw through a resonant low-pass that snaps shut. grit: the hot one,
+// distorted and brighter.
+export function synbass(midi, { len = 0.9, grit = 0 } = {}) {
+  const sr = LOW, f = mtof(midi);
+  const b = buf(len, sr);
+  addTone(b, { f0: f, dur: len, amp: 0.5, a: 0.002, hold: true, r: 0.05, type: 'saw' }, sr);
+  addTone(b, { f0: f * 0.5, dur: len, amp: 0.4, a: 0.002, hold: true, r: 0.05, type: 'square', pw: 0.5 }, sr);
+  filter(b, 'lp', 1800 + grit * 2200, 220 + grit * 300, 3.0, 0.07, sr);
+  drive(b, 1.6 + grit * 3); dcBlock(b, sr); normalize(b, 0.8);
+  return mono(b, sr);
+}
+
+// Hum: an electrical drone tuned to a note: the note's buzz and its octave, with a mains-like
+// ripple on top.
+export function hum(midi, { len = 4.4 } = {}) {
+  const sr = LOW, f = mtof(midi);
+  const b = buf(len, sr);
+  addTone(b, { f0: f, dur: len, amp: 0.35, a: 0.4, hold: true, r: 0.6, type: 'square', pw: 0.18 }, sr);
+  addTone(b, { f0: f * 2.003, dur: len, amp: 0.2, a: 0.5, hold: true, r: 0.6, type: 'saw' }, sr);
+  filter(b, 'bp', f * 3, f * 3, 1.4, 0, sr);
+  addTone(b, { f0: f, dur: len, amp: 0.3, a: 0.4, hold: true, r: 0.6 }, sr);
+  for (let i = 0; i < b.length; i++) b[i] *= 0.8 + 0.2 * Math.sin(2 * Math.PI * 6 * i / sr);
+  drive(b, 1.4); dcBlock(b, sr); normalize(b, 0.7);
+  return mono(b, sr);
+}
+
+// Train horn: three reeds a minor third and a tritone apart, a slow swell and a slight sag.
+export function trainHorn(midi, { len = 2.2 } = {}) {
+  const sr = LOW;
+  const b = buf(len, sr);
+  for (const iv of [0, 3, 6]) {
+    const f = mtof(midi + iv);
+    addTone(b, { f0: f * 1.01, f1: f * 0.995, dur: len, amp: 0.3, a: 0.09, hold: true, r: 0.35, type: 'saw' }, sr);
+    addTone(b, { f0: f * 1.013, f1: f * 0.998, dur: len, amp: 0.2, a: 0.1, hold: true, r: 0.35, type: 'pulse', pw: 0.3, phase: 0.4 }, sr);
+  }
+  filter(b, 'lp', 1600, 1100, 0.9, 0, sr);
+  drive(b, 1.5); dcBlock(b, sr);
+  const out = room(b, { size: 0.9, damp: 0.5, mix: 0.4, tail: 1.0, hp: 120 }, sr);
+  normalize(out, 0.7);
+  return mono(out, sr);
+}
+
+// Glass chord: bowed wine glasses, one per chord note, spread left and right (a pad).
+export function glassChord(midis, { len = 3.0 } = {}) {
+  const sr = LOW;
+  const L = buf(len, sr), R = buf(len, sr);
+  for (let k = 0; k < midis.length; k++) {
+    const m = midis[k] < 60 ? midis[k] + 12 : midis[k]; // glasses do not sing low
+    const g = glass(m, { bow: true, len, sr }).ch[0];
+    const pan = midis.length > 1 ? k / (midis.length - 1) : 0.5;
+    const gl = 1 - pan * 0.7, gr = 0.3 + pan * 0.7;
+    for (let i = 0; i < L.length; i++) { L[i] += g[i] * gl; R[i] += g[i] * gr; }
+  }
+  let p = 1e-6; for (const x of [L, R]) for (let i = 0; i < x.length; i++) p = Math.max(p, Math.abs(x[i]));
+  for (const x of [L, R]) for (let i = 0; i < x.length; i++) x[i] *= 0.7 / p;
+  return { sr, ch: [L, R] };
 }

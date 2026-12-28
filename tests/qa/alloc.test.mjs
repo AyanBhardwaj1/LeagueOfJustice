@@ -9,6 +9,7 @@
 //    Also the raw heap growth with no GC in between, and the number of GCs V8 ran.
 // 2. Growth: gc() between samples across the whole run; the live heap must stay flat.
 import { PerformanceObserver } from 'node:perf_hooks';
+import { getHeapSpaceStatistics } from 'node:v8';
 import { Session } from 'node:inspector/promises';
 import { createReport, args, loadEngine, loadFighterJson, loadRules, loadStage, prepare, now, errText, ROOT } from './lib.mjs';
 
@@ -111,29 +112,47 @@ async function run(engine, fightersJson) {
   await session.post('HeapProfiler.disable');
   session.disconnect();
 
-  // ---- 2. live heap over the whole run, gc() between samples
+  // ---- 2. live heap over the whole run, gc() between samples.
+  // Data spaces (new, old, large objects) hold game data: they must stay flat.
+  // Code spaces (code, trusted) hold V8's compiled code and grow while it re-optimizes: reported, judged loosely.
+  const spaces = () => {
+    let data = 0, code = 0;
+    for (const sp of getHeapSpaceStatistics()) {
+      if (/^(code|trusted|code_large_object|trusted_large_object|read_only)/.test(sp.space_name)) code += sp.space_used_size;
+      else data += sp.space_used_size;
+    }
+    return { data, code };
+  };
   const samples = [];
   const per = Math.max(1, Math.floor(A.frames / A.samples));
   global.gc();
-  samples.push(process.memoryUsage().heapUsed);
+  samples.push(spaces());
   const t1 = now();
   for (let s = 0; s < A.samples; s++) {
     runFrames(per);
     global.gc();
-    samples.push(process.memoryUsage().heapUsed);
+    samples.push(spaces());
   }
   obs.disconnect();
   const secs = (now() - t1) / 1000;
-  const first = samples[1], last = samples[samples.length - 1]; // samples[0] is before the run settles
   const kb = (x) => (x / 1024).toFixed(0);
-  const n = samples.length - 1;
-  let sx = 0, sy = 0, sxx = 0, sxy = 0;
-  for (let i = 1; i < samples.length; i++) { sx += i; sy += samples[i]; sxx += i * i; sxy += i * samples[i]; }
-  const slope = (n * sxy - sx * sy) / Math.max(1, n * sxx - sx * sx); // bytes per sample
   const minutes = (per * A.samples) / 3600;
-  R.note(`live heap after gc: ${samples.map(kb).join(' ')} KB (${minutes.toFixed(1)} min of game time, ${matches} matches, ${hits} hits, ${secs.toFixed(1)} s wall)`);
-  R.check(last - first < 512 * 1024 && slope * A.samples < 512 * 1024, `live heap stays flat over ${minutes.toFixed(0)} minutes of CPU vs CPU`,
-    `grew ${kb(last - first)} KB (trend ${kb(slope)} KB per sample of ${per} frames)`);
+  // the first sixth of the run is settling time (JIT, caches); judge from there to the end
+  const from = Math.max(1, Math.round(A.samples / 6));
+  const trend = (key) => {
+    let sx = 0, sy = 0, sxx = 0, sxy = 0, n = 0;
+    for (let i = from; i < samples.length; i++) { const y = samples[i][key]; sx += i; sy += y; sxx += i * i; sxy += i * y; n++; }
+    return ((n * sxy - sx * sy) / Math.max(1, n * sxx - sx * sx)) * (samples.length - from); // bytes over the judged part
+  };
+  const dGrow = samples[samples.length - 1].data - samples[from].data, cGrow = samples[samples.length - 1].code - samples[from].code;
+  const dTrend = trend('data'), cTrend = trend('code');
+  R.note(`data heap after gc (KB): ${samples.map((x) => kb(x.data)).join(' ')}`);
+  R.note(`code heap after gc (KB): ${samples.map((x) => kb(x.code)).join(' ')}`);
+  R.note(`${minutes.toFixed(1)} min of game time, ${matches} matches, ${hits} hits, ${secs.toFixed(1)} s wall; judged from sample ${from}`);
+  R.check(dGrow < 256 * 1024 && dTrend < 256 * 1024, `game data on the heap stays flat over ${minutes.toFixed(0)} minutes of CPU vs CPU (grew ${kb(dGrow)} KB)`,
+    `grew ${kb(dGrow)} KB (trend ${kb(dTrend)} KB) after settling`);
+  R.check(cGrow < 1024 * 1024 && cTrend < 1024 * 1024, `V8 code space settles (grew ${kb(cGrow)} KB after settling)`,
+    `grew ${kb(cGrow)} KB (trend ${kb(cTrend)} KB): V8 keeps re-optimizing something (deopt loop)`);
   R.check(hits > 0, 'the CPUs actually fight (hits landed during the run)', `${hits} hits in ${frames} frames`);
   R.check(matches > 0 || minutes < 5, 'matches reach their end', `${matches} matches finished in ${minutes.toFixed(1)} minutes`);
 }

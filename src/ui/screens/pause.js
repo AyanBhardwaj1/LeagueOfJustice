@@ -43,10 +43,18 @@ export function createPause(ui) {
       items.push({ label: 'Training settings', hint: 'Dummy, recording, boxes', onPick: () => open('training') });
       items.push({ label: 'Reset positions', hint: 'Middle of the stage', onPick: () => { if (ctx.trainingReset) ctx.trainingReset(tr.layout); resume(); } });
     }
-    items.push({ label: 'Move list', soon: true, note: 'Coming soon' });
+    const lesson = ui.lesson;
+    const ladder = ui.lastStart && ui.lastStart.mode === 'ladder' && ui.ladder;
+    if (lesson) {
+      items.push({ label: 'Restart this step', onPick: () => { const r = ui.lessonRun; if (r) r.goto(Math.max(0, r.index)); resume(); } });
+      items.push({ label: 'Restart the lesson', onPick: () => { const r = ui.lessonRun; if (r) r.restart(); resume(); } });
+    }
+    items.push({ label: 'Move list', hint: mode === 'training' ? 'With frame data' : '', onPick: () => ui.show('moves', { push: true, overGame: true, mode, fighters: ui.fightIds || (ui.lastStart && ui.lastStart.fighters) }) });
     items.push({ label: 'Settings', onPick: () => ui.show('settings', { push: true, overGame: true }) });
     if (mode !== 'training') items.push({ label: 'Restart match', onPick: () => { if (ctx.rematch) ctx.rematch(); else ui.show('fight'); } });
-    items.push({ label: 'Character select', onPick: () => { if (ctx.toSelect) ctx.toSelect(); ui.show('select', ui.selectArgs(mode)); } });
+    if (lesson) items.push({ label: 'Lesson list', onPick: () => { if (ctx.toMenu) ctx.toMenu(); ui.show('lessons'); } });
+    else if (ladder) items.push({ label: 'Back to the ladder', hint: 'This fight counts as a loss', onPick: () => { if (ctx.toMenu) ctx.toMenu(); ui.show('ladder', { result: 'lose' }); } });
+    else items.push({ label: 'Character select', onPick: () => { if (ctx.toSelect) ctx.toSelect(); ui.show('select', ui.selectArgs(mode)); } });
     items.push({ label: 'Main menu', onPick: () => { if (ctx.toMenu) ctx.toMenu(); ui.show('menu'); } });
     return items;
   }
@@ -70,6 +78,8 @@ export function createPause(ui) {
       { kind: 'toggle', label: 'Hit and hurt boxes', get: () => tr.showBoxes, set: (v) => opt('showBoxes', v) },
       { kind: 'toggle', label: 'Frame data', get: () => !!ui.setting('frameData', true), set: (v) => ui.set('frameData', v) },
       { kind: 'toggle', label: 'Input display', get: () => !!ui.setting('inputDisplay', true), set: (v) => ui.set('inputDisplay', v) },
+      { kind: 'header', label: 'Moves' },
+      { label: 'Move list', hint: 'Inputs and frame data', onPick: () => ui.show('moves', { push: true, overGame: true, mode: 'training', fighters: ui.fightIds || (ui.lastStart && ui.lastStart.fighters) }) },
       { kind: 'header', label: 'Reset' },
       { kind: 'choice', label: 'Reset to', options: LAYOUTS, get: () => tr.layout, set: (v) => { tr.layout = v; } },
       { label: 'Reset positions now', onPick: () => { if (ctx.trainingReset) ctx.trainingReset(tr.layout); resume(); } },
@@ -85,8 +95,8 @@ export function createPause(ui) {
       menu = createMenu(trainingItems(), { cls: 'pz-list tall', sound: ui.sound, onBack: () => open('main') });
     } else {
       title.textContent = 'Paused';
-      sub.textContent = mode === 'training' ? 'Training' : '';
-      menu = createMenu(mainItems(), { cls: 'pz-list', sound: ui.sound, onBack: resume, onSoon: () => ui.toast('The move list is coming soon.') });
+      sub.textContent = ui.lesson ? 'Lesson · ' + ui.lesson.title : ui.lastStart && ui.lastStart.mode === 'ladder' && ui.ladder ? 'Ladder · fight ' + (ui.ladder.index + 1) : mode === 'training' ? 'Training' : '';
+      menu = createMenu(mainItems(), { cls: 'pz-list', sound: ui.sound, onBack: resume });
     }
     body.appendChild(menu.el);
     el.classList.toggle('wide', p === 'training');

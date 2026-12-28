@@ -120,7 +120,7 @@ export function updateCamera(C, ctx) {
   }
 
   // ---- area change: settle down from above
-  if (C.dropY > 0.001) { ey += C.dropY; ty += C.dropY * 0.8; C.dropY *= Math.exp(-dt * 2.2); }
+  if (C.dropY > 0.001) { ey += C.dropY; ty += C.dropY * 0.35; C.dropY *= Math.exp(-dt * 3.5); }
 
   // ---- shake (trauma squared, smooth noise); reduce option keeps a hint of it
   C.trauma = Math.max(0, C.trauma - dt * 1.5);

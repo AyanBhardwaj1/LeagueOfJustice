@@ -13,16 +13,35 @@ export function createResults(ui) {
   const sil = h('div.rs-sil'), name = h('div.rs-name'), verdict = h('div.rs-verdict'), line = h('blockquote.rs-line');
   const score = h('div.rs-score'), side = h('div.rs-side');
   let args = {};
-  const menu = createMenu([
-    { label: 'Rematch', onPick: () => { if (ctx.rematch) ctx.rematch(); else ui.show('fight'); } },
+  const rematch = () => { if (ctx.rematch) ctx.rematch(); else ui.show('fight'); };
+  const toMenu = () => { if (ctx.toMenu) ctx.toMenu(); ui.show('menu'); };
+  const versusItems = [
+    { label: 'Rematch', onPick: rematch },
     { label: 'Character select', onPick: () => { if (ctx.toSelect) ctx.toSelect(); ui.show('select', ui.selectArgs(args.mode, args.cpu)); } },
-    { label: 'Main menu', onPick: () => { if (ctx.toMenu) ctx.toMenu(); ui.show('menu'); } },
-  ], { cls: 'rs-list', sound: ui.sound });
+    { label: 'Main menu', onPick: toMenu },
+  ];
+  // ladder: a win moves up the path, a loss can be retried
+  const ladderWon = [
+    { label: 'Continue', onPick: () => ui.show('ladder', { result: 'win' }) },
+    { label: 'Main menu', hint: 'The ladder waits', onPick: () => { ui.show('ladder', { result: 'win', quiet: true }); toMenu(); } },
+  ];
+  const ladderLost = [
+    { label: 'Try again', onPick: () => { if (ui.ladder) ui.ladder.losses++; rematch(); } },
+    { label: 'Back to the ladder', onPick: () => ui.show('ladder', { result: 'lose' }) },
+    { label: 'Give up', onPick: () => { ui.ladder = null; toMenu(); } },
+  ];
+  const menuBox = h('div.rs-menubox');
+  let menu = null;
+  function setMenu(items) {
+    menuBox.innerHTML = '';
+    menu = createMenu(items, { cls: 'rs-list', sound: ui.sound });
+    menuBox.appendChild(menu.el);
+  }
 
   const el = h('section',
     h('div.rs-ring', frag(oathRing({ glow: true }))),
     sil,
-    h('div.rs-text', side, name, verdict, line, score, menu.el),
+    h('div.rs-text', side, name, verdict, line, score, menuBox),
     h('div.hints', hint('ok', 'Choose')));
 
   return {
@@ -51,9 +70,15 @@ export function createResults(ui) {
       const wins = args.wins || [0, 0];
       score.innerHTML = '';
       score.append(h('span.rs-n', names[0] || ''), h('b', String(wins[0])), h('i', '\u2013'), h('b', String(wins[1])), h('span.rs-n', names[1] || ''));
-      menu.focus(0, false);
+      const ladder = ui.lastStart && ui.lastStart.mode === 'ladder' && ui.ladder;
+      if (ladder) {
+        const last = w === 0 && !ladder.path.some((p, i) => p.available && i !== ladder.index && !ladder.beaten.includes(i));
+        ladderWon[0].label = last ? 'Watch the ending' : 'Continue';
+        side.textContent = w === 0 ? 'Ladder · fight ' + (ladder.index + 1) + ' won' : 'Ladder · fight ' + (ladder.index + 1);
+      }
+      setMenu(ladder ? (w === 0 ? ladderWon : ladderLost) : versusItems);
     },
     leave() {},
-    nav(e) { menu.nav(e); },
+    nav(e) { if (menu) menu.nav(e); },
   };
 }

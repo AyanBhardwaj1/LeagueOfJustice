@@ -21,7 +21,7 @@ const T_START = performance.now();
 // real: true once the owner's file is in the tree. A part that fails to import falls back to its stub
 // (and logs a real console error, so the smoke test catches it). ?stub=render,ui forces stubs, ?real=x tries x.
 const PARTS = {
-  sim:    { path: './sim/sim.js',          real: false },   // also view.js + events.js (one unit)
+  sim:    { path: './sim/sim.js',          real: true },   // also view.js + events.js (one unit)
   load:   { path: './data/load.js',        real: true },
   input:  { path: './input/input.js',      real: true },
   render: { path: './render/renderer.js',  real: true },

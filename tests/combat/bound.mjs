@@ -37,8 +37,10 @@ export function bestCombo(f, rules, opts = {}) {
   // Stance fighters: search each stance on its own (a stance change is never a cancel), keep the worst.
   if (tb.stance && opts.vars === undefined && !opts.route) {
     let worst = null;
-    for (const v of tb.stance.values) {
-      const r = bestCombo(f, rules, { ...opts, vars: { [tb.stance.var]: v } });
+    for (const [i, v] of tb.stance.values.entries()) {
+      // a stance may carry its own damage bonus (stance.damagePercent[i]) on top of any general one
+      const tb2 = { ...tb, stance: undefined, damagePercent: (tb.damagePercent || 0) + ((tb.stance.damagePercent || [])[i] || 0) };
+      const r = withTraitBound(f, rules, opts, tb2, bestRaw(f, rules, { ...opts, vars: { [tb.stance.var]: v } }, tb2));
       if (!worst || r.damage > worst.damage) worst = { ...r, stance: v };
     }
     return worst;
@@ -68,6 +70,7 @@ const inRange = (m, vars) => {
 function bestRaw(f, rules, opts, tb) {
   const { defHalf = 30, startDist = 40, allowMeter = false, maxHits = 40, route = null, vars } = opts;
   const R = rules;
+  const meterMax = R.meter.max;
   const usable = f.moves.filter((m) => hitsOf(m).length && m.kind !== 'vow' && (allowMeter || !metered(m)) && inRange(m, vars));
   // a trap the fighter set up earlier may hit once in any combo: a free move that links whenever the defender is stunned
   if (tb.extraHit) usable.push({ id: '(trap)', name: 'trap', kind: 'trait', input: '-', from: ['any'], startup: 0, active: 1, recovery: 0, trap: true,
@@ -92,9 +95,17 @@ function bestRaw(f, rules, opts, tb) {
   // st: { mode: 'ground'|'air'|'spin', stun, j, idx, flags(1 bounce, 2 splat, 4 spin, 8 transition), d, counter }
   function play(m, st, d) {
     const hs = hitsOf(m);
+    if (m.projectile && !m.hits.length && st.idx > 0) {
+      // a projectile appears at its offset: a defender nearer than its back edge is never touched; a still one only
+      // touches a defender around where it stands (generous: the defender's width counts on both sides)
+      const p = m.projectile, ox = (p.offset || [0, 0])[0];
+      const back = ox + Math.min(...p.box.map((b) => b[0])), front = ox + reachOf({ box: p.box }) + (p.spread || 0) * Math.max(0, (p.count || 1) - 1);
+      if (st.mode !== 'air' && d + defHalf < back) return null;
+      if (!p.speed && st.mode !== 'air' && d - defHalf > front) return null;
+    }
     if (st.mode !== 'air' && !m.trap) {
       if (!variantOk(m, d)) return null;
-      if (reachOf(hs[0]) + defHalf < d - motionSum(m, 1, hs[0].at)) return null;
+      if (m.hits.length && reachOf(hs[0]) + defHalf < d - motionSum(m, 1, hs[0].at)) return null;
     } else if (st.j + hs[0].juggle > R.juggle.limit || hs[0].juggle === 0) return null;
     let { mode, j, idx, flags } = st;
     if (m.trap) flags |= 16;
@@ -137,7 +148,7 @@ function bestRaw(f, rules, opts, tb) {
       }
     }
     dist -= motionSum(m, lastAt + 1, total(m));
-    return { dmg, st: { mode, stun, j, idx, flags, d: Math.max(dist, startDist), counter: st.counter }, lastAt };
+    return { dmg, st: { mode, stun, j, idx, flags, d: Math.max(dist, startDist), counter: st.counter, spent: (st.spent || 0) + (m.cost || 0) }, lastAt };
   }
 
   // How m connects after `last` hit on its frame lastAt in situation st: returns the distance at m's contact, or null.
@@ -163,11 +174,12 @@ function bestRaw(f, rules, opts, tb) {
   // best damage after `last` has just hit (contact on its frame lastAt), situation st
   function after(last, lastAt, st, dContact) {
     if (st.mode === 'end' || st.idx >= maxHits) return { dmg: 0, route: [] };
-    const key = `${last.id}|${lastAt}|${st.mode}|${st.stun}|${st.j}|${st.idx}|${st.flags}|${Math.round(st.d / 5)}|${st.counter ? 1 : 0}`;
+    const key = `${last.id}|${lastAt}|${st.mode}|${st.stun}|${st.j}|${st.idx}|${st.flags}|${Math.round(st.d / 5)}|${st.counter ? 1 : 0}|${st.spent || 0}`;
     const got = memo.get(key);
     if (got) return got;
     let best = { dmg: 0, route: [] };
     for (const m of usable) {
+      if ((st.spent || 0) + (m.cost || 0) > meterMax) continue; // never more meter than the bar holds
       const d = connect(last, lastAt, st, dContact, m);
       if (d === null) continue;
       const res = play(m, st, d);

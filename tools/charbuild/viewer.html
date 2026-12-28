@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>League of Justice · fighter viewer</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0f14; color: #cfd8e3; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #ui { position: fixed; left: 12px; top: 10px; background: rgba(8, 12, 18, .72); padding: 8px 10px; border-radius: 6px; max-width: 330px; }
+  #ui.hide { display: none; }
+  #ui b { color: #5fe0c3; }
+  #ui select, #ui button { background: #18202a; color: #cfd8e3; border: 1px solid #2c3a48; border-radius: 4px; margin: 2px 2px 2px 0; padding: 2px 6px; }
+  #stats { margin-top: 6px; color: #8fa1b3; white-space: pre; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <b>League of Justice</b> · fighter viewer<br>
+  view <select id="view"><option>full</option><option>three</option><option>face</option><option>profile</option><option>hands</option><option>back</option></select>
+  pose <select id="pose"></select><br>
+  face <select id="expr"><option>none</option><option>effort</option><option>pain</option><option>contempt</option><option>triumph</option><option>blink</option></select>
+  lod <select id="lod"><option>0</option><option>1</option></select>
+  <button id="spin">turntable</button>
+  <div id="stats"></div>
+</div>
+<script type="module">
+import { createCharRenderer } from '../../src/render/char/chardraw.js';
+import { HEADER } from '../../src/render/shaders.js';
+
+const Q = new URLSearchParams(location.search);
+const canvas = document.getElementById('c');
+const W = +Q.get('w') || innerWidth, H = +Q.get('h') || innerHeight;
+canvas.width = W; canvas.height = H; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+const gl = canvas.getContext('webgl2', { antialias: true, preserveDrawingBuffer: true });
+if (Q.get('ui') === '0') document.getElementById('ui').classList.add('hide');
+
+// ------------------------------------------------------------ small matrix helpers (column-major)
+const m4 = () => new Float32Array(16);
+function mul(a, b, o = m4()) { for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; }
+function persp(fovy, asp, n, f) { const t = 1 / Math.tan(fovy / 2), o = m4(); o[0] = t / asp; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = 2 * f * n / (n - f); return o; }
+function ortho(l, r, b, t, n, f) { const o = m4(); o[0] = 2 / (r - l); o[5] = 2 / (t - b); o[10] = -2 / (f - n); o[12] = -(r + l) / (r - l); o[13] = -(t + b) / (t - b); o[14] = -(f + n) / (f - n); o[15] = 1; return o; }
+function lookAt(e, c, u = [0, 1, 0]) {
+  let zx = e[0] - c[0], zy = e[1] - c[1], zz = e[2] - c[2]; let l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+  let xx = u[1] * zz - u[2] * zy, xy = u[2] * zx - u[0] * zz, xz = u[0] * zy - u[1] * zx; l = Math.hypot(xx, xy, xz); xx /= l; xy /= l; xz /= l;
+  const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx, o = m4();
+  o[0] = xx; o[4] = xy; o[8] = xz; o[1] = yx; o[5] = yy; o[9] = yz; o[2] = zx; o[6] = zy; o[10] = zz;
+  o[12] = -(xx * e[0] + xy * e[1] + xz * e[2]); o[13] = -(yx * e[0] + yy * e[1] + yz * e[2]); o[14] = -(zx * e[0] + zy * e[1] + zz * e[2]); o[15] = 1; return o;
+}
+const nrm3 = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
+
+// ------------------------------------------------------------ frame UBO (render's layout, 416 bytes)
+const frame = new Float32Array(104); const frameU = gl.createBuffer();
+gl.bindBuffer(gl.UNIFORM_BUFFER, frameU); gl.bufferData(gl.UNIFORM_BUFFER, frame.byteLength, gl.DYNAMIC_DRAW);
+const key = nrm3([-0.45, 0.62, 0.64]);
+function setLights(t) {
+  frame.set(key, 52); frame[55] = 1.0;                    // toward the key, shadow strength
+  frame.set([3.1, 2.85, 2.6], 56); frame[59] = +Q.get('exp') || 1.05;   // key colour, exposure
+  frame.set([0.24, 0.30, 0.38], 60); frame[63] = 0.0;      // sky, fog density
+  frame.set([0.09, 0.075, 0.065], 64); frame[67] = 30;     // ground, fog start
+  frame.set([0.05, 0.07, 0.09], 68); frame[71] = 0.0;      // fog colour
+  frame.set(nrm3([0.75, 0.35, -0.55]), 72); frame[75] = 1.0;   // rim slot 0
+  frame.set(nrm3([-0.75, 0.35, -0.55]), 76); frame[79] = 1.0;  // rim slot 1
+  frame.set([0.40, 1.05, 0.95], 80); frame.set([0.40, 1.05, 0.95], 84);   // rim colours (her water: #5fe0c3)
+  frame.set([0, 0, 0, 0], 88);                             // flash
+  frame.set(nrm3([0.6, 0.15, 0.8]), 96); frame.set([0.10, 0.085, 0.075], 100);   // fill
+}
+
+// ------------------------------------------------------------ shadow map
+const SM = 2048; const smTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, smTex);
+gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SM, SM);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+const smFbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, smFbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, smTex, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+const lightV = lookAt([key[0] * 4, 0.95 + key[1] * 4, key[2] * 4], [0, 0.95, 0]); const lightP = ortho(-1.25, 1.25, -1.25, 1.25, 0.5, 8);
+const lightVP = mul(lightP, lightV);
+const bias = new Float32Array([0.5, 0, 0, 0, 0, 0.5, 0, 0, 0, 0, 0.5, 0, 0.5, 0.5, 0.5, 1]);
+frame.set(mul(bias, lightVP), 32); frame.set([1 / SM, 0.0012, 0.9, 0.3], 92);
+
+// ------------------------------------------------------------ floor and backdrop
+const FLOOR_VS = HEADER + `layout(std140) uniform Frame { mat4 uViewProj; mat4 uView; mat4 uShadowMat; vec4 uCamPos; vec4 uKeyDir; vec4 uKeyColor; vec4 uSkyColor; vec4 uGroundColor; vec4 uFogColor; vec4 uRimDir[2]; vec4 uRimColor[2]; vec4 uFlash; vec4 uShadowParams; vec4 uFillDir; vec4 uFillColor; };
+layout(location=0) in vec2 aP; out vec3 vP; void main() { vP = vec3(aP.x * 6.0, 0.0, aP.y * 6.0); gl_Position = uViewProj * vec4(vP, 1.0); }`;
+const FLOOR_FS = HEADER + `layout(std140) uniform Frame { mat4 uViewProj; mat4 uView; mat4 uShadowMat; vec4 uCamPos; vec4 uKeyDir; vec4 uKeyColor; vec4 uSkyColor; vec4 uGroundColor; vec4 uFogColor; vec4 uRimDir[2]; vec4 uRimColor[2]; vec4 uFlash; vec4 uShadowParams; vec4 uFillDir; vec4 uFillColor; };
+uniform highp sampler2DShadow uShadowMap; in vec3 vP; out vec4 fragColor;
+void main() { vec4 s = uShadowMat * vec4(vP + vec3(0, 0.01, 0), 1.0); float v = 0.0; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) v += texture(uShadowMap, vec3(s.xy + vec2(i, j) * 1.5 / 2048.0, s.z - 0.002));
+  v /= 9.0; float r = length(vP.xz); vec3 c = vec3(0.055, 0.06, 0.068) * (0.35 + 0.65 * v) * exp(-r * r * 0.25) + vec3(0.012, 0.016, 0.02);
+  c *= uKeyColor.w; c = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14); fragColor = vec4(pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0); }`;
+function prog(vs, fs) { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); gl.uniformBlockBinding(p, gl.getUniformBlockIndex(p, 'Frame'), 0); return p; }
+const floorP = prog(FLOOR_VS, FLOOR_FS); const floorVao = gl.createVertexArray(); gl.bindVertexArray(floorVao);
+const fb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, fb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
+gl.useProgram(floorP); gl.uniform1i(gl.getUniformLocation(floorP, 'uShadowMap'), 0);
+
+// ------------------------------------------------------------ fighter
+const id = Q.get('id') || 'meridian';
+const cr = createCharRenderer(gl);
+const model = await cr.load(`../../assets/fighters/${id}/model.json`);
+const inst = cr.createInstance(model, 0);
+const J = model.json;
+const poseSel = document.getElementById('pose'); for (const k of Object.keys(J.poses)) poseSel.add(new Option(k));
+const state = { view: Q.get('view') || 'full', pose: Q.get('pose') || 'relaxed', expr: Q.get('expr') || 'none', amt: +(Q.get('amt') || 1), lod: +(Q.get('lod') || 0), yaw: +(Q.get('yaw') || 0), pitch: +(Q.get('pitch') || 0), spin: Q.get('spin') === '1', fist: +(Q.get('fist') || 0) };
+for (const k of ['view', 'pose', 'expr', 'lod']) { const el = document.getElementById(k); el.value = String(state[k]); el.onchange = () => { state[k] = k === 'lod' ? +el.value : el.value; apply(); }; }
+document.getElementById('spin').onclick = () => { state.spin = !state.spin; };
+const tmp3 = new Float32Array(3);
+function apply() {
+  const fist = state.fist || ((state.pose === 'guard' || state.pose === 'punch') ? 1 : 0);
+  const f = { effort: 0, pain: 0, contempt: 0, triumph: 0, blink: 0 }; if (state.expr !== 'none') f[state.expr] = state.amt;
+  cr.setFace(inst, f); cr.setPose(inst, state.pose, fist); inst.lod = state.lod;
+  const L = J.lods[Math.min(state.lod, J.lods.length - 1)];
+  document.getElementById('stats').textContent = `${J.id}  LOD${state.lod}: ${L.triangles} tris, ${L.vertexCount} verts\nbones ${J.bones.length}  textures ${(J.memory.textures_bytes / 1048576).toFixed(1)} MB GPU\n(software WebGL here: no frame rates)`;
+}
+apply();
+
+function camera(t) {
+  const v = state.view; let tgt, dist, fov, yaw = state.yaw * Math.PI / 180, pitch = state.pitch * Math.PI / 180;
+  if (v === 'face' || v === 'profile') { cr.bonePos(inst, 'head', tmp3); tgt = [tmp3[0], tmp3[1] + 0.035, tmp3[2] + 0.06]; dist = 0.62; fov = 24; if (v === 'profile') yaw += Math.PI / 2 * 0.98; }
+  else if (v === 'hands') { cr.bonePos(inst, 'hand_L', tmp3); tgt = [tmp3[0] + 0.05, tmp3[1] - 0.03, tmp3[2] + 0.02]; dist = 0.55; fov = 26; yaw += 0.5; pitch += 0.15; }
+  else { tgt = [0, J.height * 0.53, 0]; dist = J.height * 2.05; fov = 30; if (v === 'three') yaw += 0.62; if (v === 'back') yaw += Math.PI; }
+  if (state.spin) yaw += t * 0.6;
+  const eye = [tgt[0] + Math.sin(yaw) * Math.cos(pitch) * dist, tgt[1] + Math.sin(pitch) * dist, tgt[2] + Math.cos(yaw) * Math.cos(pitch) * dist];
+  const view = lookAt(eye, tgt), proj = persp(fov * Math.PI / 180, W / H, 0.05, 30);
+  frame.set(mul(proj, view), 0); frame.set(view, 16); frame.set([...eye, t], 48);
+}
+
+let frames = 0;
+function render(ms) {
+  const t = ms / 1000; setLights(t); camera(t);
+  gl.bindBuffer(gl.UNIFORM_BUFFER, frameU); gl.bufferSubData(gl.UNIFORM_BUFFER, 0, frame);
+  gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, frameU);
+  // shadow pass
+  gl.bindFramebuffer(gl.FRAMEBUFFER, smFbo); gl.viewport(0, 0, SM, SM); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.colorMask(false, false, false, false);
+  cr.drawShadow(inst, lightVP); gl.colorMask(true, true, true, true);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
+  gl.clearColor(0.03, 0.04, 0.05, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, smTex);
+  gl.useProgram(floorP); gl.bindVertexArray(floorVao); gl.disable(gl.CULL_FACE); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.CULL_FACE); gl.bindVertexArray(null);
+  cr.draw(inst, frameU);
+  frames++; if (frames >= 2) window.__ready = true;
+  if (state.spin || Q.get('still') !== '1') requestAnimationFrame(render);
+}
+gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+requestAnimationFrame(render);
+window.__viewer = { state, apply, inst, cr };
+</script>
+</body>
+</html>

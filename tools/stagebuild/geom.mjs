@@ -69,7 +69,7 @@ export class Mesh {
   get triangles() { let n = 0; for (const r of this.ranges.values()) n += r.tris.length / 3; return n; }
   range(name, opt = {}) {
     if (!this.ranges.has(name)) {
-      this.ranges.set(name, { name, tris: [], casts: opt.casts !== false, show: opt.show || 'always', side: opt.side || 0, object: opt.object, pivot: opt.pivot });
+      this.ranges.set(name, { name, tris: [], casts: opt.casts !== false, show: opt.show || 'always', side: opt.side || 0, object: opt.object, pivot: opt.pivot, bakeOnly: !!opt.bakeOnly });
     }
     this.cur = this.ranges.get(name);
     return this;
@@ -138,7 +138,7 @@ export class Mesh {
     }
     for (let j = 0; j < nl; j++) for (let i = 0; i < seg; i++) {
       const p0 = base + j * (seg + 1) + i, p1 = p0 + 1, p2 = p0 + seg + 1, p3 = p2 + 1;
-      this.tri(p0, p2, p3); this.tri(p0, p3, p1);
+      this.tri(p0, p3, p2); this.tri(p0, p1, p3);
     }
     if (o.caps !== false) {
       for (const [f, s] of [[0, -1], [1, 1]]) {

@@ -36,6 +36,8 @@ const scene = q.get('scene') || 'title';
 if (q.has('shot')) document.body.classList.add('shot');
 
 const roster = await fetch('../../data/roster.json').then((r) => r.json()).catch(() => null);
+const rules = await fetch('../../data/rules.json').then((r) => r.json()).catch(() => null);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---- fake ctx (what main.js gives the UI)
 const settings = { 'volume.master': 0.8, 'volume.music': 0.7, 'volume.sfx': 0.85, 'volume.voice': 0.85, frameCounter: false, quality: 'auto',
@@ -44,10 +46,12 @@ const bindings = { players: [
   { keys: { up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'], L: ['KeyU'], M: ['KeyI'], H: ['KeyO'], T: ['KeyJ'], X: ['KeyK'], G: ['KeyL'], I: ['Semicolon'], start: ['Enter'] }, pad: {} },
   { keys: { up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'], L: ['Numpad4'], M: ['Numpad5'], H: ['Numpad6'], T: ['Numpad1'], X: ['Numpad2'], G: ['Numpad3'], I: ['Numpad0'], start: ['NumpadEnter'] }, pad: {} },
 ] };
+const pads = [{ index: 0, name: 'Xbox controller', player: 0, connected: true, style: 'xbox' }, { index: 1, name: 'DualSense', player: -1, connected: true, style: 'playstation' }];
 const fakeInput = {
   bindings,
   labelOf: (c) => c.replace(/^Key/, '').replace(/^Numpad/, 'Num ').replace('Semicolon', ';').replace('ArrowUp', '\u2191').replace('ArrowDown', '\u2193').replace('ArrowLeft', '\u2190').replace('ArrowRight', '\u2192'),
-  devices: () => ({ storage: 'ok', gamepads: 'ok', pads: [], message: '' }),
+  devices: () => ({ storage: 'ok', gamepads: 'ok', pads: q.has('pads') ? pads : [], message: '' }),
+  assignPad: (i, p) => { const x = pads.find((y) => y.index === i); if (x) x.player = p; return !!x; },
   captureBinding: (p, a, cb) => {
     const f = (e) => { e.preventDefault(); window.removeEventListener('keydown', f, true); if (e.code === 'Escape') cb(null); else { bindings.players[p].keys[a] = [e.code]; cb({ ok: true, moved: [] }); } };
     window.addEventListener('keydown', f, true);
@@ -59,7 +63,7 @@ const training = { recording: false, playing: false, recLen: 0, recPos: 0, slot:
   keys: 'Backspace resets · 7 8 9 reset left, middle, right · 0 records · minus plays back',
   options: { dummyGuard: 'after-first', infiniteHealth: true, infiniteMeter: false, counterHitAll: false, showBoxes: false } };
 const ctx = {
-  roster, stages: [{ id: 'tidal_lock', name: 'Tidal lock' }],
+  roster, rules, stages: [{ id: 'tidal_lock', name: 'Tidal lock' }],
   input: fakeInput, settings, set: (k, v) => { settings[k] = v; ui.applySettings(); },
   speedReport: () => 'League of Justice speed report\nBuild: grey box (dev page)\nThis is a fake report from the UI dev page.\nFrames: 1800, average 16.7 ms, worst 33.1 ms\nGPU: SwiftShader (software, not a real number)',
   start: q.has('nostart') ? undefined : () => new Promise((res) => setTimeout(res, 1400)),
@@ -106,6 +110,26 @@ const scenes = {
   training: () => trainingScene(),
   subtitle: () => { hudMid(); ui.subtitles('The harbour keeps what the sea gives back.', 'meridian', 4000, 'intro'); },
   demo: () => demo(),
+  moves: () => ui.show('moves', { fighters: ['meridian', 'gravel_saint'] }),
+  movestrain: async () => { trainingScene(); ui.show('fight', { ids: ['meridian', 'gravel_saint'] }); ui.show('pause', { mode: 'training' }); ui.show('moves', { push: true, overGame: true, mode: 'training', fighters: ['gravel_saint', 'meridian'] }); await sleep(400); for (let i = 0; i < 9; i++) ui.tick({ down: true, any: true }, null); },
+  ladder: async () => { ui.show('ladder', { fighter: q.get('f') || 'meridian', fresh: true }); await sleep(300); },
+  ladderwon: async () => { ui.show('ladder', { fighter: 'meridian', fresh: true }); await sleep(300); ui.lastStart = { mode: 'ladder' }; ui.ladder.path[2].available = true; ui.show('ladder', { result: 'win' }); ui.ladder.losses = 1; ui.show('ladder', {}); },
+  ladderresult: async () => { ui.show('ladder', { fighter: 'meridian', fresh: true }); await sleep(300); ui.lastStart = { mode: 'ladder', fighters: ['meridian', 'gravel_saint'] }; ui.show('results', { winner: 0, fighters: ['meridian', 'gravel_saint'], wins: [2, 0], line: 'Breathe. You\u2019re all right. You\u2019re up.', mode: 'versus', cpu: [0, 3] }); },
+  ending: async () => { ui.show('ending', { fighter: q.get('f') || 'meridian', then: 'menu' }); await sleep(500); const n = +(q.get('beat') || 5); for (let i = 0; i < n; i++) ui.tick({ ok: true, any: true }, null); await sleep(700); },
+  lessons: () => ui.show('lessons', {}),
+  lesson: async () => {
+    ctx.start = () => Promise.resolve();
+    ui.show('lessons', {});
+    ui.tick({ down: true, any: true }, null);
+    ui.tick({ ok: true, any: true }, null);
+    await sleep(100);
+    view.timer = -1; view.round = 1; view.wins = [0, 0]; view.phase = 'fight';
+    ui.show('fight', { ids: ['meridian', 'gravel_saint'] });
+    frames(3);
+    frames(1, () => ev(EV.BLOCK, 1));
+    frames(1, () => ev(EV.BLOCK, 1));
+    await sleep(500);
+  },
 };
 
 function hudMid() {
@@ -151,8 +175,8 @@ function demo() {
   }, 16);
 }
 
-(scenes[scene] || scenes.title)();
 document.getElementById('devbar').innerHTML = Object.keys(scenes).map((s) => `<a href="?scene=${s}">${s}</a>`).join('');
+await (scenes[scene] || scenes.title)();
 window.__ready = true;
 </script>
 </body>

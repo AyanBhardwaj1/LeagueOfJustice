@@ -98,15 +98,15 @@ export function createSelect(ui) {
       c.classList.toggle('lock2', locked[1] && cur[1] === k);
     }
     fill(0);
-    if (!single() || step >= 1) fill(1); else panels[1].el.classList.add('waiting');
-    panels[1].el.classList.toggle('waiting', single() && step < 1);
-    modeText.textContent = mode === 'training' ? 'Training' : cpu ? 'Versus the computer' : 'Versus a friend';
+    if (mode === 'ladder') { panels[1].el.classList.add('waiting', 'ladder'); }
+    else { panels[1].el.classList.remove('ladder'); if (!single() || step >= 1) fill(1); else panels[1].el.classList.add('waiting'); panels[1].el.classList.toggle('waiting', single() && step < 1); }
+    modeText.textContent = mode === 'ladder' ? 'Ladder' : mode === 'training' ? 'Training' : cpu ? 'Versus the computer' : 'Versus a friend';
     stepText.textContent = single()
-      ? (step === 0 ? 'Pick your fighter' : step === 1 ? (mode === 'training' ? 'Pick the dummy' : 'Pick your opponent') : step === 2 ? 'Set the computer\u2019s level' : '')
+      ? (step === 0 ? (mode === 'ladder' ? 'Pick who climbs the ladder' : 'Pick your fighter') : step === 1 ? (mode === 'training' ? 'Pick the dummy' : 'Pick your opponent') : step === 2 ? 'Set the computer\u2019s level' : '')
       : (locked[0] && locked[1] ? '' : 'Each player picks with their own keys');
   }
 
-  function single() { return cpu || mode === 'training'; }
+  function single() { return cpu || mode === 'training' || mode === 'ladder'; }
 
   function moveCur(i, dx, dy) {
     if (locked[i]) return;
@@ -125,7 +125,8 @@ export function createSelect(ui) {
     if (!f.selectable) { ui.sound('deny'); ui.toast(f.name + ' is coming in a later build.'); nudge(cards[cur[i]]); return; }
     locked[i] = true;
     ui.sound('ok');
-    if (single()) {
+    if (mode === 'ladder') step = 3;
+    else if (single()) {
       if (step === 0) { step = 1; cur[1] = cur[0] === 0 ? 1 : 0; if (!roster[cur[1]].selectable) cur[1] = cur[0]; }
       else if (step === 1) step = mode === 'versus' ? 2 : 3;
       else if (step === 2) step = 3;
@@ -135,6 +136,7 @@ export function createSelect(ui) {
   }
 
   function unpick(i) {
+    if (mode === 'ladder') { if (step === 3) { step = 0; locked[0] = false; refresh(); return true; } return false; }
     if (single()) {
       if (step === 3 || step === 2) { step = mode === 'versus' && step === 3 ? 2 : 1; if (step === 1) locked[1] = false; refresh(); return true; }
       if (step === 1) { step = 0; locked[0] = false; locked[1] = false; refresh(); return true; }
@@ -148,6 +150,7 @@ export function createSelect(ui) {
     const done = single() ? step === 3 : locked[0] && locked[1];
     if (!done) return;
     clearTimeout(leaving);
+    if (mode === 'ladder') { leaving = setTimeout(() => ui.show('ladder', { push: true, fighter: roster[cur[0]].id, fresh: true }), 380); return; }
     leaving = setTimeout(() => {
       ui.show('stage', {
         push: true, mode,
@@ -174,6 +177,7 @@ export function createSelect(ui) {
     });
   });
   function activeMouse() {
+    if (mode === 'ladder') return step === 0 ? 0 : -1;
     if (single()) return step === 0 ? 0 : step === 1 ? 1 : -1;
     return !locked[0] ? 0 : !locked[1] ? 1 : -1;
   }
@@ -203,13 +207,15 @@ export function createSelect(ui) {
         cur[1] = second >= 0 ? second : firstReady;
       } else {
         // back from the stage screen: undo the last pick only
-        if (single()) { step = mode === 'versus' ? 2 : 1; if (step === 1) locked[1] = false; }
+        if (mode === 'ladder') { step = 0; locked[0] = false; }
+        else if (single()) { step = mode === 'versus' ? 2 : 1; if (step === 1) locked[1] = false; }
         else locked[1] = false;
       }
       refresh();
     },
     leave() { clearTimeout(leaving); },
     nav(m, e1, e2) {
+      if (mode === 'ladder') { if (step >= 3) { if (m.back) unpick(0); return; } navPlayer(0, m); return; }
       if (single()) {
         if (step === 2) {
           if (m.left) { cpuLevel = Math.max(1, cpuLevel - 1); ui.sound('tick'); refresh(); }

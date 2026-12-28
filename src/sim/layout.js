@@ -157,6 +157,7 @@ export const P_LAND_KIND = g();    // 0 empty jump landing, 1 attack landing
 export const P_KD_HARD = g();      // 1 hard knockdown in progress
 export const P_SUPER_MOVE = g();   // 1 if the current move is a super (SUPER_END)
 export const P_DASH_T = g();       // frames left of a dash
+export const P_LAST_MOVE = g();    // move index of the last move started (for lastStartup), -1 none
 export const P_TRAIT = o; o += 16; // fighter-defined trait vars
 export const P_SIZE = o;
 

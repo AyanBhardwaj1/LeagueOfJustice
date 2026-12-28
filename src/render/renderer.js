@@ -360,7 +360,7 @@ export function createRenderer(canvas, opts) {
           wallSide[0] = 0; wallSide[1] = 0; clearFx(fx);
           break;
         case EV_STAGE_TRANSITION:
-          cameraDrop(cam, 3.5); cam.ready = false;
+          cameraShake(cam, 0.6);
           break;
         default: break;
       }
@@ -456,7 +456,11 @@ export function createRenderer(canvas, opts) {
     for (let i = 0; i < A.props.length; i++) {
       const pr = A.props[i];
       let px = pr.x;
-      if (objs && objs[pr.index]) { const ob = objs[pr.index]; if (ob.active === false) continue; if (typeof ob.x === 'number') px = A.origin[0] + ob.x / 100; }
+      if (objs && objs[pr.index]) {
+        const ob = objs[pr.index];
+        if (ob.active === false || ob.state === 'gone' || ob.state === 'broken' || ob.state === 'used') continue;
+        if (typeof ob.x === 'number' && ob.kind) px = A.origin[0] + ob.x; // view objects are in metres
+      }
       if (pr.kind === 'crate') {
         pushBox(Bb, px, pr.y, pr.z, pr.hx, pr.hy, pr.hz, 0.03, 0, pr.c[0], pr.c[1], pr.c[2], 0.1);
         pushBox(Bb, px, pr.y, pr.z + pr.hz + 0.003, pr.hx * 0.86, pr.hy * 0.86, 0.01, 0.005, 0, pr.c[0] * 0.6, pr.c[1] * 0.6, pr.c[2] * 0.6, 0.1);
@@ -583,7 +587,7 @@ export function createRenderer(canvas, opts) {
     // ---- area
     let ai = vn && vn.stage && typeof vn.stage.area === 'number' ? vn.stage.area | 0 : 0;
     if (ai < 0 || ai >= stage.areas.length) ai = 0;
-    if (ai !== lastArea) { if (lastArea >= 0) { cameraDrop(cam, 3.0); clearFx(fx); } lastArea = ai; }
+    if (ai !== lastArea) { if (lastArea >= 0) { cameraDrop(cam, 1.6); clearFx(fx); cam.ready = false; } lastArea = ai; }
     const A = stage.areas[ai];
     const ox = A.origin[0], oy = A.origin[1], oz = A.origin[2];
     fx.floorY = A.floorY;

@@ -1,0 +1,448 @@
+{
+ "format": "loj-stage-1",
+ "stage": "greybox",
+ "area": "room",
+ "bin": "room.bin",
+ "vertexCount": 7660,
+ "indexCount": 21834,
+ "triangles": 7278,
+ "bounds": [
+  [
+   -12,
+   -4,
+   -4.05
+  ],
+  [
+   12,
+   6,
+   4
+  ]
+ ],
+ "moon": null,
+ "detail": null,
+ "ranges": [
+  {
+   "name": "static",
+   "first": 0,
+   "count": 15294,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "wall_intact_l",
+   "first": 15294,
+   "count": 864,
+   "casts": true,
+   "show": "intact",
+   "side": -1
+  },
+  {
+   "name": "wall_intact_r",
+   "first": 16158,
+   "count": 864,
+   "casts": true,
+   "show": "intact",
+   "side": 1
+  },
+  {
+   "name": "obj:crate_l",
+   "first": 17022,
+   "count": 360,
+   "casts": true,
+   "show": "always",
+   "object": "crate_l",
+   "pivot": [
+    -5,
+    0,
+    -0.7
+   ]
+  },
+  {
+   "name": "obj:crate_r",
+   "first": 17382,
+   "count": 360,
+   "casts": true,
+   "show": "always",
+   "object": "crate_r",
+   "pivot": [
+    5,
+    0,
+    -0.7
+   ]
+  },
+  {
+   "name": "obj:floor_vent",
+   "first": 17742,
+   "count": 948,
+   "casts": true,
+   "show": "always",
+   "object": "floor_vent",
+   "pivot": [
+    0,
+    0,
+    -0.3
+   ]
+  },
+  {
+   "name": "ceiling",
+   "first": 18690,
+   "count": 2088,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "wall_broken_l",
+   "first": 20778,
+   "count": 528,
+   "casts": true,
+   "show": "broken",
+   "side": -1
+  },
+  {
+   "name": "wall_broken_r",
+   "first": 21306,
+   "count": 528,
+   "casts": true,
+   "show": "broken",
+   "side": 1
+  }
+ ],
+ "breakPieces": [
+  {
+   "box": [
+    -6.1,
+    0.5,
+    -1,
+    0.1,
+    0.49,
+    0.49
+   ],
+   "albedo": "#8a8f97",
+   "crack": 1,
+   "side": -1,
+   "seed": 0
+  },
+  {
+   "box": [
+    -6.1,
+    1.5,
+    -1,
+    0.1,
+    0.49,
+    0.49
+   ],
+   "albedo": "#9ea3ab",
+   "crack": 2,
+   "side": -1,
+   "seed": 17
+  },
+  {
+   "box": [
+    -6.1,
+    2.5,
+    -1,
+    0.1,
+    0.49,
+    0.49
+   ],
+   "albedo": "#8a8f97",
+   "crack": 3,
+   "side": -1,
+   "seed": 34
+  },
+  {
+   "box": [
+    -6.1,
+    0.5,
+    0,
+    0.1,
+    0.49,
+    0.49
+   ],
+   "albedo": "#9ea3ab",
+   "crack": 1,
+   "side": -1,
+   "seed": 51
+  },
+  {
+   "box": [
+    -6.1,
+    1.5,
+    0,
+    0.1,
+    0.49,
+    0.49
+   ],
+   "albedo": "#8a8f97",
+   "crack": 2,
+   "side": -1,
+   "seed": 68
+  },
+  {
+   "box": [
+    -6.1,
+    2.5,
+    0,
+    0.1,
+    0.49,
+    0.49
+   ],
+   "albedo": "#9ea3ab",
+   "crack": 3,
+   "side": -1,
+   "seed": 85
+  },
+  {
+   "box": [
+    -6.1,
+    0.5,
+    1,
+    0.1,
+    0.49,
+    0.49
+   ],
+   "albedo": "#8a8f97",
+   "crack": 1,
+   "side": -1,
+   "seed": 102
+  },
+  {
+   "box": [
+    -6.1,
+    1.5,
+    1,
+    0.1,
+    0.49,
+    0.49
+   ],
+   "albedo": "#9ea3ab",
+   "crack": 2,
+   "side": -1,
+   "seed": 119
+  },
+  {
+   "box": [
+    -6.1,
+    2.5,
+    1,
+    0.1,
+    0.49,
+    0.49
+   ],
+   "albedo": "#8a8f97",
+   "crack": 3,
+   "side": -1,
+   "seed": 136
+  },
+  {
+   "box": [
+    6.1,
+    0.5,
+    -1,
+    0.1,
+    0.49,
+    0.49
+   ],
+   "albedo": "#8a8f97",
+   "crack": 1,
+   "side": 1,
+   "seed": 5
+  },
+  {
+   "box": [
+    6.1,
+    1.5,
+    -1,
+    0.1,
+    0.49,
+    0.49
+   ],
+   "albedo": "#9ea3ab",
+   "crack": 2,
+   "side": 1,
+   "seed": 22
+  },
+  {
+   "box": [
+    6.1,
+    2.5,
+    -1,
+    0.1,
+    0.49,
+    0.49
+   ],
+   "albedo": "#8a8f97",
+   "crack": 3,
+   "side": 1,
+   "seed": 39
+  },
+  {
+   "box": [
+    6.1,
+    0.5,
+    0,
+    0.1,
+    0.49,
+    0.49
+   ],
+   "albedo": "#9ea3ab",
+   "crack": 1,
+   "side": 1,
+   "seed": 56
+  },
+  {
+   "box": [
+    6.1,
+    1.5,
+    0,
+    0.1,
+    0.49,
+    0.49
+   ],
+   "albedo": "#8a8f97",
+   "crack": 2,
+   "side": 1,
+   "seed": 73
+  },
+  {
+   "box": [
+    6.1,
+    2.5,
+    0,
+    0.1,
+    0.49,
+    0.49
+   ],
+   "albedo": "#9ea3ab",
+   "crack": 3,
+   "side": 1,
+   "seed": 90
+  },
+  {
+   "box": [
+    6.1,
+    0.5,
+    1,
+    0.1,
+    0.49,
+    0.49
+   ],
+   "albedo": "#8a8f97",
+   "crack": 1,
+   "side": 1,
+   "seed": 107
+  },
+  {
+   "box": [
+    6.1,
+    1.5,
+    1,
+    0.1,
+    0.49,
+    0.49
+   ],
+   "albedo": "#9ea3ab",
+   "crack": 2,
+   "side": 1,
+   "seed": 124
+  },
+  {
+   "box": [
+    6.1,
+    2.5,
+    1,
+    0.1,
+    0.49,
+    0.49
+   ],
+   "albedo": "#8a8f97",
+   "crack": 3,
+   "side": 1,
+   "seed": 141
+  }
+ ],
+ "life": [
+  {
+   "id": "grid_pulse",
+   "emitter": "lights",
+   "pos": [
+    0,
+    0.01,
+    0
+   ],
+   "params": {
+    "tiles": 1
+   }
+  },
+  {
+   "id": "panel_crack",
+   "emitter": "cracks",
+   "pos": [
+    6,
+    1.5,
+    0
+   ],
+   "params": {
+    "mirror": true
+   }
+  },
+  {
+   "id": "timer_lamp",
+   "emitter": "beacon",
+   "pos": [
+    0,
+    4.6,
+    -3.9
+   ],
+   "params": {
+    "color": "#ffb040"
+   }
+  }
+ ],
+ "lights": [
+  {
+   "kind": "point",
+   "pos": [
+    -9,
+    5.6,
+    -0.5
+   ],
+   "color": "#fff4e6",
+   "use": "bake"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -3,
+    5.6,
+    -0.5
+   ],
+   "color": "#fff4e6",
+   "use": "bake"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    3,
+    5.6,
+    -0.5
+   ],
+   "color": "#fff4e6",
+   "use": "bake"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    9,
+    5.6,
+    -0.5
+   ],
+   "color": "#fff4e6",
+   "use": "bake"
+  }
+ ],
+ "built": {
+  "tool": "tools/stagebuild",
+  "samples": 8
+ }
+}

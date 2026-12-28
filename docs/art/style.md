@@ -110,7 +110,7 @@ Damage is per side: a hit from the left marks the left of the face. Between roun
 
 **Light.** One shadowed key light from the stage (baked direction, per stage). **One rim light per fighter**, always on, from behind and above, opposite the key. Its job is to cut the fighter out of any background:
 
-- Rim colour is the fighter's **signal colour** pulled 50% toward white, so Meridian rims sea-green, Kiln rims orange-gold, Sable Choir rims cold violet. The rim never changes with player side.
+- Rim colour is the fighter's **signal colour** pulled 50% toward white, so Meridian rims sea-green, Kiln rims hot orange, Sable Choir rims cold violet. The rim never changes with player side.
 - Rim strength is set so the outline is always at least 25% brighter than the stage behind it, measured in luminance. On dark stages the rim is the main silhouette; on bright stages (Glacier Station, Paper City) the key light shadow side does that job and the rim drops.
 - Skin takes the rim warmer (subsurface): a dark-skinned fighter's rim is a crisp blue-white sheen with warm red where it scatters; a pale fighter's ears glow red.
 
@@ -118,8 +118,36 @@ Damage is per side: a hit from the left marks the left of the face. Between roun
 1. **Base** (about 60% of the surface) — usually dark to mid value.
 2. **Secondary** (25%).
 3. **Accent** (10%) — metal, trims.
-4. **Signal** (≤5% at rest, rises during powers) — the colour of their power. It is theirs alone: no two fighters share a signal hue within 25°, unless their values and saturation are far apart (the sheets were checked against each other).
+4. **Signal** (≤5% at rest, rises during powers) — the colour of their power. It is theirs alone: no two fighters share a signal hue within 25°, unless their saturation or value differs by 0.3 or more (HSV, 0–1). Twenty-four hues cannot all sit 25° apart, so signals come in tiers: **vivid** (11 fighters, one per slot round the wheel), **pale** (tints near white: Ninefold, Glasswing, Tremolo, Svalla, Ossuary, Bramble & Burr, the Regent), **muted** (Gravel Saint, Caber, Velvet Hammer, Tin Prophet), **dark** (Ledger's ink) and **neutral** (Mirrorjack's silver). All 24 were checked against each other by script; the table is below.
 5. **Skin.**
+
+| Tier | Fighter | Signal | H° | S | V |
+|---|---|---|---|---|---|
+| vivid | Redline | `#ff2a3a` | 355 | .84 | 1.0 |
+| vivid | Kiln | `#ff6a14` | 22 | .92 | 1.0 |
+| vivid | The Curfew | `#ffd21a` | 48 | .90 | 1.0 |
+| vivid | Understory | `#b8f04a` | 80 | .69 | .94 |
+| vivid | Drydock | `#2ecc40` | 127 | .77 | .80 |
+| vivid | Meridian | `#5fe0c3` | 167 | .58 | .88 |
+| vivid | Tangent | `#18c8ff` | 194 | .91 | 1.0 |
+| vivid | Breaker Nine | `#3a7bff` | 220 | .77 | 1.0 |
+| vivid | Paper Tiger | `#5038ff` | 247 | .78 | 1.0 |
+| vivid | Sable Choir | `#c04dff` | 279 | .70 | 1.0 |
+| vivid | Staccato | `#ff3fb8` | 322 | .75 | 1.0 |
+| pale | The Regent | `#ffe7a6` | 44 | .35 | 1.0 |
+| pale | Tremolo | `#d8ffc0` | 97 | .25 | 1.0 |
+| pale | Glasswing | `#c6f5dc` | 148 | .19 | .96 |
+| pale | Svalla | `#a0eaff` | 193 | .37 | 1.0 |
+| pale | Ninefold | `#d8c8ff` | 257 | .22 | 1.0 |
+| pale | Bramble & Burr | `#f6c8f0` | 308 | .19 | .96 |
+| pale | Ossuary | `#ffcfe0` | 339 | .19 | 1.0 |
+| muted | Tin Prophet | `#a8804a` | 34 | .56 | .66 |
+| muted | Gravel Saint | `#6e8ea8` | 207 | .35 | .66 |
+| muted | Caber | `#8a6496` | 286 | .33 | .59 |
+| muted | Velvet Hammer | `#a0505f` | 349 | .50 | .63 |
+| dark | Ledger | `#5a1240` | 322 | .80 | .35 |
+| neutral | Mirrorjack | `#dfe3e8` | — | .04 | .91 |
+
 
 - **Value first.** Every fighter reads in greyscale: the face and hands separate from the costume by value, and the costume has one clearly darker and one clearly lighter mass.
 - Saturation lives on the fighter, not behind them: stage mid-grounds stay at least 20% less saturated than the fighters (agreed rule for `stages`).

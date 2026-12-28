@@ -40,9 +40,13 @@ for (let s = 0; s < 5; s++) {
   for (let v = 0; v < NV_WHF; v++) WHIFF[s * NV_WHF + v] = IDX[`whiff_${s}_${v}`];
 }
 for (let v = 0; v < NV_STEP; v++) { STEP[v] = IDX[`step_${v}`]; for (let f = 0; f < SURFACES.length; f++) STEP[(f + 1) * NV_STEP + v] = IDX[`step_${SURFACES[f]}_${v}`]; }
-const FAMILY = { stone: 0, marble: 0, glass: 0, ice: 0, timber: 1, paper: 1, water_shallow: 2, slate_wet: 2, wet_concrete: 2, steel_grate: 3, bronze: 3, snow: 4, gravel: 4, carpet: 4, rubber_deck: 4 };
+const FAMILY = { stone: 0, slate: 0, marble: 0, glass: 0, ice: 0, concrete: 0, timber: 1, paper: 1, water_shallow: 2, slate_wet: 2, wet_concrete: 2, steel_grate: 3, steel: 3, bronze: 3, snow: 4, gravel: 4, carpet: 4, rubber_deck: 4, soil: 4, moss: 4 };
 // Known stages before their file arrives through setStage(): surface per area, ambience bed.
-const STAGE_INFO = { training: { surfaces: ['rubber_deck', 'stone'] }, tidal_lock: { surfaces: ['timber', 'water_shallow'] } };
+const STAGE_INFO = {
+  training: { surfaces: ['rubber_deck', 'stone'] }, tidal_lock: { surfaces: ['timber', 'water_shallow'] },
+  slate_quarry: { surfaces: ['slate_wet', 'stone'] }, forest_of_glass: { surfaces: ['glass', 'soil'] },
+  neon_freight_yard: { surfaces: ['wet_concrete', 'steel_grate'] },
+};
 const S = {};
 for (const n of SFX_NAMES) S[n] = IDX[n];
 
@@ -311,8 +315,13 @@ export function createAudio(opts = {}) {
     for (let i = 0; i < areaFam.length; i++) areaFam[i] = info && info.surfaces[i] ? FAMILY[info.surfaces[i]] : 0;
   }
   function startSong(id) {
-    if (music && music.has(id)) { music.play(id); pendingSong = ''; }
+    if (music && music.has(id)) { music.play(id); pendingSong = ''; evictSongs(id); }
     else pendingSong = id;
+  }
+  // Keep at most the playing song and the grey-box theme (menus, training) in memory.
+  function evictSongs(keep) {
+    for (const k of music.songIds()) if (k !== keep && k !== 'greybox') { music.removeSong(k); delete songData[k]; }
+    for (const k of Object.keys(songData)) if (k !== keep && k !== 'greybox' && songData[k].done) delete songData[k];
   }
   function startBuilding() {
     if (building) return;

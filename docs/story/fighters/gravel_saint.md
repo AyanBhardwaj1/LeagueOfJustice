@@ -5,7 +5,7 @@
 | **Real name** | Tomás Arrieta |
 | **City** | Cairnmoor (the Stone) |
 | **Height / age** | 201 cm / 51 |
-| **Home stage** | Slate Quarry |
+| **Home stage** | Slate quarry |
 | **Role** | Quarry foreman whose skin is layering into slate |
 | **Fights like** | Grappler; every blocked hit adds armour, throws spend it |
 | **Story** | Plays chapter 2. Writ-bound opponent in chapter 10. |
@@ -100,3 +100,6 @@ He catches the opponent in a bear hug and lifts them. The stage starts to collap
 *Burr's bell rings. Pilar laughs. The rain starts. Nobody goes inside.*
 
 *Title: GRAVEL SAINT. Foreman, Arrieta's Terrace. Twenty-three wins.*
+
+## Words for moves
+(Combat already named his moves: Overburden, Haul road, Powder line, Upthrust, Bench blast, Spall toss, Cave-in sermon, Bear the face, Shed slate, Shift-bell vow.) More quarry words: face, bench, spall, sett, cleave, rubble, riven, blasting cap, tailings, hard hat

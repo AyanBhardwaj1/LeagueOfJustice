@@ -1,5 +1,5 @@
 // Determinism and save/restore (owner: qa; sim owner: sim).
-//   node --expose-gc tests/qa/determinism.test.mjs [--rounds 4] [--frames 6000] [--seed 1] [--saves 8] [--replay 180]
+//   node --expose-gc tests/qa/determinism.test.mjs [--rounds 6] [--frames 12000] [--seed 1] [--saves 8] [--replay 180]
 // Release target: --rounds 10000 (brief section 11: same inputs, same result over 10,000 random rounds).
 //
 // Each round: a match on random (human-ish) inputs runs twice with the same seed.
@@ -11,7 +11,7 @@
 // save() and restore() each under 1 ms.
 import { createReport, args, loadEngine, loadFighterJson, loadRules, loadStage, xorshift, fillRandomInputs, prepare, now, percentile, errText } from './lib.mjs';
 
-const A = args({ rounds: 4, frames: 6000, seed: 1, saves: 8, replay: 180, quiet: false });
+const A = args({ rounds: 6, frames: 12000, seed: 1, saves: 8, replay: 180, quiet: false });
 const R = createReport();
 
 const engine = await loadEngine();
@@ -26,7 +26,8 @@ if (!engine.ok || !fightersJson.length) {
 }
 
 async function run() {
-  const { createMatch, step, save, restore, hash, snapshotSize } = engine.sim;
+  const { createMatch, step, save, restore, snapshotSize } = engine.sim;
+  const hash = (m) => engine.sim.hash(m) | 0; // hash() may be unsigned; the frame records are Int32Array
   const missingFns = ['createMatch', 'step', 'save', 'restore', 'hash', 'snapshotSize'].filter((k) => typeof engine.sim[k] !== 'function');
   if (missingFns.length) { R.fail('src/sim/sim.js exports the contract API', `missing ${missingFns.join(', ')}`); return; }
   let compiled, rules, stage;
@@ -111,7 +112,7 @@ async function run() {
         const k = saveAt[j];
         savePoints++;
         const want = k === 0 ? hInit[0] : hA[k - 1];
-        const fresh = make([pair[1], pair[0]], seed + 12345);
+        const fresh = make(pair, seed + 12345); // same fighters (configuration), another seed: the seed must live in m.S
         restore(fresh, saves[j]);
         if (!restoreExact) for (let i = 0; i < fresh.S.length; i++) if (fresh.S[i] !== saves[j][i]) { restoreExact = `${repro}: after restore, S[${i}] = ${fresh.S[i]} but the save holds ${saves[j][i]}`; break; }
         if (hash(fresh) !== want) { restoreFresh = restoreFresh || `${repro}: restore at frame ${k} into a fresh match hashes ${hash(fresh)}, the saved state hashed ${want}`; }

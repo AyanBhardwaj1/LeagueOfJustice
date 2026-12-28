@@ -6,7 +6,7 @@ import { SIM_MASK, LEFT, RIGHT, UP, DOWN } from '../core/input-bits.js';
 
 export const REC_MAX = 600;     // 10 s of dummy recording per slot
 export const REC_SLOTS = 3;
-const REC_LEAD = 30;            // frames of "get ready" before recording starts
+export const REC_LEAD = 30;     // frames of "get ready" before recording starts
 
 // Mirror left/right so a recording plays the same way whichever side the dummy faces.
 function mirror(b) {

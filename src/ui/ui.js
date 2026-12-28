@@ -33,8 +33,13 @@ import { createVs } from './screens/vs.js';
 import { createPause } from './screens/pause.js';
 import { createResults } from './screens/results.js';
 import { createSettings } from './screens/settings.js';
+import { createMoveList } from './screens/movelist.js';
+import { createLadder } from './screens/ladder.js';
+import { createEnding } from './screens/ending.js';
+import { createLessons, createLessonBar } from './screens/lessons.js';
+import { parseEnding, sceneBeats } from './story.js';
 
-const STYLES = ['ui.css', 'hud.css', 'screens.css', 'training.css'];
+const STYLES = ['ui.css', 'hud.css', 'screens.css', 'training.css', 'modes.css'];
 const BANNER_LINES = new Set(['round_1', 'round_2', 'round_3', 'final_round', 'fight', 'ko', 'double_ko', 'time', 'draw', 'win', 'vow', 'vow_won']);
 
 export function createUI(root, ctx = {}) {
@@ -71,7 +76,7 @@ export function createUI(root, ctx = {}) {
     ctx, roster, stages, nameById,
     screen: '', args: null,
     show, back, toast, sound,
-    hud(view, events) { hud.update(view, events); },
+    hud(view, events) { hud.update(view, events); if (lessonOn) lessonBar.update(view, events); },
     training(view, info) { train.update(view, info); },
     subtitles,
     tick,
@@ -88,12 +93,46 @@ export function createUI(root, ctx = {}) {
       const c = ls ? ls.cpu : cpu;
       return { mode: m, cpu: m === 'training' || !!(c && c[1]) };
     },
+    fightIds: null,         // fighter ids of the match on screen (from show('fight', { ids }))
+    ladder: null,           // ladder progress (screens/ladder.js)
+    // fighter files for the move list and the ladder: main's loader if it offers one, else same-site fetch
+    fighterData(id) {
+      if (!dataCache.has(id)) {
+        const p = ctx.fighterData ? Promise.resolve(ctx.fighterData(id))
+          : fetch(new URL('../../data/fighters/' + id + '.json', import.meta.url)).then((r) => (r.ok ? r.json() : Promise.reject(new Error('no file for ' + id))));
+        dataCache.set(id, p.catch((e) => { dataCache.delete(id); throw e; }));
+      }
+      return dataCache.get(id);
+    },
+    // a fighter's ladder ending as beats: ctx.ending(id) if main or story provides it (beats or a
+    // data/story scene), else the "## Ladder ending" section of docs/story/fighters/<id>.md
+    endingFor(id) {
+      if (ctx.ending) {
+        return Promise.resolve(ctx.ending(id)).then((e) => {
+          if (!e) return null;
+          // a data/story scene (type 'scene') keeps cast keys as speakers: map them to names
+          if (e.type === 'scene' || e.format === 'loj-story') return { title: e.title || '', beats: sceneBeats(e, e.cast) };
+          return { title: e.title || '', beats: e.beats || [] };
+        });
+      }
+      return fetch(new URL('../../docs/story/fighters/' + id + '.md', import.meta.url))
+        .then((r) => (r.ok ? r.text() : ''))
+        .then((md) => parseEnding(md));
+    },
+    beginLesson(L) { lessonBar.start(L); lessonOn = true; root.classList.add('in-lesson'); },
+    endLesson() { if (!lessonOn) return; lessonOn = false; lessonBar.stop(); root.classList.remove('in-lesson'); },
+    get lesson() { return lessonOn ? lessonBar.lesson : null; },
+    get lessonRun() { return lessonOn ? lessonBar.run : null; },
   };
+  const dataCache = new Map();
+  let lessonOn = false;
+  const lessonBar = createLessonBar(hudLayer, ui);
 
   // screens (built on first use)
   const makers = {
     title: createTitle, menu: createMainMenu, select: createSelect, stage: createStageSelect,
     vs: createVs, pause: createPause, results: createResults, settings: createSettings,
+    moves: createMoveList, ladder: createLadder, ending: createEnding, lessons: createLessons,
   };
   const built = {};
   let current = null;       // screen object or null (fight)
@@ -122,6 +161,9 @@ export function createUI(root, ctx = {}) {
     ui.screen = name;
     ui.args = args || null;
     root.dataset.screen = name;
+    if (name === 'fight' && args && args.ids) ui.fightIds = args.ids;
+    // a lesson lasts while its match does: fight, pause and what pause opens
+    if (lessonOn && !(name === 'fight' || name === 'pause' || name === 'settings' || name === 'moves' || (name === 'vs' && args && args.lesson))) ui.endLesson();
     if (name === 'fight') {
       current = null;
       hudLayer.classList.add('active');
@@ -130,7 +172,7 @@ export function createUI(root, ctx = {}) {
     }
     const s = get(name);
     current = s;
-    const overGame = name === 'pause' || name === 'results' || (name === 'settings' && args && args.overGame);
+    const overGame = name === 'pause' || name === 'results' || ((name === 'settings' || name === 'moves') && args && args.overGame);
     hudLayer.classList.toggle('active', name === 'pause');
     backdrop.set(!overGame, name);
     s.enter && s.enter(args || {});
@@ -149,7 +191,7 @@ export function createUI(root, ctx = {}) {
   // Screens get (merged, e1, e2): single-cursor screens read merged (arrows are P2's keys by
   // default, so either player's edges must move the main menu); character select reads e1/e2.
   let lastTick = 0;
-  const merged = { up: false, down: false, left: false, right: false, ok: false, back: false, start: false, any: false, player: -1, device: '' };
+  const merged = { up: false, down: false, left: false, right: false, ok: false, back: false, start: false, any: false, player: -1, device: '', padIndex: -1 };
   function tick(e1, e2) {
     lastTick = performance.now();
     if (!current || !current.nav) return;
@@ -164,6 +206,7 @@ export function createUI(root, ctx = {}) {
     if (!used) return;
     merged.player = e1 && e1.any ? 0 : e2 && e2.any ? 1 : (e1 && e1.player !== undefined ? e1.player : -1);
     merged.device = (e1 && e1.any && e1.device) || (e2 && e2.any && e2.device) || 'keyboard';
+    merged.padIndex = e1 && e1.any && e1.padIndex >= 0 ? e1.padIndex : e2 && e2.any && e2.padIndex >= 0 ? e2.padIndex : -1;
     current.nav(merged, e1 || null, e2 || null);
   }
 

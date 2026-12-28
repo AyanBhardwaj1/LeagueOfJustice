@@ -6,7 +6,7 @@
 // her next projectile flies 50% faster.
 import {
   P_TRAIT, P_MOVE, P_MOVE_T, P_X, P_Y, P_AIR, P_STATE, P_BLOCKSTUN, P_GUARDING, P_KO, pOff,
-  ST_ATTACK, N_ENTS, eOff, E_ACTIVE, E_OWNER, E_X, E_Y, E_VX, E_VY, E_KIND,
+  ST_ATTACK, N_ENTS, eOff, G_AREA, E_ACTIVE, E_OWNER, E_X, E_Y, E_VX, E_VY, E_KIND,
 } from '../layout.js';
 import { MV_SIZE, MV_STARTUP, MV_ACTIVE } from '../../data/load.js';
 import { emit } from '../emit.js';
@@ -33,6 +33,8 @@ export default {
       ebb: T.idIndex['2T'] !== undefined ? T.idIndex['2T'] : -1,
       drain: pr.drain || DRAIN, regen: pr.regen || REGEN,
       max: (tr.max && tr.max.tide) || MAXT,
+      // tidal areas (stage pull kind tide|current, strength s) make her pull (100 + 10*s)% as strong
+      pullPct: Int32Array.from(m.stage.areas.map((a) => (a.pullKind === 'tide' || a.pullKind === 'current') ? 100 + 10 * a.pullStrength : 100)),
     };
   },
   init(m, p) {
@@ -74,7 +76,7 @@ export default {
         const adx = dx < 0 ? -dx : dx;
         if (adx <= RANGE && adx > 0) {
           const slow = S[q + P_AIR] || S[q + P_BLOCKSTUN] > 0 || S[q + P_GUARDING] > 0;
-          let v = slow ? PULL_SLOW : PULL;
+          let v = (((slow ? PULL_SLOW : PULL) * t.pullPct[S[G_AREA]]) / 100) | 0;
           if (v > adx) v = adx;
           S[q + P_X] += dx > 0 ? v : -v;
         }

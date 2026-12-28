@@ -5,7 +5,7 @@
 | **Real name** | Adaeze Okoro |
 | **City** | Saltmarrow (the Tide) |
 | **Height / age** | 182 cm / 34 |
-| **Home stage** | Tidal Lock |
+| **Home stage** | Tidal lock |
 | **Role** | Harbour rescue diver who came back from the deep carrying a tide |
 | **Fights like** | All-rounder; her Trait turns the pull of the stage towards her |
 | **Story** | Plays chapter 1. Opponent in chapter 7. Carries Saltmarrow's strand all game. |
@@ -97,3 +97,6 @@ She pulls the whole stage's water to her in one long breath: puddles, rain, spra
 *Every hand goes up. One hand is a seal's. The camera pulls up over the harbour, the water in the lock rising gently towards her as she walks down the steps to meet them.*
 
 *Title: MERIDIAN. Harbour Rescue, Saltmarrow. Now hiring.*
+
+## Words for moves
+(Combat already named her moves: Brine lance, Surfacing, Sounding line, Pressure bell, Breaching leap, Deep plunge, Fathom crush, Undertow, Ebb, Tidemark vow.) More diver and harbour words: fathom, sounding, slack water, rip, swell, breach, ballast, buoy, tow line, decompression

@@ -6,7 +6,7 @@
 // intensity moves. Nothing is created per note, so the music makes no garbage in a round.
 
 import { noteToMidi } from './dsp.js';
-import { drum, bass, pluck, ping, padChord, lead, horn, stab, bowed, bell, drip, choir, glass, tine, synbass, hum, trainHorn } from './instruments.js';
+import { drum, bass, pluck, ping, padChord, lead, horn, stab, bowed, bell, drip, choir, glass, glassChord, tine, synbass, hum, trainHorn } from './instruments.js';
 
 const HELD = { bass: true, lead: true, horn: true, pad: true, bowed: true, fiddle: true, low_horn: true, glass: true, glass_bow: true, cello: true, hum: true, filt_lead: true, train_horn: true, synbass: true, synbass_hot: true };
 const STEM_SR = 16000, BRIGHT_SR = 24000;
@@ -99,7 +99,7 @@ export function compileSong(song) {
           if (r[s % r.length] !== 'x') continue;
           const ch = g.chords[Math.floor(s / spb) % g.chords.length];
           const voiced = ch.slice(1).map(m => m + 12);
-          ev.push([s, sample(`stab:${voiced.join(',')}`, () => stab(voiced)), 2, s % 16 === 0 ? 120 : 95]);
+          ev.push([s, sample(`stab:${voiced.join(',')}`, () => stab(voiced)), 2, s % spb === 0 ? 120 : 95]);
         }
       }
       ev.sort((a, b) => a[0] - b[0]);
@@ -144,13 +144,13 @@ const INST = {
   fiddle: (m) => bowed(m, { len: 3.4, bright: 1.6, noise: 0.09 }),
   low_horn: (m) => horn(m, { len: 2.6 }),
   // forest of glass
-  glass: (m) => glass(m), glass_bow: (m) => glass(m, { bow: true, len: 4.2 }), tine: (m) => tine(m),
+  glass: (m) => glass(m, { len: 3.6 }), glass_bow: (m) => glass(m, { bow: true, len: 4.2 }), tine: (m) => tine(m),
   cello: (m) => bowed(m, { len: 3.4 }),
   // neon freight yard
   synbass: (m) => synbass(m), synbass_hot: (m) => synbass(m, { grit: 1 }), hum: (m) => hum(m),
   filt_lead: (m) => lead(m, { len: 1.6, cutoff: 1300, square: 0.8 }), train_horn: (m) => trainHorn(m),
 };
-const PADS = { pad: padChord, choir };
+const PADS = { pad: padChord, choir, glass: glassChord };
 
 // Render every sample a compiled song needs. Returns an array of { sr, ch }.
 export function renderSongSamples(compiled, from = 0, to = compiled.samples.length, out = []) {
@@ -198,7 +198,7 @@ export function renderStem(compiled, si, samples) {
 // core: { ctx, bus (music input node), toBuffer({sr, ch}), setRoom(v) }
 export function createMusic(core) {
   const { ctx } = core;
-  const MAXS = 16;
+  const MAXS = 20;
   const sGain = new Array(MAXS), sPan = new Array(MAXS), sSrc = new Array(MAXS).fill(null);
   const sOn = new Uint8Array(MAXS);
   for (let i = 0; i < MAXS; i++) {

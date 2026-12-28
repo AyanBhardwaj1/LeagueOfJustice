@@ -15,7 +15,7 @@ Ravi has spent fifteen years as senior physicist at the Crown Watch, the observa
 
 For three years his survey plates showed the court falling, faster each year. His models said it would come down on Spindle within nine years. He took it to the League Council and they set up a subcommittee. So on Weighing Night he rode the Tether to the top with a cutter he'd built himself, and at the moment the ninth line was spoken, he cut the rope. He believed he was saving two million people.
 
-The plates were forged. He was standing at the exact centre of the break when it happened, and the Span knocked him out of step with time: he does something, and his body catches up nine beats later; a faint echo of him walks behind him, repeating everything he did nine beats ago. The nine watches on his sleeve each keep a different time. He's been hiding in an abandoned service level of Halfway Station ever since, making cups of tea he drinks nine beats late.
+The plates were forged. He was standing at the exact centre of the break when it happened, and the Span knocked him out of step with time: he does something, and his body catches up nine beats later; a faint echo of him walks behind him, repeating everything he did nine beats ago. The nine watches on his sleeve each keep a different time. He's been hiding in an abandoned maintenance level of Halfway Station ever since, making cups of tea he drinks nine beats late.
 
 ## Look (for art)
 Tall, slim, a little stooped from telescopes. **Grey tailored suit**, impeccable even after two weeks in hiding. A **charcoal dastar**, a full neat greying beard, round glasses. **Nine small watch faces** sewn down the cuff of his left sleeve, each ticking at its own speed. His echo is a faint, translucent copy that lags behind him.

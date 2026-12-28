@@ -18,7 +18,7 @@ At thirty he broke his arm tossing a caber in a storm, and it never set right. H
 He is loud, kind, a terrible singer and a wonderful uncle to every child in the glen.
 
 ## Look (for art)
-Huge: the second tallest human in the game, built like a barn door, a big belly and bigger arms. Red-brown beard to his chest, braided at the end. A kilt and a **tartan sash** in Cairnmoor's own sett (slate grey, heather purple, moss green). A carved oak **arm brace** on his right forearm, knotwork glowing faintly. Bare feet in the summer, boots in the rain, which is always.
+Huge: the tallest human in the game, built like a barn door, a big belly and bigger arms. Red-brown beard to his chest, braided at the end. A kilt and a **tartan sash** in Cairnmoor's own sett (slate grey, heather purple, moss green). A carved oak **arm brace** on his right forearm, knotwork glowing faintly. Bare feet in the summer, boots in the rain, which is always.
 
 ## Voice
 Big, warm, rolling, a light highland lilt. Always halfway through a story. Laughs loudest at his own jokes and yours.

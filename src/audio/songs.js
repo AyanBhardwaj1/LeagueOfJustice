@@ -6,6 +6,8 @@
 // (a single bar repeats). `hot` replaces a layer's pattern above the song's hot intensity,
 // and in part b (the second area after a stage break).
 
+import { STAGE_SONGS } from './songs_stages.js';
+
 export const SONGS = {
   // "Proving Ground": the grey-box stage. Driving, minor, made to be heard a hundred times.
   greybox: {
@@ -114,8 +116,11 @@ export const SONGS = {
   },
 };
 
+Object.assign(SONGS, STAGE_SONGS); // the slate quarry, the forest of glass, the neon freight yard
+
 // Track ids (stage "music" field) to songs. Anything unknown plays the grey-box theme.
 export const STAGE_SONG = {
+  slate_quarry: 'slate_quarry', forest_of_glass: 'forest_of_glass', neon_freight_yard: 'neon_freight_yard',
   greybox: 'greybox', grey_box: 'greybox', training: 'greybox', menu: 'greybox',
   tidal_lock: 'tidal_lock', tidallock: 'tidal_lock', 'tidal-lock': 'tidal_lock',
 };

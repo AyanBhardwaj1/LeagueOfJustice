@@ -12,7 +12,7 @@ export const LEVELS = [
     tech: 0.05, randomJump: 0.22, randomSpecial: 0.12, meterUse: 0.15, breakaway: 0.0, super: 0.3,
     adapt: 0, pg: 0, pgErr: 4, wakeReversal: 0.25, wakeMash: 0.35, wakeTech: 0.05, wakeBackdash: 0.05,
     spacing: 60, pokeReact: 0.12, replan: 26, throwChance: 0.08, okiSkill: 0.15, pressure: 0.3,
-    zoning: 0.25, dashIn: 0.06, walkJitter: 0.45, vowSkill: 0, vowUse: 0.3,
+    zoning: 0.25, dashIn: 0.06, walkJitter: 0.45, guardHold: 0.3, vowSkill: 0, vowUse: 0.3,
   },
   // level 2
   {
@@ -23,7 +23,7 @@ export const LEVELS = [
     tech: 0.12, randomJump: 0.15, randomSpecial: 0.08, meterUse: 0.35, breakaway: 0.2, super: 0.5,
     adapt: 0, pg: 0, pgErr: 4, wakeReversal: 0.2, wakeMash: 0.2, wakeTech: 0.1, wakeBackdash: 0.08,
     spacing: 45, pokeReact: 0.25, replan: 22, throwChance: 0.12, okiSkill: 0.3, pressure: 0.45,
-    zoning: 0.35, dashIn: 0.08, walkJitter: 0.35, vowSkill: 0.2, vowUse: 0.4,
+    zoning: 0.35, dashIn: 0.08, walkJitter: 0.35, guardHold: 0.4, vowSkill: 0.2, vowUse: 0.4,
   },
   // level 3
   {
@@ -34,7 +34,7 @@ export const LEVELS = [
     tech: 0.25, randomJump: 0.1, randomSpecial: 0.05, meterUse: 0.6, breakaway: 0.45, super: 0.75,
     adapt: 0, pg: 0, pgErr: 3, wakeReversal: 0.15, wakeMash: 0.08, wakeTech: 0.18, wakeBackdash: 0.1,
     spacing: 32, pokeReact: 0.4, replan: 18, throwChance: 0.16, okiSkill: 0.5, pressure: 0.6,
-    zoning: 0.45, dashIn: 0.1, walkJitter: 0.25, vowSkill: 0.5, vowUse: 0.55,
+    zoning: 0.45, dashIn: 0.1, walkJitter: 0.25, guardHold: 0.5, vowSkill: 0.5, vowUse: 0.55,
   },
   // level 4
   {
@@ -45,7 +45,7 @@ export const LEVELS = [
     tech: 0.38, randomJump: 0.07, randomSpecial: 0.02, meterUse: 0.8, breakaway: 0.7, super: 0.9,
     adapt: 0.3, pg: 0.04, pgErr: 3, wakeReversal: 0.12, wakeMash: 0.02, wakeTech: 0.25, wakeBackdash: 0.1,
     spacing: 22, pokeReact: 0.55, replan: 15, throwChance: 0.2, okiSkill: 0.7, pressure: 0.7,
-    zoning: 0.55, dashIn: 0.12, walkJitter: 0.18, vowSkill: 0.75, vowUse: 0.7,
+    zoning: 0.55, dashIn: 0.12, walkJitter: 0.18, guardHold: 0.58, vowSkill: 0.75, vowUse: 0.7,
   },
   // level 5
   {
@@ -56,7 +56,7 @@ export const LEVELS = [
     tech: 0.5, randomJump: 0.05, randomSpecial: 0.0, meterUse: 0.95, breakaway: 0.9, super: 1,
     adapt: 0.8, pg: 0.1, pgErr: 2, wakeReversal: 0.1, wakeMash: 0, wakeTech: 0.3, wakeBackdash: 0.1,
     spacing: 14, pokeReact: 0.7, replan: 12, throwChance: 0.22, okiSkill: 0.85, pressure: 0.8,
-    zoning: 0.6, dashIn: 0.14, walkJitter: 0.12, vowSkill: 0.9, vowUse: 0.8,
+    zoning: 0.6, dashIn: 0.14, walkJitter: 0.12, guardHold: 0.66, vowSkill: 0.9, vowUse: 0.8,
   },
   // level 6: strong human (reaction 13 frames at best, never better)
   {
@@ -67,7 +67,7 @@ export const LEVELS = [
     tech: 0.6, randomJump: 0.04, randomSpecial: 0.0, meterUse: 1, breakaway: 1, super: 1,
     adapt: 1, pg: 0.18, pgErr: 1, wakeReversal: 0.1, wakeMash: 0, wakeTech: 0.32, wakeBackdash: 0.1,
     spacing: 8, pokeReact: 0.82, replan: 10, throwChance: 0.24, okiSkill: 0.95, pressure: 0.85,
-    zoning: 0.65, dashIn: 0.15, walkJitter: 0.08, vowSkill: 1, vowUse: 0.9,
+    zoning: 0.65, dashIn: 0.15, walkJitter: 0.08, guardHold: 0.72, vowSkill: 1, vowUse: 0.9,
   },
 ];
 

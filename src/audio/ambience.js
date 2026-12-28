@@ -1,7 +1,7 @@
 // League of Justice: stage ambience beds (pure, Node and browser). Each bed is a seamless
 // stereo loop rendered once when its stage is chosen. Ids match data/stages/<id>.json "ambience".
 
-import { makeRng, rnd, rndRange, buf, filter, addPartials, addTone, dcBlock } from './dsp.js';
+import { makeRng, rnd, rndRange, buf, filter, addPartials, addTone, addNoise, addGrains, dcBlock } from './dsp.js';
 
 const SR = 22050;
 
@@ -82,6 +82,110 @@ const BEDS = {
     }
     return finishBed(ch, LOOP, 0.35);
   },
+  // Arrieta's Terrace: rain on slate, wind gusts over the quarry, the crane's chains, thunder far off.
+  *slate_quarry_storm(seed) {
+    const r = makeRng(seed);
+    const LOOP = 14, n = Math.round((LOOP + 2) * SR);
+    const gust = drift(r, n, 0.4, 0.99993);
+    const ch = [];
+    for (let c = 0; c < 2; c++) {
+      const b = new Float32Array(n);
+      const rain = noise(r, n); filter(rain, 'hp', 1800, 1800, 0.7, 0, SR); filter(rain, 'lp', 7000, 7000, 0.7, 0, SR); yield;
+      const body = noise(r, n); filter(body, 'lp', 700, 700, 0.7, 0, SR); yield;
+      const wind = noise(r, n); filter(wind, 'bp', 360 + c * 50, 360 + c * 50, 0.9, 0, SR); yield;
+      for (let i = 0; i < n; i++) {
+        const g = gust[i];
+        b[i] = rain[i] * (0.16 + 0.08 * g) + body[i] * 0.12 + wind[i] * (0.08 + 0.3 * g * g);
+      }
+      // drops on slate: hard little ticks
+      addGrains(b, { dur: n / SR - 0.1, rate: 140, rateEnd: 140, amp: 0.09, hp: 2500, grainDur: 0.003, fade: false }, r, SR);
+      yield;
+      // the crane's chains swinging, now and then
+      for (let k = 0; k < 3; k++)
+        addGrains(b, { t: rndRange(r, 0.5, LOOP - 1), dur: 0.7, rate: 60, rateEnd: 20, amp: 0.08, tonal: true, fMin: 1800, fMax: 4200, grainDur: 0.02, fade: true }, r, SR);
+      ch.push(b);
+    }
+    // distant thunder (same in both ears, a little late on the right)
+    for (const [t, a] of [[2.0, 0.5], [9.5, 0.35]]) {
+      const th = buf(4.5, SR);
+      addNoise(th, { dur: 4.4, amp: 1, a: 0.6, d: 1.4, lp: 160, lpEnd: 70, sweep: 1.5 }, r, SR);
+      for (let k = 0; k < 3; k++) addNoise(th, { t: 0.4 + k * 0.7 + rnd(r) * 0.3, dur: 0.9, amp: 0.5, a: 0.1, d: 0.3, lp: 120 }, r, SR);
+      const o = Math.round(t * SR);
+      for (let c = 0; c < 2; c++) { const oc = o + c * 200; for (let i = 0; i < th.length && oc + i < n; i++) ch[c][oc + i] += th[i] * a; }
+      yield;
+    }
+    return finishBed(ch, LOOP, 0.38);
+  },
+  // The Ringing Grove at twilight: glass leaves ringing in the wind, the furnace roaring far off, crickets.
+  *forest_of_glass_twilight(seed) {
+    const r = makeRng(seed);
+    const LOOP = 12, n = Math.round((LOOP + 2) * SR);
+    const gust = drift(r, n, 0.3, 0.99994);
+    const ch = [];
+    // leaves of the grove are tuned: pick from one chord (F sharp minor, added ninth)
+    const LEAF = [739.99, 830.61, 1108.73, 1318.51, 1479.98, 1661.22, 2217.46];
+    for (let c = 0; c < 2; c++) {
+      const b = new Float32Array(n);
+      const wind = noise(r, n); filter(wind, 'bp', 600 + c * 80, 600 + c * 80, 0.8, 0, SR); yield;
+      const roar = noise(r, n); filter(roar, 'lp', 180, 180, 0.7, 0, SR); filter(roar, 'lp', 180, 180, 0.7, 0, SR); yield;
+      for (let i = 0; i < n; i++) {
+        const g = gust[i], t = i / SR;
+        b[i] = wind[i] * (0.05 + 0.16 * g * g) + roar[i] * (0.5 + 0.15 * Math.sin(2 * Math.PI * t / 7));
+      }
+      // ringing leaves: more of them when the wind gusts
+      for (let k = 0; k < 40; k++) {
+        const t = rndRange(r, 0, LOOP), g = gust[Math.round(t * SR)];
+        if (rnd(r) > 0.3 + g) continue;
+        addPartials(b, { t, f: LEAF[(rnd(r) * LEAF.length) | 0] * (1 + (rnd(r) - 0.5) * 0.002), dur: 2.0, amp: 0.035 * (0.4 + rnd(r)), d: 0.5, partials: [[1, 1], [2.76, 0.3, 0.4], [5.4, 0.1, 0.2]] }, SR);
+      }
+      yield;
+      // crickets: chirps of a few pulses at about 4.6 kHz
+      for (let k = 0; k < 24; k++) {
+        const t0 = rndRange(r, 0, LOOP), f = 4500 + rnd(r) * 300 + c * 90;
+        for (let q = 0; q < 4; q++) addTone(b, { t: t0 + q * 0.018, f0: f, dur: 0.012, amp: 0.025, a: 0.002, d: 0.005 }, SR);
+      }
+      ch.push(b);
+      yield;
+    }
+    return finishBed(ch, LOOP, 0.45);
+  },
+  // The freight yard in the rain: rain on steel, a transformer's hum, buzzing neon, trains far off.
+  *neon_freight_yard_rain(seed) {
+    const r = makeRng(seed);
+    const LOOP = 12, n = Math.round((LOOP + 2) * SR);
+    const ch = [];
+    for (let c = 0; c < 2; c++) {
+      const b = new Float32Array(n);
+      const rain = noise(r, n); filter(rain, 'hp', 1500, 1500, 0.7, 0, SR); yield;
+      const steel = noise(r, n); filter(steel, 'bp', 3100 + c * 300, 3100 + c * 300, 6, 0, SR); yield; // rain ringing on steel
+      const far = noise(r, n); filter(far, 'lp', 220, 220, 0.7, 0, SR); yield;
+      for (let i = 0; i < n; i++) {
+        const t = i / SR;
+        // a distant train: a rumble that swells and passes once a loop
+        const pass = Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 3) / 7))));
+        b[i] = rain[i] * 0.12 + steel[i] * 0.16 + far[i] * (0.15 + 0.6 * pass * pass);
+      }
+      // the transformer: 50 Hz and its harmonics, whole hertz so it loops cleanly
+      addTone(b, { f0: 50, dur: n / SR, amp: 0.03, a: 0.3, hold: true, r: 0.01 }, SR);
+      addTone(b, { f0: 100, dur: n / SR, amp: 0.025, a: 0.3, hold: true, r: 0.01 }, SR);
+      addTone(b, { f0: 150, dur: n / SR, amp: 0.01, a: 0.3, hold: true, r: 0.01 }, SR);
+      // the neon: a buzz with flickers
+      const neon = new Float32Array(n);
+      addTone(neon, { f0: 100, dur: n / SR, amp: 0.02, a: 0.3, hold: true, r: 0.01, type: 'saw' }, SR);
+      filter(neon, 'hp', 1200, 1200, 0.7, 0, SR);
+      let flick = 1;
+      for (let i = 0; i < n; i++) { if ((i & 1023) === 0) flick = rnd(r) < 0.05 ? 0.1 : 1; b[i] += neon[i] * flick * (c ? 0.6 : 1); }
+      // wheel clacks of the passing train
+      for (let k = 0; k < 10; k++) {
+        const t = 4 + k * 0.55;
+        addNoise(b, { t, dur: 0.05, amp: 0.06, d: 0.01, bp: 900, q: 1.4 }, r, SR);
+        addNoise(b, { t: t + 0.08, dur: 0.05, amp: 0.05, d: 0.01, bp: 900, q: 1.4 }, r, SR);
+      }
+      ch.push(b);
+      yield;
+    }
+    return finishBed(ch, LOOP, 0.45);
+  },
 };
 
 function finishBed(ch, loopSec, level) {
@@ -93,7 +197,10 @@ function finishBed(ch, loopSec, level) {
 
 export const AMBIENCE_IDS = Object.keys(BEDS);
 // Track or stage ids to beds (a stage file's "ambience" id is used directly when given).
-export const STAGE_AMBIENCE = { training: 'training_room', greybox: 'training_room', tidal_lock: 'tidal_lock_night' };
+export const STAGE_AMBIENCE = {
+  training: 'training_room', greybox: 'training_room', tidal_lock: 'tidal_lock_night',
+  slate_quarry: 'slate_quarry_storm', forest_of_glass: 'forest_of_glass_twilight', neon_freight_yard: 'neon_freight_yard_rain',
+};
 // A builder you can run in slices: call step() until it returns the bed ({ sr, ch }).
 export function ambienceBuilder(id, seed = 3) {
   if (!BEDS[id]) return null;

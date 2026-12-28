@@ -49,7 +49,7 @@ const {
   P_LAST_ADV, P_ADV_STATE, P_ADV_FREE, P_THROW_T, P_THROW_BY, P_THROW_MOVE, P_THROW_NOESC, P_BREAKS, P_BREAK_CD,
   P_LAND_T, P_LOCK_T, P_SUPER_ONLY, P_SPAWNED, P_IDLE_T, P_SPLAT_T, P_WALK_T, P_DMG_ROUND,
   P_FROM_CANCEL, P_WHIFFED, P_KO, P_LAST_STR, P_JUMP_DIR, P_OBJ, P_PUNISHABLE, P_HELPLESS, P_PUSH_XFER,
-  P_AIRLOCK, P_LAND_KIND, P_KD_HARD, P_SUPER_MOVE, P_DASH_T, P_TRAIT, P_SIZE,
+  P_AIRLOCK, P_LAND_KIND, P_KD_HARD, P_SUPER_MOVE, P_DASH_T, P_LAST_MOVE, P_TRAIT, P_SIZE,
   E_ACTIVE, E_KIND, E_OWNER, E_MOVE, E_X, E_Y, E_VX, E_VY, E_FACING, E_FRAME, E_LIFE, E_HP, E_HITSTOP, E_GRAV,
   E_OBJ, E_HITS, E_COOL, E_HITMAX, E_EVERY, E_SIZE, N_ENTS,
   O_STATE, O_T, O_USER, O_USES, N_OBJS, OFF_HIST, HIST_LEN, OFF_E, STATE_SIZE,
@@ -213,6 +213,7 @@ function resetFighter(m, p, x) {
   S[o + P_PG_T] = 999;
   S[o + P_LAST_STARTUP] = NONE;
   S[o + P_LAST_ADV] = NONE;
+  S[o + P_LAST_MOVE] = -1;
   S[o + P_ADV_FREE] = 0;
   S[o + P_THROW_BY] = -1;
   S[o + P_THROW_MOVE] = -1;
@@ -929,6 +930,7 @@ function startMove(m, p, i, isCancel) {
   if (rv >= 0 && mv[io + MV_REQ_SPEND]) S[o + P_TRAIT + rv] -= mv[io + MV_REQ_SPEND];
   if (!S[o + P_AIR]) S[o + P_VX] = 0;
   S[o + P_LAST_STARTUP] = mv[io + MV_STARTUP];
+  S[o + P_LAST_MOVE] = i;
   if (kind === KIND_SPECIAL || kind === KIND_OATH) gainMeter(m, p, R.whiffSpecialMeter);
   if (kind === KIND_INTERACT) startObjectAction(m, p, i);
   emit(m, E.MOVE_START, p, i, mv[io + MV_STR], kind, isCancel, cost > 0 ? 1 : 0);

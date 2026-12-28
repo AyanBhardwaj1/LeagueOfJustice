@@ -147,7 +147,7 @@ export function createLadder(ui) {
       if (a.result === 'win' && L.index >= 0) {
         L.beaten.push(L.index);
         L.index = nextIndex(L, L.index);
-        if (L.index < 0 && L.beaten.length) { L.finished = L.beaten.length === L.path.length; draw(); ending(); return; }
+        if (L.index < 0 && L.beaten.length) { L.finished = L.beaten.length === L.path.length; draw(); if (!a.quiet) ending(); return; }
       } else if (a.result === 'lose') L.losses++;
       draw();
     },

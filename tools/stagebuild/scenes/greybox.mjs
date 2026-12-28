@@ -25,45 +25,46 @@ function crate(m, x, z, s) {
   for (const dy of [0.06, s - 0.06]) m.box([x, dy, z + s / 2 + 0.01], [s / 2, 0.04, 0.012], { color: CRATE_D, sub: 0.5 });
 }
 
-function endWall(m, side, broken) {
-  // the panel wall at x = side*6.0, facing into the room; breakable middle (z -1.5..1.5, y 0..3)
-  const X = side * 6.0, T = 0.2;
-  const xc = X + side * T / 2;
-  m.range(side < 0 ? 'static' : 'static');
-  // fixed parts: behind and in front of the breakable section, and above it
+function endWall(m, side) {
+  // Panel wall at x = side*6.0 (6.0..6.2 thick), facing into the room. Breakable middle: z -1.5..1.5, y 0..3.
+  const X = side * 6.0, T = 0.2, xc = X + side * T / 2, tag = side < 0 ? 'l' : 'r';
+  m.range('static');
   m.box([xc, 2.0, -2.75], [T / 2, 2.0, 1.25], { color: PANEL, sub: 0.5 });
   m.box([xc, 2.0, 2.25], [T / 2, 2.0, 0.75], { color: PANEL, sub: 0.5 });
   m.box([xc, 3.5, 0], [T / 2, 0.5, 1.5], { color: PANEL, sub: 0.5 });
-  // hazard stripes along the floor at the wall face
-  for (let z = -4; z < 3; z += 0.5) m.quad([side > 0 ? X - 0.25 : X + 0.05, 0.002, z + 0.5], [0.2, 0, 0], [0, 0, -0.5], { color: ((Math.round(z * 2) & 1) ? ORANGE : hex('#2a2a2a')), sub: 0.5 });
-  const name = (s) => `${s}_${side < 0 ? 'l' : 'r'}`;
-  // intact breakable panels: 3 x 3 pieces of 1 m
-  m.range(name('intact'), { show: 'intact', side });
+  // hazard stripes on the floor along the wall
+  for (let z = -4; z < 3; z += 0.5) m.quad([side > 0 ? X - 0.25 : X + 0.05, 0.002, z + 0.5], [0.2, 0, 0], [0, 0, -0.5], { color: (Math.round(z * 2) & 1) ? ORANGE : hex('#2a2a2a'), sub: 0.5 });
+  // beyond the wall: floor around the shaft, the shaft walls and its dark bottom (seen only once broken)
+  const a = side < 0 ? -12 : 6.2, b = side < 0 ? -6.2 : 12, s0 = side < 0 ? -8.6 : 6.2, s1 = side < 0 ? -6.2 : 8.6;
+  const flo = (x0, x1, z0, z1) => m.quad([x0, 0, z1], [x1 - x0, 0, 0], [0, 0, z0 - z1], { color: hex('#55585d'), sub: 1 });
+  flo(s0, s1, -4, -1.7); flo(s0, s1, 1.7, 4);
+  flo(side < 0 ? a : s1, side < 0 ? s0 : b, -4, 4);
+  m.box([side * 7.4, -2.0, -1.8], [1.2, 2.0, 0.1], { color: CONC_D, sub: 0.5 });
+  m.box([side * 7.4, -2.0, 1.8], [1.2, 2.0, 0.1], { color: CONC_D, sub: 0.5 });
+  m.box([side * 8.7, -2.0, 0], [0.1, 2.0, 1.7], { color: CONC_D, sub: 0.5 });
+  m.quad([s0, -4, 1.7], [s1 - s0, 0, 0], [0, 0, -3.4], { color: hex('#141518'), sub: 1 });
+  // intact: 3 x 3 panels of 1 m, each a break piece
+  m.range(`wall_intact_${tag}`, { show: 'intact', side });
   for (let iz = 0; iz < 3; iz++) for (let iy = 0; iy < 3; iy++) {
     const zc = -1.0 + iz, yc = 0.5 + iy;
     const c = (iz + iy) & 1 ? PANEL : PANEL_D;
     m.box([xc, yc, zc], [T / 2, 0.49, 0.49], { color: c, sub: 0.5 });
-    m.piece([xc, yc, zc], [T / 2, 0.49, 0.49], c, 1 + ((iz * 3 + iy) % 3), side, (iz * 3 + iy) * 17);
+    m.piece([xc, yc, zc], [T / 2, 0.49, 0.49], c, 1 + ((iz * 3 + iy) % 3), side, (iz * 3 + iy) * 17 + (side > 0 ? 5 : 0));
   }
-  // broken: jagged stubs round the hole and the shaft beyond, falling away into the dark
-  m.range(name('broken'), { show: 'broken', side });
+  // broken: jagged stubs top and bottom of the hole, the cut base
+  m.range(`wall_broken_${tag}`, { show: 'broken', side });
   for (let k = 0; k < 7; k++) {
-    const zc = -1.4 + k * 0.45, h = 0.15 + hash3(k, side, 3) * 0.35;
+    const zc = -1.3 + k * 0.433, h = 0.12 + hash3(k, side, 3) * 0.4, h2 = 0.1 + hash3(k, side, 9) * 0.35;
     m.box([xc, h / 2, zc], [T / 2, h / 2, 0.2], { color: PANEL_D, sub: 0.5 });
-    m.box([xc, 3.0 - h / 2, zc], [T / 2, h / 2, 0.2], { color: PANEL_D, sub: 0.5 });
+    m.box([xc, 3.0 - h2 / 2, zc], [T / 2, h2 / 2, 0.2], { color: PANEL_D, sub: 0.5 });
   }
-  const sx = X + side * 1.4;
-  m.box([sx, -2.0, -1.7], [1.2, 2.0, 0.1], { color: CONC_D, sub: 0.5 });
-  m.box([sx, -2.0, 1.7], [1.2, 2.0, 0.1], { color: CONC_D, sub: 0.5 });
-  m.box([X + side * 2.6, -2.0, 0], [0.1, 2.0, 1.7], { color: CONC_D, sub: 0.5 });
-  m.quad([X + side * 0.2, 0, side < 0 ? -1.6 : 1.6], [side * 2.4, 0, 0], side < 0 ? [0, 0, 3.2] : [0, 0, -3.2], { color: hex('#202225'), sub: 0.6 }); // lip, then the drop
 }
 
 function room() {
   const m = new Mesh();
   m.range('static');
   // floor: 1 m tiles, orange centre line and wall lines, blue metre marks every 2 m on the front edge
-  tiles(m, -12, 12, -4, 4, 0, 1, (x, z) => {
+  tiles(m, -6, 6, -4, 4, 0, 1, (x, z) => {
     if (Math.abs(x - 0.5) < 0.01 || Math.abs(x + 0.5) < 0.01) return mix(TILE_A, ORANGE, 0.12);
     return ((Math.floor(x) + Math.floor(z)) & 1) ? TILE_A : TILE_B;
   });
@@ -78,11 +79,14 @@ function room() {
   m.quad([-12, 1.98, -3.99], [24, 0, 0], [0, 0.04, 0], { color: BLUE, sub: 1 });
   // lamp strips high on the back wall and the ceiling
   for (let x = -10; x <= 10; x += 4) m.box([x, 4.6, -3.95], [1.2, 0.06, 0.05], { color: LAMP, mat: 5, sub: 0.6, seed: x + 20 });
+  m.range('ceiling', { casts: false }); // never in the key light's shadow pass (it would shade the whole room)
   ceil(m, -12, 12, -4, 4, 6, hex('#6f747c'), 1.5);
   for (let x = -9; x <= 9; x += 3) for (const z of [-2, 1]) m.box([x, 5.95, z], [0.8, 0.04, 0.25], { color: LAMP, mat: 5, sub: 0.5 });
+  m.range('static');
   // side walls beyond the end panels (so wide shots never see out)
   for (const s of [-1, 1]) m.quad([s * 12, 0, s < 0 ? 4 : -4], [0, 0, s < 0 ? -8 : 8], [0, 6, 0], { color: PANEL_D, sub: 1.5 });
-  endWall(m, -1); endWall(m, 1);
+  endWall(m, -1);
+  endWall(m, 1);
   // objects
   for (const [id, x] of [['crate_l', -5.0], ['crate_r', 5.0]]) {
     m.range(`obj:${id}`, { object: id, pivot: [x, 0, -0.7] });
@@ -119,13 +123,15 @@ function basement() {
   m.quad([-8, 0, -3.02], [16, 0, 0], [0, 4.2, 0], { color: BASE, sub: 2 });
   for (const s of [-1, 1]) m.box([s * 5.1, 2.1, 0.5], [0.1, 2.1, 3.5], { color: vary(CONC_D, 0.12, 1.3, s + 3), sub: 0.5 });
   // ceiling with the two shaft openings at the ends (x 3.6..4.9) where the fall came down
+  m.range('ceiling', { casts: false });
   ceil(m, -3.6, 3.6, -3, 4, 4.2, CONC_D, 1);
   for (const s of [-1, 1]) {
     const a = s < 0 ? -4.9 : 3.6;
     ceil(m, a, a + 1.3, 1.7, 4, 4.2, CONC_D, 1);
     ceil(m, a, a + 1.3, -3, -0.7, 4.2, CONC_D, 1);
-    m.box([s * 4.25, 6.5, 0.5], [0.65, 2.3, 0.05], { color: CONC_D, sub: 0.6 }); // shaft back
+    m.box([s * 4.25, 6.5, -1.0], [0.65, 2.3, 0.05], { color: CONC_D, sub: 0.6 }); // shaft back
   }
+  m.range('static');
   for (const [id, x] of [['crate_bl', -4.0], ['crate_br', 4.0]]) {
     m.range(`obj:${id}`, { object: id, pivot: [x, 0, -0.7] });
     crate(m, x, -0.7, 0.8);

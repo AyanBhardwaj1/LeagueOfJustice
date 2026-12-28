@@ -1,0 +1,761 @@
+{
+ "format": "loj-stage-1",
+ "stage": "tidal_lock",
+ "area": "gate_walk",
+ "bin": "gate_walk.bin",
+ "vertexCount": 33190,
+ "indexCount": 114720,
+ "triangles": 38240,
+ "bounds": [
+  [
+   -300,
+   -3.63,
+   -232
+  ],
+  [
+   300,
+   86.95,
+   1.76
+  ]
+ ],
+ "moon": {
+  "dir": [
+   0.3,
+   0.14,
+   -0.94
+  ],
+  "size": 1.6,
+  "color": "#dfe8ff",
+  "light": [
+   0.55,
+   0.35,
+   -0.76
+  ]
+ },
+ "detail": null,
+ "ranges": [
+  {
+   "name": "deck_casts",
+   "first": 0,
+   "count": 8604,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "structure_casts",
+   "first": 8604,
+   "count": 21894,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "gantry",
+   "first": 30498,
+   "count": 12882,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "mitre_deck",
+   "first": 43380,
+   "count": 2844,
+   "casts": true,
+   "show": "intact",
+   "side": 0
+  },
+  {
+   "name": "obj:buoy_post_l",
+   "first": 46224,
+   "count": 1194,
+   "casts": true,
+   "show": "always",
+   "object": "buoy_post_l",
+   "pivot": [
+    -5,
+    0,
+    -0.95
+   ]
+  },
+  {
+   "name": "obj:buoy_post_r",
+   "first": 47418,
+   "count": 1194,
+   "casts": true,
+   "show": "always",
+   "object": "buoy_post_r",
+   "pivot": [
+    5,
+    0,
+    -0.95
+   ]
+  },
+  {
+   "name": "obj:cargo_hook_l",
+   "first": 48612,
+   "count": 4644,
+   "casts": true,
+   "show": "always",
+   "object": "cargo_hook_l",
+   "pivot": [
+    -2.5,
+    4.5,
+    -0.15
+   ]
+  },
+  {
+   "name": "obj:cargo_hook_r",
+   "first": 53256,
+   "count": 4644,
+   "casts": true,
+   "show": "always",
+   "object": "cargo_hook_r",
+   "pivot": [
+    2.5,
+    4.5,
+    -0.15
+   ]
+  },
+  {
+   "name": "obj:sluice_wheel",
+   "first": 57900,
+   "count": 1722,
+   "casts": true,
+   "show": "always",
+   "object": "sluice_wheel",
+   "pivot": [
+    0,
+    0.95,
+    -0.72
+   ]
+  },
+  {
+   "name": "gate_face",
+   "first": 59622,
+   "count": 3384,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "sea",
+   "first": 63006,
+   "count": 25380,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "backdrop",
+   "first": 88386,
+   "count": 21558,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "life:tide_clock",
+   "first": 109944,
+   "count": 96,
+   "casts": false,
+   "show": "always",
+   "pivot": [
+    -22,
+    10.5,
+    -40.3
+   ]
+  },
+  {
+   "name": "sky",
+   "first": 110040,
+   "count": 2160,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "mitre_hole",
+   "first": 112200,
+   "count": 2520,
+   "casts": true,
+   "show": "broken",
+   "side": 0
+  }
+ ],
+ "breakPieces": [
+  {
+   "box": [
+    -1.1,
+    -0.04,
+    -0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#473627",
+   "crack": 1,
+   "side": 0,
+   "seed": 0
+  },
+  {
+   "box": [
+    -1.1,
+    -0.04,
+    0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#473627",
+   "crack": 1,
+   "side": 0,
+   "seed": 1
+  },
+  {
+   "box": [
+    -0.9,
+    -0.04,
+    -0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#493728",
+   "crack": 1,
+   "side": 0,
+   "seed": 2
+  },
+  {
+   "box": [
+    -0.9,
+    -0.04,
+    0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#493728",
+   "crack": 1,
+   "side": 0,
+   "seed": 3
+  },
+  {
+   "box": [
+    -0.7,
+    -0.04,
+    -0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#3b2d22",
+   "crack": 2,
+   "side": 0,
+   "seed": 4
+  },
+  {
+   "box": [
+    -0.7,
+    -0.04,
+    0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#3b2d22",
+   "crack": 2,
+   "side": 0,
+   "seed": 5
+  },
+  {
+   "box": [
+    -0.5,
+    -0.04,
+    -0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#4a3828",
+   "crack": 3,
+   "side": 0,
+   "seed": 6
+  },
+  {
+   "box": [
+    -0.5,
+    -0.04,
+    0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#4a3828",
+   "crack": 3,
+   "side": 0,
+   "seed": 7
+  },
+  {
+   "box": [
+    -0.3,
+    -0.04,
+    -0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#403024",
+   "crack": 3,
+   "side": 0,
+   "seed": 8
+  },
+  {
+   "box": [
+    -0.3,
+    -0.04,
+    0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#403024",
+   "crack": 3,
+   "side": 0,
+   "seed": 9
+  },
+  {
+   "box": [
+    -0.1,
+    -0.04,
+    -0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#473527",
+   "crack": 4,
+   "side": 0,
+   "seed": 10
+  },
+  {
+   "box": [
+    -0.1,
+    -0.04,
+    0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#473527",
+   "crack": 4,
+   "side": 0,
+   "seed": 11
+  },
+  {
+   "box": [
+    0.1,
+    -0.04,
+    -0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#3d2f23",
+   "crack": 4,
+   "side": 0,
+   "seed": 12
+  },
+  {
+   "box": [
+    0.1,
+    -0.04,
+    0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#3d2f23",
+   "crack": 4,
+   "side": 0,
+   "seed": 13
+  },
+  {
+   "box": [
+    0.3,
+    -0.04,
+    -0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#473627",
+   "crack": 3,
+   "side": 0,
+   "seed": 14
+  },
+  {
+   "box": [
+    0.3,
+    -0.04,
+    0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#473627",
+   "crack": 3,
+   "side": 0,
+   "seed": 15
+  },
+  {
+   "box": [
+    0.5,
+    -0.04,
+    -0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#493728",
+   "crack": 3,
+   "side": 0,
+   "seed": 16
+  },
+  {
+   "box": [
+    0.5,
+    -0.04,
+    0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#493728",
+   "crack": 3,
+   "side": 0,
+   "seed": 17
+  },
+  {
+   "box": [
+    0.7,
+    -0.04,
+    -0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#413125",
+   "crack": 2,
+   "side": 0,
+   "seed": 18
+  },
+  {
+   "box": [
+    0.7,
+    -0.04,
+    0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#413125",
+   "crack": 2,
+   "side": 0,
+   "seed": 19
+  },
+  {
+   "box": [
+    0.9,
+    -0.04,
+    -0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#443426",
+   "crack": 1,
+   "side": 0,
+   "seed": 20
+  },
+  {
+   "box": [
+    0.9,
+    -0.04,
+    0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#443426",
+   "crack": 1,
+   "side": 0,
+   "seed": 21
+  },
+  {
+   "box": [
+    1.1,
+    -0.04,
+    -0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#433325",
+   "crack": 1,
+   "side": 0,
+   "seed": 22
+  },
+  {
+   "box": [
+    1.1,
+    -0.04,
+    0.6,
+    0.093,
+    0.04,
+    0.596
+   ],
+   "albedo": "#433325",
+   "crack": 1,
+   "side": 0,
+   "seed": 23
+  }
+ ],
+ "life": [
+  {
+   "id": "floodlights_on",
+   "emitter": "lights",
+   "pos": [
+    -0.5,
+    4.5,
+    1.6
+   ],
+   "params": {
+    "lamps": [
+     [
+      -4,
+      4.5,
+      1.6
+     ],
+     [
+      3,
+      4.5,
+      1.6
+     ]
+    ]
+   }
+  },
+  {
+   "id": "tide_clock",
+   "emitter": "clock",
+   "pos": [
+    -22,
+    10.5,
+    -40.3
+   ],
+   "params": {
+    "range": "life:tide_clock"
+   }
+  },
+  {
+   "id": "tide_clock_bell",
+   "emitter": "clock",
+   "pos": [
+    -22,
+    15.5,
+    -42
+   ],
+   "params": {
+    "bell": true
+   }
+  },
+  {
+   "id": "lighthouse_beam",
+   "emitter": "beam",
+   "pos": [
+    45,
+    26.5,
+    -170
+   ],
+   "params": {
+    "period": 9,
+    "length": 120
+   }
+  },
+  {
+   "id": "tug",
+   "emitter": "path",
+   "pos": [
+    -40,
+    -1.2,
+    -70
+   ],
+   "params": {
+    "to": [
+     40,
+     -1.2,
+     -80
+    ],
+    "seconds": 90
+   }
+  },
+  {
+   "id": "gulls",
+   "emitter": "birds",
+   "pos": [
+    0,
+    9,
+    -25
+   ],
+   "params": {
+    "count": 12,
+    "radius": 18
+   }
+  },
+  {
+   "id": "gulls_lift",
+   "emitter": "birds",
+   "pos": [
+    0,
+    5.3,
+    -0.2
+   ],
+   "params": {
+    "from": "gantry"
+   }
+  },
+  {
+   "id": "sea_spray",
+   "emitter": "spray",
+   "pos": [
+    0,
+    -1.2,
+    -1.6
+   ],
+   "params": {
+    "spanX": 10
+   }
+  },
+  {
+   "id": "signal_flags",
+   "emitter": "flags",
+   "pos": [
+    6.8,
+    5.6,
+    -0.75
+   ],
+   "params": {
+    "range": "gantry"
+   }
+  },
+  {
+   "id": "keeper_window",
+   "emitter": "lights",
+   "pos": [
+    -11,
+    3.5,
+    -41.4
+   ],
+   "params": {}
+  },
+  {
+   "id": "moths",
+   "emitter": "motes",
+   "pos": [
+    3,
+    4.3,
+    1.6
+   ],
+   "params": {
+    "count": 6
+   }
+  },
+  {
+   "id": "seam_spurt",
+   "emitter": "spray",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "params": {
+    "spanX": 1.2,
+    "up": true
+   }
+  },
+  {
+   "id": "beacon",
+   "emitter": "beacon",
+   "pos": [
+    -22,
+    17.2,
+    -42
+   ],
+   "params": {
+    "color": "#ffb040"
+   }
+  },
+  {
+   "id": "deck_fall",
+   "emitter": "debris",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "params": {
+    "pieces": "breakPieces"
+   }
+  }
+ ],
+ "lights": [
+  {
+   "kind": "spot",
+   "pos": [
+    3,
+    4.5,
+    1.6
+   ],
+   "dir": [
+    -0.15,
+    -1,
+    -0.32
+   ],
+   "color": "#ffc27a",
+   "use": "halo"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -4,
+    4.5,
+    1.6
+   ],
+   "dir": [
+    0.1,
+    -1,
+    -0.32
+   ],
+   "color": "#ffc27a",
+   "use": "halo+key"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -6.18,
+    2.25,
+    -0.1
+   ],
+   "color": "#ffd8a0",
+   "use": "halo"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    6.18,
+    2.25,
+    -0.1
+   ],
+   "color": "#ffd8a0",
+   "use": "halo"
+  }
+ ],
+ "built": {
+  "tool": "tools/stagebuild",
+  "samples": 8
+ }
+}

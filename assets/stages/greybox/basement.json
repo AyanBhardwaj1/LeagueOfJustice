@@ -1,0 +1,122 @@
+{
+ "format": "loj-stage-1",
+ "stage": "greybox",
+ "area": "basement",
+ "bin": "basement.bin",
+ "vertexCount": 3587,
+ "indexCount": 11046,
+ "triangles": 3682,
+ "bounds": [
+  [
+   -8,
+   -0.05,
+   -3.02
+  ],
+  [
+   8.79,
+   8.8,
+   4.99
+  ]
+ ],
+ "moon": null,
+ "detail": null,
+ "ranges": [
+  {
+   "name": "static",
+   "first": 0,
+   "count": 8478,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "obj:crate_bl",
+   "first": 8478,
+   "count": 360,
+   "casts": true,
+   "show": "always",
+   "object": "crate_bl",
+   "pivot": [
+    -4,
+    0,
+    -0.7
+   ]
+  },
+  {
+   "name": "obj:crate_br",
+   "first": 8838,
+   "count": 360,
+   "casts": true,
+   "show": "always",
+   "object": "crate_br",
+   "pivot": [
+    4,
+    0,
+    -0.7
+   ]
+  },
+  {
+   "name": "obj:spring_plate",
+   "first": 9198,
+   "count": 528,
+   "casts": true,
+   "show": "always",
+   "object": "spring_plate",
+   "pivot": [
+    0,
+    0,
+    -0.2
+   ]
+  },
+  {
+   "name": "ceiling",
+   "first": 9726,
+   "count": 1320,
+   "casts": false,
+   "show": "always"
+  }
+ ],
+ "breakPieces": [],
+ "life": [
+  {
+   "id": "dust_fall",
+   "emitter": "motes",
+   "pos": [
+    0,
+    4,
+    0
+   ],
+   "params": {
+    "from": "shafts"
+   }
+  },
+  {
+   "id": "shaft_light",
+   "emitter": "shaft",
+   "pos": [
+    4.25,
+    4.2,
+    0.4
+   ],
+   "params": {
+    "mirror": true,
+    "color": "#e8ecf4"
+   }
+  }
+ ],
+ "lights": [
+  {
+   "kind": "point",
+   "pos": [
+    0,
+    3.9,
+    0.5
+   ],
+   "color": "#ffd6a0",
+   "use": "halo"
+  }
+ ],
+ "built": {
+  "tool": "tools/stagebuild",
+  "samples": 8
+ }
+}
