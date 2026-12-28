@@ -9,8 +9,9 @@
 //   T "Count in": the beat restarts so the next beat falls rules.countInLead (6) frames after the move ends; if he
 //     is not hit before its last frame he gains 1 groove.
 //   2T "Double time" (data spends 2 groove): for params.doubleFrames (180) the beat comes every 15 frames.
-//   Wall jump: in the air, within rules.wallJump.within (40) cm of a wall, press up + away from it: he springs off
-//     at rules.wallJump.vx / vy (6, 9) cm per frame, once per jump.
+//   Wall jump: in the air, within rules.wallJump.within (40) cm of a wall and moving toward it, press up + away from
+//     it (7 or 9): he springs off at rules.wallJump.vx / vy (6, 9) cm per frame, once per jump (perJump), and can
+//     act at once.
 // The beat clock only runs on fight frames he is not frozen in hit stop (it pauses with the hit).
 //
 // Trait vars (view.p[i].trait):
@@ -78,7 +79,7 @@ export default {
       S[o + COUNT_IN] = 1;
       trait(m, p, 4, 0, 0, 0, 0);
     } else if (move === t.double && t.double >= 0) {
-      S[o + DOUBLE_T] = t.doubleFrames;
+      S[o + DOUBLE_T] = t.doubleFrames + 1;        // this frame's update takes one off
       S[o + PERIOD] = t.beatFast;
       if (S[o + TO_BEAT] > t.beatFast) S[o + TO_BEAT] = t.beatFast;
       trait(m, p, 6, t.doubleFrames, 0, 0, 0);
@@ -110,7 +111,7 @@ export default {
     else if (S[o + P_STATE] === ST_JUMP && !S[o + P_HELPLESS] && S[o + P_STATE_T] > 0 && S[v + WALL_USED] < t.wjPer) {
       const hw = wallX(m, p), x = S[o + P_X];
       const side = x >= hw - t.wjWithin ? 1 : (x <= t.wjWithin - hw ? -1 : 0);
-      if (side !== 0) {
+      if (side !== 0 && S[o + P_VX] * side > 0) {            // near a wall and moving toward it
         const away = side > 0 ? B_LEFT : B_RIGHT, bits = S[o + P_BITS];
         if ((bits & B_UP) && (bits & away) && (S[o + P_PRESS] & (B_UP | away))) {
           S[o + P_VX] = (0 - side) * t.wjVx;

@@ -29,20 +29,23 @@ import meridian from './meridian.js';
 import gravelSaint from './gravel_saint.js';
 import staccato, { VARS as STACCATO_VARS, EVENTS as STACCATO_EVENTS } from './staccato.js';
 import kiln, { VARS as KILN_VARS, EVENTS as KILN_EVENTS } from './kiln.js';
+import theCurfew, { VARS as CURFEW_VARS, EVENTS as CURFEW_EVENTS } from './the_curfew.js';
 
 const NONE = {};
-export const TRAITS = { meridian, gravel_saint: gravelSaint, staccato, kiln };
+export const TRAITS = { meridian, gravel_saint: gravelSaint, the_curfew: theCurfew, staccato, kiln };
 export function traitFor(id) { return TRAITS[id] || NONE; }
 
 export const TRAIT_VARS = {
   meridian: ['tide', 'ebbBoost'],
   gravel_saint: ['plates'],
+  the_curfew: CURFEW_VARS,
   staccato: STACCATO_VARS,
   kiln: KILN_VARS,
 };
 export const TRAIT_EVENTS = {
   meridian: ['', '', '', 'ebb'],
   gravel_saint: ['', 'plateGained', 'plateSpent', 'platesThrown'],
+  the_curfew: CURFEW_EVENTS,
   staccato: STACCATO_EVENTS,
   kiln: KILN_EVENTS,
 };
