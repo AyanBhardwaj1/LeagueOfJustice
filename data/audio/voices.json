@@ -21,7 +21,7 @@
     "svalla": {"f0": 200, "tract": 1.1, "breath": 0.38, "rasp": 0.06, "tense": 0.5},
     "mirrorjack": {"f0": 116, "tract": 0.98, "breath": 0.28, "rasp": 0.08, "tense": 0.5},
     "tin_prophet": {"f0": 80, "tract": 0.8, "breath": 0.05, "rasp": 0.75, "tense": 0.9},
-    "ossuary": {"f0": 186, "tract": 1.04, "breath": 0.5, "rasp": 0.36, "tense": 0.35},
+    "ossuary": {"f0": 108, "tract": 0.92, "breath": 0.42, "rasp": 0.42, "tense": 0.38},
     "redline": {"f0": 220, "tract": 1.15, "breath": 0.26, "rasp": 0.14, "tense": 0.7},
     "bramble_and_burr": {"f0": 262, "tract": 1.24, "breath": 0.34, "rasp": 0.02, "tense": 0.55},
     "the_regent": {"f0": 84, "tract": 0.85, "breath": 0.12, "rasp": 0.28, "tense": 0.8}

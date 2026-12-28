@@ -4,6 +4,9 @@
 //
 //   node tools/readme/capture.cjs --url "?mode=versus&test=cpu&level=6&seed=3" --out DIR
 //        [--from 0] [--frames 240] [--every 2] [--w 960] [--h 540] [--settle 900] [--probe]
+//        [--until "js test on the view v, fast-forward until true"] [--max 6000] [--pre 150] [--setup "js run in the page once the match exists"] [--bits combo.json]
+// --bits: JSON with a per-frame input word for player 1 (tools/readme/combo.mjs); held as real key presses
+// on the default keyboard layout, one sim frame at a time, so the clip shows exactly that sequence.
 // Writes DIR/f00000.png ... and DIR/frames.json (frame, phase, health, combo per shot).
 'use strict';
 const path = require('node:path');
@@ -56,6 +59,19 @@ const CLOCK = `(() => {
     await page.waitForTimeout(30);
   }
   await page.waitForTimeout(settle);
+  if (A.pre) await page.evaluate((n) => window.__vc.tick(n), +A.pre);   // let the round call pass first
+  if (A.setup) { await page.evaluate(A.setup); await page.evaluate(() => window.__vc.tick(1)); }
+  const script = A.bits ? JSON.parse(fs.readFileSync(A.bits, 'utf8')).bits : null;
+  // contract section 3 bits -> default player 1 keys (src/input/bindings.js 'standard')
+  const KEY = [[1, 'KeyU'], [2, 'KeyI'], [4, 'KeyO'], [8, 'KeyJ'], [16, 'KeyK'], [32, 'KeyL'], [64, 'Semicolon'], [128, 'KeyW'], [256, 'KeyS'], [512, 'KeyA'], [1024, 'KeyD']];
+  const held = new Set();
+  async function applyBits(b) {
+    for (const [bit, code] of KEY) {
+      const want = (b & bit) !== 0;
+      if (want && !held.has(code)) { await page.keyboard.down(code); held.add(code); }
+      if (!want && held.has(code)) { await page.keyboard.up(code); held.delete(code); }
+    }
+  }
   // fast-forward without drawing (software GL is slow), then draw a pre-roll so camera, animation and effects settle
   const preroll = Math.min(from, +(A.preroll || 90));
   if (from - preroll > 0) {
@@ -66,11 +82,25 @@ const CLOCK = `(() => {
     }, from - preroll);
   }
   if (preroll > 0) await page.evaluate((n) => window.__vc.tick(n), preroll);
+  if (A.until) {   // keep fast-forwarding (no drawing) until a test on the view is true, e.g. a tag starts
+    const hit = await page.evaluate(([expr, max]) => {
+      const test = new Function('v', 'return (' + expr + ');');
+      const R = window.__loj.renderer; const keep = R.frame; R.frame = () => {};
+      let n = 0; while (n < max && !test(window.__loj.view)) { window.__vc.tick(1); n++; }
+      R.frame = keep; return n < max ? window.__loj.view.frame : -1;
+    }, [A.until, +(A.max || 6000)]);
+    console.log('until: ' + (hit < 0 ? 'never true' : 'true at frame ' + hit));
+    if (hit < 0) process.exit(3);
+  }
   const info = [];
-  const shots = Math.ceil(frames / every);
+  if (A.probe) await page.evaluate(() => { window.__loj.renderer.frame = () => {}; });   // probe: timeline only, no drawing
+  const total = script ? script.length : frames;
+  const shots = Math.ceil(total / every);
   for (let s = 0; s < shots; s++) {
-    if (s > 0 || from === 0) await page.evaluate((n) => window.__vc.tick(n), s === 0 ? 1 : every);
-    const v = await page.evaluate(() => { const v = window.__loj.view; return v ? { f: v.frame, ph: v.phase, r: v.round, t: v.timer, w: [v.wins[0], v.wins[1]], h: [v.p[0].health, v.p[1].health], c: [v.p[0].combo, v.p[1].combo], s: [v.p[0].state, v.p[1].state], mv: [v.p[0].move, v.p[1].move] } : null; });
+    if (script) {
+      for (let k = 0; k < every; k++) { const fi = s * every + k; await applyBits(fi < script.length ? script[fi] : 0); await page.evaluate(() => window.__vc.tick(1)); }
+    } else if (s > 0 || from === 0) await page.evaluate((n) => window.__vc.tick(n), s === 0 ? 1 : every);
+    const v = await page.evaluate(() => { const v = window.__loj.view; if (!v) return null; const a = v.p[0], b = v.p[1]; return { f: v.frame, ph: v.phase, r: v.round, t: v.timer, w: [v.wins[0], v.wins[1]], h: [a.health, b.health], c: [a.combo, b.combo], cd: [a.comboDamage, b.comboDamage], s: [a.state, b.state], mv: [a.move, b.move], mf: [a.moveFrame, b.moveFrame], mp: [a.movePhase, b.movePhase], ml: [a.moveLength, b.moveLength], hs: [a.hitstun, b.hitstun], bs: [a.blockstun, b.blockstun], stop: v.hitstop, hsp: [a.hitstopSelf, b.hitstopSelf], in: [a.inputs, b.inputs], id: [a.id, b.id], tm: v.tag ? [0, 1].map((s) => { const t = v.team[s]; return [t.point, t.partner.id, t.partner.present ? t.partner.action : '', t.partner.health]; }) : null }; });
     info.push(v);
     if (!A.probe) await page.screenshot({ path: path.join(out, 'f' + String(s).padStart(5, '0') + '.png') });
     if (s % 20 === 0) process.stdout.write('shot ' + s + '/' + shots + ' frame ' + (v && v.f) + ' ' + (v && v.ph) + '\n');

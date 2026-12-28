@@ -29,7 +29,7 @@ function setup(x1, x2) { const m = match('understory'); resetPositions(m, [x1, x
 // 2. sowing
 {
   const m = setup(-200, 200);
-  run(m, 1, DOWN); const f0 = frame(m) + 1; const log = []; run(m, 1, DOWN | T, 0, log); run(m, 40, DOWN, 0, log);
+  const f0 = frame(m) + 1; const log = []; run(m, 1, T, 0, log); run(m, 40, 0, 0, log);   // Sow is standing T
   const sown = traitEvents(log, 0, 1)[0];
   check(sown && sown[1] - f0 + 1 === mvOf('T').startup + 1, `Sow: the bed takes root on frame ${mvOf('T').startup + 1}`, sown ? `${sown[1] - f0 + 1}` : 'none');
   check(sown && tvar(m, 0, AX) === (-200 + ru.sowAhead) * 100 && tvar(m, 0, BEDS) === 1 && tvar(m, 0, SEEDS) === tr.start.seeds - 1,
@@ -41,7 +41,7 @@ function setup(x1, x2) { const m = match('understory'); resetPositions(m, [x1, x
   const g = traitEvents(gone, 0, 3)[0];
   check(sown && g && g[5] === 0 && g[1] - sown[1] === pr.bedLife && tvar(m, 0, BEDS) === 0, `a bed lasts ${pr.bedLife} frames`, g && sown ? `${g[1] - sown[1]}` : 'none');
   const none = setup(-200, 200); setVar(none, 0, SEEDS, 0);
-  const nl = []; run(none, 1, DOWN); run(none, 1, DOWN | T, 0, nl); run(none, 30, DOWN, 0, nl);
+  const nl = []; run(none, 1, T, 0, nl); run(none, 30, 0, 0, nl);
   check(traitEvents(nl, 0, 1).length === 0, 'Sow needs a seed');
   const cap = setup(-200, 200); bed(cap, 0, -300, 0, 500); bed(cap, 1, -250, 0, 300); bed(cap, 2, -220, 0, 700);
   const cl = []; run(cap, 1, T, 0, cl); run(cap, 30, 0, 0, cl);   // plain T: down + T with a bed out is Walk the roots

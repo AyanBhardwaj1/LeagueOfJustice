@@ -36,7 +36,7 @@
       "style": "Gadget fighter; grapple line, smoke, caltrops, shutter traps and counters",
       "city": "rimeholt",
       "stage": "glacier_station",
-      "status": "planned"
+      "status": "greybox"
     },
     {
       "id": "staccato",
@@ -48,7 +48,7 @@
       "style": "Two-stick rushdown; flips, wall bounces, hits that land on the beat",
       "city": "vesperine",
       "stage": "opera_house",
-      "status": "planned"
+      "status": "greybox"
     },
     {
       "id": "kiln",
@@ -60,7 +60,7 @@
       "style": "Two stances: radiant (flight and light) and void (pull and dread)",
       "city": "hollowglass",
       "stage": "forest_of_glass",
-      "status": "planned"
+      "status": "greybox"
     },
     {
       "id": "breaker_nine",
@@ -72,7 +72,7 @@
       "style": "Zoner; pulls and throws metal, magnetic fields, levitation",
       "city": "halogen",
       "stage": "neon_freight_yard",
-      "status": "planned"
+      "status": "greybox"
     },
     {
       "id": "understory",
@@ -84,7 +84,7 @@
       "style": "Traps; vines, spores, and pollen that charms",
       "city": "hollowglass",
       "stage": "forest_of_glass",
-      "status": "planned"
+      "status": "greybox"
     },
     {
       "id": "paper_tiger",
@@ -96,7 +96,7 @@
       "style": "Chaos trickster; gag weapons, paper decoys, clouds of laughing dust",
       "city": "vellum",
       "stage": "paper_city",
-      "status": "planned"
+      "status": "greybox"
     },
     {
       "id": "ninefold",
@@ -261,7 +261,7 @@
       "height": 166,
       "age": 26,
       "role": "Street racer who outran her own car, then time",
-      "style": "Speedster; the fastest in the game, afterimages, lightning dash",
+      "style": "Speedster; the fastest in the game, afterimages, heat-streak dash",
       "city": "halogen",
       "stage": "neon_freight_yard",
       "status": "planned"

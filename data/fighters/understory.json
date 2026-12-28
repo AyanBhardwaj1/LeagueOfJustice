@@ -3340,7 +3340,7 @@
       "name": "Sow",
       "kind": "trait",
       "input": "T",
-      "from": ["crouch"],
+      "from": ["stand"],
       "startup": 12,
       "active": 1,
       "recovery": 12,

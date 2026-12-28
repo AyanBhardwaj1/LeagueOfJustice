@@ -1,0 +1,1006 @@
+{
+  "format": "loj-story",
+  "version": 1,
+  "chapter": 10,
+  "id": "chapter10",
+  "title": "The Highland Bridge",
+  "playAs": "caber",
+  "city": "cairnmoor",
+  "minutes": 16,
+  "summary": "A storyteller with a temper goes home to tell the one story Ledger can't stand to hear, and Cairnmoor becomes the first city to tear up its Writ.",
+  "cast": {
+    "fergus": {
+      "name": "Fergus",
+      "fighter": "caber"
+    },
+    "marisol": {
+      "name": "Marisol",
+      "fighter": "kiln"
+    },
+    "prophet": {
+      "name": "Tin Prophet",
+      "fighter": "tin_prophet"
+    },
+    "bramble": {
+      "name": "Bramble",
+      "fighter": "bramble_and_burr"
+    },
+    "kaito": {
+      "name": "Kaito",
+      "fighter": "tremolo",
+      "writBound": true
+    },
+    "cassius": {
+      "name": "Ledger",
+      "fighter": "ledger"
+    },
+    "tomas": {
+      "name": "Tomás",
+      "fighter": "gravel_saint",
+      "writBound": true
+    },
+    "ross": {
+      "name": "Councillor Ross",
+      "fighter": null,
+      "extra": "man"
+    },
+    "crowd": {
+      "name": "Cairnmoor folk",
+      "fighter": null,
+      "extra": "crowd"
+    }
+  },
+  "sequence": [
+    {
+      "type": "scene",
+      "id": "10.1",
+      "title": "New Glass",
+      "stage": "tidal_lock",
+      "area": 1,
+      "view": "the_corner",
+      "setting": "INT. THE CORNER, MARISOL'S FURNACE IN THE GYM YARD · NIGHT, THEN EXT. THE HIGHLAND BRIDGE · DAY",
+      "sky": [
+        0.15,
+        1,
+        0.5,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.5,
+        1
+      ],
+      "beats": [
+        {
+          "action": "Molten glass runs from Marisol's hands into lead lines across the Tin Prophet's open chest. The new window takes shape: little figures in coloured glass. A diver, a stone man, a girl and a hawk, a woman with a hammer.",
+          "camera": "close:prophet push-in slow",
+          "place": {
+            "marisol": [
+              -120,
+              1
+            ],
+            "prophet": [
+              60,
+              -1
+            ]
+          },
+          "anim": {
+            "prophet": "knockdown"
+          },
+          "music": "start:kettle_theme",
+          "fx": "molten",
+          "duration": 5.0
+        },
+        {
+          "id": "10.1.01",
+          "speaker": "marisol",
+          "line": "Hold still. You're the worst client I've ever had.",
+          "voice": "whisper",
+          "expression": "tired",
+          "camera": "close:marisol"
+        },
+        {
+          "action": "The new glass cools and glows. Behind the Prophet's head, the halo flickers on.",
+          "camera": "close:prophet",
+          "fx": "halo_on",
+          "sfx": "bell_soft",
+          "duration": 2.5
+        },
+        {
+          "id": "10.1.02",
+          "speaker": "prophet",
+          "line": "I was asleep. I dreamed of the hours. Somebody put you in my window.",
+          "expression": "calm",
+          "camera": "close:prophet",
+          "anim": {
+            "prophet": "getup"
+          }
+        },
+        {
+          "id": "10.1.03",
+          "speaker": "marisol",
+          "line": "You're welcome.",
+          "expression": "fond",
+          "camera": "2shot:marisol,prophet"
+        },
+        {
+          "action": "The gym. Bramble paces by the door, Burr on her shoulder shifting from foot to foot. Fergus is on the phone, one huge hand round a tiny handset.",
+          "camera": "wide pull-out",
+          "place": {
+            "bramble": [
+              300,
+              -1
+            ],
+            "fergus": [
+              -260,
+              1
+            ]
+          },
+          "duration": 3.0
+        },
+        {
+          "id": "10.1.04",
+          "speaker": "fergus",
+          "line": "Pilar, slow down. He what?",
+          "expression": "surprised",
+          "camera": "med:fergus"
+        },
+        {
+          "action": "Two days ago, colours washed out. The Arrieta kitchen in Cairnmoor. Ledger sits at the table with a folder in front of him. Tomás stands over him, enormous.",
+          "camera": "wide",
+          "cut": {
+            "stage": "slate_quarry",
+            "area": 1,
+            "view": "arrieta_kitchen"
+          },
+          "place": {
+            "cassius": [
+              120,
+              -1
+            ],
+            "tomas": [
+              -120,
+              1
+            ]
+          },
+          "fx": "flashback",
+          "music": "stop",
+          "duration": 3.5
+        },
+        {
+          "id": "10.1.05",
+          "speaker": "cassius",
+          "line": "The Tether Foundling House sold its debts last month. All of them. Its children's papers included.",
+          "expression": "sheepish",
+          "camera": "med:cassius",
+          "fx": "flashback"
+        },
+        {
+          "id": "10.1.06",
+          "speaker": "cassius",
+          "line": "The girl is, in law, owed to me.",
+          "expression": "sad",
+          "camera": "close:cassius",
+          "fx": "flashback"
+        },
+        {
+          "id": "10.1.07",
+          "speaker": "tomas",
+          "line": "She's not owed to anybody.",
+          "expression": "angry",
+          "camera": "low:tomas",
+          "fx": "flashback"
+        },
+        {
+          "id": "10.1.08",
+          "speaker": "cassius",
+          "line": "Then sign, and I'll put her papers in a drawer and forget them.",
+          "expression": "calm",
+          "camera": "close:cassius",
+          "fx": "flashback"
+        },
+        {
+          "action": "Tomás signs. Gold rises in his eyes.",
+          "camera": "ecu:tomas",
+          "fx": "gold_eyes",
+          "sfx": "pen_scratch",
+          "duration": 2.5
+        },
+        {
+          "id": "10.1.09",
+          "speaker": "tomas",
+          "line": "Leave her be.",
+          "voice": "whisper",
+          "expression": "empty",
+          "camera": "close:tomas",
+          "fx": "flashback"
+        },
+        {
+          "action": "Fergus puts the phone down.",
+          "camera": "med:fergus",
+          "cut": {
+            "stage": "tidal_lock",
+            "area": 1,
+            "view": "the_corner"
+          },
+          "duration": 1.6
+        },
+        {
+          "id": "10.1.10",
+          "speaker": "fergus",
+          "line": "I'm going home. It's my town. And I know a story they need to hear.",
+          "expression": "determined",
+          "camera": "close:fergus"
+        },
+        {
+          "id": "10.1.11",
+          "speaker": "bramble",
+          "line": "I'm coming.",
+          "expression": "determined",
+          "camera": "med:bramble",
+          "anim": {
+            "bramble": "coat_on"
+          }
+        },
+        {
+          "id": "10.1.12",
+          "speaker": "fergus",
+          "line": "You are not.",
+          "expression": "grim",
+          "camera": "2shot:fergus,bramble"
+        },
+        {
+          "action": "Burr's bell rings, once, firmly.",
+          "camera": "insert:bramble",
+          "sfx": "bike_bell",
+          "duration": 1.4
+        },
+        {
+          "id": "10.1.13",
+          "speaker": "fergus",
+          "line": "...You are.",
+          "expression": "tired",
+          "camera": "close:fergus"
+        },
+        {
+          "action": "A long stone bridge over a gorge. Wind, a river far below, sheep wandering along the parapet. A crowd of Cairnmoor folk at the town end.",
+          "camera": "wide crane-down slow",
+          "cut": {
+            "stage": "highland_bridge",
+            "area": 1,
+            "view": "bridge_deck"
+          },
+          "place": {
+            "crowd": [
+              -600,
+              1
+            ],
+            "ross": [
+              -520,
+              1
+            ],
+            "fergus": [
+              -300,
+              1
+            ],
+            "bramble": [
+              -380,
+              1
+            ]
+          },
+          "music": "start:cairnmoor_wind",
+          "sfx": "wind",
+          "duration": 4.5
+        },
+        {
+          "action": "At the middle of the bridge: Kaito Mori, orange workwear, a League inspector's badge, a tuning-fork staff humming in his hand. He is standing a metre above the deck, on nothing, held up on the fork's note. Gold in his eyes.",
+          "camera": "low:kaito tilt-up",
+          "place": {
+            "kaito": [
+              200,
+              -1
+            ]
+          },
+          "fx": "gold_eyes",
+          "sfx": "note_held",
+          "duration": 4.0
+        },
+        {
+          "id": "10.1.14",
+          "speaker": "kaito",
+          "line": "This bridge is closed by order of the Crown. I can hear every stone in it.",
+          "voice": "echo",
+          "expression": "empty",
+          "camera": "med:kaito"
+        },
+        {
+          "id": "10.1.15",
+          "speaker": "kaito",
+          "line": "Don't make me find the breaking one.",
+          "voice": "echo",
+          "expression": "empty",
+          "camera": "close:kaito"
+        },
+        {
+          "id": "10.1.16",
+          "speaker": "fergus",
+          "line": "Then I challenge the bridge-keeper. The old way. Who'll stand witness?",
+          "expression": "grinning",
+          "camera": "med:fergus",
+          "anim": {
+            "fergus": "sleeves"
+          }
+        },
+        {
+          "action": "Every hand in the crowd goes up.",
+          "camera": "wide:crowd",
+          "sfx": "crowd_roar",
+          "duration": 2.0
+        },
+        {
+          "action": "Kaito strikes the fork on the air. The note rings out down the gorge.",
+          "camera": "fight",
+          "place": {
+            "fergus": [
+              -150,
+              1
+            ],
+            "kaito": [
+              150,
+              -1
+            ],
+            "bramble": [
+              -480,
+              1
+            ],
+            "crowd": [
+              -620,
+              1
+            ],
+            "ross": [
+              -560,
+              1
+            ]
+          },
+          "sfx": "fork_strike",
+          "music": "start:fight_cairnmoor"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "10.1",
+      "p1": "caber",
+      "p2": "tremolo",
+      "stage": "highland_bridge",
+      "area": 1,
+      "writBound": true,
+      "mirror": false,
+      "rules": null,
+      "hint": "Trait: every hit you take makes you bigger. Take one, then give one back.",
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "10.2",
+      "title": "The Story of the Door",
+      "stage": "highland_bridge",
+      "area": 1,
+      "view": "bridge_deck",
+      "setting": "EXT. THE HIGHLAND BRIDGE · DAY",
+      "sky": [
+        0.15,
+        1,
+        0.5,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.5,
+        1
+      ],
+      "beats": [
+        {
+          "action": "Kaito sits on the parapet, staff across his knees, crying quietly. A sheep leans on him. Fergus shrinks back to his own size, breathing hard.",
+          "camera": "med:kaito",
+          "place": {
+            "kaito": [
+              120,
+              -1
+            ],
+            "fergus": [
+              -60,
+              1
+            ]
+          },
+          "anim": {
+            "kaito": "sit"
+          },
+          "duration": 3.0
+        },
+        {
+          "id": "10.2.01",
+          "speaker": "kaito",
+          "line": "I could hear it breaking. The whole city. Every wall, every house.",
+          "expression": "crying",
+          "camera": "close:kaito"
+        },
+        {
+          "id": "10.2.02",
+          "speaker": "kaito",
+          "line": "I thought the Writ would hold it together.",
+          "voice": "whisper",
+          "expression": "sad",
+          "camera": "close:kaito"
+        },
+        {
+          "id": "10.2.03",
+          "speaker": "fergus",
+          "line": "That's not your job, son. Your job's to tell us where the crack is. We do the holding.",
+          "expression": "tender",
+          "camera": "2shot:fergus,kaito",
+          "anim": {
+            "fergus": "sit"
+          }
+        },
+        {
+          "action": "Kaito takes out his Writ and tears it. The gold leaves his eyes.",
+          "camera": "insert:writ",
+          "sfx": "paper_tear",
+          "fx": "gold_drain",
+          "duration": 2.5
+        },
+        {
+          "action": "A dark car comes up the road. Ledger gets out. Beside him, filling the road, Tomás, silent, gold-eyed.",
+          "camera": "wide",
+          "place": {
+            "cassius": [
+              320,
+              -1
+            ],
+            "tomas": [
+              420,
+              -1
+            ]
+          },
+          "walk": true,
+          "sfx": "car_door",
+          "music": "start:ledger_theme",
+          "duration": 3.5
+        },
+        {
+          "id": "10.2.04",
+          "speaker": "bramble",
+          "line": "Tomás!",
+          "voice": "shout",
+          "expression": "afraid",
+          "camera": "med:bramble",
+          "walk": true,
+          "place": {
+            "bramble": [
+              -200,
+              1
+            ]
+          }
+        },
+        {
+          "action": "He doesn't look at her. Fergus catches her shoulder.",
+          "camera": "2shot:fergus,bramble",
+          "anim": {
+            "fergus": "getup"
+          },
+          "duration": 2.0
+        },
+        {
+          "id": "10.2.05",
+          "speaker": "cassius",
+          "line": "Good people of Cairnmoor. Your city signed a lawful contract. I'm here to see it kept.",
+          "expression": "calm",
+          "camera": "med:cassius"
+        },
+        {
+          "id": "10.2.06",
+          "speaker": "fergus",
+          "line": "Before you collect, Mr Roe, a story. You all know it.",
+          "voice": "shout",
+          "expression": "grinning",
+          "camera": "wide:fergus"
+        },
+        {
+          "id": "10.2.07",
+          "speaker": "fergus",
+          "line": "Ishbel Muir climbed the mountain with eight others to pull down the Regent.",
+          "expression": "calm",
+          "camera": "med:fergus"
+        },
+        {
+          "id": "10.2.08",
+          "speaker": "fergus",
+          "line": "And in the court she saw the Vellum clerk, Tobiah Roe, sign something in secret. A little paper. In living ink.",
+          "expression": "grim",
+          "camera": "close:fergus"
+        },
+        {
+          "action": "Ledger's hands twitch. The ink on them speeds up.",
+          "camera": "insert:hand",
+          "fx": "ink_crawl",
+          "duration": 2.0
+        },
+        {
+          "id": "10.2.09",
+          "speaker": "fergus",
+          "line": "And Ishbel asked him, Tobiah, what did you sign? And he said...",
+          "expression": "smug",
+          "camera": "med:fergus"
+        },
+        {
+          "id": "10.2.10",
+          "speaker": "cassius",
+          "line": "That's enough.",
+          "voice": "shout",
+          "expression": "angry",
+          "camera": "close:cassius"
+        },
+        {
+          "id": "10.2.11",
+          "speaker": "fergus",
+          "line": "Oh, no, Mr Roe. That's the good bit.",
+          "expression": "grinning",
+          "camera": "close:fergus"
+        },
+        {
+          "action": "Ledger takes off his jacket and opens the slim case. It unfolds, and unfolds, with a sound like a vault opening, into a rounded square of riveted steel the size of a door. He slides it onto his arm.",
+          "camera": "med:cassius",
+          "sfx": "vault_open",
+          "fx": "ink_crawl",
+          "duration": 3.5
+        },
+        {
+          "action": "The ink climbs his neck. He sets his feet.",
+          "camera": "fight",
+          "place": {
+            "fergus": [
+              -150,
+              1
+            ],
+            "cassius": [
+              150,
+              -1
+            ],
+            "tomas": [
+              480,
+              -1
+            ],
+            "bramble": [
+              -480,
+              1
+            ],
+            "kaito": [
+              -560,
+              1
+            ]
+          },
+          "music": "start:fight_cairnmoor"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "10.2",
+      "p1": "caber",
+      "p2": "ledger",
+      "stage": "highland_bridge",
+      "area": 1,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": "His shield always comes back. Step in while it's in the air.",
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "10.3",
+      "title": "Collect",
+      "stage": "highland_bridge",
+      "area": 1,
+      "view": "bridge_deck",
+      "setting": "EXT. THE HIGHLAND BRIDGE · DAY",
+      "sky": [
+        0.15,
+        1,
+        0.5,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.5,
+        1
+      ],
+      "beats": [
+        {
+          "action": "Ledger flat on his back on the stones, the shield ringing beside him. Fergus stands over him, huge, and finishes the story at the top of his voice.",
+          "camera": "med:cassius",
+          "anim": {
+            "cassius": "knockdown"
+          },
+          "place": {
+            "cassius": [
+              100,
+              -1
+            ],
+            "fergus": [
+              -40,
+              1
+            ]
+          },
+          "duration": 3.0
+        },
+        {
+          "id": "10.3.01",
+          "speaker": "fergus",
+          "line": "And Tobiah said: I owe the Crown one door. And the Roes kept that debt three hundred years in their skin.",
+          "voice": "shout",
+          "expression": "furious",
+          "camera": "low:fergus"
+        },
+        {
+          "id": "10.3.02",
+          "speaker": "fergus",
+          "line": "And when the door was finally opened, it wasn't the Roes who paid. It was us.",
+          "expression": "grim",
+          "camera": "med:fergus"
+        },
+        {
+          "id": "10.3.03",
+          "speaker": "fergus",
+          "line": "Every one of us. And our line is what we break, we mend. We broke our word. We can mend it.",
+          "expression": "determined",
+          "camera": "wide:crowd"
+        },
+        {
+          "action": "Murmurs. People look back towards town, at the Writs pinned to their own doors. At their neighbours.",
+          "camera": "wide:crowd",
+          "sfx": "crowd_murmur",
+          "duration": 2.5
+        },
+        {
+          "id": "10.3.04",
+          "speaker": "cassius",
+          "line": "Mr Arrieta. Collect.",
+          "expression": "contempt",
+          "camera": "close:cassius",
+          "anim": {
+            "cassius": "getup"
+          }
+        },
+        {
+          "action": "Tomás steps forward. The bridge takes his weight with a groan.",
+          "camera": "low:tomas tilt-up",
+          "place": {
+            "tomas": [
+              200,
+              -1
+            ]
+          },
+          "walk": true,
+          "sfx": "stone_groan",
+          "duration": 2.5
+        },
+        {
+          "id": "10.3.05",
+          "speaker": "bramble",
+          "line": "Tomás, don't!",
+          "voice": "shout",
+          "expression": "terrified",
+          "camera": "close:bramble"
+        },
+        {
+          "id": "10.3.06",
+          "speaker": "fergus",
+          "line": "Nineteen wins to your none, Tomás. I'm still ahead on the caber.",
+          "voice": "whisper",
+          "expression": "tender",
+          "camera": "2shot:fergus,tomas"
+        },
+        {
+          "action": "Tomás doesn't smile. He raises his stone hands.",
+          "camera": "fight",
+          "place": {
+            "fergus": [
+              -150,
+              1
+            ],
+            "tomas": [
+              150,
+              -1
+            ],
+            "cassius": [
+              480,
+              -1
+            ],
+            "bramble": [
+              -480,
+              1
+            ]
+          },
+          "sfx": "stone_grind",
+          "music": "start:fight_two_giants"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "10.3",
+      "p1": "caber",
+      "p2": "gravel_saint",
+      "stage": "highland_bridge",
+      "area": 1,
+      "writBound": true,
+      "mirror": false,
+      "rules": null,
+      "hint": "Two giants. The deck won't hold both of you for long.",
+      "forceAreaChange": 2,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "10.4",
+      "title": "Nobody Owns Me",
+      "stage": "highland_bridge",
+      "area": 2,
+      "view": "gorge_ledge",
+      "setting": "EXT. THE GORGE LEDGE BELOW THE HIGHLAND BRIDGE · DAY, THEN NEXT MORNING",
+      "sky": [
+        0.15,
+        1,
+        0.5,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.5,
+        1
+      ],
+      "beats": [
+        {
+          "action": "A section of the bridge has fallen. On the gorge ledge below, among broken stone, Tomás and Fergus lie side by side, both wrecked. Tomás tries to stand and can't.",
+          "camera": "wide crane-down slow",
+          "place": {
+            "tomas": [
+              -60,
+              1
+            ],
+            "fergus": [
+              60,
+              -1
+            ]
+          },
+          "anim": {
+            "tomas": "knockdown",
+            "fergus": "knockdown"
+          },
+          "music": "stop",
+          "sfx": "dust_settle",
+          "duration": 4.0
+        },
+        {
+          "id": "10.4.01",
+          "speaker": "fergus",
+          "line": "Tear it up, you great lump.",
+          "expression": "tired",
+          "camera": "2shot:fergus,tomas"
+        },
+        {
+          "id": "10.4.02",
+          "speaker": "tomas",
+          "line": "It's for her papers. If I tear it, they take her.",
+          "expression": "crying",
+          "camera": "close:tomas"
+        },
+        {
+          "action": "High above: Bramble climbs down the broken bridge on a rope she's shot into the parapet, Burr diving ahead of her. He swoops past Ledger, who's leaning over the edge, and snatches the folder out of his case in his gear-wheel talons.",
+          "camera": "high:bramble crane-down",
+          "place": {
+            "bramble": [
+              260,
+              -1
+            ],
+            "cassius": [
+              420,
+              -1
+            ]
+          },
+          "sfx": "hawk_screech",
+          "duration": 4.0
+        },
+        {
+          "id": "10.4.03",
+          "speaker": "cassius",
+          "line": "Give that...",
+          "voice": "shout",
+          "expression": "surprised",
+          "camera": "med:cassius"
+        },
+        {
+          "action": "Bramble drops the last metre onto the ledge and takes the folder from Burr. Inside: her papers. A photo of her at eight, scowling. She looks at it a long time.",
+          "camera": "insert:hand",
+          "place": {
+            "bramble": [
+              180,
+              -1
+            ]
+          },
+          "music": "start:bramble_theme",
+          "duration": 3.5
+        },
+        {
+          "id": "10.4.04",
+          "speaker": "bramble",
+          "line": "Nobody owns me. Not them. Not you. Not him.",
+          "expression": "determined",
+          "camera": "close:bramble"
+        },
+        {
+          "action": "She tears them up. The pieces whirl away down the gorge.",
+          "camera": "track:bramble tilt-down",
+          "sfx": "paper_tear",
+          "fx": "paper_rustle",
+          "duration": 2.5
+        },
+        {
+          "action": "The gold drains from Tomás's eyes. In his coat pocket, his Writ crumbles to grey ash.",
+          "camera": "ecu:tomas",
+          "fx": "gold_drain",
+          "duration": 2.5
+        },
+        {
+          "id": "10.4.05",
+          "speaker": "tomas",
+          "line": "...Mija.",
+          "voice": "whisper",
+          "expression": "crying",
+          "camera": "close:tomas"
+        },
+        {
+          "action": "She jumps into his arms.",
+          "camera": "2shot:tomas,bramble",
+          "anim": {
+            "tomas": "getup",
+            "bramble": "hug"
+          },
+          "place": {
+            "bramble": [
+              -20,
+              -1
+            ]
+          },
+          "duration": 2.5
+        },
+        {
+          "action": "Up on the bridge, Councillor Ross, at the front of the crowd, takes out Cairnmoor's Writ. He looks down at Tomás and the girl, and tears it in half. Behind him, everyone pulls the copy off their door, out of their coat, and tears it. A blizzard of paper blows down into the gorge.",
+          "camera": "wide crane-up slow",
+          "cut": {
+            "area": 1,
+            "view": "bridge_deck"
+          },
+          "place": {
+            "ross": [
+              -200,
+              1
+            ],
+            "crowd": [
+              -320,
+              1
+            ]
+          },
+          "sfx": "paper_storm",
+          "fx": "paper_rustle",
+          "music": "start:cairnmoor_free",
+          "duration": 5.0
+        },
+        {
+          "action": "In the ring of nine moons, Cairnmoor's moon goes dark. A grey star breaks loose from the Crown and falls slowly across the whole sky, down into the gorge, into Tomás's open stone hands.",
+          "camera": "wide:sky tilt-down slow",
+          "cut": {
+            "area": 2,
+            "view": "gorge_ledge"
+          },
+          "sky": [
+            0.15,
+            0.15,
+            0.5,
+            1,
+            0.15,
+            0.15,
+            0.15,
+            0.5,
+            1
+          ],
+          "fx": "star_fall",
+          "sfx": "star_chime",
+          "duration": 6.0
+        },
+        {
+          "action": "On the bridge, Ledger watches Bramble. Nearly his own daughter's age. The ink on his hands has stopped moving. Then it starts again, pulling, calling. He goes to his car without a word.",
+          "camera": "close:cassius",
+          "cut": {
+            "area": 1,
+            "view": "bridge_deck"
+          },
+          "place": {
+            "cassius": [
+              300,
+              -1
+            ]
+          },
+          "fx": "ink_crawl",
+          "duration": 4.0
+        },
+        {
+          "id": "10.4.06",
+          "speaker": "fergus",
+          "line": "And that's how the story goes.",
+          "expression": "laughing",
+          "camera": "high:fergus",
+          "cut": {
+            "area": 2,
+            "view": "gorge_ledge"
+          },
+          "anim": {
+            "fergus": "knockdown"
+          }
+        },
+        {
+          "action": "Next morning. The whole town is mending the bridge. Kaito taps each stone with his fork and listens. He holds the keystone in the air on its note while Tomás sets it, Bramble sitting on Tomás's shoulders telling him he's doing it wrong.",
+          "camera": "wide pull-out slow",
+          "cut": {
+            "area": 1,
+            "view": "bridge_deck"
+          },
+          "place": {
+            "kaito": [
+              -60,
+              1
+            ],
+            "tomas": [
+              60,
+              -1
+            ],
+            "bramble": [
+              60,
+              -1
+            ],
+            "ross": [
+              -300,
+              1
+            ],
+            "crowd": [
+              -420,
+              1
+            ]
+          },
+          "sky": [
+            0.15,
+            0.15,
+            0.5,
+            1,
+            0.15,
+            0.15,
+            0.15,
+            0.5,
+            1
+          ],
+          "sfx": "note_held",
+          "duration": 5.0
+        },
+        {
+          "card": "CHAPTER 10 COMPLETE. Cairnmoor is free.",
+          "duration": 3.0
+        }
+      ]
+    }
+  ],
+  "complete": "Cairnmoor is free."
+}

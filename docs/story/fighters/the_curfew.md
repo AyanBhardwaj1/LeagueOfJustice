@@ -70,14 +70,14 @@ Precise, clipped, level. Never raises her voice. Speaks in procedures, section n
 - **Trait (cordon):** "Closing." "Cordon."
 - **Read the move:** "I know."
 - **Throw:** "Inside." "Contained."
-- **Super:** "Lights out. All sections."
+- **Super:** "Long night. Lights out, all sections."
 - **Hurt light:** "Hn."
 - **Hurt heavy:** "Ah. Structural."
 - **Knocked down:** "Get up. Count. Get up."
 - **KO'd:** "Ragna... I closed it... too late..."
 - **Perfect Guard:** "Expected."
 
-## Finisher idea: "The Long Night"
+## Finisher idea: "Case Closed"
 Every light on the stage goes out at once. In the dark, only the opponent's breathing, and the click of a lamp. A pool of light: Ilse is right behind them. Dark again. A grapple line hisses, a canister pops, a shutter clangs, each one a flash in the black. When the lights come back, the opponent is tied to a lamp post with cable, a neat paper tag on their collar: FOUND. RETURN TO SENDER.
 
 ## Ladder ending: "The Ragna Doors"

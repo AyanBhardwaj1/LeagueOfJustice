@@ -921,7 +921,7 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - **LEDGER** *(getting up on one elbow, bitter)*: "Mr Arrieta. Collect."
 - *Tomás steps forward. The bridge takes his weight with a groan.*
 - **BRAMBLE**: "Tomás, don't!"
-- **FERGUS** *(squaring up to his oldest friend, softly)*: "Nineteen-twenty-two, Tomás. I'm still ahead on the caber."
+- **FERGUS** *(squaring up to his oldest friend, softly)*: "Nineteen wins to your none, Tomás. I'm still ahead on the caber."
 - *Tomás doesn't smile. He raises his stone hands.*
 - CAM: → FIGHT CAM.
 

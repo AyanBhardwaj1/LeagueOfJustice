@@ -62,7 +62,7 @@ Every `speaker`, every camera subject that is a person, and every key in `place`
 }
 ```
 
-`view` values used so far: `underwater`, `quay`, `lock_floor`, `tether_top`, `hall_of_weights`, `sky`, `court_interior`, `town_hall`. Unknown values mean "the stage as usual." Render decides how much of a view it can show; a wide shot of the stage is always an acceptable fallback.
+`view` values used in chapters 1 to 12: `arrieta_kitchen`, `auditorium`, `bell_frame`, `bridge_deck`, `car`, `car_roof`, `control_room`, `court_interior`, `crevasse`, `crown_room`, `crypt_water`, `freight_yard`, `furnace_street`, `gallery`, `gate_walk`, `glacier`, `gorge_ledge`, `great_press`, `halfway_platform`, `hall_of_weights`, `lock_floor`, `maintenance_level`, `opera_steps`, `orison_canals`, `paper_roofs`, `quarry_rim`, `quay`, `ring_road`, `ringing_chamber`, `ringing_grove`, `roe_vault`, `roots`, `shutter_hall`, `stage_fire`, `station_door`, `terrace_storm`, `tether_top`, `the_corner`, `throne_room`, `town_hall`, `train_roof`, `trap_room`, `underwater`, `weighing_night`, `wens_room`. Unknown values mean "the stage as usual." Render decides how much of a view it can show; a wide shot of the stage is always an acceptable fallback.
 
 ## 4. Beat
 
@@ -91,11 +91,11 @@ A beat is **a line** (has `line`), **an action** (has `action`, no `line`), or *
 | `cut` | object | Optional: `{ "stage": id, "area": 1 or 2, "view": hint }`, any subset. A hard cut to another place within the scene from this beat on (for example from the Hall of Weights to the top of the Tether). Absent fields keep their current value. |
 | `place` | object | Optional: `{ castKey: [x, facing] }`, x in cm from stage centre, facing `1` right or `-1` left. Moves the person there at the start of the beat (cut) or walks them there if `"walk": true`. |
 | `walk` | bool | With `place`: walk instead of cut. |
-| `anim` | object | Optional: `{ castKey: clipId }`. Clip ids are render's (`idle`, `walk`, `guard`, `hurt`, `knockdown`, `getup`, `intro`, `win1`, `win2`, `taunt`, `point`, `kneel`, `sit`, `talk`). Unknown clip = `idle`. |
+| `anim` | object | Optional: `{ castKey: clipId }`. Clip ids are render's (`idle`, `walk`, `guard`, `hurt`, `knockdown`, `getup`, `intro`, `win1`, `win2`, `taunt`, `point`, `kneel`, `sit`, `talk`; the scenes also ask for `coat_on`, `hug`, `sleeves`, `stand`). Unknown clip = `idle`. |
 | `duration` | number | Seconds. Lines without it are timed by text length: `max(1.4, 0.9 + 0.055 × characters)`. Actions default to 2.0, cards to 2.5. |
 | `sfx` | string | Optional sound cue id for audio (`bell`, `crack`, `fireworks`, `crowd_gasp`, …). Unknown = silent. |
 | `music` | string | Optional: `"start:<cue>"`, `"stop"`, `"swell"`. |
-| `fx` | string | Optional effect hint for render (`lights_fall`, `water_rise`, `moons_wake`, `gold_eyes`, `strand_glow`). Unknown = nothing. |
+| `fx` | string | Optional effect hint for render. Chapters 1 to 12 use: `arc`, `arc_crackle`, `blackout_wave`, `broadcast`, `cable_shiver`, `costume_real`, `court_close`, `court_shadow`, `court_shape`, `crown_unbound`, `door_draw`, `echo_merge`, `echo_trail`, `exhaust_flare`, `fire`, `fire_out`, `flashback`, `fold_flat`, `frost`, `glass_burst`, `glass_set`, `gold_drain`, `gold_eyes`, `gold_light`, `gold_pin`, `gold_release`, `halo_on`, `heal`, `heat_shimmer`, `ink_crawl`, `ink_fade`, `ink_lift`, `ink_still`, `light_stair`, `lights_fall`, `lights_hold`, `lights_on`, `memory`, `memory_end`, `mirror_copy`, `molten`, `moon_dark`, `moons_brighten`, `moons_to_stars`, `moons_turn`, `moons_wake`, `nine_knots`, `paper_avalanche`, `paper_blades`, `paper_rustle`, `scale_ripple`, `shadow_fall`, `slate_skin`, `sparks`, `spores`, `star_fall`, `steam`, `strand_fall`, `strand_glow`, `water_rise`, `writ_seal`, `writ_snow`, `writ_tear`. Unknown = nothing. `flashback` on a beat means: wash the colours out for that beat. |
 
 The player advances a line early with any attack button; holding Start for half a second skips the scene.
 
@@ -129,9 +129,9 @@ The camera is a hint. Render may simplify (for example treat `orbit` as `static`
   "stage": "tidal_lock",
   "area": 1,                     // area the fight starts in
   "cpuLevel": 1,                 // optional, 1..6; default from the difficulty setting
-  "writBound": false,            // optional: p2 shows gold eyes and the gold health-bar edge
+  "writBound": false,            // optional: p2 is Writ-bound (see below)
   "mirror": false,               // optional: same fighter both sides (render may tint p2 as an echo)
-  "rules": null,                 // optional: a rule-change id list for this fight (combat's ids)
+  "rules": null,                 // optional: the Regent's rule for each round, e.g. [null, "no_guard", null]
   "hint": "Trait: pull the tide to you.",   // optional teaching hint shown once
   "forceAreaChange": null,       // optional: round number at which the stage breaks into area 2
   "onLose": "retry"              // "retry" (default): back to this fight card
@@ -140,8 +140,13 @@ The camera is a hint. Render may simplify (for example treat `orbit` as `static`
 
 Story fights are always best of three with normal timers unless `rules` says otherwise. After the fight the next scene starts with both fighters where they ended; scenes may `place` them again.
 
+- **`writBound`.** The opponent has signed the Regent's Writ and is fighting for him against their will. Render shows gold in their eyes; ui gives their health bar a gold edge; their intro and win lines are the flat, empty "Writ-bound" ones from their fighter file if combat has them. It changes nothing in the sim. The cast entry for that character also carries `"writBound": true`, so scenes before the fight can show the gold eyes too. When a scene tears up the Writ, the gold drains (`fx: "gold_drain"`).
+- **`rules`.** Only in fights against `the_regent`. One entry per round, in order (round 1, 2, 3); `null` means no rule that round. Ids are the eight in `docs/story/fighters/the_regent.md`: `no_guard`, `not_yet`, `heavy_court`, `short_day`, `plain_speech`, `owed`, `above_it_all`, `remember`. Combat owns what each one does. At the start of a round with a rule, ui shows its on-screen name and audio plays his line for it.
+- **`forceAreaChange`.** A round number (1 to 3): at the start of that round the stage breaks from area 1 into area 2, whatever the fighters are doing. The scene after the fight then opens in area 2.
+- **`hint`.** At most 100 characters, shown once on the fight card.
+
 ## 6. Moons (`sky`)
-Nine numbers, `0` dark, `0.5` half, `1` bright, in the order of `cities` in `data/roster.json`: saltmarrow, cairnmoor, vesperine, vellum, hollowglass, halogen, rimeholt, orison, spindle. Chapter 1 starts with all nine at `0.15` ("dim, just woken"). The values per chapter are in `chapters.md` ("The nine moons tracker").
+Nine numbers, `0` dark, `0.5` half, `1` bright, in the order of `cities` in `data/roster.json`: saltmarrow, cairnmoor, vesperine, vellum, hollowglass, halogen, rimeholt, orison, spindle. Chapter 1 starts with all nine at `0.15` ("dim, just woken"). The values per chapter are in `chapters.md` ("The nine moons tracker"). Each chapter opens on the sky the chapter before it ended on; tests/story checks this. A beat may carry its own `sky` to change the moons from that beat on (a moon going dark, say). At the very end of chapter 12 all nine are `0`: the moons are gone, and `fx: "moons_to_stars"` shows them becoming nine new stars.
 
 ## 7. Rules for writers
 - One `line` per beat; one breath per line.

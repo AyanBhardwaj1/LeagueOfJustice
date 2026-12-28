@@ -186,7 +186,7 @@ Vars:
 **Burst.** An armed bed bursts when the opponent is **grounded** with their feet over it. It deals `trait.hits.burst` (400, low, hit stun 26, block stun 16, launch [0, 7]) and is used up. Blocking low blocks it; an airborne opponent passes over.
 
 **2T, Walk the roots** (requires 1 bed).
-- She sinks on frame 11 and is invulnerable to everything on frames 11–24.
+- She sinks on frame 11 and is invulnerable to everything on frames 10–24 (data: invuln [10, 24]).
 - She rises at the bed nearest the opponent, facing them. That bed is used up.
 - `rules.emergeRecovery` (10) frames of recovery follow.
 

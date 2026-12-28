@@ -531,7 +531,11 @@
       "area": 2,
       "writBound": false,
       "mirror": false,
-      "rules": null,
+      "rules": [
+        null,
+        "no_guard",
+        null
+      ],
       "hint": "The Regent changes a rule of the match. Read his card before the round.",
       "forceAreaChange": null,
       "cpuLevel": 2,

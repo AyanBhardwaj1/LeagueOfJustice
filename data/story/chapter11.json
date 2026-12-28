@@ -1,0 +1,1118 @@
+{
+  "format": "loj-story",
+  "version": 1,
+  "chapter": 11,
+  "id": "chapter11",
+  "title": "The Long Way Up",
+  "playAs": "bramble_and_burr",
+  "city": "spindle",
+  "minutes": 16,
+  "summary": "The runaway who was meant to say the ninth line climbs the Tether as a con man's prisoner, and the door they were sure was shut opens.",
+  "cast": {
+    "bramble": {
+      "name": "Bramble",
+      "fighter": "bramble_and_burr"
+    },
+    "tomas": {
+      "name": "Tomás",
+      "fighter": "gravel_saint"
+    },
+    "ravi": {
+      "name": "Ravi",
+      "fighter": "ninefold"
+    },
+    "wen": {
+      "name": "Wen",
+      "fighter": "paper_tiger"
+    },
+    "adaeze": {
+      "name": "Adaeze",
+      "fighter": "meridian"
+    },
+    "dolores": {
+      "name": "Dolores",
+      "fighter": "velvet_hammer"
+    },
+    "eli": {
+      "name": "Mirrorjack",
+      "fighter": "mirrorjack"
+    },
+    "dev": {
+      "name": "Dev",
+      "fighter": "breaker_nine"
+    },
+    "ngaire": {
+      "name": "Ngaire",
+      "fighter": "understory"
+    },
+    "rui": {
+      "name": "Rui",
+      "fighter": "ossuary"
+    },
+    "calla": {
+      "name": "Mother Calla",
+      "fighter": null,
+      "extra": "woman"
+    },
+    "jun": {
+      "name": "Jun",
+      "fighter": "staccato"
+    },
+    "imani": {
+      "name": "Imani",
+      "fighter": "sable_choir",
+      "writBound": true
+    },
+    "noor": {
+      "name": "Noor",
+      "fighter": "tangent",
+      "writBound": true
+    },
+    "ilse": {
+      "name": "Ilse",
+      "fighter": "the_curfew"
+    },
+    "regent": {
+      "name": "The Regent",
+      "fighter": "the_regent"
+    }
+  },
+  "sequence": [
+    {
+      "type": "scene",
+      "id": "11.1",
+      "title": "Six Strands",
+      "stage": "tidal_lock",
+      "area": 1,
+      "view": "the_corner",
+      "setting": "INT. THE CORNER · NIGHT, THEN EXT. THE TETHER · NIGHT",
+      "sky": [
+        0.15,
+        0.15,
+        0.5,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.5,
+        1
+      ],
+      "beats": [
+        {
+          "action": "Looking straight down on the boxing ring: five threads of light laid out on the canvas, sea-green, slate-grey, amber, violet, gold. A sixth, blue, glows in Dev's chest where he sits on the ropes. The whole Corner is crowded round.",
+          "camera": "high:strand slow",
+          "place": {
+            "dev": [
+              220,
+              -1
+            ],
+            "ngaire": [
+              -260,
+              1
+            ],
+            "rui": [
+              320,
+              -1
+            ],
+            "calla": [
+              380,
+              -1
+            ]
+          },
+          "anim": {
+            "dev": "sit"
+          },
+          "fx": "strand_glow",
+          "music": "start:kettle_theme",
+          "duration": 5.0
+        },
+        {
+          "id": "11.1.01",
+          "speaker": "ravi",
+          "line": "The cut end of the rope is at the top of the Tether. Spindle's strand. That's where it has to be tied.",
+          "expression": "grim",
+          "camera": "med:ravi",
+          "place": {
+            "ravi": [
+              -120,
+              1
+            ]
+          }
+        },
+        {
+          "id": "11.1.02",
+          "speaker": "ravi",
+          "line": "All nine strands, nine carriers, and they have to mean it.",
+          "expression": "determined",
+          "camera": "close:ravi"
+        },
+        {
+          "id": "11.1.03",
+          "speaker": "wen",
+          "line": "Vellum's is in the Crown. Rimeholt won't open the door.",
+          "expression": "sad",
+          "camera": "med:wen",
+          "place": {
+            "wen": [
+              60,
+              -1
+            ]
+          }
+        },
+        {
+          "id": "11.1.04",
+          "speaker": "adaeze",
+          "line": "Then we tie what we've got and argue for the rest.",
+          "expression": "determined",
+          "camera": "med:adaeze",
+          "place": {
+            "adaeze": [
+              -40,
+              1
+            ]
+          }
+        },
+        {
+          "id": "11.1.05",
+          "speaker": "dolores",
+          "line": "So we go up.",
+          "expression": "calm",
+          "camera": "close:dolores",
+          "place": {
+            "dolores": [
+              140,
+              -1
+            ]
+          }
+        },
+        {
+          "id": "11.1.06",
+          "speaker": "eli",
+          "line": "Here's the thing. Ledger's been asking after the girl. The one who was meant to say the last line.",
+          "expression": "smug",
+          "camera": "med:eli",
+          "place": {
+            "eli": [
+              -320,
+              1
+            ]
+          },
+          "anim": {
+            "eli": "sit"
+          }
+        },
+        {
+          "id": "11.1.07",
+          "speaker": "eli",
+          "line": "The old man wants her. So I walk in as one of his, with her as my prisoner, and they open the gate for me.",
+          "expression": "grinning",
+          "camera": "close:eli"
+        },
+        {
+          "action": "His scales ripple from the collar down: for a moment he's a tall grey Crown guard. Then he's Eli again.",
+          "camera": "close:eli",
+          "fx": "scale_ripple",
+          "sfx": "scale_ripple",
+          "duration": 2.5
+        },
+        {
+          "id": "11.1.08",
+          "speaker": "tomas",
+          "line": "No.",
+          "expression": "angry",
+          "camera": "low:tomas",
+          "place": {
+            "tomas": [
+              -200,
+              1
+            ]
+          },
+          "sfx": "floor_creak"
+        },
+        {
+          "id": "11.1.09",
+          "speaker": "bramble",
+          "line": "Yes.",
+          "expression": "determined",
+          "camera": "med:bramble",
+          "place": {
+            "bramble": [
+              -280,
+              1
+            ]
+          }
+        },
+        {
+          "id": "11.1.10",
+          "speaker": "tomas",
+          "line": "Mija...",
+          "expression": "afraid",
+          "camera": "2shot:tomas,bramble"
+        },
+        {
+          "id": "11.1.11",
+          "speaker": "bramble",
+          "line": "I ran away from saying it once. I'm not running again.",
+          "expression": "determined",
+          "camera": "close:bramble"
+        },
+        {
+          "action": "Burr's bell rings, from her shoulder.",
+          "camera": "insert:bramble",
+          "sfx": "bike_bell",
+          "duration": 1.4
+        },
+        {
+          "id": "11.1.12",
+          "speaker": "bramble",
+          "line": "And Burr says yes.",
+          "expression": "grinning",
+          "camera": "close:bramble"
+        },
+        {
+          "action": "Alongside an open elevator car climbing the lattice. Spindle's towers fall away below. The court above, huge, blotting out stars.",
+          "camera": "wide crane-up slow",
+          "cut": {
+            "stage": "orbital_elevator",
+            "area": 1,
+            "view": "car"
+          },
+          "place": {
+            "jun": [
+              -200,
+              1
+            ],
+            "bramble": [
+              -120,
+              1
+            ],
+            "tomas": [
+              -300,
+              1
+            ],
+            "ravi": [
+              -380,
+              1
+            ]
+          },
+          "music": "start:tether_climb",
+          "sfx": "wind",
+          "duration": 4.5
+        },
+        {
+          "action": "A note shivers down the cables, high and sweet and wrong. The whole Tether hums. The car shakes.",
+          "camera": "wide handheld",
+          "sfx": "note_held",
+          "fx": "cable_shiver",
+          "duration": 2.5
+        },
+        {
+          "action": "On the car's roof: Imani, war skirt whipping in the wind, spear planted in the roof, gold-eyed, singing, one hand on a cable.",
+          "camera": "low:imani tilt-up",
+          "cut": {
+            "view": "car_roof"
+          },
+          "place": {
+            "imani": [
+              150,
+              -1
+            ]
+          },
+          "fx": "gold_eyes",
+          "duration": 3.0
+        },
+        {
+          "id": "11.1.13",
+          "speaker": "jun",
+          "line": "Imani!",
+          "voice": "shout",
+          "expression": "afraid",
+          "camera": "med:jun"
+        },
+        {
+          "action": "Bramble's already climbing the ladder to the roof, bow on her back, Burr flying up ahead of her.",
+          "camera": "track:bramble tilt-up",
+          "sfx": "hawk_screech",
+          "duration": 2.5
+        },
+        {
+          "id": "11.1.14",
+          "speaker": "bramble",
+          "line": "I've got her. Hold the car steady.",
+          "expression": "determined",
+          "camera": "close:bramble"
+        },
+        {
+          "action": "Imani lifts her spear and sings louder. The cables scream.",
+          "camera": "fight",
+          "place": {
+            "bramble": [
+              -150,
+              1
+            ],
+            "imani": [
+              150,
+              -1
+            ]
+          },
+          "music": "start:fight_tether"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "11.1",
+      "p1": "bramble_and_burr",
+      "p2": "sable_choir",
+      "stage": "orbital_elevator",
+      "area": 1,
+      "writBound": true,
+      "mirror": false,
+      "rules": null,
+      "hint": "Her spear reaches far. Send Burr in to break her guard, then shoot.",
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "11.2",
+      "title": "Halfway, Again",
+      "stage": "orbital_elevator",
+      "area": 1,
+      "view": "car_roof",
+      "setting": "EXT. THE TETHER, THE CAR ROOF, THEN HALFWAY STATION · NIGHT",
+      "sky": [
+        0.15,
+        0.15,
+        0.5,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.5,
+        1
+      ],
+      "beats": [
+        {
+          "action": "Imani kneels on the car roof, out of breath. Jun climbs up beside her and starts drumming on the rail with his sticks: a slow pattern, then the big opening bars of The Ninth Lantern.",
+          "camera": "med:imani",
+          "place": {
+            "imani": [
+              120,
+              -1
+            ],
+            "jun": [
+              -40,
+              1
+            ],
+            "bramble": [
+              -200,
+              1
+            ]
+          },
+          "anim": {
+            "imani": "kneel"
+          },
+          "sfx": "drum_rail",
+          "music": "start:ninth_lantern",
+          "duration": 4.0
+        },
+        {
+          "action": "Imani's head comes up. Her lips move with the music before she knows it.",
+          "camera": "close:imani push-in",
+          "duration": 2.5
+        },
+        {
+          "id": "11.2.01",
+          "speaker": "imani",
+          "line": "Jun. The session drummer.",
+          "voice": "whisper",
+          "expression": "confused",
+          "camera": "close:imani"
+        },
+        {
+          "id": "11.2.02",
+          "speaker": "jun",
+          "line": "Hi.",
+          "expression": "grinning",
+          "camera": "2shot:jun,imani"
+        },
+        {
+          "action": "She takes Vesperine's Writ out of her bracer and tears it. The gold leaves her eyes.",
+          "camera": "insert:writ",
+          "sfx": "paper_tear",
+          "fx": "gold_drain",
+          "duration": 2.5
+        },
+        {
+          "action": "In the ring of nine moons, Vesperine's moon goes dark.",
+          "camera": "wide:sky tilt-up slow",
+          "sky": [
+            0.15,
+            0.15,
+            0.15,
+            1,
+            0.15,
+            0.15,
+            0.15,
+            0.5,
+            1
+          ],
+          "fx": "moon_dark",
+          "duration": 3.0
+        },
+        {
+          "action": "The car bumps to a stop. The doors open onto a station platform: HALFWAY. The team steps out. Bramble opens the far door. It opens onto HALFWAY. The same platform. The same team, seen from behind.",
+          "camera": "wide",
+          "cut": {
+            "area": 2,
+            "view": "halfway_platform"
+          },
+          "sky": [
+            0.15,
+            0.15,
+            0.15,
+            1,
+            0.15,
+            0.15,
+            0.15,
+            0.5,
+            1
+          ],
+          "place": {
+            "bramble": [
+              -100,
+              1
+            ],
+            "ravi": [
+              -220,
+              1
+            ],
+            "jun": [
+              -300,
+              1
+            ],
+            "imani": [
+              -380,
+              1
+            ],
+            "tomas": [
+              -460,
+              1
+            ]
+          },
+          "sfx": "door_open",
+          "music": "stop",
+          "duration": 4.5
+        },
+        {
+          "id": "11.2.03",
+          "speaker": "ravi",
+          "line": "She's folding the doors.",
+          "expression": "afraid",
+          "camera": "close:ravi"
+        },
+        {
+          "action": "A rectangle of light draws itself in the air. Noor steps out of it, gold-eyed, set square circling her.",
+          "camera": "med:noor",
+          "place": {
+            "noor": [
+              200,
+              -1
+            ]
+          },
+          "fx": "door_draw",
+          "sfx": "chalk_line",
+          "duration": 3.0
+        },
+        {
+          "id": "11.2.04",
+          "speaker": "noor",
+          "line": "Go home, Ravi. Every door on this Tether goes back to where it started now.",
+          "voice": "echo",
+          "expression": "empty",
+          "camera": "med:noor"
+        },
+        {
+          "id": "11.2.05",
+          "speaker": "noor",
+          "line": "You'll never reach the Top.",
+          "voice": "echo",
+          "expression": "empty",
+          "camera": "close:noor"
+        },
+        {
+          "id": "11.2.06",
+          "speaker": "ravi",
+          "line": "Noor...",
+          "expression": "sad",
+          "camera": "close:ravi"
+        },
+        {
+          "action": "Ravi can't raise his hands to her. Bramble steps in front of him. On her shoulder, Burr's headlamp narrows.",
+          "camera": "ots:noor,bramble",
+          "place": {
+            "bramble": [
+              -60,
+              1
+            ]
+          },
+          "duration": 2.5
+        },
+        {
+          "id": "11.2.07",
+          "speaker": "bramble",
+          "line": "He can't hit you. I can.",
+          "expression": "determined",
+          "camera": "close:bramble"
+        },
+        {
+          "action": "Noor draws a door behind Bramble, and one in front.",
+          "camera": "fight",
+          "place": {
+            "bramble": [
+              -150,
+              1
+            ],
+            "noor": [
+              150,
+              -1
+            ]
+          },
+          "fx": "door_draw",
+          "music": "start:fight_tether"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "11.2",
+      "p1": "bramble_and_burr",
+      "p2": "tangent",
+      "stage": "orbital_elevator",
+      "area": 2,
+      "writBound": true,
+      "mirror": false,
+      "rules": null,
+      "hint": "Her doorways send your arrows back. Burr can dive in from above.",
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "11.3",
+      "title": "The Door in the Storm",
+      "stage": "orbital_elevator",
+      "area": 2,
+      "view": "halfway_platform",
+      "setting": "EXT. HALFWAY STATION, THEN THE TOP OF THE TETHER · NIGHT",
+      "sky": [
+        0.15,
+        0.15,
+        0.15,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.5,
+        1
+      ],
+      "beats": [
+        {
+          "action": "Noor down on the platform, her set square fallen. Ravi kneels and unfolds a crumpled sheet of drafting paper from his coat.",
+          "camera": "med:noor",
+          "place": {
+            "noor": [
+              120,
+              -1
+            ],
+            "ravi": [
+              40,
+              1
+            ]
+          },
+          "anim": {
+            "noor": "kneel",
+            "ravi": "kneel"
+          },
+          "duration": 3.0
+        },
+        {
+          "id": "11.3.01",
+          "speaker": "ravi",
+          "line": "You drew this. The Top station. Look. A door on every floor.",
+          "expression": "tender",
+          "camera": "2shot:ravi,noor"
+        },
+        {
+          "action": "The drawing, and in the margin in neat handwriting: so nobody is ever stuck.",
+          "camera": "insert:note",
+          "duration": 3.0
+        },
+        {
+          "action": "Noor looks at it. She takes her Writ from her coat and tears it. The gold goes.",
+          "camera": "close:noor",
+          "sfx": "paper_tear",
+          "fx": "gold_drain",
+          "duration": 2.5
+        },
+        {
+          "id": "11.3.02",
+          "speaker": "noor",
+          "line": "Ravi. I reported you.",
+          "voice": "whisper",
+          "expression": "crying",
+          "camera": "close:noor"
+        },
+        {
+          "id": "11.3.03",
+          "speaker": "ravi",
+          "line": "I cut the sky. We're even.",
+          "expression": "fond",
+          "camera": "close:ravi"
+        },
+        {
+          "action": "Below them, a work light goes out. Then another. Then another, climbing. Everyone looks down the shaft.",
+          "camera": "wide",
+          "sfx": "lights_click",
+          "music": "start:curfew_theme",
+          "duration": 3.0
+        },
+        {
+          "action": "Looking down the lattice into the dark. A grapple line hisses up out of it and bites into the platform rail. Up it, hand over hand, coat streaming: Ilse Brandt. A glass case is strapped across her back. In it, a white thread of frost.",
+          "camera": "high tilt-down",
+          "place": {
+            "ilse": [
+              300,
+              -1
+            ]
+          },
+          "sfx": "grapple_bite",
+          "fx": "strand_glow",
+          "duration": 4.5
+        },
+        {
+          "action": "She swings over the rail onto the platform. She looks only at Bramble.",
+          "camera": "med:ilse",
+          "place": {
+            "ilse": [
+              180,
+              -1
+            ],
+            "bramble": [
+              -60,
+              1
+            ],
+            "jun": [
+              -400,
+              1
+            ]
+          },
+          "walk": true,
+          "duration": 2.5
+        },
+        {
+          "id": "11.3.04",
+          "speaker": "ilse",
+          "line": "You're the child who's meant to say the last line.",
+          "expression": "calm",
+          "camera": "close:ilse"
+        },
+        {
+          "id": "11.3.05",
+          "speaker": "bramble",
+          "line": "Yes.",
+          "expression": "determined",
+          "camera": "close:bramble"
+        },
+        {
+          "id": "11.3.06",
+          "speaker": "ilse",
+          "line": "I came to see if you could.",
+          "expression": "calm",
+          "camera": "2shot:ilse,bramble"
+        },
+        {
+          "id": "11.3.07",
+          "speaker": "ilse",
+          "line": "Rimeholt has been shut for three weeks. Forty-one people signed his paper because they were frightened.",
+          "expression": "grim",
+          "camera": "close:ilse"
+        },
+        {
+          "id": "11.3.08",
+          "speaker": "ilse",
+          "line": "And I burned their names, and I told myself that was shelter.",
+          "expression": "sad",
+          "camera": "close:ilse"
+        },
+        {
+          "action": "She unstraps the shutter shield from her arm and lets it go over the rail. It falls away down the shaft, a long ringing clang into the dark.",
+          "camera": "track tilt-down",
+          "sfx": "shield_fall",
+          "duration": 3.5
+        },
+        {
+          "id": "11.3.09",
+          "speaker": "ilse",
+          "line": "We open the door to the stranger in the storm.",
+          "voice": "whisper",
+          "expression": "tender",
+          "camera": "close:ilse"
+        },
+        {
+          "action": "She holds out the case to Bramble.",
+          "camera": "insert:strand",
+          "fx": "strand_glow",
+          "duration": 2.0
+        },
+        {
+          "id": "11.3.10",
+          "speaker": "ilse",
+          "line": "I'm too old to be reminded and too stubborn to be told. You're neither. Carry it.",
+          "expression": "fond",
+          "camera": "close:ilse"
+        },
+        {
+          "action": "She turns to go. Jun is standing at the rail.",
+          "camera": "2shot:ilse,jun",
+          "place": {
+            "jun": [
+              300,
+              -1
+            ],
+            "ilse": [
+              180,
+              1
+            ]
+          },
+          "duration": 2.0
+        },
+        {
+          "id": "11.3.11",
+          "speaker": "jun",
+          "line": "Hi, boss.",
+          "expression": "sheepish",
+          "camera": "close:jun"
+        },
+        {
+          "action": "A long moment.",
+          "camera": "close:ilse",
+          "duration": 2.0
+        },
+        {
+          "id": "11.3.12",
+          "speaker": "ilse",
+          "line": "Jun.",
+          "expression": "sad",
+          "camera": "close:ilse"
+        },
+        {
+          "id": "11.3.13",
+          "speaker": "ilse",
+          "line": "Sorry.",
+          "voice": "whisper",
+          "expression": "tender",
+          "camera": "close:ilse"
+        },
+        {
+          "action": "She steps off the rail on her line and is gone into the dark. Jun stares after her. He taps the rail: two short, one long.",
+          "camera": "med:jun",
+          "place": {
+            "ilse": [
+              900,
+              1
+            ]
+          },
+          "sfx": "rail_tap",
+          "duration": 3.5
+        },
+        {
+          "action": "The top of the Tether. Wind. The cut end of the rope hangs, frayed, glowing faintly. Directly above, close enough to touch: the court's gate, huge black doors in the palace's underside, watched by tall figures in shadow.",
+          "camera": "low tilt-up slow",
+          "cut": {
+            "view": "tether_top"
+          },
+          "place": {
+            "eli": [
+              -60,
+              1
+            ],
+            "bramble": [
+              100,
+              -1
+            ]
+          },
+          "music": "start:regent_motif",
+          "sfx": "wind",
+          "duration": 5.0
+        },
+        {
+          "action": "Eli's scales ripple and settle: he's a tall grey Crown guard again.",
+          "camera": "close:eli",
+          "fx": "scale_ripple",
+          "sfx": "scale_ripple",
+          "duration": 2.0
+        },
+        {
+          "id": "11.3.14",
+          "speaker": "eli",
+          "line": "Right, kid. You're my prisoner. They're watching. Fight me like you mean it or they'll know.",
+          "voice": "whisper",
+          "expression": "calm",
+          "camera": "close:eli"
+        },
+        {
+          "id": "11.3.15",
+          "speaker": "bramble",
+          "line": "Like I mean it?",
+          "expression": "confused",
+          "camera": "close:bramble"
+        },
+        {
+          "id": "11.3.16",
+          "speaker": "eli",
+          "line": "Make it look real.",
+          "expression": "smug",
+          "camera": "2shot:eli,bramble"
+        },
+        {
+          "id": "11.3.17",
+          "speaker": "bramble",
+          "line": "Burr. Make it look real.",
+          "expression": "grinning",
+          "camera": "close:bramble"
+        },
+        {
+          "action": "Burr lifts off her shoulder and his headlamp narrows to a slit.",
+          "camera": "insert:bramble",
+          "sfx": "hawk_screech",
+          "duration": 1.6
+        },
+        {
+          "id": "11.3.18",
+          "speaker": "eli",
+          "line": "...Wait, not that real...",
+          "expression": "afraid",
+          "camera": "close:eli"
+        },
+        {
+          "action": "Burr dives.",
+          "camera": "fight",
+          "place": {
+            "bramble": [
+              -150,
+              1
+            ],
+            "eli": [
+              150,
+              -1
+            ]
+          },
+          "music": "start:fight_tether"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "11.3",
+      "p1": "bramble_and_burr",
+      "p2": "mirrorjack",
+      "stage": "orbital_elevator",
+      "area": 2,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": "He copies your last special. Keep changing what you throw.",
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "11.4",
+      "title": "Bring Them All In",
+      "stage": "orbital_elevator",
+      "area": 2,
+      "view": "tether_top",
+      "setting": "EXT. THE TOP OF THE TETHER · NIGHT",
+      "sky": [
+        0.15,
+        0.15,
+        0.15,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.5,
+        1
+      ],
+      "beats": [
+        {
+          "action": "Eli flat on the platform, back in his own face, Burr perched on his chest.",
+          "camera": "med:eli",
+          "anim": {
+            "eli": "knockdown"
+          },
+          "place": {
+            "eli": [
+              60,
+              -1
+            ],
+            "bramble": [
+              -80,
+              1
+            ]
+          },
+          "fx": "scale_ripple",
+          "duration": 2.5
+        },
+        {
+          "id": "11.4.01",
+          "speaker": "eli",
+          "line": "Ow. That was supposed to be pretend.",
+          "voice": "muffled",
+          "expression": "pained",
+          "camera": "close:eli"
+        },
+        {
+          "id": "11.4.02",
+          "speaker": "bramble",
+          "line": "Burr didn't know.",
+          "expression": "smug",
+          "camera": "close:bramble"
+        },
+        {
+          "action": "The great black doors overhead groan. Light pours down out of them, cold and gold.",
+          "camera": "low tilt-up",
+          "sfx": "gate_groan",
+          "fx": "gold_light",
+          "duration": 3.0
+        },
+        {
+          "id": "11.4.03",
+          "speaker": "regent",
+          "line": "Bring her in. Bring them all in.",
+          "voice": "echo",
+          "expression": "fond"
+        },
+        {
+          "id": "11.4.04",
+          "speaker": "regent",
+          "line": "I've waited three hundred years to meet the people who'd climb up here.",
+          "voice": "echo",
+          "expression": "fond"
+        },
+        {
+          "action": "A stair of light unrolls down to the platform. The rest of the team comes up onto it behind them.",
+          "camera": "wide crane-up",
+          "place": {
+            "adaeze": [
+              -260,
+              1
+            ],
+            "dolores": [
+              -180,
+              1
+            ],
+            "tomas": [
+              -360,
+              1
+            ],
+            "ravi": [
+              -440,
+              1
+            ],
+            "jun": [
+              -520,
+              1
+            ],
+            "imani": [
+              -600,
+              1
+            ],
+            "noor": [
+              -680,
+              1
+            ]
+          },
+          "walk": true,
+          "fx": "light_stair",
+          "duration": 4.0
+        },
+        {
+          "id": "11.4.05",
+          "speaker": "adaeze",
+          "line": "He wanted us to come.",
+          "expression": "grim",
+          "camera": "med:adaeze"
+        },
+        {
+          "action": "Dolores hefts her father's maul. Somewhere far below, thunder rolls.",
+          "camera": "med:dolores",
+          "sfx": "thunder_far",
+          "fx": "arc_crackle",
+          "duration": 2.5
+        },
+        {
+          "id": "11.4.06",
+          "speaker": "dolores",
+          "line": "Course he did. Everyone wants an audience.",
+          "expression": "smug",
+          "camera": "close:dolores"
+        },
+        {
+          "id": "11.4.07",
+          "speaker": "dolores",
+          "line": "Stay behind me, pet.",
+          "expression": "tender",
+          "camera": "2shot:dolores,bramble"
+        },
+        {
+          "id": "11.4.08",
+          "speaker": "bramble",
+          "line": "No.",
+          "expression": "determined",
+          "camera": "close:bramble"
+        },
+        {
+          "id": "11.4.09",
+          "speaker": "dolores",
+          "line": "Fair enough.",
+          "expression": "fond",
+          "camera": "close:dolores"
+        },
+        {
+          "action": "Bramble pauses on the first step and looks down: Spindle, tiny, a ring of lights. Somewhere down there, the Foundling House.",
+          "camera": "pov:bramble tilt-down slow",
+          "duration": 3.5
+        },
+        {
+          "action": "She turns and climbs. They all climb. Into the light.",
+          "camera": "wide tilt-up slow",
+          "place": {
+            "bramble": [
+              400,
+              1
+            ],
+            "dolores": [
+              340,
+              1
+            ],
+            "adaeze": [
+              280,
+              1
+            ]
+          },
+          "walk": true,
+          "music": "start:court_ascent",
+          "duration": 4.0
+        },
+        {
+          "card": "CHAPTER 11 COMPLETE. The gate is open.",
+          "duration": 3.0
+        }
+      ]
+    }
+  ],
+  "complete": "The gate is open."
+}

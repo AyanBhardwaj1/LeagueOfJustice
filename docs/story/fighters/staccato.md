@@ -73,7 +73,7 @@ Fast, funny, nervous-talking, counts under his breath. Self-deprecating, then su
 - **Wall spring:** "Hup!" "Off the wall!"
 - **Trait:** "Click on." "Tempo up!"
 - **Throw:** "Fill!" "Gotcha, gotcha."
-- **Super:** "Drum solo! Everybody down!"
+- **Super:** "Curtain call! Take a bow!"
 - **Hurt light:** "Ow, ow."
 - **Hurt heavy:** "Augh! Off the beat!"
 - **Knocked down:** "Okay. Okay. Count it back in."

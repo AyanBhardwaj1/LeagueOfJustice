@@ -179,5 +179,105 @@ for (const file of files) {
   check(tag + ' ends on a scene', seq.length && seq[seq.length - 1].type === 'scene' ? [] : ['last item is not a scene']);
 }
 
+// ---------- the whole campaign ----------
+// Rule ids the Regent can name in a fight's `rules` list (docs/story/fighters/the_regent.md; combat owns the mechanics).
+const REGENT_RULES = new Set(['no_guard', 'not_yet', 'heavy_court', 'short_day', 'plain_speech', 'owed', 'above_it_all', 'remember']);
+const chapters = [];
+for (const file of files) { try { chapters.push(readJson('data/story/' + file)); } catch { /* reported above */ } }
+
+check('campaign has exactly chapter01 to chapter12', (() => {
+  const want = Array.from({ length: 12 }, (_, i) => 'chapter' + String(i + 1).padStart(2, '0') + '.json');
+  const p = [];
+  for (const w of want) if (!files.includes(w)) p.push('missing ' + w);
+  for (const f of files) if (!want.includes(f)) p.push('unexpected ' + f);
+  for (const ch of chapters) if (ch.id !== 'chapter' + String(ch.chapter).padStart(2, '0')) p.push(ch.id + ' says chapter ' + ch.chapter);
+  return p;
+})());
+
+check('campaign: twelve different fighters to play', (() => {
+  const seen = new Map();
+  const p = [];
+  for (const ch of chapters) { if (seen.has(ch.playAs)) p.push(ch.playAs + ' plays ' + seen.get(ch.playAs) + ' and ' + ch.id); seen.set(ch.playAs, ch.id); }
+  return p;
+})());
+
+// docs/story/chapters.md "Who plays, who fights" is the plan: titles, who you play and who you fight, in order.
+if (roster) {
+  const byName = new Map(roster.fighters.map((f) => [f.name, f.id]));
+  let plan = [];
+  try {
+    const md = readFileSync(join(root, 'docs/story/chapters.md'), 'utf8');
+    const at = md.indexOf('### Who plays, who fights');
+    for (const row of md.slice(at).split('\n').slice(4)) {
+      const m = row.match(/^\|\s*(\d+)\s*\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|/);
+      if (!m) break;
+      plan.push({ n: +m[1], title: m[2].trim(), playAs: m[3].trim(), opponents: m[5].split(',').map((x) => x.trim()) });
+    }
+  } catch { plan = []; }
+  check('chapters.md plan table has 12 rows', plan.length === 12 ? [] : ['rows: ' + plan.length]);
+  for (const row of plan) {
+    const ch = chapters.find((c) => c.chapter === row.n);
+    if (!ch) continue;
+    const p = [];
+    if (ch.title !== row.title) p.push('title "' + ch.title + '" vs plan "' + row.title + '"');
+    if (byName.get(row.playAs) !== ch.playAs) p.push('playAs ' + ch.playAs + ' vs plan ' + row.playAs);
+    const fights = (ch.sequence || []).filter((x) => x.type === 'fight');
+    if (fights.length !== row.opponents.length) p.push(fights.length + ' fights vs plan ' + row.opponents.length);
+    row.opponents.forEach((o, i) => {
+      const f = fights[i];
+      if (!f) return;
+      const name = o.replace(/\s*\(.*\)\s*$/, '');
+      if (byName.get(name) !== f.p2) p.push('fight ' + f.id + ' p2 ' + f.p2 + ' vs plan ' + o);
+      if (/writ-bound/i.test(o) !== !!f.writBound) p.push('fight ' + f.id + ' writBound ' + f.writBound + ' vs plan ' + o);
+    });
+    check('story ' + ch.id + ' matches the chapters.md plan', p);
+  }
+}
+
+for (const ch of chapters) {
+  const p = [];
+  const seq = ch.sequence || [];
+  const cast = ch.cast || {};
+  const first = seq[0];
+  if (!first || first.type !== 'scene' || !Array.isArray(first.sky)) p.push('first scene has no sky');
+  for (let i = 0; i < seq.length; i++) {
+    const it = seq[i];
+    if (it.type === 'scene') {
+      for (const b of it.beats || []) if (b.sky !== undefined && !(b.sky.every((v) => v >= 0 && v <= 1))) p.push('beat sky out of range in ' + it.id);
+      continue;
+    }
+    if (it.type !== 'fight') continue;
+    const w = 'fight ' + it.id;
+    for (const k of ['writBound', 'mirror']) if (typeof it[k] !== 'boolean') p.push(w + ' ' + k + ' not boolean');
+    if (it.onLose !== 'retry') p.push(w + ' onLose ' + it.onLose);
+    if (!(it.hint === null || (typeof it.hint === 'string' && it.hint.length <= 100))) p.push(w + ' hint');
+    if (!(it.rules === null || (Array.isArray(it.rules) && it.rules.length >= 1 && it.rules.length <= 3 && it.rules.every((r) => r === null || REGENT_RULES.has(r))))) p.push(w + ' rules ' + JSON.stringify(it.rules));
+    if (it.rules && it.p2 !== 'the_regent') p.push(w + ' has rules but is not against the Regent');
+    // forceAreaChange is the round (1 to 3) at which the stage breaks from area 1 into area 2
+    if (!(it.forceAreaChange === null || [1, 2, 3].includes(it.forceAreaChange))) p.push(w + ' forceAreaChange ' + it.forceAreaChange);
+    if (it.forceAreaChange && it.area !== 1) p.push(w + ' forceAreaChange but starts in area ' + it.area);
+    const next = seq[i + 1];
+    const endArea = it.forceAreaChange ? 2 : it.area;
+    if (next && next.type === 'scene' && (next.stage !== it.stage || next.area !== endArea)) p.push(w + ' ends on ' + it.stage + '/' + endArea + ' but the next scene opens on ' + next.stage + '/' + next.area);
+    if (it.writBound && !Object.values(cast).some((c) => c.fighter === it.p2 && c.writBound)) p.push(w + ' is writ-bound but no cast member playing ' + it.p2 + ' is');
+  }
+  check('story ' + ch.id + ' fight fields, sky and hand-offs', p);
+}
+
+// Moons carry over: each chapter opens on the sky the one before it closed on.
+{
+  const p = [];
+  let prevEnd = null, prevId = null;
+  for (const ch of [...chapters].sort((a, b) => a.chapter - b.chapter)) {
+    const scenes = (ch.sequence || []).filter((x) => x.type === 'scene');
+    let open = scenes[0] && scenes[0].sky;
+    let last = open;
+    for (const sc of scenes) { if (sc.sky) last = sc.sky; for (const b of sc.beats || []) if (b.sky) last = b.sky; }
+    if (prevEnd && open && JSON.stringify(open) !== JSON.stringify(prevEnd)) p.push(ch.id + ' opens on ' + JSON.stringify(open) + ', ' + prevId + ' closed on ' + JSON.stringify(prevEnd));
+    prevEnd = last; prevId = ch.id;
+  }
+  check('campaign: the moons carry over from chapter to chapter', p);
+}
+
 console.log(passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

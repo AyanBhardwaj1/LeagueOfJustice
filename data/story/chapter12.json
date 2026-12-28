@@ -1,0 +1,1525 @@
+{
+  "format": "loj-story",
+  "version": 1,
+  "chapter": 12,
+  "id": "chapter12",
+  "title": "The Court Above",
+  "playAs": "velvet_hammer",
+  "city": null,
+  "minutes": 22,
+  "summary": "A retired boxer with no share at all walks into the Regent's court carrying everyone else, and nine cities say the oath together.",
+  "cast": {
+    "dolores": {
+      "name": "Dolores",
+      "fighter": "velvet_hammer"
+    },
+    "regent": {
+      "name": "The Regent",
+      "fighter": "the_regent"
+    },
+    "cassius": {
+      "name": "Ledger",
+      "fighter": "ledger"
+    },
+    "adaeze": {
+      "name": "Adaeze",
+      "fighter": "meridian"
+    },
+    "tomas": {
+      "name": "Tomás",
+      "fighter": "gravel_saint"
+    },
+    "bramble": {
+      "name": "Bramble",
+      "fighter": "bramble_and_burr"
+    },
+    "jun": {
+      "name": "Jun",
+      "fighter": "staccato"
+    },
+    "imani": {
+      "name": "Imani",
+      "fighter": "sable_choir"
+    },
+    "wen": {
+      "name": "Wen",
+      "fighter": "paper_tiger"
+    },
+    "eli": {
+      "name": "Mirrorjack",
+      "fighter": "mirrorjack"
+    },
+    "ravi": {
+      "name": "Ravi",
+      "fighter": "ninefold"
+    },
+    "noor": {
+      "name": "Noor",
+      "fighter": "tangent"
+    },
+    "marisol": {
+      "name": "Marisol",
+      "fighter": "kiln"
+    },
+    "dev": {
+      "name": "Dev",
+      "fighter": "breaker_nine"
+    },
+    "svala": {
+      "name": "Svala",
+      "fighter": "svalla"
+    },
+    "prophet": {
+      "name": "Tin Prophet",
+      "fighter": "tin_prophet"
+    },
+    "hanne": {
+      "name": "Hanne",
+      "fighter": "drydock"
+    },
+    "fergus": {
+      "name": "Fergus",
+      "fighter": "caber"
+    },
+    "kaito": {
+      "name": "Kaito",
+      "fighter": "tremolo"
+    },
+    "ngaire": {
+      "name": "Ngaire",
+      "fighter": "understory"
+    },
+    "bea": {
+      "name": "Bea",
+      "fighter": "redline"
+    },
+    "ilse": {
+      "name": "Ilse",
+      "fighter": "the_curfew"
+    },
+    "rui": {
+      "name": "Rui",
+      "fighter": "ossuary"
+    },
+    "yara": {
+      "name": "Carillon",
+      "fighter": "glasswing"
+    },
+    "chidi": {
+      "name": "Chidi",
+      "fighter": null,
+      "extra": "man"
+    },
+    "pilar": {
+      "name": "Pilar",
+      "fighter": null,
+      "extra": "woman"
+    },
+    "calla": {
+      "name": "Mother Calla",
+      "fighter": null,
+      "extra": "woman"
+    },
+    "pip": {
+      "name": "Pip",
+      "fighter": null,
+      "extra": "child"
+    },
+    "crowd": {
+      "name": "The nine cities",
+      "fighter": null,
+      "extra": "crowd"
+    },
+    "everyone": {
+      "name": "Everyone",
+      "fighter": null,
+      "extra": "crowd"
+    }
+  },
+  "sequence": [
+    {
+      "type": "scene",
+      "id": "12.1",
+      "title": "No One Stands Together",
+      "stage": "regents_court",
+      "area": 1,
+      "view": "throne_room",
+      "setting": "INT. THE REGENT'S COURT, THE THRONE ROOM",
+      "sky": [
+        0.15,
+        0.15,
+        0.15,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.5,
+        1
+      ],
+      "beats": [
+        {
+          "action": "A vast hall of black stone. Long galleries open to the night. Behind the throne, a whole wall is painted as a map of the stars. On the throne sits the Regent, his chin resting on one hand. Around his head the moons turn: Vellum and Spindle bright, Orison at half, six dim.",
+          "camera": "wide push-in slow",
+          "place": {
+            "regent": [
+              600,
+              -1
+            ]
+          },
+          "anim": {
+            "regent": "sit"
+          },
+          "music": "start:regent_court",
+          "fx": "moons_turn",
+          "duration": 6.0
+        },
+        {
+          "action": "The team spreads out along the floor: Adaeze, Tomás, Bramble and Burr, Jun and Imani, Wen and Eli, Ravi and Noor, Marisol, Dev, Svala, the Tin Prophet. Dolores.",
+          "camera": "track",
+          "place": {
+            "adaeze": [
+              -520,
+              1
+            ],
+            "tomas": [
+              -440,
+              1
+            ],
+            "bramble": [
+              -360,
+              1
+            ],
+            "jun": [
+              -280,
+              1
+            ],
+            "imani": [
+              -200,
+              1
+            ],
+            "wen": [
+              -120,
+              1
+            ],
+            "eli": [
+              -40,
+              1
+            ],
+            "ravi": [
+              40,
+              1
+            ],
+            "noor": [
+              120,
+              1
+            ],
+            "marisol": [
+              200,
+              1
+            ],
+            "dev": [
+              280,
+              1
+            ],
+            "svala": [
+              360,
+              1
+            ],
+            "prophet": [
+              440,
+              1
+            ],
+            "dolores": [
+              0,
+              1
+            ]
+          },
+          "walk": true,
+          "duration": 4.5
+        },
+        {
+          "id": "12.1.01",
+          "speaker": "regent",
+          "line": "Look at you. A diver. A quarryman. A child. A drummer.",
+          "expression": "fond",
+          "camera": "med:regent"
+        },
+        {
+          "id": "12.1.02",
+          "speaker": "regent",
+          "line": "Do you know, the last nine who came up here were exactly as ordinary?",
+          "expression": "fond",
+          "camera": "close:regent"
+        },
+        {
+          "action": "He lifts one finger.",
+          "camera": "insert:hand",
+          "duration": 1.4
+        },
+        {
+          "id": "12.1.03",
+          "speaker": "regent",
+          "line": "In my court, no one stands together.",
+          "voice": "echo",
+          "expression": "calm",
+          "camera": "close:regent"
+        },
+        {
+          "action": "Gold light. Every one of them slides backwards across the floor as if the hall had tilted, and is pinned flat against the walls, struggling, strands glowing in their fists.",
+          "camera": "wide handheld",
+          "place": {
+            "adaeze": [
+              -1040,
+              1
+            ],
+            "tomas": [
+              -880,
+              1
+            ],
+            "bramble": [
+              -720,
+              1
+            ],
+            "jun": [
+              -560,
+              1
+            ],
+            "imani": [
+              -400,
+              1
+            ],
+            "wen": [
+              -240,
+              1
+            ],
+            "eli": [
+              -80,
+              1
+            ],
+            "ravi": [
+              80,
+              1
+            ],
+            "noor": [
+              240,
+              1
+            ],
+            "marisol": [
+              400,
+              1
+            ],
+            "dev": [
+              560,
+              1
+            ],
+            "svala": [
+              720,
+              1
+            ],
+            "prophet": [
+              880,
+              1
+            ],
+            "dolores": [
+              0,
+              1
+            ]
+          },
+          "fx": "gold_pin",
+          "sfx": "gold_pin",
+          "music": "stop",
+          "duration": 4.0
+        },
+        {
+          "action": "Only one person is still standing in the middle of the floor: Dolores. Nobody pinned her. She isn't holding anything.",
+          "camera": "high:dolores slow",
+          "duration": 3.0
+        },
+        {
+          "id": "12.1.04",
+          "speaker": "regent",
+          "line": "Ah. The one with no strand.",
+          "expression": "surprised",
+          "camera": "close:regent"
+        },
+        {
+          "action": "From the side of the throne, a figure steps down into her path. Burgundy three-piece. Ink crawling. The Roe door unfolding onto his arm. Cassius.",
+          "camera": "med:cassius",
+          "place": {
+            "cassius": [
+              200,
+              -1
+            ]
+          },
+          "walk": true,
+          "sfx": "vault_open",
+          "fx": "ink_crawl",
+          "music": "start:ledger_theme",
+          "duration": 4.0
+        },
+        {
+          "id": "12.1.05",
+          "speaker": "cassius",
+          "line": "Go back, Mrs Quinn. He'll keep the girl and let the rest of you go home.",
+          "expression": "tired",
+          "camera": "close:cassius"
+        },
+        {
+          "id": "12.1.06",
+          "speaker": "cassius",
+          "line": "That's the best deal anyone's going to get.",
+          "expression": "sad",
+          "camera": "close:cassius"
+        },
+        {
+          "action": "Dolores walks towards him, taping her hands as she goes, not slowing.",
+          "camera": "track:dolores",
+          "place": {
+            "dolores": [
+              -100,
+              1
+            ]
+          },
+          "walk": true,
+          "sfx": "tape_rip",
+          "duration": 2.5
+        },
+        {
+          "id": "12.1.07",
+          "speaker": "dolores",
+          "line": "I've been in a lot of corners, son. You're in the wrong one.",
+          "expression": "determined",
+          "camera": "close:dolores"
+        },
+        {
+          "action": "She lifts the maul off her shoulder. Violet light crawls up the haft.",
+          "camera": "fight",
+          "place": {
+            "dolores": [
+              -150,
+              1
+            ],
+            "cassius": [
+              150,
+              -1
+            ]
+          },
+          "fx": "arc_crackle",
+          "sfx": "thunder_far",
+          "music": "start:fight_court"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "12.1",
+      "p1": "velvet_hammer",
+      "p2": "ledger",
+      "stage": "regents_court",
+      "area": 1,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": "He counters what he blocks. Throw the maul and call it back through him.",
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "12.2",
+      "title": "Who's in Your Corner",
+      "stage": "regents_court",
+      "area": 1,
+      "view": "throne_room",
+      "setting": "INT. THE REGENT'S COURT, THE THRONE ROOM",
+      "sky": [
+        0.15,
+        0.15,
+        0.15,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.5,
+        1
+      ],
+      "beats": [
+        {
+          "action": "Cassius on the floor. Dolores fetches a footstool from beside the throne (it's the Regent's; she doesn't ask), sits him on it, puts a towel round his neck and holds a water flask to his mouth, exactly like a cornerman between rounds.",
+          "camera": "med:cassius",
+          "place": {
+            "cassius": [
+              80,
+              -1
+            ],
+            "dolores": [
+              -20,
+              1
+            ]
+          },
+          "anim": {
+            "cassius": "sit"
+          },
+          "music": "start:kettle_theme_sad",
+          "duration": 5.0
+        },
+        {
+          "id": "12.2.01",
+          "speaker": "dolores",
+          "line": "Breathe. In through the nose. Who's in your corner, Cassius?",
+          "expression": "tender",
+          "camera": "2shot:dolores,cassius"
+        },
+        {
+          "action": "A long time.",
+          "camera": "close:cassius",
+          "duration": 2.5
+        },
+        {
+          "id": "12.2.02",
+          "speaker": "cassius",
+          "line": "...Pip.",
+          "voice": "whisper",
+          "expression": "sad",
+          "camera": "close:cassius"
+        },
+        {
+          "id": "12.2.03",
+          "speaker": "dolores",
+          "line": "Then what are you doing up here? Go and be in hers.",
+          "expression": "fond",
+          "camera": "close:dolores"
+        },
+        {
+          "action": "Cassius looks at his hands. The ink is crawling, writing, calling. He looks up at the throne.",
+          "camera": "insert:hand",
+          "fx": "ink_crawl",
+          "duration": 3.0
+        },
+        {
+          "id": "12.2.04",
+          "speaker": "cassius",
+          "line": "The House of Roe owed you one door. I opened it.",
+          "expression": "afraid",
+          "camera": "med:cassius",
+          "anim": {
+            "cassius": "getup"
+          }
+        },
+        {
+          "action": "He takes the last slim case from his coat. Deep brown light.",
+          "camera": "insert:strand",
+          "fx": "strand_glow",
+          "duration": 2.0
+        },
+        {
+          "id": "12.2.05",
+          "speaker": "cassius",
+          "line": "We're square.",
+          "expression": "determined",
+          "camera": "close:cassius"
+        },
+        {
+          "action": "The ink on his hands stops. For the first time in his life, it is perfectly still.",
+          "camera": "ecu:cassius",
+          "fx": "ink_still",
+          "sfx": "silence",
+          "duration": 3.0
+        },
+        {
+          "id": "12.2.06",
+          "speaker": "regent",
+          "line": "Cassius.",
+          "voice": "whisper",
+          "expression": "calm",
+          "camera": "close:regent"
+        },
+        {
+          "action": "Cassius doesn't turn round. He presses the case into Dolores's taped hands.",
+          "camera": "insert:hand",
+          "duration": 2.0
+        },
+        {
+          "id": "12.2.07",
+          "speaker": "cassius",
+          "line": "Our word is given, never sold. I sold it. Give it back to them for me.",
+          "expression": "tender",
+          "camera": "close:cassius"
+        },
+        {
+          "action": "In the ring of moons round the Regent's head, Vellum's moon goes dark.",
+          "camera": "close:moons",
+          "sky": [
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.5,
+            1
+          ],
+          "fx": "moon_dark",
+          "duration": 3.0
+        },
+        {
+          "action": "Cassius walks down the length of the throne room and out of the gate, and doesn't look back.",
+          "camera": "wide",
+          "place": {
+            "cassius": [
+              -1200,
+              -1
+            ]
+          },
+          "walk": true,
+          "duration": 3.5
+        },
+        {
+          "action": "The Regent stands. Two metres thirty. The moons turn faster.",
+          "camera": "low:regent tilt-up slow",
+          "place": {
+            "regent": [
+              300,
+              -1
+            ]
+          },
+          "anim": {
+            "regent": "stand"
+          },
+          "music": "start:regent_motif",
+          "duration": 3.5
+        },
+        {
+          "id": "12.2.08",
+          "speaker": "regent",
+          "line": "Mrs Quinn. You aren't even carrying a strand. You've no share at all, have you?",
+          "expression": "smug",
+          "camera": "med:regent"
+        },
+        {
+          "id": "12.2.09",
+          "speaker": "regent",
+          "line": "Your father's maul, a borrowed storm and a little knack for reading people.",
+          "expression": "fond",
+          "camera": "close:regent"
+        },
+        {
+          "action": "Dolores nods at the team, pinned round the walls.",
+          "camera": "ots:regent,dolores",
+          "duration": 2.0
+        },
+        {
+          "id": "12.2.10",
+          "speaker": "dolores",
+          "line": "No, love. I'm carrying them.",
+          "expression": "determined",
+          "camera": "close:dolores"
+        },
+        {
+          "id": "12.2.11",
+          "speaker": "regent",
+          "line": "Then let us see what I allow.",
+          "voice": "echo",
+          "expression": "smug",
+          "camera": "close:regent"
+        },
+        {
+          "action": "He comes down the throne steps without seeming to walk.",
+          "camera": "fight",
+          "place": {
+            "dolores": [
+              -150,
+              1
+            ],
+            "regent": [
+              150,
+              -1
+            ]
+          },
+          "fx": "moons_turn",
+          "music": "start:fight_regent"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "12.2",
+      "p1": "velvet_hammer",
+      "p2": "the_regent",
+      "stage": "regents_court",
+      "area": 1,
+      "writBound": false,
+      "mirror": false,
+      "rules": [
+        "no_guard",
+        "heavy_court",
+        "plain_speech"
+      ],
+      "hint": "He changes one rule each round. Read his card before the round starts.",
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "12.3",
+      "title": "I'll Stop Being Kind",
+      "stage": "regents_court",
+      "area": 1,
+      "view": "throne_room",
+      "setting": "INT. THE REGENT'S COURT, THE THRONE ROOM, THEN THE CROWN ROOM",
+      "sky": [
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.5,
+        1
+      ],
+      "beats": [
+        {
+          "action": "The Regent on one knee on the throne steps. Silence. Then, along every wall, the gold light flickers, and one by one the team drops free of it and lands on their feet.",
+          "camera": "wide",
+          "anim": {
+            "regent": "kneel"
+          },
+          "place": {
+            "regent": [
+              200,
+              -1
+            ],
+            "dolores": [
+              -60,
+              1
+            ]
+          },
+          "fx": "gold_release",
+          "sfx": "silence",
+          "duration": 4.5
+        },
+        {
+          "id": "12.3.01",
+          "speaker": "adaeze",
+          "line": "Rules break, then.",
+          "expression": "smug",
+          "camera": "med:adaeze",
+          "place": {
+            "adaeze": [
+              -300,
+              1
+            ]
+          }
+        },
+        {
+          "id": "12.3.02",
+          "speaker": "regent",
+          "line": "Very well. I have been kind for three hundred years. I'll stop.",
+          "expression": "contempt",
+          "camera": "close:regent",
+          "anim": {
+            "regent": "getup"
+          }
+        },
+        {
+          "action": "He raises both hands. The star-map wall behind the throne cracks top to bottom and falls away. Beyond it: the crown room, open to the real stars, the cut end of the rope hanging up through the floor. Two moons blaze. The Regent's robe fills with the night.",
+          "camera": "wide crane-up slow",
+          "cut": {
+            "area": 2,
+            "view": "crown_room"
+          },
+          "place": {
+            "regent": [
+              200,
+              -1
+            ],
+            "dolores": [
+              -100,
+              1
+            ]
+          },
+          "sfx": "wall_fall",
+          "fx": "crown_unbound",
+          "music": "start:regent_unbound",
+          "duration": 6.0
+        },
+        {
+          "action": "Dolores rolls her shoulders. Behind her, without anyone saying a word, the team forms up: Adaeze with a towel, Tomás with the water, Bramble with the stool.",
+          "camera": "ots:regent,dolores",
+          "place": {
+            "adaeze": [
+              -260,
+              1
+            ],
+            "tomas": [
+              -340,
+              1
+            ],
+            "bramble": [
+              -200,
+              1
+            ]
+          },
+          "duration": 4.0
+        },
+        {
+          "id": "12.3.03",
+          "speaker": "dolores",
+          "line": "Everyone's in my corner, then.",
+          "expression": "grinning",
+          "camera": "close:dolores"
+        },
+        {
+          "id": "12.3.04",
+          "speaker": "adaeze",
+          "line": "Always were, Coach.",
+          "expression": "fond",
+          "camera": "med:adaeze"
+        },
+        {
+          "action": "Thunder rolls up the Tether from far below, and the maul answers.",
+          "camera": "fight",
+          "place": {
+            "dolores": [
+              -150,
+              1
+            ],
+            "regent": [
+              150,
+              -1
+            ]
+          },
+          "fx": "arc_crackle",
+          "sfx": "thunder_far",
+          "music": "start:fight_final"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "12.3",
+      "p1": "velvet_hammer",
+      "p2": "the_regent",
+      "stage": "regents_court",
+      "area": 2,
+      "writBound": false,
+      "mirror": false,
+      "rules": [
+        "not_yet",
+        "owed",
+        "above_it_all"
+      ],
+      "hint": "Crown unbound: a new rule every round. Your corner is watching.",
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "12.4",
+      "title": "We Hold",
+      "stage": "regents_court",
+      "area": 2,
+      "view": "crown_room",
+      "setting": "INT. THE CROWN ROOM, THEN ALL NINE CITIES, THEN EXT. THE CORNER · A WEEK LATER",
+      "sky": [
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.5,
+        1
+      ],
+      "beats": [
+        {
+          "action": "The Regent on one knee, the Crown slipping on his brow. Dolores stands over him, the maul crackling, swaying on her feet.",
+          "camera": "wide",
+          "anim": {
+            "regent": "kneel"
+          },
+          "place": {
+            "regent": [
+              120,
+              -1
+            ],
+            "dolores": [
+              0,
+              1
+            ]
+          },
+          "fx": "arc_crackle",
+          "music": "stop",
+          "duration": 3.5
+        },
+        {
+          "id": "12.4.01",
+          "speaker": "regent",
+          "line": "They'll forget. You know they will. Three hundred years and they forgot every word.",
+          "expression": "tired",
+          "camera": "close:regent"
+        },
+        {
+          "id": "12.4.02",
+          "speaker": "regent",
+          "line": "I'm the only one who never forgets. That's why it has to be me.",
+          "expression": "sad",
+          "camera": "close:regent"
+        },
+        {
+          "action": "A small figure steps out from behind Dolores.",
+          "camera": "med:bramble",
+          "place": {
+            "bramble": [
+              -80,
+              1
+            ]
+          },
+          "walk": true,
+          "duration": 2.0
+        },
+        {
+          "id": "12.4.03",
+          "speaker": "bramble",
+          "line": "And when we forget, we will be reminded.",
+          "expression": "determined",
+          "camera": "close:bramble"
+        },
+        {
+          "action": "The Regent looks at her for a long time.",
+          "camera": "close:regent slow",
+          "duration": 3.0
+        },
+        {
+          "id": "12.4.04",
+          "speaker": "ravi",
+          "line": "Noor. The old Weighing broadcast mast. Is it still wired?",
+          "expression": "determined",
+          "camera": "med:ravi",
+          "place": {
+            "ravi": [
+              -300,
+              1
+            ],
+            "noor": [
+              -380,
+              1
+            ]
+          }
+        },
+        {
+          "action": "Noor draws a door in the air to the top of the Tether and reaches through it into a junction box.",
+          "camera": "med:noor",
+          "fx": "door_draw",
+          "sfx": "switch_clunk",
+          "duration": 2.5
+        },
+        {
+          "id": "12.4.05",
+          "speaker": "noor",
+          "line": "It is now.",
+          "expression": "grinning",
+          "camera": "close:noor"
+        },
+        {
+          "action": "Quick cuts: radios crackle on in Saltmarrow, Cairnmoor, Vesperine, Vellum, Hollowglass, Halogen, Rimeholt, Orison, Spindle. Screens in bars. Speakers in squares.",
+          "camera": "insert:note snap",
+          "sfx": "radio_on",
+          "fx": "broadcast",
+          "music": "start:weighing_band",
+          "duration": 4.0
+        },
+        {
+          "action": "The team gathers round the cut end of the rope. Each holds their strand.",
+          "camera": "med",
+          "place": {
+            "adaeze": [
+              -240,
+              1
+            ],
+            "tomas": [
+              -180,
+              1
+            ],
+            "imani": [
+              -120,
+              1
+            ],
+            "wen": [
+              -60,
+              1
+            ],
+            "marisol": [
+              60,
+              -1
+            ],
+            "dev": [
+              120,
+              -1
+            ],
+            "svala": [
+              180,
+              -1
+            ],
+            "prophet": [
+              240,
+              -1
+            ],
+            "ravi": [
+              0,
+              1
+            ],
+            "bramble": [
+              -300,
+              1
+            ],
+            "jun": [
+              -360,
+              1
+            ]
+          },
+          "fx": "strand_glow",
+          "duration": 3.0
+        },
+        {
+          "id": "12.4.06",
+          "speaker": "everyone",
+          "line": "We hold, and do not keep.",
+          "expression": "determined",
+          "camera": "wide"
+        },
+        {
+          "action": "Ragged. Not together. One by one, each carrier ties their strand into the rope's end as they speak.",
+          "camera": "insert:rope",
+          "sfx": "knot_pull",
+          "duration": 2.5
+        },
+        {
+          "id": "12.4.07",
+          "speaker": "adaeze",
+          "line": "We leave no one in the water.",
+          "expression": "determined",
+          "camera": "close:adaeze"
+        },
+        {
+          "action": "Saltmarrow quay: Chidi, Hanne and her girls, the harbour rescue, all saying it with her.",
+          "camera": "wide:hanne",
+          "cut": {
+            "stage": "tidal_lock",
+            "area": 1,
+            "view": "quay"
+          },
+          "place": {
+            "hanne": [
+              0,
+              1
+            ],
+            "chidi": [
+              -120,
+              1
+            ],
+            "crowd": [
+              120,
+              -1
+            ]
+          },
+          "duration": 3.0
+        },
+        {
+          "id": "12.4.08",
+          "speaker": "tomas",
+          "line": "What we break, we mend.",
+          "expression": "determined",
+          "camera": "close:tomas",
+          "cut": {
+            "stage": "regents_court",
+            "area": 2,
+            "view": "crown_room"
+          }
+        },
+        {
+          "action": "The Highland Bridge: Pilar, Fergus, Kaito, the whole town.",
+          "camera": "wide:fergus",
+          "cut": {
+            "stage": "highland_bridge",
+            "area": 1,
+            "view": "bridge_deck"
+          },
+          "place": {
+            "fergus": [
+              -60,
+              1
+            ],
+            "kaito": [
+              60,
+              -1
+            ],
+            "pilar": [
+              -160,
+              1
+            ],
+            "crowd": [
+              200,
+              -1
+            ]
+          },
+          "duration": 3.0
+        },
+        {
+          "id": "12.4.09",
+          "speaker": "imani",
+          "line": "♪ We sing for those who cannot. ♪",
+          "voice": "sung",
+          "expression": "tender",
+          "camera": "close:imani",
+          "cut": {
+            "stage": "regents_court",
+            "area": 2,
+            "view": "crown_room"
+          },
+          "sfx": "rope_drum"
+        },
+        {
+          "action": "Jun keeps time on the rope's lattice. Vesperine: the opera steps, crowded, singing.",
+          "camera": "wide:crowd",
+          "cut": {
+            "stage": "opera_house",
+            "area": 1,
+            "view": "opera_steps"
+          },
+          "place": {
+            "crowd": [
+              0,
+              1
+            ]
+          },
+          "duration": 3.0
+        },
+        {
+          "id": "12.4.10",
+          "speaker": "wen",
+          "line": "Our word is given, never sold.",
+          "expression": "determined",
+          "camera": "close:wen",
+          "cut": {
+            "stage": "regents_court",
+            "area": 2,
+            "view": "crown_room"
+          }
+        },
+        {
+          "action": "Vellum, Ledger Street: Cassius stands in a doorway holding a small girl's hand. He says it too.",
+          "camera": "med:cassius",
+          "cut": {
+            "stage": "paper_city",
+            "area": 1,
+            "view": "paper_roofs"
+          },
+          "place": {
+            "cassius": [
+              -40,
+              1
+            ],
+            "pip": [
+              40,
+              -1
+            ]
+          },
+          "duration": 3.0
+        },
+        {
+          "action": "The mark on Pip's wrist fades.",
+          "camera": "insert:pip",
+          "fx": "ink_fade",
+          "duration": 2.0
+        },
+        {
+          "id": "12.4.11",
+          "speaker": "marisol",
+          "line": "We tend the fire and do not feed it.",
+          "expression": "determined",
+          "camera": "close:marisol",
+          "cut": {
+            "stage": "regents_court",
+            "area": 2,
+            "view": "crown_room"
+          }
+        },
+        {
+          "action": "Hollowglass: Ngaire in the Ringing Grove, the glass singing along.",
+          "camera": "wide:ngaire",
+          "cut": {
+            "stage": "forest_of_glass",
+            "area": 1,
+            "view": "ringing_grove"
+          },
+          "place": {
+            "ngaire": [
+              0,
+              1
+            ]
+          },
+          "sfx": "glass_chord",
+          "duration": 3.0
+        },
+        {
+          "action": "Dev pulls the blue strand out of his own chest, gasping.",
+          "camera": "close:dev",
+          "cut": {
+            "stage": "regents_court",
+            "area": 2,
+            "view": "crown_room"
+          },
+          "fx": "strand_glow",
+          "sfx": "arc",
+          "duration": 2.5
+        },
+        {
+          "id": "12.4.12",
+          "speaker": "dev",
+          "line": "What runs through one runs through all.",
+          "expression": "effort",
+          "camera": "close:dev"
+        },
+        {
+          "action": "Halogen: Bea on a pylon. The city's lights hold steady by themselves.",
+          "camera": "wide:bea",
+          "cut": {
+            "stage": "neon_freight_yard",
+            "area": 1,
+            "view": "freight_yard"
+          },
+          "place": {
+            "bea": [
+              0,
+              1
+            ]
+          },
+          "fx": "lights_hold",
+          "duration": 3.0
+        },
+        {
+          "id": "12.4.13",
+          "speaker": "svala",
+          "line": "We open the door to the stranger in the storm.",
+          "expression": "tender",
+          "camera": "close:svala",
+          "cut": {
+            "stage": "regents_court",
+            "area": 2,
+            "view": "crown_room"
+          }
+        },
+        {
+          "action": "Rimeholt: Ilse in the Shutter Hall, her palm on the big switch. She pulls it. Every shutter in the city folds open. People step out into the snow.",
+          "camera": "med:ilse",
+          "cut": {
+            "stage": "glacier_station",
+            "area": 1,
+            "view": "shutter_hall"
+          },
+          "place": {
+            "ilse": [
+              0,
+              1
+            ]
+          },
+          "sfx": "shutters_open",
+          "duration": 4.0
+        },
+        {
+          "id": "12.4.14",
+          "speaker": "prophet",
+          "line": "We remember those who came before.",
+          "voice": "echo",
+          "expression": "calm",
+          "camera": "close:prophet",
+          "cut": {
+            "stage": "regents_court",
+            "area": 2,
+            "view": "crown_room"
+          }
+        },
+        {
+          "action": "Orison: Calla in her boat among the drowned names, Rui holding the lamp.",
+          "camera": "wide:calla",
+          "cut": {
+            "stage": "drowned_crypt",
+            "area": 1,
+            "view": "crypt_water"
+          },
+          "place": {
+            "calla": [
+              -40,
+              1
+            ],
+            "rui": [
+              60,
+              -1
+            ]
+          },
+          "duration": 3.0
+        },
+        {
+          "action": "On the cathedral steps, Yara stands beside her mother while the council tears up its Writ. Orison's moon goes dark.",
+          "camera": "wide:yara tilt-up",
+          "cut": {
+            "stage": "bronze_cathedral",
+            "area": 1,
+            "view": "orison_canals"
+          },
+          "sky": [
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            1
+          ],
+          "place": {
+            "yara": [
+              0,
+              1
+            ]
+          },
+          "fx": "moon_dark",
+          "sfx": "great_bell",
+          "duration": 3.5
+        },
+        {
+          "action": "Ravi takes the cut end of Spindle's strand in both hands. He looks at Bramble.",
+          "camera": "close:ravi",
+          "cut": {
+            "stage": "regents_court",
+            "area": 2,
+            "view": "crown_room"
+          },
+          "duration": 2.5
+        },
+        {
+          "action": "Spindle, the square in front of the Hall of Weights: thousands of people watching the broadcast. Someone tears up a copy of the League's Writ. Then everyone does. Spindle's moon goes dark.",
+          "camera": "wide:crowd crane-up",
+          "cut": {
+            "stage": "orbital_elevator",
+            "area": 1,
+            "view": "hall_of_weights"
+          },
+          "sky": [
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15
+          ],
+          "place": {
+            "crowd": [
+              0,
+              1
+            ]
+          },
+          "sfx": "paper_storm",
+          "fx": "moon_dark",
+          "duration": 4.5
+        },
+        {
+          "id": "12.4.15",
+          "speaker": "bramble",
+          "line": "And when we forget, we will be reminded.",
+          "expression": "determined",
+          "camera": "close:bramble",
+          "cut": {
+            "stage": "regents_court",
+            "area": 2,
+            "view": "crown_room"
+          }
+        },
+        {
+          "id": "12.4.16",
+          "speaker": "everyone",
+          "line": "We hold, and do not keep.",
+          "voice": "shout",
+          "expression": "triumphant",
+          "camera": "wide",
+          "sfx": "nine_cities"
+        },
+        {
+          "action": "Together, this time. Ravi ties the last knot.",
+          "camera": "insert:rope",
+          "sfx": "knot_pull",
+          "duration": 2.0
+        },
+        {
+          "action": "Outside the court: light runs down the rope, and the nine strands don't pull back into a rope that binds the sky. They loop and tie into a ring of nine knots round the top of the Tether, burning gently. All over the nine cities, people look at their hands. The gifts are still there. They're theirs now.",
+          "camera": "wide:sky orbit slow",
+          "cut": {
+            "stage": "orbital_elevator",
+            "area": 2,
+            "view": "tether_top"
+          },
+          "fx": "nine_knots",
+          "music": "start:we_hold",
+          "duration": 7.0
+        },
+        {
+          "action": "The crown room. The Regent kneels with an empty Crown, every moon dark. He looks very old, suddenly, and very small for someone so tall.",
+          "camera": "med:regent",
+          "cut": {
+            "stage": "regents_court",
+            "area": 2,
+            "view": "crown_room"
+          },
+          "duration": 3.5
+        },
+        {
+          "action": "Dolores holds out a taped hand to help him up.",
+          "camera": "insert:hand",
+          "duration": 2.0
+        },
+        {
+          "id": "12.4.17",
+          "speaker": "dolores",
+          "line": "What's your name, love?",
+          "expression": "tender",
+          "camera": "2shot:dolores,regent"
+        },
+        {
+          "action": "He hasn't said it in three hundred years.",
+          "camera": "close:regent slow",
+          "duration": 2.5
+        },
+        {
+          "id": "12.4.18",
+          "speaker": "regent",
+          "line": "...Anselm.",
+          "voice": "whisper",
+          "expression": "sad",
+          "camera": "close:regent"
+        },
+        {
+          "id": "12.4.19",
+          "speaker": "bramble",
+          "line": "Say it with us, Anselm.",
+          "expression": "tender",
+          "camera": "close:bramble"
+        },
+        {
+          "id": "12.4.20",
+          "speaker": "regent",
+          "line": "We hold...",
+          "voice": "whisper",
+          "expression": "crying",
+          "camera": "close:regent"
+        },
+        {
+          "id": "12.4.21",
+          "speaker": "regent",
+          "line": "...and do not keep.",
+          "expression": "crying",
+          "camera": "ecu:regent"
+        },
+        {
+          "action": "He lifts the Crown off his head with both hands and lets it go. The nine iron moons drift up out of the crown room, apart from each other, higher and higher, and become nine new stars, one over each city.",
+          "camera": "wide:sky tilt-up slow",
+          "sky": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "fx": "moons_to_stars",
+          "sfx": "star_chime",
+          "duration": 7.0
+        },
+        {
+          "action": "The court settles, slow as a ship docking, onto the top of the Tether, and is still.",
+          "camera": "wide pull-out slow",
+          "cut": {
+            "stage": "orbital_elevator",
+            "area": 2,
+            "view": "tether_top"
+          },
+          "sfx": "dock",
+          "duration": 4.0
+        },
+        {
+          "action": "A week later, morning. The gym's old sign: QUINN'S HARBOUR BOXING CLUB. Under it someone has chalked: THE LEAGUE.",
+          "camera": "wide",
+          "cut": {
+            "stage": "tidal_lock",
+            "area": 1,
+            "view": "the_corner"
+          },
+          "sky": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "music": "start:kettle_theme",
+          "duration": 3.5
+        },
+        {
+          "action": "Dolores comes out with a mug of tea, looks at it, sighs, and rubs it out with her sleeve. Then she takes the chalk and writes it again, neater, with nine little knots round it.",
+          "camera": "med:dolores",
+          "place": {
+            "dolores": [
+              0,
+              1
+            ]
+          },
+          "walk": true,
+          "sfx": "chalk_line",
+          "duration": 5.0
+        },
+        {
+          "action": "Inside, through the window: a queue of new people with strange gifts, and Adaeze, Tomás and Bramble at a folding table, taking names.",
+          "camera": "wide push-in slow",
+          "place": {
+            "adaeze": [
+              -60,
+              1
+            ],
+            "tomas": [
+              40,
+              -1
+            ],
+            "bramble": [
+              120,
+              -1
+            ]
+          },
+          "duration": 4.0
+        },
+        {
+          "card": "THE END.",
+          "duration": 3.0
+        },
+        {
+          "card": "Unlocked: The Regent (fair). \"He's agreed to fight by the rules. He's still learning which ones.\"",
+          "duration": 4.0
+        }
+      ]
+    }
+  ],
+  "complete": "The end."
+}

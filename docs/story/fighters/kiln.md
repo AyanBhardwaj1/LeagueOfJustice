@@ -64,7 +64,7 @@ Loud, warm, fast, laughs at her own jokes, swears by furnaces ("Holy furnace!"),
 - **Stance change, to void:** (low) "...Mine."
 - **Stance change, to radiant:** "No. Light. Light!"
 - **Throw:** "Into the fire!"
-- **Super:** "Open the furnace! All of it!"
+- **Super:** "Total eclipse! Don't look!"
 - **Hurt light:** "Ay!"
 - **Hurt heavy:** "Ay, ay! That cracked something!"
 - **Knocked down:** "Okay! Okay. Ow."
