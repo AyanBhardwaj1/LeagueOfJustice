@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent Office</title>
+<meta name="claude:search" content="Agent Office, a first-person walk through a sunset high-rise office where AI agents sit at desks and work. Walk up to anyone, lean in to their monitor to see the code, pictures and test results they are working on, and ask what they are doing; one wall shows every screen at once; an org chart shows leads, engineers and sub-agent helpers; a plain list, a map, a tour and a search work on phone and computer. A live 3D agent dashboard and status board for any project.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16100d">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="office/monitor.css">
+<link rel="stylesheet" href="office/comfort.css">
+<link rel="stylesheet" href="office/chat.css">
+<link rel="stylesheet" href="office/desk.css">
+<style>
+:root{color-scheme:dark;--ink:#f6efe4;--dim:#c9bba8;--ground:#16100d;--sun:#ffb469;--c:#ffb469;--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;height:100dvh;background:var(--ground);color:var(--ink);font:1rem/1.5 Figtree,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}html.big{font-size:19px}body{position:fixed;inset:0;width:100%}
+#view{position:fixed;inset:0;width:100%;height:100%;height:100dvh;display:block;touch-action:none;outline:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+#title{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:safe flex-end;overflow:auto;padding:calc(clamp(20px,5vw,72px) + var(--st)) calc(clamp(20px,5vw,72px) + var(--sr)) calc(clamp(20px,5vw,72px) + var(--sb)) calc(clamp(20px,5vw,72px) + var(--sl));background:linear-gradient(8deg,rgba(18,10,7,.90) 0,rgba(18,10,7,.55) 34%,rgba(18,10,7,0) 66%);transition:opacity .6s}
+h1{margin:0;max-width:5ch;font:800 clamp(76px,min(15vw,25vh),204px)/.96 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:-.005em}
+#title p{max-width:46ch;margin:18px 0 0;font-size:1.125rem}#title #sum{margin:8px 0 22px;color:var(--sun);font-weight:600;min-height:1.5em}
+#choose{display:flex;flex-wrap:wrap;gap:12px}
+#choose button{padding:14px 28px;min-height:56px;border-radius:4px;font-weight:700;font-size:1.125rem}
+#enter,#retry{background:var(--sun);color:#21120a}#enter:hover,#retry:hover{background:#ffd09c}#enter[aria-disabled=true]{background:#8c6845}
+#justlist{background:rgba(255,240,220,.14)}#justlist:hover{background:rgba(255,240,220,.24)}
+#load{max-width:420px;margin-top:18px;min-height:2.6em}#load div{height:4px;background:rgba(255,255,255,.18);margin-bottom:8px}#bar{display:block;height:100%;width:0;background:var(--sun)}#loadtext{color:var(--dim)}
+.ready #load{visibility:hidden}#title #failed{margin-top:18px;color:var(--dim)}
+.in #title{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
+#fail{position:fixed;inset:0;z-index:30;display:none;place-content:center;justify-items:center;gap:8px;padding:24px;background:var(--ground);text-align:center}#fail h2,#fail p{margin:0;max-width:52ch}#fail button{margin-top:12px;padding:12px 24px;background:var(--sun);color:#21120a;font-weight:700;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:640px){#title p{font-size:1rem}#choose button{flex:1 1 100%}}
+@media(max-height:460px){h1{max-width:none;font-size:clamp(44px,17vh,76px)}#title p{margin-top:8px}#title #sum{margin:4px 0 12px}#load{margin-top:10px}#choose button{flex:none;min-height:48px;padding:10px 24px}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="-1" role="img" aria-label="The office, seen through your own eyes. Press L for a list of everyone, H for all keys."></canvas>
+<main id="title">
+  <h1>Agent Office</h1>
+  <p>Everyone who is working for you is in here. Walk up to a desk, look at the screen, ask how it is going.</p>
+  <p id="sum" role="status"></p>
+  <div id="choose"><button id="enter" type="button" hidden>Walk in</button><button id="retry" type="button" hidden>Try the room again</button><button id="justlist" type="button" hidden>Just show me the list</button></div>
+  <p id="failed" hidden><span id="failtext"></span></p>
+  <div id="load"><div role="progressbar" aria-label="Loading the room" aria-valuemin="0" aria-valuemax="100"><span id="bar"></span></div><span id="loadtext">The room is loading</span></div>
+</main>
+<div id="dot" class="hud"></div>
+<div id="stick" class="hud" aria-hidden="true"><i></i></div>
+<div id="ping" aria-hidden="true"></div>
+<div id="hint" class="hud"></div>
+<div id="prompts"><button id="look" class="hud" type="button"><kbd>F</kbd><span><span id="ldo">Look at the screen</span><small id="lwhat"></small></span></button>
+<button id="prompt" class="hud" type="button"><kbd>E</kbd><span><span id="pdo">Talk to</span> <b id="pname"></b><small id="ptitle"></small></span></button></div>
+<button id="going" type="button" hidden><span id="goingname"></span><b>Stop</b></button>
+<div id="air" role="status"></div>
+<aside id="since" aria-labelledby="sincehead" hidden><header><h2 id="sincehead"></h2><button id="sinceclose" class="x" type="button">Close</button></header><ul id="sincelist"></ul></aside>
+<section id="talk" class="hud" role="dialog"><div id="talkbox" tabindex="-1"><span id="who"></span><span id="role"></span><button id="close" type="button">Leave</button><p id="line" aria-hidden="true"></p><p id="heard" class="sr" aria-live="polite"></p><div id="choices"></div><span id="more" hidden>Space to continue</span></div></section>
+<section id="wall" hidden aria-label="Everybody's screens"><div id="wallbox"></div></section><button id="wallback" type="button">Step back</button>
+<section id="list" class="page" aria-labelledby="listh" hidden><header><h2 id="listh" tabindex="-1">Everyone</h2><div class="tools"><button id="lwalk" class="main" type="button">Walk in</button><button id="listorg" type="button">Org chart</button><button id="lfind" type="button">Find</button><button id="lcopy" type="button">Copy status</button><button id="lclose" class="close" type="button">Close</button></div><p class="sum"></p><p class="note"></p><p id="lnote"></p><p id="llive"></p></header><ul class="rows"></ul></section>
+<section id="roster" class="page" aria-labelledby="rosterh" hidden><header><h2 id="rosterh" tabindex="-1">Who runs what</h2><div class="tools"><button id="rosterorg" type="button">List</button><button id="rfind" type="button">Find</button><button id="rclose" class="close" type="button">Close</button></div><p id="live">Last saved report</p></header><div id="people"></div></section>
+<section id="map" tabindex="-1" aria-labelledby="maph" hidden><header><h2 id="maph">Map</h2><button id="mapclose" class="x" type="button">Close</button></header><div id="plan"></div><p id="mapnote"></p><div id="mapkey"></div></section>
+<section id="mon" role="dialog" aria-modal="true" hidden></section>
+<section id="find" class="over" role="dialog" aria-modal="true" aria-label="Find" hidden><div class="panel"><div class="ask"><input id="findbox" type="text" role="combobox" aria-expanded="true" aria-controls="findlist" aria-autocomplete="list" aria-label="Find people, helpers, tasks, files and pictures" placeholder="Person, task, file or picture" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button id="findclose" class="x" type="button">Close</button></div><ul id="findlist" role="listbox" aria-label="What was found"></ul><p id="findnote" role="status" hidden></p></div></section>
+<section id="menu" class="over" hidden></section>
+<section id="settings" class="over" hidden></section>
+<section id="help" class="over" hidden></section>
+<section id="copy" class="over" role="dialog" aria-modal="true" aria-labelledby="copyh" hidden><div class="panel"><header><h2 id="copyh">Copy status</h2><button id="copyclose" class="x" type="button">Close</button></header><p>The clipboard is closed to this page. The text below is marked, so you can copy it yourself.</p><textarea id="copytext" readonly aria-label="Status of everybody"></textarea></div></section>
+<div id="tour" role="group" aria-label="Tour" data-always hidden><p><b id="tourname"></b><span id="tourcount"></span></p><button id="tourprev" type="button">Back</button><button id="tourpause" type="button">Pause</button><button id="tournext" type="button">Next</button><button id="tourend" type="button">End</button><i id="tourline"></i></div>
+<nav id="dock" aria-label="Office"></nav>
+<div id="toast" role="status" data-always hidden><p id="toasttext"></p><button id="toastdo" type="button"></button><button id="toastclose" class="x" type="button">Close</button></div>
+<div id="fail" role="alert"><h2>The office could not open</h2><p id="why"></p><button type="button" onclick="location.reload()">Try again</button></div>
+<script type="module">
+// The first file may fail on a weak connection, so it is asked for again before anybody is bothered.
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const fail = e => { console.error(e); document.getElementById('why').textContent = /fetch|import|load/i.test(e?.message) ? 'A part of the page did not load. Check the connection and try again.' : e?.message || String(e); document.getElementById('fail').style.display = 'grid'; };
+const start = async () => { for (let n = 0; ; n++) try { (await import(n ? `./office/app.js?again=${n}` : './office/app.js')).start(); return; } catch (e) { if (n >= 2) { fail(e); return; } await wait(800*(n+1)); } };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start();
+</script>
+</body>
+</html>

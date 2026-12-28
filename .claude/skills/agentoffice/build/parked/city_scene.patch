@@ -1,0 +1,77 @@
+diff --git a/.claude/skills/agentoffice/app/office/scene.js b/.claude/skills/agentoffice/app/office/scene.js
+index d29c301..a25186d 100644
+--- a/.claude/skills/agentoffice/app/office/scene.js
++++ b/.claude/skills/agentoffice/app/office/scene.js
+@@ -4,6 +4,7 @@ import { m4, v3 } from '../engine/math.js';
+ import { BOT_VS, BOT_FS } from './bots.js';
+ import { CAST, ORDER } from './cast.js';
+ import { personMesh, peopleProgram, drawPeople } from './people.js';
++import { createCity } from './city.js';
+ 
+ const ROOM = `const vec3 RMIN=vec3(0.,0.,-15.),RMAX=vec3(24.,3.7,0.);const vec3 SUN=normalize(vec3(.80,.27,-.55));const vec3 SUNC=vec3(1.,.60,.30)*2.39;
+ vec3 boxed(vec3 p,vec3 r,vec3 c){vec3 q=clamp(p,RMIN+.02,RMAX-.02);vec3 a=(RMAX-q)/r,b=(RMIN-q)/r,m=max(a,b);float d=min(m.x,min(m.y,m.z));return q+r*d-c;}
+@@ -11,7 +12,7 @@ vec3 boxed(vec3 p,vec3 r,vec3 c){vec3 q=clamp(p,RMIN+.02,RMAX-.02);vec3 a=(RMAX-
+ float sunAt(vec3 p){float tx=(24.-p.x)/SUN.x,tz=(p.z+15.)/-SUN.z;float t=min(tx,tz);if(t<0.)return 0.;vec3 h=p+SUN*t;float s=.012+t*.010;
+ float v=smoothstep(.10-s,.10+s,h.y)*(1.-smoothstep(3.56-s,3.56+s,h.y));v*=1.-smoothstep(.05+s,.03-s,abs(h.y-2.75))*.9;
+ float a=tx<tz?mod(-h.z+1.25,2.5)-1.25:mod(h.x+1.2,2.4)-1.2;v*=smoothstep(.055-s,.055+s,abs(a));float c=max(abs(h.x-24.),abs(h.z+15.));return v*smoothstep(.28-s,.28+s,c);}`;
+-const SKYF = `uniform sampler2D sky;vec3 skyAt(vec3 d){float az=atan(-d.z,d.x),el=asin(clamp(d.y,-1.,1.));vec2 t=vec2(az/6.2831853+.5,1.-clamp((el*57.29578+40.)/80.,.002,.998));vec3 c=textureLod(sky,t,0.).rgb;return c*c*6.;}`;
++const SKYF = `uniform samplerCube sky;vec3 skyAt(vec3 d){return textureLod(sky,d,1.).rgb;}`;
+ 
+ const STATIC_VS = `layout(location=0) in vec3 aP;layout(location=1) in uint aM;layout(location=2) in vec4 aN;layout(location=3) in vec2 aU;layout(location=4) in vec4 aL;
+ uniform mat4 vp;uniform vec3 lo,hi;out vec3 P,N;out vec2 U;out vec4 L;flat out int M;void main(){P=mix(lo,hi,aP);N=aN.xyz;U=aU/512.;L=aL;M=int(aM);gl_Position=vp*vec4(P,1.);}`;
+@@ -37,7 +38,7 @@ vec3 h=normalize(SUN+v);float nh=max(dot(n,h),0.),nl=max(dot(n,SUN),0.);float D=
+ vec3 sun=SUNC*3.14159*F*D*nl/(4.*max(nv*nl,.05)+.05)*sunAt(P+n*.01);
+ o=vec4(dif+refl*(e*F*occ+min(sun,vec3(14.))*step(.12,lum)),1.);}`;
+ 
+-const SKY_FS = `${SKYF}uniform mat4 ivp;uniform vec3 eye;in vec2 uv;out vec4 o;void main(){vec4 a=ivp*vec4(uv*2.-1.,1.,1.);o=vec4(skyAt(normalize(a.xyz/a.w-eye))*.92,1.);}`;
++const SKY_FS = `${SKYF}uniform mat4 ivp;uniform vec3 eye;in vec2 uv;out vec4 o;void main(){vec4 a=ivp*vec4(uv*2.-1.,1.,1.);o=vec4(skyAt(normalize(a.xyz/a.w-eye))*1.,1.);}`;
+ 
+ const GLASS_VS = `uniform mat4 vp;uniform vec3 c,ux,uy;out vec3 P;out vec2 q;void main(){q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;P=c+ux*q.x+uy*q.y;gl_Position=vp*vec4(P,1.);}`;
+ const GLASS_FS = `${ROOM}uniform samplerCube env;uniform vec3 eye,envC,nrm;in vec3 P;in vec2 q;out vec4 o;
+@@ -61,11 +62,11 @@ export async function loadScene(G, L, base) {
+   const { gl } = G, A = base;
+   const [meta, people] = await Promise.all([L.json(A+'office.json'), L.json(A+'people/people.json')]);
+   const ids = Object.keys(people.people).filter(i => CAST[i] && meta.desks[i]);     // a desk needs both a person and a place
+-  const [floorB, roomB, propsB, floorI, roomI, skyI, surfI, ...bins] = await Promise.all([L.bin(A+'floor.bin', 640), L.bin(A+'room.bin', 1.05e6), L.bin(A+'props.bin', 4.9e6), L.image(A+'floor.webp', 2e5), L.image(A+'room.webp', 4e5), L.image(A+'skyline.webp', 1.5e6), L.image(A+'surfaces.webp', 1.4e6), ...ids.map(i => L.bin(`${A}people/${i}.bin`, 1.25e6))]);
++  const [floorB, roomB, propsB, floorI, roomI, surfI, ...bins] = await Promise.all([L.bin(A+'floor.bin', 640), L.bin(A+'room.bin', 1.05e6), L.bin(A+'props.bin', 4.9e6), L.image(A+'floor.webp', 2e5), L.image(A+'room.webp', 4e5), L.image(A+'surfaces.webp', 1.4e6), ...ids.map(i => L.bin(`${A}people/${i}.bin`, 1.25e6))]);
+   const pr = { stat: G.program('static', STATIC_VS, STATIC_FS), sky: G.program('sky', FULL, SKY_FS), glass: G.program('glass', GLASS_VS, GLASS_FS), screen: G.program('screen', GLASS_VS, SCREEN_FS), people: peopleProgram(G, ROOM), shaft: G.program('shaft', FULL, SHAFT_FS), blur: G.program('blur', FULL, BLUR_FS), mote: G.program('mote', MOTE_VS, MOTE_FS), bot: G.program('bot', BOT_VS, BOT_FS(ROOM)) };
+   const stat = (b, vlit) => G.mesh(b.verts, b.index, 20, [[0, 3, gl.UNSIGNED_SHORT, true, 0], [1, 1, gl.UNSIGNED_SHORT, false, 6, true], [2, 4, gl.BYTE, true, 8], [3, 2, gl.SHORT, false, 12], vlit ? [4, 4, gl.UNSIGNED_BYTE, true, 16] : [4, 2, gl.UNSIGNED_SHORT, true, 16]]);
+   const M = { floor: stat(floorB), room: stat(roomB), props: stat(propsB, true) };
+-  const lmT = { floor: G.imageTex(floorI, { mips: true }), room: G.imageTex(roomI, { mips: false }) }, sky = G.imageTex(skyI, { wrap: gl.REPEAT });
++  const lmT = { floor: G.imageTex(floorI, { mips: true }), room: G.imageTex(roomI, { mips: false }) }, city = createCity(G);
+   const surf = surfaceArray(G, surfI);
+   const TILE = [1, 2, 1, 2, 3, .5, .3, .5, 2.2], mA = new Float32Array(160), mB = new Float32Array(160);
+   meta.materials.forEach((m, i) => { mA.set([...m.color, m.rough], i*4); mB.set([m.metal, m.emit, m.tex, TILE[m.tex]], i*4); });
+@@ -74,14 +75,15 @@ export async function loadScene(G, L, base) {
+     G.use(pr.stat, { vp, eye, lo: meta.bounds.lo, hi: meta.bounds.hi, surf, env, mA, mB, envC, lmax: meta.lmax, refl });
+     G.set(pr.stat, { lm: lmT.floor, vlit: 0 }); M.floor.draw(); G.set(pr.stat, { lm: lmT.room }); M.room.draw(); G.set(pr.stat, { vlit: 1 }); M.props.draw();
+   };
+-  const drawSky = (vp, eye) => { gl.depthFunc(gl.LEQUAL); gl.depthMask(false); G.use(pr.sky, { sky, ivp: m4.inv(vp), eye }); G.full(); gl.depthMask(true); gl.depthFunc(gl.LESS); };
++  // for the small light probes the view outside is read back from the reflection picture, which already holds the city
++  const drawSky = (vp, eye, sky) => { gl.depthFunc(gl.LEQUAL); gl.depthMask(false); G.use(pr.sky, { sky, ivp: m4.inv(vp), eye }); G.full(); gl.depthMask(true); gl.depthFunc(gl.LESS); };
+   // ---- capture cube maps: one for reflections, a tiny one per desk for the light on each person
+   const FACES = [[[1, 0, 0], [0, -1, 0]], [[-1, 0, 0], [0, -1, 0]], [[0, 1, 0], [0, 0, 1]], [[0, -1, 0], [0, 0, -1]], [[0, 0, 1], [0, -1, 0]], [[0, 0, -1], [0, -1, 0]]];
+   const cube = (N, mips) => { const t = { tex: gl.createTexture(), target: gl.TEXTURE_CUBE_MAP }; gl.bindTexture(t.target, t.tex); for (let f = 0; f < 6; f++) gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X+f, 0, gl.RGBA16F, N, N, 0, gl.RGBA, gl.HALF_FLOAT, null); gl.texParameteri(t.target, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(t.target, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return t; };
+   const none = cube(1), fbo = gl.createFramebuffer();
+   const capture = (pos, N, read) => {
+     const t = cube(N, !read), rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, N, N); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb); gl.viewport(0, 0, N, N); gl.enable(gl.DEPTH_TEST); const out = [];
+-    FACES.forEach(([f, u], i) => { gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X+i, t.tex, 0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); const vp = m4.mul(m4.perspective(Math.PI/2, 1, .05, 100), m4.view(pos, f, u)); drawStatic(vp, pos, none, 0); drawSky(vp, pos); if (read) { const px = new Float32Array(N*N*4); gl.readPixels(0, 0, N, N, gl.RGBA, gl.FLOAT, px); out.push(px); } });
++    FACES.forEach(([f, u], i) => { gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X+i, t.tex, 0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); const vp = m4.mul(m4.perspective(Math.PI/2, 1, .05, 100), m4.view(pos, f, u)); drawStatic(vp, pos, none, 0); if (read) drawSky(vp, pos, env); else city.draw(vp, m4.inv(vp), pos, 0); if (read) { const px = new Float32Array(N*N*4); gl.readPixels(0, 0, N, N, gl.RGBA, gl.FLOAT, px); out.push(px); } });
+     gl.deleteRenderbuffer(rb); if (read) { gl.deleteTexture(t.tex); return out; } gl.bindTexture(t.target, t.tex); gl.generateMipmap(t.target); return t; };
+   const env = capture(envC, 256);
+   const probe = pos => { const N = 16, c = Array.from({ length: 9 }, () => [0, 0, 0]); let W = 0;
+@@ -94,12 +96,12 @@ export async function loadScene(G, L, base) {
+   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+   const glass = [[[12, 1.85, -15.04], [12, 0, 0], [0, 1.85, 0], [0, 0, 1]], [[24.04, 1.85, -7.5], [0, 0, 7.5], [0, 1.85, 0], [1, 0, 0]], [[2, 1.4, -9.2], [2, 0, 0], [0, 1.38, 0], [0, 0, 1]], [[5.4, 1.4, -13.1], [0, 0, 1.9], [0, 1.38, 0], [1, 0, 0]]];
+ 
+-  return { meta, people, cast, ids: ORDER.filter(i => cast[i]), M, env, sky,
++  return { meta, people, cast, ids: ORDER.filter(i => cast[i]), M, env, city,
+     draw({ vp, eye, time, persons, screens, bots, ph }) {
+       gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); drawStatic(vp, eye, env, 1);
+       for (const s of screens) if (!s.mask) { G.use(pr.screen, { vp, c: s.c, ux: s.ux, uy: s.uy, img: s.tex, gain: s.gain, mask: 0, tint: [1, 1, 1] }); gl.bindVertexArray(G.empty); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+       drawPeople(G, pr.people, persons, { vp, eye, env, envC });
+-      drawSky(vp, eye);
++      city.draw(vp, m4.inv(vp), eye, time); city.lights(vp, eye, time, ph);
+       gl.enable(gl.BLEND); gl.depthMask(false); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+       for (const s of screens) if (s.mask) { G.use(pr.screen, { vp, c: s.c, ux: s.ux, uy: s.uy, img: s.tex, gain: s.gain, mask: 1, tint: s.tint }); gl.bindVertexArray(G.empty); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+       G.use(pr.glass, { vp, eye, env, envC }); gl.bindVertexArray(G.empty); for (const [c, ux, uy, nrm] of glass) { G.set(pr.glass, { c, ux, uy, nrm }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }

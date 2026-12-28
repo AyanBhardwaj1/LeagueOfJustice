@@ -1,0 +1,10 @@
+# Agent Office live output (regenerated every round)
+.agentoffice/send/
+.agentoffice/status.json
+.agentoffice/*.tmp
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+/out/
+/tmp/

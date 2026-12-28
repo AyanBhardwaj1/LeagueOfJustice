@@ -1,0 +1,31 @@
+// Renders the office headlessly and saves screenshots. No server: files are served from disk by request interception.
+// Environment: OUTSIDE=1 starts on the plaza instead of upstairs, STATUS=file.json uses that status, SKY=file.webp swaps the skyline, TOUCH=1 emulates a phone, FONTS=dir holds a saved copy of the web fonts, PICTURES=dir holds the reported pictures (<desk>-<n>.json).
+// Usage: node scripts/shot.cjs <outdir> [WxH] [view ...]     view = name:x,y,z,yaw,pitch or talk:<id>, menu, say:<part of a choice>, org, title,
+//        screen:<desk>[,tab[,helper number]] (leaned in, tab now|code|pictures|checks), wall, back, wait:<seconds>, half:<seconds> (camera on its way)
+const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..', 'app'), [out, sz = '960x540', ...views] = process.argv.slice(2), [w, h] = sz.split('x').map(Number);
+const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', bin: 'application/octet-stream' };
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: !!process.env.TOUCH, isMobile: !!process.env.TOUCH }); let bad = 0;
+  p.on('console', m => { if (m.type() !== 'log') console.log(m.type(), m.text().slice(0, 600)); }); p.on('pageerror', e => { bad++; console.log('PAGE ERROR', e.stack?.slice(0, 900)); });
+  await p.route('**/*', r => { const u = new URL(r.request().url()); if (/^fonts\./.test(u.host) && process.env.FONTS) { const f = path.join(process.env.FONTS, u.pathname === '/css2' ? 'css' : path.basename(u.pathname)); return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: u.pathname === '/css2' ? 'text/css' : 'font/woff2', headers: { 'access-control-allow-origin': '*' } }) : r.abort(); } if (u.host !== 'office.test') return r.abort(); let f = path.join(ROOT, decodeURIComponent(u.pathname === '/' ? '/index.html' : u.pathname)); if (process.env.SKY && f.endsWith('skyline.webp')) f = process.env.SKY; if (process.env.STATUS && f.endsWith('status.json')) f = process.env.STATUS; if (process.env.PICTURES && u.pathname.startsWith('/pictures/')) f = path.join(process.env.PICTURES, path.basename(f)); if (!fs.existsSync(f)) { console.log('404', u.pathname); return r.fulfill({ status: 404, body: '' }); } r.fulfill({ body: /prefs\.js$/.test(f) && !process.env.OUTSIDE ? fs.readFileSync(f, 'utf8').replace("arrive: 'outside'", "arrive: 'floor'") : fs.readFileSync(f), contentType: types[path.extname(f).slice(1)] || 'application/octet-stream' }); });
+  await p.addInitScript(() => { window.__manual = true; addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '*{transition:none!important}'; document.head.append(s); }); }); await p.goto('http://office.test/'); const t0 = Date.now();
+  await p.waitForFunction(() => window.office || document.getElementById('fail').style.display === 'grid', null, { timeout: 180000 }); if (!await p.evaluate(() => !!window.office)) { console.log('FAILED:', await p.evaluate(() => document.getElementById('why').textContent)); process.exit(1); } console.log('ready in', Date.now()-t0, 'ms');
+  const step = (n, dt) => p.evaluate(([n, dt]) => { for (let i = 0; i < n; i++) office.render(dt); }, [n, dt]);
+  for (const v of views.length ? views : ['title']) {
+    const [name, arg] = v.split(':'); if (name !== 'org') await p.evaluate(() => document.getElementById('roster').classList.contains('on') && document.getElementById('rclose').click());
+    if (name === 'title') { await step(24, .05); }
+    else if (name === 'talk') { await p.evaluate(id => { office.enter(); office.walkTo(office.byId[id]); office.startTalk(office.byId[id]); }, arg); await step(46, .05); }
+    else if (name === 'screen') { const [id, tab, sub] = arg.split(','); await p.evaluate(([id, tab, sub]) => { if (office.lean) { office.stepBack(); for (let i = 0; i < 20; i++) office.render(.05); } office.enter(); office.walkTo(office.byId[id]); office.leanIn(office.mainScreen(id), { ...(tab ? { tab } : {}), ...(sub ? { sub: +sub } : {}) }); }, [id, tab, sub]); await step(26, .05); await p.waitForTimeout(1200); await p.waitForFunction(() => !/Loading the picture/.test(document.getElementById('mon').innerText), null, { timeout: 20000 }).catch(() => {}); await step(3, .05); }
+    else if (name === 'wall') { await p.evaluate(() => { if (office.lean) { office.stepBack(); for (let i = 0; i < 20; i++) office.render(.05); } office.enter(); office.goWall(); }); await step(40, .05); await p.waitForTimeout(1500); await step(40, .05); }
+    else if (name === 'back') { await p.evaluate(() => office.stepBack()); await step(16, .05); }
+    else if (name === 'wait') { await step(Math.round(+arg*10), .1); }
+    else if (name === 'half') { await step(Math.round(+arg*20), .05); }
+    else if (name === 'org') { await p.evaluate(() => { office.endTalk(); document.getElementById('teambtn').click(); }); await step(4, .05); }
+    else if (name === 'say') { await p.evaluate(q => { office.skip(); office.skip(); [...document.querySelectorAll('#choices button')].find(b => b.textContent.includes(q)).click(); }, arg); await step(30, .05); }
+    else if (name === 'menu') { await p.evaluate(() => { office.skip(); office.skip(); }); await step(6, .05); }
+    else { const a = arg.split(',').map(Number); await p.evaluate(a => { if (office.lean) { office.stepBack(); for (let i = 0; i < 20; i++) office.render(.05); } office.enter(); office.endTalk(); office.me.p = a.slice(0, 3); office.me.yaw = a[3]; office.me.pitch = a[4]; office.cam.p = a.slice(0, 3); office.cam.yaw = a[3]; office.cam.pitch = a[4]; }, a); await step(24, .05); }
+    await p.waitForTimeout(450); await p.screenshot({ timeout: 120000, path: `${out}/${name}${name === 'talk' || name === 'screen' ? '_'+arg.replace(/\W/g, '_') : ''}.png` }); console.log('shot', v);
+  }
+  const err = await p.evaluate(() => document.getElementById('view').getContext('webgl2').getError()); if (err) console.log('GL error', err); await b.close(); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
