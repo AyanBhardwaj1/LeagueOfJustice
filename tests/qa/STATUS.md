@@ -1,35 +1,30 @@
 # QA status
 
-Owner: qa. Short and true. Updated 2026-12-28 09:10 UTC.
-Run everything: `node tests/run.mjs`. Add `--browser` for the tests that open Chromium, and `--browser --soak` for the 10-minute soak.
-Last routine run (Node only): 35 files, 2982 passed, 21 failed, 6 skipped. Most of the failures are fixed since; see below.
+Owner: qa. Short and true. Updated 2026-12-28 10:25 UTC.
+Run everything: `node tests/run.mjs`. Add `--browser` for the browser tests (each one runs under `flock /tmp/loj-browser.lock`); add `--browser --soak` for the 10-minute soak.
 
-## Passing
-- **Determinism**: random-input rounds run twice give the same hash and events every frame. Save, then restore into a fresh match or roll back in place, replays identically (48 save points). hash() covers all 686 words. No Math.random/Date/performance.now. save and restore take under 0.001 ms at p99; step takes 3 µs median.
-- **Every move of all 10 fighters, in the real sim** (`tests/qa/moves.test.mjs`, 100 checks):
-  - the input comes out
-  - active frames and length match the data
-  - it whiffs from far away, with a WHIFF event
-  - it hits when the boxes touch, for the data's damage
-  - block and chip work
-  - measured advantage equals onHit/onBlock
-  - guard levels hold (Guard button, and back or down-back in the corner)
-  - listed chain, special and super cancels work, and nothing unlisted does
-- **Fighter data**: contract section 4, unique ids, no input clashes, chain targets, core kit, no shared move sets, original names. Every onHit/onBlock agrees with `tools/framedata.mjs`.
-- **Roster**: 24 entries, fields, heights.
-- **Combo search** (real sim, beam search): every fighter's best meterless combo is under 55%. The highest is kiln at 41.9%, an 11-hit 5H loop (told combat).
-- **Heap over 60 minutes** of headless CPU vs CPU: game data grows 79 KB, then stays flat.
-- **Static code rules**: ES modules, local imports, no package imports, nothing browser-only or nondeterministic in sim/data/ai/core.
+## Passing (headless, against the current modules)
+- **Determinism** (16 checks):
+  - random-input rounds, half of them 2v2 tag with random tag and assist presses, give the same hash and events every frame
+  - save, restore into a fresh match, and rollback in place all replay identically
+  - hash() covers all 1013 words
+  - no Math.random, Date or performance.now
+- **Every move of all 13 fighters in the real sim** (`moves.test.mjs`, 175 of 176 checks):
+  - input, frames, whiff, hit, damage, block and chip, measured advantage, guard levels
+  - push and pull direction, chain, special and super cancels
+  - fakes, feints, counters, and trait-gated moves (set through `setOption('traitVar')`)
+- **Fighter data** (`data.test.mjs`): contract section 4 and frame data against `tools/framedata.mjs` (hitstun 0 counts as 1 frame).
+- **Combo search**: every fighter's best meterless combo is 30.5–38.9%, under the 55% limit.
+- **Garbage and JS heap**: steady CPU vs CPU play allocates 1.1–1.4 B/frame in the young generation; live data over 60 game minutes grows 89 KB.
+- **In the browser, 1v1 up to the fight**, all with real mouse clicks: boot in 1.5 s → title → menu "Fight" → setup (1 vs 1, Computer, level 4) → select → stage → VS → the fight loads with the picked fighters.
 
 ## Failing (owner told)
-- ninefold 421H (overhead) misses crouching opponents completely (combat).
-- Garbage in long CPU vs CPU play is still 8–60 B/frame after 60k frames: ai `snapProj` and `record`; sim `afterFrame` and `koEvent`. It reaches 0.35 B/frame after 90k frames. The first minutes make 120–150 B/frame from V8 deopts (sim and ai are on it; sim is adding a loading-screen warm-up).
-- The training dummy's 'after-first' guard blocks the first hit too, so it behaves like 'all' (sim).
-- Owners' own tests: combat `rules.test` (docs/combat.md for ninefold); stages `scenes.test` (4 stage scene files missing).
+- **Chrome renderer memory grows until the kernel kills it.** The 10-minute soak's renderer was OOM-killed at about 11 minutes holding 8 GB of shared (GPU-side) memory. Other desks' long browser runs reached 2–6 GB. Short runs (2–5 minutes, before the first round ends) stay flat at about 66 MB. Finding the event that starts it (render / cse, main told).
+- **The e2e best of 3 never reaches results**: the page stopped answering for over 150 s mid-match, probably from the memory pressure above.
+- ledger T: the data says -19 on hit, the sim and framedata say -18 (combat2 is rebuilding the file).
+- redline 22M: motion frames 10.5 and 11.5 are not whole frames (combat).
 
 ## Not tested yet
-- **End to end in the browser** (`tests/qa/e2e.test.cjs`): menus, fight setup, select, stage, a full best of 3 against the computer, results, Rematch, with no console or GL errors. Written; its first run stopped because the menus changed (title → fight setup), and it now follows the new flow. Waiting for a browser slot to run again.
-- **2v2 tag**: the e2e test plays it as soon as the fight setup offers it (the card exists; whether a tag match runs end to end is untested).
-- **10-minute soak** (`tests/qa/soak.test.cjs`, heap after GC every minute, no new GPU resources, no errors): written, not run yet.
-- Stance-1 moves (kiln .q and T.r), Vow moves, throw escapes and perfect-guard timing in the moves suite. Balance over all pairings.
-- Speed on a real GPU. Every time measured on this machine is SOFTWARE GL, NOT REPRESENTATIVE.
+- Results → Rematch, and the whole 2v2 tag flow in the browser: these come after the memory fix (`QA_E2E_ONLY=tag` runs only the tag flow).
+- Vow moves (IX); paper_tiger 2T and understory 2T (their trait variables are recomputed every frame).
+- Speed on a real GPU. Every time measured here is SOFTWARE GL, NOT REPRESENTATIVE.

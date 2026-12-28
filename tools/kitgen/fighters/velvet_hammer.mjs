@@ -177,7 +177,7 @@ add(m('T', 'Back to me', 'trait', 'T', S, 4, 1, 12, [], {
   note: 'Only while the maul is out: it flies straight home from wherever it is, hitting anything on the way (from behind if they are between).' }));
 add(m('T.c', 'Storm charge', 'trait', 'T', S, 6, 60, 12, [], {
   requires: IN, hold: true, cancel: ['special'], anim: 'traitStormCharge', tags: ['trait'],
-  note: 'Maul in hand, hold: lightning crawls up the haft. One storm every 30 frames held, up to 3. Her next special spends it all: one extra lightning hit per storm.' }));
+  note: 'Maul in hand, hold: lightning crawls up the haft. One storm every 20 frames held, up to 3 (a full hold banks 3). Her next special spends it all: one extra lightning hit per storm.' }));
 add(m('2T', 'Ride the lightning', 'trait', '2T', C, 6, 20, 24,
   [h(24, 3, [-60, 0, 120, 40], 300, 'mid', 20, 14, { s: 1, chip: 0, push: [40, 40], knock: 'down', launch: [3, 4], juggle: 0 })],
   { invuln: [[4, 22, 'all']], motion: [[4, 13, 9, 12], [14, 23, 9, -12]], cancel: [], anim: 'traitRideLightning', tags: ['trait', 'movement'],
@@ -214,7 +214,7 @@ export default {
     name: 'The storm and the tide',
     desc: 'Throw the maul and it always comes home, hitting on the way back; while it is out you fight with your fists (quicker versions of five normals). Trait calls it home. Maul in hand, hold Trait to charge the storm into your next special. Down+Trait rides the lightning.',
     vars: { maul: 0, storm: 1, outT: 2 }, start: { maul: 1, storm: 0, outT: 0 }, max: { maul: 1, storm: 3, outT: 150 },
-    params: { returnSpeed: 13, maxOut: 150, stormFrames: 30 },
+    params: { returnSpeed: 13, maxOut: 150, stormFrames: 20 },
     hits: {
       returnHit: h(1, 1, [-32, -32, 64, 64], 280, 'mid', 16, 14, { s: 3, chip: 30, knock: 'launch', launch: [1, 6], juggle: 1, push: [10, 14], meter: [30, 15] }),
       recallHit: h(1, 1, [-32, -32, 64, 64], 400, 'mid', 20, 14, { s: 3, chip: 40, juggle: 1, push: [10, 14], meter: [40, 20] }),

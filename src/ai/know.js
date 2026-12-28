@@ -28,6 +28,7 @@ export const MO_NONE = 0, MO_SEQ = 1, MO_CHARGE_B = 2, MO_CHARGE_D = 3;
 
 export const MAX_HITS = 6;       // hits stored per move
 export const MAX_SEQ = 8;        // motion directions stored per move
+export const TRAV_F = 96;        // frames of forward travel stored per move (travAt)
 
 function num(v, d) { return typeof v === 'number' && isFinite(v) ? v : d; }
 
@@ -71,7 +72,7 @@ export function buildKnowledge(src, rules) {
     hitXLo: new Int16Array(n * MAX_HITS),
     guardMask: new Int8Array(n), damage: new Int32Array(n),
     reach: new Int16Array(n), reachNear: new Int16Array(n), yLo: new Int16Array(n), yHi: new Int16Array(n),
-    travel: new Int16Array(n),
+    travel: new Int16Array(n), travAt: new Int16Array(n * TRAV_F), landAt: new Int16Array(n),
     onHit: new Int16Array(n), onBlock: new Int16Array(n), knock: new Int8Array(n),
     cancel: new Int8Array(n), chainStart: new Int16Array(n), chainCount: new Int8Array(n), chainList: null,
     invFrom: new Int16Array(n), invTo: new Int16Array(n), invType: new Int8Array(n),
@@ -203,6 +204,13 @@ export function buildKnowledge(src, rules) {
       ylo = Math.min(ylo, lo); yhi = Math.max(yhi, hi);
     }
     K.travel[i] = travelTo(K.total[i]);
+    for (let f = 0; f < TRAV_F; f++) K.travAt[i * TRAV_F + f] = travelTo(f);
+    // a move that lifts off the ground (a rising reversal): the frame it comes down, rise then fall at jump gravity
+    if (Array.isArray(mv.motion) && !K.airborneMove[i]) {
+      let h = 0, top = -1;
+      for (const sg of mv.motion) if (Array.isArray(sg) && num(sg[3], 0) > 0) { h += (num(sg[1], 0) - num(sg[0], 0) + 1) * num(sg[3], 0); top = Math.max(top, num(sg[1], 0)); }
+      if (h > 0 && K.gravity > 0) K.landAt[i] = Math.floor(top + Math.sqrt((2 * h) / K.gravity));   // within a frame of the sim
+    }
     if (!nh) { first = su + 1; last = su + ac; reachNear = 0; ylo = 0; yhi = 0; }
     K.firstHit[i] = first; K.lastActive[i] = last;
     K.guardMask[i] = gm; K.damage[i] = dmg;

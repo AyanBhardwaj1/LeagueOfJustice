@@ -96,6 +96,14 @@ A cavern under the grove: the trees' glass roots arch down and cross into column
 - **Render request:** a glass material (refraction faked by fresnel + inner-glow gradient, no screen read). Asking render for material id 7 "glass". Until then trunks use 5 (emissive) with a dark albedo.
 - Textures: 8 MB (sky strip, caustic tile 512², pollen sprite).
 
+## As built
+
+Data `data/stages/forest_of_glass.json` (passes stagecheck), scene script `tools/stagebuild/scenes/forest_of_glass.mjs`, files in `assets/stages/forest_of_glass/`.
+
+- **Grove:** 48.3k triangles, 15 ranges, 30 crust break pieces. Glass trunks (material 7: amber inside, teal at the crown) bent and tapered along their paths, with root flares, moss collars and dim fungus. No trunk stands behind the spawns: the nearest are at x ±3.5, 2.9 m back. The walls at ±6 are three fused trunks over a fused-sand buttress. The leaf curtain over the centre is the bell stump's hazard. The canopy and far trunks (`far`), Hollowglass's chimneys and the treeline sit within 220 m.
+- **Roots:** 8.1k triangles, 10 ranges. Earth walls, glass roots arching down and twisting into columns, still pools, dim fungus shelves, and the strand winding behind the fight (`life:strand`). The ceiling (`casts: false`) has the hole above the middle, plus a bake-only enclosure.
+- Whole stage 56.4k triangles of the declared 170k, 1.74 MB. Not yet shot through render, and frame time is not measured.
+
 ## Fairness and notes
 
 - Mirror-fair. The bell stump overhead and the shard drift low-arc poke give centre and mid-screen different answers.

@@ -29,6 +29,14 @@ def drape(f, y0, y1, zc, NT=120, NY=48):
 def hand_frame_R(B):
     Rh = B['hand'][3]; M = np.diag([-1., 1., 1.]); return M@Rh[:, 0], M@Rh[:, 1], M@Rh[:, 2]
 
+def coat_weights(k, S, B, yw, stiff=.5):
+    """Weights for a coat whose skirt hangs below the waist: the body's own weights above, blending to skirt weights
+    (pelvis and the nearer thigh, never the calves) over the ten centimetres below the waist."""
+    import rig
+    def w(v):
+        a = ss(yw, yw-.10, v[:, 1])[:, None]; return (1-a)*rig.weights(S, B, v)[0]+a*k.skirt_weights(v, stiff=stiff)
+    return w
+
 def build(B, S, spec):
     k = Kit(B, S, spec); f = k.f; J = k.J; Y = k.y; sc = k.H/1.82; hs = k.hd.s/1000.
     parts = []; regions = {}
@@ -62,7 +70,7 @@ def build(B, S, spec):
         sd = 'L' if s > 0 else 'R'; c = k.bone('upperarm_'+sd)+V(s*.030, .052, -.004)
         shoulders.append(RBox(c, (.068, .016, .062), .003, k.frame(V(0, 0, 1), up=V(-s*.22, 1, 0))))
     coat = Union([upper, Fn(skirt_f)], k=.004)
-    parts.append(k.part('coat', coat, (-.80, ycalf-.04, -.34), (.80, Y['neck']+.06, .34), .0021, 3300, FABRIC, keep_out=False, weights=None))
+    parts.append(k.part('coat', coat, (-.80, ycalf-.04, -.34), (.80, Y['neck']+.06, .34), .0021, 4000, FABRIC, keep_out=False, weights=coat_weights(k, S, B, yw, .55)))
     for s, sh in zip(('L', 'R'), shoulders):
         c = k.bone('upperarm_'+s); parts.append(Part('shoulder_'+s, sh, c-.12, c+.14, .0014, 220, FABRIC, rigid='clavicle_'+s))
     regions['coat'] = creg
@@ -112,10 +120,10 @@ def build(B, S, spec):
     grip = k.bone('hand_R')+fing*.050*sc-back*.022*sc; pa = grip-up*.06; pb = grip+up*.09
     pen = Union([k.cyl(pa, pb, .0062, .0058), k.cyl(pb, pb+up*.012, .0040, .0010), k.cyl(pa-up*.006, pa+up*.020, .0068, .0068)], k=.001)
     parts.append(Part('prop_pen', pen, np.minimum(pa, pb)-.04, np.maximum(pa, pb)+.04, .0007, 160, METAL, rigid='hand_R'))
-    # ================================================================== the set square, behind her left shoulder
-    sq_c = V(.20, Y['shoulder']+.10, k.back_z(.12, Y['shoulder'])-.16)
-    nq = nrm(V(.35, .10, -1.)); ux = nrm(np.cross(V(0, 1, 0), nq)); uy = np.cross(nq, ux); Rq = np.stack([ux, uy, nq], 1)
-    A, Bv, Cv = V(-.19, -.13, 0), V(.31, -.13, 0), V(-.19, .25, 0)                             # legs 50 and 38 cm, centred on the triangle's middle
+    # ================================================================== the set square, floating behind her right shoulder (the game turns it round her)
+    sq_c = V(-.70, Y['shoulder']+.04, k.back_z(-.15, Y['shoulder'])-.10)                      # the right-angle corner, out past her right shoulder
+    nq = nrm(V(.25, 0., 1.)); ux = nrm(np.cross(V(0, 1, 0), nq)); uy = np.cross(nq, ux); Rq = np.stack([ux, uy, nq], 1)
+    A, Bv, Cv = V(0., 0., 0.), V(.50, 0., 0.), V(0., .38, 0.)                                  # legs 50 cm (toward her) and 38 cm (up)
     def tri_sd(q, a, b, c):
         d = np.full(len(q), -1e9)
         for p0, p1 in ((a, b), (b, c), (c, a)):
@@ -126,7 +134,8 @@ def build(B, S, spec):
         q = (p-sq_c)@Rq; outer = tri_sd(q, A, Cv, Bv) if tri_sd(cen[None], A, Cv, Bv)[0] < 0 else tri_sd(q, A, Bv, Cv)
         hole = tri_sd(q, inner[0], inner[2], inner[1]) if tri_sd(cen[None], inner[0], inner[2], inner[1])[0] < 0 else tri_sd(q, *inner)
         return smax(smax(outer, -hole, .003), np.abs(q[:, 2])-.004, .0015)
-    parts.append(Part('prop_set_square', Fn(square, sq_c-.35, sq_c+.35), sq_c-.35, sq_c+.35, .0016, 420, METAL, rigid='spine3'))
+    wv = np.array([sq_c+Rq@v for v in (A, Bv, Cv)]); slo, shi = wv.min(0)-.03, wv.max(0)+.03
+    parts.append(Part('prop_set_square', Fn(square, slo, shi), slo, shi, .0016, 420, METAL, rigid='spine3'))
     info = dict(k=k, sq_c=sq_c, Rq=Rq, tri=(A, Bv, Cv), inner=inner, pa=pa, up=up, yw=yw, ykn=ykn, ycalf=ycalf)
     return parts, regions, info
 
@@ -156,7 +165,7 @@ def painter(spec, info, body):
                 t = (p-info['pa'])@info['up']; C[m] = np.where((t < .02)[:, None] | (t > .15)[:, None], C_['brass'], C_['black']); H[m] = 0; R[m] = .2
             elif nm == 'prop_set_square':
                 ql = (p-info['sq_c'])@info['Rq']; edge = np.abs(np.abs(ql[:, 2])-.004) > .0012     # the rim faces are brass, the flat faces enamel
-                ticks = (np.abs(ql[:, 2]) > .0035) & (np.abs(np.sin(ql[:, 0]*2*np.pi/.010)) < .12) & (ql[:, 1] < -.10)
+                ticks = (np.abs(ql[:, 2]) > .0035) & (np.abs(np.sin(ql[:, 0]*2*np.pi/.010)) < .12) & (ql[:, 1] < .022)
                 c = np.where(edge[:, None], C_['brass'], C_['enamel']); c = np.where(ticks[:, None], C_['black'], c)
                 C[m] = c; H[m] = 0; R[m] = np.where(edge, .25, .15)
             else:

@@ -44,8 +44,7 @@ def build(B, S, spec):
     def jacket_f(p):
         fb = f(p); th = jth(p); rg = jreg(p); u = np.maximum(fb-th, rg)
         u = np.minimum(u, np.maximum.reduce([fb-th-.0030, rg, lapel(p)]))
-        u = np.maximum(u, -vgap(p))
-        return u
+        return np.maximum(u, np.minimum(-vgap(p), fb+.0005))                                   # the V is carved only down to the skin: a closed shell
     jacket = Union([Fn(jacket_f)]+points, k=.004)
     # ---------------------------------------------------------------- coat-tail fan of stiff accordion pleats behind the hips (rigid to the pelvis)
     yf = y['waist']-.015; zf0 = k.back_z(0, yf)-.012; R_f = .300*sc; NP = 9
@@ -73,7 +72,7 @@ def build(B, S, spec):
         tt = np.minimum(tubes[0](p), tubes[1](p)); u = smin(seat, tt, .02)
         zl = np.where(p[:, 0] > 0, legc[0][2][2], legc[1][2][2])
         cut = (y_cr+.040*np.clip((p[:, 2]-zl)/.08, -1, 1)+.012*np.clip(np.abs(p[:, 0])/.15, 0, 1))-p[:, 1]   # hem on the angle: higher at the front
-        u = np.maximum.reduce([u, p[:, 1]-(y['waist']+.01), cut]); return np.maximum(u, -(u+.0035))   # a hollow shell: an open hem
+        u = np.maximum(u, -np.maximum(u+.0035, p[:, 1]-(y_cr+.14))); return np.maximum.reduce([u, p[:, 1]-(y['waist']+.01), cut])   # hollow near the hem, then cut
     trousers = Fn(trous_f)
     # ---------------------------------------------------------------- black flats, low-cut over the instep
     def shoe_f(p):
@@ -127,33 +126,30 @@ def build(B, S, spec):
     def crane_w(v):
         W = np.zeros((len(v), len(S.names))); hd_ = length(v-k.from_head_mm(ear_q)) < .09
         W[:, S['spine3']] = 1.; W[hd_] = 0.; W[hd_, S['head']] = 1.; return W
-    # ---------------------------------------------------------------- the gag accordion out of the right fist, a folded paper fist on the end
-    Rh = B['hand'][3]; mir = V(-1., 1., 1.)
-    hR = k.bone('hand_R'); axa = nrm(Rh[:, 0]*mir); upa = nrm(Rh[:, 1]*mir); upa = nrm(upa-axa*(upa@axa)); sda = np.cross(axa, upa)
-    Ra = np.stack([axa, upa, sda], 1); a0 = hR+(Rh@V(.100, -.004, 0.))*mir; La, NF = .56*sc, 8
+    # ---------------------------------------------------------------- the gag accordion, retracted: a concertina of paper folds at the right cuff
+    # (per the turnaround; the sprung accordion and its paper fist are the attack's own effect, not part of the standing model)
+    elR, wrR = k.bone('forearm_R'), k.bone('hand_R'); fdR = nrm(wrR-elR); LfR = float(length((wrR-elR)[None])[0])
+    Rh = B['hand'][3]; mir = V(-1., 1., 1.); upa = nrm(Rh[:, 1]*mir); upa = nrm(upa-fdR*(upa@fdR)); sda = np.cross(fdR, upa)
+    Ra = np.stack([fdR, upa, sda], 1); a0 = elR+fdR*LfR*.800; La, NF = .066*sc, 5
     def acc_f(p):
-        q = (p-a0)@Ra; t = q[:, 0]; tri = np.abs(((t/(La/NF)) % 1.)*2.-1.)                        # 1 at a fold peak, 0 at a valley
-        w = .056*sc+.014*sc*tri
-        bel = np.maximum(np.maximum(np.abs(q[:, 1]), np.abs(q[:, 2]))-w, np.maximum(-t, t-La))
-        fq = q-V(La+.110*sc, 0, 0)
-        fist = RBox(V(0, 0, 0), (.090*sc, .060*sc, .072*sc), .010)(fq)
-        knk = np.min(np.stack([RBox(V(.086*sc, .022*sc, (-.048+.032*i)*sc), (.016, .022, .015), .004)(fq) for i in range(4)], 1), 1)
-        thumb = RBox(V(.030*sc, -.030*sc, .074*sc), (.050*sc, .018, .016), .004)(fq)
-        return np.minimum(bel, np.minimum(np.minimum(fist, knk), thumb))
+        q = (p-a0)@Ra; t = q[:, 0]; tri = np.abs(((t/(La/NF)) % 1.)*2.-1.)                         # 1 at a fold peak, 0 at a valley
+        w = .034*sc+.007*sc*tri
+        sq = (np.abs(q[:, 1])**4+np.abs(q[:, 2])**4)**.25                                            # a rounded square section
+        return np.maximum(sq-w, np.maximum(-t, t-La))
     acc = Fn(acc_f)
-    acc_pts = a0[None]+np.outer([0, La+.22*sc], axa); acc_lo = acc_pts.min(0)-.14; acc_hi = acc_pts.max(0)+.14
+    acc_lo = np.minimum(a0, a0+fdR*La)-.07; acc_hi = np.maximum(a0, a0+fdR*La)+.07
     # ---------------------------------------------------------------- parts (9)
     keep_out = lambda p: f(p) > -.002
     parts = [
-        Part('jacket', jacket, (-.62, y_hem-.03, -.22), (.62, k.from_head_mm(V(0, -140, 0))[1]+.06, .22), .0019, 3600, FABRIC, keep=keep_out),
+        Part('jacket', jacket, (-.62, y_hem-.03, -.22), (.62, k.from_head_mm(V(0, -140, 0))[1]+.06, .22), .0019, 3600, FABRIC, keep=None),
         Part('fan', fan, (-.36, yf-R_f*1.15, zf0-.17), (.36, yf+.01, zf0+.01), .0016, 1400, FABRIC, rigid='pelvis', keep=None),
-        Part('shirt', shirt, (-.22, y['chest']-.12, -.16), (.22, k.from_head_mm(V(0, -125, 0))[1], .16), .0016, 500, FABRIC, keep=keep_out),
+        Part('shirt', shirt, (-.22, y['chest']-.12, -.16), (.22, k.from_head_mm(V(0, -125, 0))[1], .16), .0016, 500, FABRIC, keep=None),
         Part('trousers', trousers, (-.32, y_cr-.06, -.22), (.32, y['waist']+.03, .22), .0019, 1800, FABRIC, keep=None),
         Part('shoes', shoes, (-.25, -.005, -.14), (.25, .07, .30), .0014, 700, LEATHER, keep=None),
         Part('bob', bob, k.from_head_mm(V(-120, -115, -140)), k.from_head_mm(V(120, 150, 130)), .0013, 1300, HAIRVOL, rigid='head', keep=None),
         Part('cuff', cuff, np.minimum(c1, c2)-.07, np.maximum(c1, c2)+.07, .0007, 450, METAL, rigid='forearmTw_L', keep=None),
         Part('cranes', cranes, np.minimum(pk_c, k.from_head_mm(ear_q))-.08, np.maximum(pk_c, k.from_head_mm(ear_q))+.08, .0007, 420, FABRIC, keep=None, weights=crane_w),
-        Part('prop_accordion', acc, acc_lo, acc_hi, .0016, 1300, FABRIC, rigid='hand_R', keep=None),
+        Part('accordion', acc, acc_lo, acc_hi, .0009, 500, FABRIC, rigid='forearmTw_R', keep=None),
     ]
     regions = dict(jacket=jreg, shirt=stor, legs=k.legs(top=y['waist'], bottom=y_cr+.050), shoes=k.feet(top=.030))
     info = dict(k=k, sc=sc, y_btn=y_btn, wv=wv, yf=yf, zf0=zf0, R_f=R_f, NP=NP, legc=legc, y_cr=y_cr, pk_c=pk_c, ear_q=ear_q,
@@ -208,13 +204,12 @@ def painter(spec, info, body):
                 C[m] = steel*(1+.10*g2[:, None]); H[m] = .004e-3*g3; R[m] = .24+.10*np.clip(g2, 0, 1)
             elif nm == 'cranes':
                 c = paper*(1+.04*g2[:, None]); hc, shd = creases(p, .15e-3, .05); C[m] = c*(1+.10*shd[:, None]); H[m] = hc; R[m] = .78
-            elif nm == 'prop_accordion':
+            elif nm == 'accordion':
                 a0, Ra, La, NF = info['acc']; lq = (p-a0)@Ra; t = lq[:, 0]
                 fr = (t/(La/NF)) % 1.; fold = np.exp(-np.minimum(np.abs(fr), np.abs(1-fr))*La/NF/.0016)+np.exp(-np.abs(fr-.5)*La/NF/.0016)
                 c = paper*(1+.04*g2[:, None])*(1+.07*np.sign(fr-.5)[:, None]*(t < La))
                 seam = np.exp(-np.abs(fr-.5)*La/NF/.0012)*(t < La)
-                fist = t > La; edge = fist*np.exp(-np.min(np.stack([np.abs(np.abs(lq[:, 1])-.060*sc), np.abs(np.abs(lq[:, 2])-.072*sc)], 1), 1)/.002)
-                c = c*(1-seam[:, None])+ink*seam[:, None]; c = c*(1-.8*edge[:, None])+ink*.8*edge[:, None]
+                c = c*(1-seam[:, None])+ink*seam[:, None]
                 C[m] = c; H[m] = .25e-3*fold*(t < La); R[m] = .80
             else:
                 c, h, r = paint_material(FABRIC, ivory, p, nn); C[m] = c; H[m] = h; R[m] = r

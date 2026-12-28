@@ -12,6 +12,18 @@ function param(v = 0) {
   };
 }
 function node() { return { connect() {}, disconnect() {} }; }
+// Like the real AudioBufferSourceNode: methods on the prototype, buffer behind an accessor (so
+// every source has one shape, as in a browser, and the code under test is not deoptimised by
+// the mock's own objects).
+class MockSource {
+  constructor(ctx) { this.ctx = ctx; this._buf = null; this.playbackRate = param(1); this.when = -1; }
+  get buffer() { return this._buf; }
+  set buffer(b) { this._buf = b; }
+  connect() {}
+  disconnect() {}
+  start(when) { const ctx = this.ctx; this.when = when; ctx.started++; if (ctx.record) ctx.starts.push({ buffer: this._buf, when, rate: this.playbackRate.value }); }
+  stop() {}
+}
 
 export function createMockContext({ record = true, sampleRate = 48000 } = {}) {
   const ctx = {
@@ -21,6 +33,7 @@ export function createMockContext({ record = true, sampleRate = 48000 } = {}) {
     createStereoPanner() { const n = node(); n.pan = param(0); return n; },
     createDynamicsCompressor() { const n = node(); n.threshold = param(); n.knee = param(); n.ratio = param(); n.attack = param(); n.release = param(); return n; },
     createConvolver() { const n = node(); n.buffer = null; return n; },
+    createBiquadFilter() { const n = node(); n.type = 'lowpass'; n.frequency = param(350); n.Q = param(1); n.gain = param(0); return n; },
     createBuffer(ch, len, sr) {
       const data = [];
       for (let c = 0; c < ch; c++) data.push(new Float32Array(len));
@@ -28,11 +41,7 @@ export function createMockContext({ record = true, sampleRate = 48000 } = {}) {
     },
     createBufferSource() {
       ctx.created++;
-      const s = node();
-      s.buffer = null; s.playbackRate = param(1); s.when = -1;
-      s.start = function (when) { this.when = when; ctx.started++; if (ctx.record) ctx.starts.push({ buffer: this.buffer, when, rate: this.playbackRate.value }); };
-      s.stop = function () {};
-      return s;
+      return new MockSource(ctx);
     },
     resume() { return Promise.resolve(); },
     close() { return Promise.resolve(); },

@@ -3727,7 +3727,7 @@
       "anim": "traitStormCharge",
       "fx": {"name": "lightningArc", "color": "#c04a9a", "from": "hand", "to": "ceiling"},
       "tags": ["trait"],
-      "note": "Maul in hand, hold: lightning crawls up the haft. One storm every 30 frames held, up to 3. Her next special spends it all: one extra lightning hit per storm."
+      "note": "Maul in hand, hold: lightning crawls up the haft. One storm every 20 frames held, up to 3 (a full hold banks 3). Her next special spends it all: one extra lightning hit per storm."
     },
     {
       "id": "2T",
@@ -3905,7 +3905,7 @@
     "vars": {"maul": 0, "storm": 1, "outT": 2},
     "start": {"maul": 1, "storm": 0, "outT": 0},
     "max": {"maul": 1, "storm": 3, "outT": 150},
-    "params": {"returnSpeed": 13, "maxOut": 150, "stormFrames": 30},
+    "params": {"returnSpeed": 13, "maxOut": 150, "stormFrames": 20},
     "hits": {
       "returnHit": {
         "at": 1,

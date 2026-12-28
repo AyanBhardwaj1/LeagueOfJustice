@@ -58,9 +58,12 @@ for st in roster.get('stages', []):
     name = st['name'] + (', ' + st['mood'] if st.get('mood') else '')
     srows.append('| %s | %s | %s | %s |' % (name, b, area, '✅' if st['id'] in offered else ''))
 
+bodies = [f['name'] for f in fighters if os.path.exists(os.path.join(ROOT, 'assets', 'fighters', f['id'], 'model.json'))]
+names_and = lambda xs: xs[0] if len(xs) == 1 else ', '.join(xs[:-1]) + ' and ' + xs[-1]
 blocks = {
     'roster': '\n'.join(rows),
-    'fighters-today': '%d playable in grey box, %d more move lists in data, all %d designed and drawn as outlines' % (n_play, n_data, len(fighters)),
+    'fighters-today': ('%d of %d playable in grey box' % (n_play, len(fighters))) + (', %d more move lists in data' % n_data if n_data else '') + ('; %s in full bodies' % names_and(bodies) if bodies else ''),
+    'bodies-today': ('%s in full bodies, the others as grey-box figures' % names_and(bodies)) if bodies else 'every fighter as a grey-box figure',
     'versus-today': 'Playable in grey box: %d fighters, %d stages and the training room' % (n_play, len(real_stages)),
     'stages-today': '%d in the game (%s), all %d designed, plus a grey-box training room' % (len(real_stages), ', '.join(stage_names.get(s, s) for s in real_stages) or 'none', len(roster.get('stages', []))),
     'stages': '\n'.join(srows),

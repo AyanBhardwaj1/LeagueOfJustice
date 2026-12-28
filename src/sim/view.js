@@ -34,7 +34,7 @@ const MOVE_PHASES = ['', 'startup', 'active', 'recovery'];
 const BREAK_PARTS = ['', 'wall', 'floor'];
 
 function partnerView() {
-  return { id: '', name: '', member: 1, health: 0, healthMax: 0, red: 0, present: false, out: false, x: 0, y: 0, lift: 0,
+  return { id: '', name: '', member: 1, health: 0, healthMax: 0, red: 0, present: false, out: false, x: 0, y: 0, lift: 0, noGuard: false,
     facing: 1, state: 'off', move: '', moveFrame: 0, action: '', assistCooldown: 0 };
 }
 
@@ -300,6 +300,8 @@ function fillPlayer(m, p, pv) {
   const sz = S[o + P_SIZE_PCT];
   pv.size = sz > 0 ? sz : 100;
   pv.flying = S[o + P_FLY] > 0;
+  // can't block or guard now (a trait's P_NO_GUARD, or the decree no_guard)
+  pv.noGuard = S[o + L.P_NO_GUARD] !== 0 || (S[L.G_RULE_FLAGS] & 1) !== 0;
   if (sz > 0 && sz !== 100) {
     const cx = px * U, cy = py * U, s = sz / 100;
     for (let k = 0; k < nh * 4; k += 2) { pv.hurt[k] = cx + (pv.hurt[k] - cx) * s; pv.hurt[k + 1] = cy + (pv.hurt[k + 1] - cy) * s; }

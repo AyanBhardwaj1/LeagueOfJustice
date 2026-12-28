@@ -1,16 +1,19 @@
 // End to end through the real menus (owner: qa). Opens a browser, so it only runs with
-//   QA_BROWSER=1 node tests/qa/e2e.test.cjs      or   node tests/run.mjs --browser
-// qa-timeout: 1200
+//   flock /tmp/loj-browser.lock env QA_BROWSER=1 node tests/qa/e2e.test.cjs   or   node tests/run.mjs --browser
+// qa-timeout: 3600
 //
-// 1v1: title -> main menu -> "Versus the computer" -> pick two fighters -> computer level -> stage ->
+// 1v1: title -> main menu "Fight" -> fight setup (1 vs 1, Computer, level) -> select two fighters -> stage ->
 //      VS screen -> a full best of 3 (player 1 is driven by key presses, the computer by its own AI) ->
 //      results -> Rematch -> the new match starts and runs.
-// 2v2 tag: the same flow if the main menu offers a tag mode (skipped, and said so, until it does).
+// 2v2 tag: the same flow through the setup's "2 vs 2 Tag" card (skipped, and said so, if it is not offered).
+// The page opens with ?quality=low (the game's own low-quality setting) so software GL plays closer to real time;
+// every mouse click is a real click (a click that cannot get through is reported, then dispatched).
+// The env QA_E2E_ONLY=1v1|tag plays one of the two.
 // Throughout: no console errors, page errors, failed requests, WebGL errors, lost context or __loj.errors.
 // Speeds from this machine are SOFTWARE GL, NOT REPRESENTATIVE (the fight runs slower than on a real GPU).
 //
 // Env: QA_E2E_P1, QA_E2E_P2 (fighter ids), QA_E2E_LEVEL (1-6, default 4), QA_E2E_MATCH_S (time limit for one
-// best of 3, default 600 s), QA_E2E_W / QA_E2E_H (viewport, default 1280x720 @1x).
+// best of 3, default 1500 s), QA_E2E_W / QA_E2E_H (viewport, default 1280x720 @1x).
 'use strict';
 const path = require('node:path');
 const SOFTWARE = 'SOFTWARE GL, NOT REPRESENTATIVE';
@@ -37,7 +40,8 @@ async function main() {
   const ROOT = path.join(__dirname, '..', '..');
   const P1 = process.env.QA_E2E_P1 || 'meridian', P2 = process.env.QA_E2E_P2 || 'gravel_saint';
   const LEVEL = Math.max(1, Math.min(6, Number(process.env.QA_E2E_LEVEL || 4) | 0));
-  const MATCH_S = Number(process.env.QA_E2E_MATCH_S || 600);
+  const MATCH_S = Number(process.env.QA_E2E_MATCH_S || 1500);
+  const ONLY = process.env.QA_E2E_ONLY || '';
   const W = Number(process.env.QA_E2E_W || 1280), H = Number(process.env.QA_E2E_H || 720);
   const { chromium } = requirePlaywright();
   const srv = await startServer(ROOT);
@@ -105,7 +109,7 @@ async function main() {
     const lookSeen = async () => { const r = await lookRaw(); if (r) lastSeen = { phase: r.phase, round: r.round, wins: r.wins, frame: r.frame, hp: r.hp }; return r; };
     // ---- boot
     t0 = Date.now();
-    await page.goto(base + 'index.html', { waitUntil: 'load', timeout: 30000 });
+    await page.goto(base + 'index.html?quality=low', { waitUntil: 'load', timeout: 30000 });
     let ready = false;
     for (const end = Date.now() + 40000; Date.now() < end;) {
       ready = await page.evaluate(() => !!(window.__loj && window.__loj.ready));
@@ -118,10 +122,11 @@ async function main() {
 
     // ---- 1v1 against the computer, then 2v2 tag
     const h = { screen, waitScreen, look: lookSeen, P1, P2, LEVEL, MATCH_S, W, H, stall };
-    const r1 = await playMode(page, { ...h, format: '1v1', label: '1v1' }, true);
-    if (r1 && r1.tagOffered === false) R.skip('2v2 tag vs the computer', 'the game offers no tag mode yet');
-    else if (r1 !== null) {
-      await page.goto(base + 'index.html', { waitUntil: 'load', timeout: 30000 });
+    const r1 = ONLY === 'tag' ? { tagOffered: true } : await playMode(page, { ...h, format: '1v1', label: '1v1' }, true);
+    if (ONLY === '1v1') R.note('2v2 tag not played (QA_E2E_ONLY=1v1)');
+    else if (r1 && r1.tagOffered === false) R.skip('2v2 tag vs the computer', 'the game offers no tag mode yet');
+    else if (r1 !== null || ONLY === 'tag') {
+      await page.goto(base + 'index.html?quality=low', { waitUntil: 'load', timeout: 30000 });
       for (const end = Date.now() + 40000; Date.now() < end;) { if (await page.evaluate(() => !!(window.__loj && window.__loj.ready))) break; await page.waitForTimeout(100); }
       await waitScreen('title', 5000);
       await playMode(page, { ...h, format: 'tag', label: '2v2 tag' }, false);

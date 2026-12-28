@@ -179,4 +179,45 @@ const hits = (m, n, b1) => { let c = 0; for (let f = 0; f < n; f++) { step(m, f 
   check(hits.length >= 1 && got.length === hits.length && (m.S[co + Lay.E_FLAGS] & 32) && m.S[co + Lay.E_HP] === 0 && m.S[co + Lay.E_Y] === 0,
     "the opponent's strikes hit the companion (COMPANION_HIT, onCompanionHit); at 0 hp it is down on the floor", JSON.stringify({ hits, got, hp: m.S[co + Lay.E_HP], y: m.S[co + Lay.E_Y] }));
 }
+// ---- dashPercent(m, self, p): a dash's speed and distance; a trait with only walkPercent scales dashes by that; 0: no dash
+{
+  const dashGo = (traits, log) => {
+    const m = mk(traits);
+    resetPositions(m, [-200, 300]);
+    for (let i = 0; i < 5; i++) step(m, 0, 0);
+    const x0 = m.S[o0 + Lay.P_X];
+    const seq = [dirBits(6, 1), 0, dirBits(6, 1)];
+    for (let i = 0; i < 40; i++) { step(m, seq[i] || 0, 0); if (log) for (let k = 0; k < m.events.count; k++) log.push(m.events.data[k * 8]); }
+    return m.S[o0 + Lay.P_X] - x0;
+  };
+  const base = dashGo(null), dp = dashGo([{ dashPercent: (m, self, p) => (p === 0 ? 150 : 100) }]);
+  const wp = dashGo([{ walkPercent: (m, self, p) => (p === 0 ? 50 : 100) }]);
+  const both = dashGo([{ walkPercent: () => 50, dashPercent: () => 100 }]);
+  const foe = dashGo([null, { dashPercent: (m, self, p) => (p !== self ? 50 : 100) }]);
+  const r = (v) => (v / base).toFixed(2);
+  check(base > 0 && Math.abs(dp / base - 1.5) < 0.04 && Math.abs(wp / base - 0.5) < 0.04 && Math.abs(both / base - 1) < 0.04 && Math.abs(foe / base - 0.5) < 0.04,   // (the first tap walks a frame)
+    "dashPercent scales the dash (both traits asked); without it walkPercent does; with it walkPercent doesn't", `${base} x${r(dp)} x${r(wp)} x${r(both)} x${r(foe)}`);
+  const log = [];
+  dashGo([{ dashPercent: () => 0 }], log);
+  check(!log.includes(E.DASH), 'dashPercent 0: the dash input is ignored (no DASH)');
+}
+// ---- extraArmor outside a move: asked with (m, d, -1, 0) when d is not attacking (Svalla's Rime); not supers/unblockables
+{
+  const asked = [];
+  const arm = { extraArmor: (m, d, mv, t) => { asked.push([mv, t]); return mv < 0 ? 1 : 0; }, damageIn: (m, d, a, dmg) => (dmg / 2) | 0 };
+  const m = mk([null, arm]);
+  resetPositions(m, 'close');
+  for (let i = 0; i < 5; i++) step(m, 0, 0);
+  const h0 = m.S[o1 + Lay.P_HEALTH], log = [];
+  for (let f = 0; f < 30; f++) { step(m, f === 0 ? M : 0, 0); for (let k = 0; k < m.events.count; k++) log.push(Array.from(m.events.data.subarray(k * 8, k * 8 + 8))); }
+  const hit = log.find((e) => e[0] === E.HIT && e[2] === 0);
+  check(hit && (hit[5] & E.FLAG_ARMOR) && asked.some((a) => a[0] === -1 && a[1] === 0) && m.S[o1 + Lay.P_STATE] !== Lay.ST_HIT_HIGH && h0 - m.S[o1 + Lay.P_HEALTH] === hit[3],
+    'extraArmor(m, d, -1, 0) armours a hit taken in neutral: no stun, damageIn applies', JSON.stringify({ hit, asked: asked.slice(0, 2), lost: h0 - m.S[o1 + Lay.P_HEALTH] }));
+  const n = mk([null, arm]);
+  resetPositions(n, 'close');
+  for (let i = 0; i < 5; i++) step(n, 0, 0);
+  const l2 = [];
+  for (let f = 0; f < 30; f++) { step(n, f === 0 ? M : 0, dirBits(4, -1)); for (let k = 0; k < n.events.count; k++) l2.push(n.events.data[k * 8]); }
+  check(l2.includes(E.BLOCK) && !l2.includes(E.HIT), 'a blocked hit is blocked (armour is asked only after the block checks)');
+}
 done();

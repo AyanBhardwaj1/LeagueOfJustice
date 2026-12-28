@@ -34,7 +34,7 @@ const PARTS = {
 // Stages with a file in data/stages/ (the UI offers only these). Fighters come from the roster: those whose
 // status is playable or greybox have a file in data/fighters/.
 const DATA = {
-  stages: new Set(['greybox', 'neon_freight_yard', 'opera_house', 'slate_quarry', 'tidal_lock']),
+  stages: new Set(['greybox', 'neon_freight_yard', 'opera_house', 'slate_quarry', 'tidal_lock', 'forest_of_glass', 'glacier_station']),
   defaultStage: 'greybox',
 };
 
@@ -670,6 +670,8 @@ async function boot() {
     get matches() { return state.matches; },
     get simFrames() { return state.simFrames; },
     stubs: [],   // no stand-in parts remain (kept so older test scripts still read it)
+    data: DATA,
+    get story() { return story ? story.status() : null; },
     errors,
     perf: game.perf,
     speedReport: makeSpeedReport,

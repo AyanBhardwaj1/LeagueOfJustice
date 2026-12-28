@@ -430,14 +430,14 @@ Render draws one pose sequence per clip id. Clip length = the move's total frame
 | 3H | 3H | Bunny hop | command | 11 | 3 | 25 | 38 | LA+65 | -12 | 690 | mid | special-cancel; launch |
 | 1H | 1H | Chain sweep | command | 16 | 4 | 27 | 46 | HKD+54 | -16 | 770 | low | hard |
 | j.2H | j.2H | Mudflap | air | 12 | 20 | 4 | 35 | GB+64 | 0 | 690 | overhead | bounce |
-| 236L | 236L | Bell arrow | special | 14 | 2 | 22 | 37 | +7 | -7 | 550 | mid | projectile |
-| 236M | 236M | Bell arrow | special | 15 | 2 | 22 | 38 | +7 | -7 | 550 | mid | projectile |
-| 236H | 236H | Bell arrow | special | 16 | 2 | 22 | 39 | +7 | -7 | 550 | mid | projectile |
+| 236L | 236L | Bell arrow | special | 14 | 2 | 22 | 37 | LA+51 | -7 | 550 | mid | projectile; launch |
+| 236M | 236M | Bell arrow | special | 15 | 2 | 22 | 38 | LA+51 | -7 | 550 | mid | projectile; launch |
+| 236H | 236H | Bell arrow | special | 16 | 2 | 22 | 39 | LA+51 | -7 | 550 | mid | projectile; launch |
 | 236LM | 236LM | Bell arrow, oath | oath | 12 | 2 | 20 | 33 | +5 | -7 | 300 | mid | 1 bar; projectile |
-| 214L | 214L | Sticky arrow | special | 16 | 2 | 20 | 37 | +19 | -11 | 300 | low | projectile |
-| 214M | 214M | Sticky arrow | special | 16 | 2 | 20 | 37 | +19 | -11 | 300 | low | projectile |
-| 214H | 214H | Sticky arrow | special | 16 | 2 | 20 | 37 | +19 | -11 | 300 | low | projectile |
-| 214LM | 214LM | Sticky arrow, oath | oath | 13 | 2 | 20 | 34 | +23 | -11 | 300 | low | 1 bar; projectile |
+| 214L | 214L | Sticky arrow | special | 16 | 2 | 20 | 37 | KD+43 | -11 | 300 | low | projectile; down |
+| 214M | 214M | Sticky arrow | special | 16 | 2 | 20 | 37 | KD+43 | -11 | 300 | low | projectile; down |
+| 214H | 214H | Sticky arrow | special | 16 | 2 | 20 | 37 | KD+43 | -11 | 300 | low | projectile; down |
+| 214LM | 214LM | Sticky arrow, oath | oath | 13 | 2 | 20 | 34 | KD+43 | -11 | 300 | low | 1 bar; projectile; down |
 | 623L | 623L | Spoke burst | special | 8 | 2 | 26 | 35 | LA+55 | -13 | 330 | mid | projectile; launch |
 | 623M | 623M | Spoke burst | special | 9 | 2 | 26 | 36 | LA+55 | -13 | 330 | mid | projectile; launch |
 | 623H | 623H | Spoke burst | special | 10 | 2 | 26 | 37 | LA+55 | -13 | 330 | mid | strike invuln 1-6; projectile; launch |
@@ -455,7 +455,7 @@ Render draws one pose sequence per clip id. Clip length = the move's total frame
 | 63214H | 63214H | Chain whip | special | 11 | 5 | 28 | 43 | KD+39 | -17 | 800 | mid | strike invuln 1-10; down |
 | 63214LM | 63214LM | Chain whip, oath | oath | 7 | 10 | 27 | 43 | KD+44 | -12 | 450+550 | mid | 1 bar; strike invuln 1-8; down |
 | 236236H | 236236H | Ninth line | super | 9 | 38 | 34 | 80 | HKD+72 | -16 | 250+250+250+250+250+250+250+250+1500 | mid | 4 bars; all invuln 1-10; hard |
-| T | T | Fetch | trait | 6 | 1 | 10 | 16 | +16 | +6 | 450 | mid | needs burr >= 1; projectile; special-cancel |
+| T | T | Fetch | trait | 6 | 1 | 10 | 16 | LA+64 | +6 | 450 | mid | needs burr >= 1; projectile; special-cancel; launch |
 | 6T | 6T | Snatch | trait | 7 | 1 | 12 | 19 | LA+62 | +2 | 350 | mid | needs burr >= 1; projectile; special-cancel; launch |
 | 4T | 4T | Burr, here | trait | 4 | 1 | 8 | 12 | - | - | - | - | needs burr >= 1; special-cancel |
 | 2T | 2T | Mend | trait | 11 | 20 | 6 | 36 | - | - | - | - |  |
@@ -1499,11 +1499,11 @@ Render draws one pose sequence per clip id. Clip length = the move's total frame
 | 3H | 3H | Lift off | command | 10 | 3 | 24 | 36 | LA+66 | -11 | 680 | mid | special-cancel; launch |
 | 1H | 1H | Spinout sweep | command | 15 | 4 | 26 | 44 | HKD+55 | -15 | 770 | low | hard |
 | j.2H | j.2H | Hard landing | air | 12 | 20 | 4 | 35 | GB+64 | 0 | 680 | overhead | bounce |
-| 236L | 236L | Slipstream | special | 10 | 7 | 19 | 35 | +3 | -6 | 380+380 | mid |  |
+| 236L | 236L | Slipstream | special | 10 | 7 | 20 | 36 | +2 | -7 | 380+380 | mid |  |
 | 236M | 236M | Slipstream | special | 12 | 7 | 20 | 38 | +2 | -7 | 380+420 | mid |  |
 | 236H | 236H | Slipstream | special | 14 | 7 | 21 | 41 | WS+41 | -8 | 380+460 | mid | wallsplat |
 | 236LM | 236LM | Slipstream, oath | oath | 9 | 14 | 18 | 40 | WS+48 | -16 | 300+300+300+550 | mid | 1 bar; strike invuln 1-6; wallsplat |
-| 214L | 214L | Drift | special | 9 | 10 | 16 | 34 | +3 | -6 | 420+400 | low/mid |  |
+| 214L | 214L | Drift | special | 9 | 10 | 17 | 35 | +2 | -7 | 420+400 | low/mid |  |
 | 214M | 214M | Drift | special | 11 | 10 | 17 | 37 | +2 | -7 | 420+440 | low/mid |  |
 | 214H | 214H | Drift | special | 13 | 10 | 24 | 46 | KD+44 | -14 | 420+480 | low/mid | down |
 | 214LM | 214LM | Drift, oath | oath | 9 | 14 | 22 | 44 | LA+65 | -21 | 400+350+600 | low/mid | 1 bar; launch |
@@ -1511,8 +1511,8 @@ Render draws one pose sequence per clip id. Clip length = the move's total frame
 | 623M | 623M | Apex | special | 6 | 7 | 29 | 41 | LA+54 | -17 | 950 | mid | strike invuln 1-6; launch |
 | 623H | 623H | Apex | special | 7 | 7 | 32 | 45 | LA+54 | -20 | 1050 | mid | all invuln 1-7; launch |
 | 623MH | 623MH | Apex, oath | oath | 5 | 14 | 32 | 50 | LA+58 | -27 | 550+750 | mid | 1 bar; all invuln 1-11; launch |
-| 22L | 22L | Nitrous | special | 17 | 3 | 15 | 34 | +3 | -2 | 650 | overhead | throw invuln 2-12 |
-| 22M | 22M | Nitrous | special | 20 | 3 | 15 | 37 | +3 | -2 | 700 | overhead | throw invuln 2-15 |
+| 22L | 22L | Nitrous | special | 17 | 3 | 15 | 34 | KD+47 | -2 | 650 | overhead | throw invuln 2-12; down |
+| 22M | 22M | Nitrous | special | 20 | 3 | 15 | 37 | KD+47 | -2 | 700 | overhead | throw invuln 2-15; down |
 | 22H | 22H | Nitrous | special | 23 | 3 | 15 | 40 | GB+61 | -2 | 750 | overhead | throw invuln 2-18; bounce |
 | 22LM | 22LM | Nitrous, oath | oath | 14 | 6 | 16 | 35 | GB+61 | +1 | 500+550 | overhead/mid | 1 bar; bounce |
 | 41236L | 41236L | Lap | special | 7 | 19 | 22 | 47 | KD+46 | -11 | 90+90+90+90+90+300 | mid | down |

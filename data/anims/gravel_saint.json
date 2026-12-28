@@ -1,11 +1,13 @@
 {
   "id": "gravel_saint",
   "archetype": "strongman",
-  "notes": "Stone strongman: wide and low, every breath heaves the shoulders; slow wind-ups, the whole body behind each blow.",
+  "notes": "Stone strongman: wide and low, long arms hanging so the knuckles meet the knee in the fight stance; every breath heaves the shoulders; slow wind-ups, the whole body behind each blow.",
   "stance": {
     "width": 1.2,
     "lowGuard": 0.4,
-    "lean": 0.06
+    "lean": 0.06,
+    "armLength": 1.22,
+    "hang": 1
   },
   "idle": {
     "breath": 1.4,

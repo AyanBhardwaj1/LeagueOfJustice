@@ -40,7 +40,7 @@ One on one, or two on two with tags and assists, against a friend or the compute
 
 For three hundred years the world's powers slept, braided into the oath like the strands of a rope. When the rope is cut, its nine strands fall on the nine cities as **nine falling lights**, and the power pours into people where their hearts already were: a harbour rescue diver in the water, a drummer mid-beat, a quarry foreman in the stone. Most people get a small, strange gift. A few dozen get something enormous. And high above the cities, in a court that hangs in the sky, **The Regent** opens his eyes. He swore the first oath, ruled for forty years and never gave the power back, and around his head the nine iron moons of his crown flicker back to life.
 
-Twelve chapters, written. Cutscenes will run in the game engine and cut straight into the fights.
+Twelve chapters, written, and already playable as scenes and fights. Later the scenes become cutscenes in the game engine that cut straight into the fights.
 
 <br/>
 
@@ -48,17 +48,17 @@ Twelve chapters, written. Cutscenes will run in the game engine and cut straight
 
 | | Part | State |
 |:-:|:--|:--|
-| ✅ | **1 vs 1** against the computer or a second player, best of three, 90-second rounds | <!-- versus-today:start -->Playable in grey box: 8 fighters, 4 stages and the training room<!-- versus-today:end --> |
+| ✅ | **1 vs 1** against the computer or a second player, best of three, 90-second rounds | <!-- versus-today:start -->Playable in grey box: 24 fighters, 4 stages and the training room<!-- versus-today:end --> |
 | ✅ | **Computer opponent**, six levels from *Learning* to *Relentless* | Playable; its own unit tests pass |
 | ✅ | **Training**: frame data on screen, hit boxes, dummy recording and playback, instant reset | Playable |
 | ✅ | **Deterministic sim**: same inputs, same fight, save and restore in one call | Tested (see [Tests](#-done-means-tested)) |
-| ✅ | **Renderer**: shadowed key light, MSAA, post, dynamic resolution, super camera | Running; Meridian and Gravel Saint in full bodies, the other six as grey-box figures |
+| ✅ | **Renderer**: shadowed key light, MSAA, post, dynamic resolution, super camera | Running; <!-- bodies-today:start -->Meridian, Gravel Saint and Caber in full bodies, the others as grey-box figures<!-- bodies-today:end --> |
 | ✅ | **Sound**: synthesised hits, music that follows the match, announcer | Running |
-| 🟡 | **2 vs 2 Tag**: tags, assists, paid tag cancels, red health, shared team meter, KO hand-over | Just landed in the sim and the menus and playable against the computer; polish and the duo super still to come |
+| 🟡 | **2 vs 2 Tag**: tags, assists, paid tag cancels, duo supers, red health, shared team meter, KO hand-over | Playable against the computer or a friend; polish under way |
 | 🟡 | **Ladder** and **Lessons** | Screens built; they grow with the roster |
-| 🟡 | **24 fighters** | <!-- fighters-today:start -->8 playable in grey box, 7 more move lists in data, all 24 designed and drawn as outlines<!-- fighters-today:end --> |
+| 🟡 | **24 fighters** | <!-- fighters-today:start -->24 of 24 playable in grey box; Meridian, Gravel Saint and Caber in full bodies<!-- fighters-today:end --> |
 | 🟡 | **12 stages** | <!-- stages-today:start -->4 in the game (Neon freight yard, Opera house, Slate quarry, Tidal lock), all 12 designed, plus a grey-box training room<!-- stages-today:end --> |
-| ⚪ | **Story mode** | Written (12 chapters); not playable yet. Comes after the fighting mode is polished |
+| 🟡 | **Story mode**: 12 chapters | Playable as scenes and fights; the in-engine cutscenes come after the fighting mode is polished |
 | ⚪ | **Speed on a real Mac** | Not measured yet. This build machine has no graphics chip ([why that matters](#-speed-budgets)) |
 | ⚪ | **Online** | Only after everything else, and only with rollback |
 
@@ -110,7 +110,7 @@ Twelve chapters, written. Cutscenes will run in the game engine and cut straight
 **Every move is data.** Each fighter is one JSON file: startup, active, recovery, damage, hit and hurt boxes, cancels, juggle points, meter. The game, training mode, the computer opponent and the test tools all read the same file, so what training shows is what the game does. This is Meridian's close medium kick, exactly as it ships:
 
 ```jsonc
-// data/fighters/meridian.json  ("Keel knee", empty fields left out)
+// data/fighters/meridian.json  ("Keel knee"; empty fields and tags left out)
 { "id": "c5M", "name": "Keel knee", "kind": "normal", "input": "5M", "from": ["stand"], "closeWithin": 75,
   "startup": 5, "active": 3, "recovery": 13,
   "hits": [{ "at": 6, "len": 3, "box": [[12, 70, 44, 50]], "damage": 550, "guard": "mid",
@@ -134,11 +134,11 @@ Twelve chapters, written. Cutscenes will run in the game engine and cut straight
 | Mode | What it is | State |
 |:--|:--|:--|
 | **Fight · 1 vs 1** | You and your fighter against the computer or a friend. Pick both fighters, the stage and the difficulty. Best of three. Rematch, change fighters or go back from the results screen. | ✅ playable |
-| **Fight · 2 vs 2 Tag** | Pick two fighters, in order. Health is per fighter, meter per team. Half of the damage you take is red health, which a fighter wins back while resting off screen. Tag in your partner, call them in for an assist to extend a combo or cover an approach, or spend a bar to tag-cancel a hit into your partner's entry attack. A knocked-out point fighter is replaced automatically; lose both and you lose the round. 120-second rounds. | 🟡 playable, being polished |
+| **Fight · 2 vs 2 Tag** | Pick two fighters, in order. Health is per fighter, meter per team. Half of the damage you take is red health, which a fighter wins back while resting off screen. Tag in your partner, call them in for an assist to extend a combo or cover an approach, or spend a bar to tag-cancel a hit into your partner's entry attack. Once your super has hit, press Tag and your partner comes in with their own super: the duo super. A knocked-out point fighter is replaced automatically; lose both and you lose the round. 120-second rounds. | 🟡 playable, being polished |
 | **Training** | Frame data on screen, hit boxes, input display, record the dummy and play it back, reset to the middle or either corner in one key. | ✅ playable |
 | **Ladder** | Eight fights to your fighter's ending. | 🟡 grows with the roster |
 | **Lessons** | Real fighting-game basics, then combo trials. | 🟡 sample lessons |
-| **Story** | 12 chapters, about three hours, playing as 12 fighters. | ⚪ written, later |
+| **Story** | 12 chapters across the nine cities, about three hours, playing as 12 fighters. Each chapter is scenes and best-of-three fights against the computer; progress is saved after every step. Anything not built yet is stood in for, and the fight card says so. | 🟡 playable as scenes and fights |
 | **Weekly gauntlets · Collection** | Changed rules each week; costumes and colours earned by playing. No purchases, ever. | ⚪ later |
 
 <div align="center">
@@ -188,22 +188,22 @@ Twenty-four fighters, from 1.40 m to 2.30 m tall. Each one plays like a classic 
 | 6 | **Breaker Nine** | Magnetism master | Zoner; pulls and throws metal, magnetic fields, levitation | ✅ grey box, playable |
 | 7 | **Understory** | Plant controller | Traps; vines, spores, and pollen that charms | ✅ grey box, playable |
 | 8 | **Paper Tiger** | Chaos trickster | Chaos trickster; gag weapons, paper decoys, clouds of laughing dust | ✅ grey box, playable |
-| 9 | **Ninefold** | Psychic | Setup; telekinetic throws, a mind echo, a burning overload super | 🟡 move list in data |
-| 10 | **Drydock** | Hellfire rider | Heavy; burning chain pulls, fire trails, a motorbike charge | 🟡 move list in data |
-| 11 | **Sable Choir** | Warrior princess | Warrior; spear reach, bracer deflects, leaping slams, war cry | 🟡 move list in data |
-| 12 | **Ledger** | Super-soldier with a thrown shield | Shield fighter; thrown vault-door shield that rebounds, block counters | 🟡 move list in data |
-| 13 | **Tangent** | Sorcerer | Sorcerer; doorways, binding lines, mirror shards | 🟡 move list in data |
-| 14 | **Caber** | Rage giant | Rage giant; the more he is hit, the bigger and harder he hits | 🟡 move list in data |
-| 15 | **Carillon** | Line-swinging wall-crawler | Swinger; swings, zips, sticky lines, wall cling | ⚪ planned |
-| 16 | **Velvet Hammer** | Storm fighter with a war hammer | Thunder fighter; lightning, maul throw and recall, flight | ⚪ planned |
-| 17 | **Tremolo** | Flying powerhouse | Flying powerhouse; flight, heat note, frost note, huge throws | ⚪ planned |
-| 18 | **Svalla** | Frost elemental | Frost elemental; ice floors, slides, ice armour | ⚪ planned |
-| 19 | **Mirrorjack** | Shape-shifter | Shape-shifter; copies moves and looks, stretch strikes | ⚪ planned |
-| 20 | **Tin Prophet** | Armoured genius | Armoured; palm blasts, flight, swappable arm modules | ⚪ planned |
-| 21 | **Ossuary** | Clawed berserker who heals | Berserker; bone claw flurries, healing that makes him reckless | 🟡 move list in data |
-| 22 | **Redline** | Speedster | Speedster; the fastest in the game, afterimages, heat-streak dash | ⚪ planned |
-| 23 | **Bramble & Burr** | Trick archer and a hunting hawk | Pair; trick arrows while the hawk dives and harries | ⚪ planned |
-| 24 | **The Regent** | Cosmic tyrant, final boss | Final boss; changes one rule of the match each round | ⚪ planned |
+| 9 | **Ninefold** | Psychic | Setup; telekinetic throws, a mind echo, a burning overload super | ✅ grey box, playable |
+| 10 | **Drydock** | Hellfire rider | Heavy; burning chain pulls, fire trails, a motorbike charge | ✅ grey box, playable |
+| 11 | **Sable Choir** | Warrior princess | Warrior; spear reach, bracer deflects, leaping slams, war cry | ✅ grey box, playable |
+| 12 | **Ledger** | Super-soldier with a thrown shield | Shield fighter; thrown vault-door shield that rebounds, block counters | ✅ grey box, playable |
+| 13 | **Tangent** | Sorcerer | Sorcerer; doorways, binding lines, mirror shards | ✅ grey box, playable |
+| 14 | **Caber** | Rage giant | Rage giant; the more he is hit, the bigger and harder he hits | ✅ grey box, playable |
+| 15 | **Carillon** | Line-swinging wall-crawler | Swinger; swings, zips, sticky lines, wall cling | ✅ grey box, playable |
+| 16 | **Velvet Hammer** | Storm fighter with a war hammer | Thunder fighter; lightning, maul throw and recall, flight | ✅ grey box, playable |
+| 17 | **Tremolo** | Flying powerhouse | Flying powerhouse; flight, heat note, frost note, huge throws | ✅ grey box, playable |
+| 18 | **Svalla** | Frost elemental | Frost elemental; ice floors, slides, ice armour | ✅ grey box, playable |
+| 19 | **Mirrorjack** | Shape-shifter | Shape-shifter; copies moves and looks, stretch strikes | ✅ grey box, playable |
+| 20 | **Tin Prophet** | Armoured genius | Armoured; palm blasts, flight, swappable arm modules | ✅ grey box, playable |
+| 21 | **Ossuary** | Clawed berserker who heals | Berserker; bone claw flurries, healing that makes him reckless | ✅ grey box, playable |
+| 22 | **Redline** | Speedster | Speedster; the fastest in the game, afterimages, heat-streak dash | ✅ grey box, playable |
+| 23 | **Bramble & Burr** | Trick archer and a hunting hawk | Pair; trick arrows while the hawk dives and harries | ✅ grey box, playable |
+| 24 | **The Regent** | Cosmic tyrant, final boss | Final boss; changes one rule of the match each round | ✅ grey box, playable |
 
 <!-- roster:end -->
 
@@ -263,7 +263,7 @@ Plain WebGL2 and JavaScript modules. No engine, no bundler, no packages at runti
 - **Every byte of the fight is in one `Int32Array`**, `m.S`: both fighters, projectiles, stage objects, the round, the timer, the RNG and the last 32 frames of both players' inputs (so motions and the buffer replay exactly). For a 1 vs 1 match it is **690 integers, 2,760 bytes**.
 - **Save and restore are one `set()` call.** The tests require under 1 ms; on this build machine a save plus a restore takes about 0.2 µs. That is what makes instant training resets, replays and, later, rollback netcode cheap.
 - **`hash()`** is a 32-bit FNV-1a over the whole state. Two runs with the same inputs must give the same hash on every frame.
-- **Nothing allocates in a round.** No `new`, no array or object literals, no closures, no string building inside `step()`, the renderer's `frame()`, the HUD's `update()` or the CPU's `think()`. Pools are made up front. The tests check the heap; the latest run still finds about 0.6 bytes a frame in the sim and the computer opponent, so this one is not done yet.
+- **Nothing allocates in a round.** No `new`, no array or object literals, no closures, no string building inside `step()`, the renderer's `frame()`, the HUD's `update()` or the CPU's `think()`. Pools are made up front. The tests check the heap. The sim and the computer opponent are at or below a byte a frame; the latest full profile still finds about 0.45 KB a frame in the character drawing code, which is being reworked, so this one is not done yet.
 - **Readers never touch the state.** After each step, `fillView()` writes a pre-allocated *view* (metres as floats, names as interned strings) and the sim writes an *event ring* (up to 64 records of 8 integers: hits, blocks, KOs, wall splats, supers). The renderer, audio, interface and computer opponent read only those two.
 
 ```js
@@ -375,7 +375,21 @@ Performance decides what is allowed in the game, and it is checked from the firs
 | Garbage | **none** during a round |
 
 > [!WARNING]
-> **No frame rate on this page is real yet.** The machine that builds the game has no graphics chip: Chromium draws WebGL in software there, so its frame times say nothing about a Mac. The game has a frame counter (press `` ` ``) and a **Copy speed report** button in Settings; the numbers that count will come from a real M1 Air. What this machine *can* measure honestly is the CPU side in Node: a save plus a restore takes about 0.2 µs, and one frame of the sim with two level-6 computer opponents thinking takes about 15 µs.
+> **No frame rate on this page is real yet.** The machine that builds the game has no graphics chip: Chromium draws WebGL in software there, so its frame times say nothing about a Mac. The numbers that count will come from the speed test run on a real M1 Air.
+
+**The speed test.** *Settings → Video → Speed test* (or `?mode=bench`) plays a fixed 60-second fight: level 6 against level 6 on Tidal lock, the heaviest stage, with counter-hit sparks on every hit and a super from each side. One sim step is drawn per screen refresh, so every machine draws the same 3,600 frames, and the card prints a fight hash: same build and same hash means the same fight was measured. **Copy results** puts the frame rate (average, 1% low, worst), script time by part, GPU time, draw calls, triangles, resolution changes and memory on the clipboard.
+
+**What can be measured honestly here** ([`docs/perf.md`](docs/perf.md)):
+
+| Measured on this machine's CPU, in Node | Per frame | Budget |
+|:--|--:|--:|
+| Sim step and view | 0.003 ms | 0.6 ms |
+| Both computer players | 0.003 ms | 0.6 ms |
+| Renderer, CPU side (real renderer on a mock WebGL2, with animation and skinning) | 0.063 ms | 2.5 ms |
+| Draw calls | 23.9 | 90 |
+| Garbage in steady play | about 0.45 KB, nearly all in the character code being reworked | none |
+
+The GPU side can only be estimated here: `node tools/gpucost.mjs` counts the work in every shader and models an M1's 7-core GPU. *An estimate, not a measurement*: about 4.6 ms of the 10 ms budget for a fight, 4.9 ms for a super close-up, 4.7 ms with four fighters in tag.
 
 <br/>
 
@@ -406,11 +420,11 @@ The boxes stay empty until the whole roster passes; today the checks run on the 
 | 0 | Studio, one-page plan, technical contract | ✅ done |
 | 1 | **Grey-box fight**: two figures, full rules, 60 Hz sim, training, computer opponent | ✅ playable |
 | 2 | **Fighting mode first**: 1 vs 1 and 2 vs 2 Tag against the computer, polished, best of three | 🟡 now: both play in grey box; polish under way |
-| 3 | **Speed build** measured on a real M1 Air | 🟡 frame counter and speed report built; waiting for a Mac |
+| 3 | **Speed build** measured on a real M1 Air | 🟡 the speed test is built; waiting for a Mac |
 | 4 | **Meridian and Gravel Saint finished** on a finished Tidal lock | 🟡 both bodies and the stage are in; the finishing pass is under way |
-| 5 | 8 fighters, 4 stages, ladder, versus | 🟡 8 fighters play in grey box, 4 stages are in |
-| 6 | 16 fighters, 8 stages, first half of the story | ⚪ |
-| 7 | All 24, all 12 stages, the whole story, lessons, trials | ⚪ story written |
+| 5 | 8 fighters, 4 stages, ladder, versus | 🟡 the fights are in: 24 fighters and 4 stages play in grey box; most bodies still to build |
+| 6 | 16 fighters, 8 stages, first half of the story | 🟡 the story plays through as scenes and fights |
+| 7 | All 24, all 12 stages, the whole story, lessons, trials | 🟡 every move list is written; stages, bodies and cutscenes to come |
 | 8 | Balance, polish, long tests, release | ⚪ |
 
 Every step ends with a playable build. The game is never left broken overnight.

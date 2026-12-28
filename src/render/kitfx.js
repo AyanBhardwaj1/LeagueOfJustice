@@ -16,7 +16,7 @@
 // pools of fx.js; solid things (hammer, shield, flying metal, ice crystals) go to the blob/capsule batches and cast
 // shadows. Nothing allocates after createKitFx()/compileKit(): per-frame helpers take ints and read scratch arrays.
 
-import { SQ, SQ_DEFAULT, spawnQ, debris, SH_GLOW, SH_SPARK, SH_SMOKE, SH_RING, SH_DROP, SH_STAR, SH_CHIP } from './fx.js';
+import { SQ, SQ_DEFAULT, spawnQ, DQ, debrisQ, SH_GLOW, SH_SPARK, SH_SMOKE, SH_RING, SH_DROP, SH_STAR, SH_CHIP } from './fx.js';
 const SH_STAR_I = SH_STAR;
 
 export const SEG_FLOATS = 16; // iA(xyz, half width) iB(xyz, half width) iCol(rgb, a) iS(style, seed, uA, uB)
@@ -168,7 +168,8 @@ export function createKitFx() {
     echoStamp: new Int32Array(2), echoWin: new Int32Array(8), echoWinRoot: new Float64Array(12), echoK: new Float64Array(2),
     propOn: new Int32Array(2), propX: new Float64Array(4), propSpin: new Float64Array(2), echoPos: new Float64Array(4),
     compPos: new Float64Array(6), compOn: new Int32Array(2), compFlap: new Float64Array(2), compRide: new Int32Array(2),
-    compRide3: new Float64Array(6), compDir: new Float64Array([1, 1]),
+    compRide3: new Float64Array(6), compDir: new Float64Array([1, 1]), compEnt: new Int32Array(2),
+    patchK: new Float64Array(4), patchX: new Float64Array(4),
     rc: 1, live: 0, anims: null, t: 0, floorY: 0,
     stats: { slots: 0, segs: 0 },
   };
@@ -245,6 +246,7 @@ export function swapKitSlots(K, side) {
   K.echoN[side] = 0; K.echoWas[side] = 0; K.echoK[side] = 0; K.doorK[side * 2] = 0; K.doorK[side * 2 + 1] = 0;
   K.doorFlash[side * 2] = 0; K.doorFlash[side * 2 + 1] = 0;
   K.propOn[side] = 0; K.ehN[MAXE + side] = 0; K.echoFrame[side] = -1; K.compOn[side] = 0;
+  K.patchK[side * 2] = 0; K.patchK[side * 2 + 1] = 0;
   for (let w = 0; w < 4; w++) K.echoWin[side * 4 + w] = 0;
   if (K.hoverSlot[side] >= 0) { fadeSlot(K, K.hoverSlot[side]); K.hoverSlot[side] = -1; }
   if (K.runSlot[side] >= 0) { fadeSlot(K, K.runSlot[side]); K.runSlot[side] = -1; }
@@ -312,6 +314,8 @@ function compileOrbit(raw, vars, json) {
   return Object.assign(compileMarkColor(o, [0.16, 0.16, 0.19]), {
     count: traitVar(o.count || 'moons', vars, json, -1), max: Math.max(1, Math.min(12, (o.max || 9) | 0)),
     radius: +(o.radius || 0.34), size: +(o.size || 1), glow: !!o.glow,
+    // the next moon fades in as this var climbs to growMax (the Regent's moonTimer, 0..239)
+    grow: o.grow ? traitVar(o.grow, vars, json, -1) : -1, growMax: Math.max(1, +(o.growMax || 240)),
   });
 }
 /** fighter.fx.flash: [{code, color, on: 'opponent' | 'self', size}]: a flash on a fighter when this one's TRAIT event a = code. */
@@ -336,7 +340,7 @@ function compileCompanion(raw, vars, json) {
   return Object.assign(compileMarkColor(o, [0.09, 0.36, 0.36]), {
     x: (+(o.x != null ? o.x : 104)) * 0.01, y: (+(o.y != null ? o.y : 138)) * 0.01, size: +(o.size || 1),
     hp: traitVar(o.hp || 'burrHp', vars, json, -1), hpMax: Math.max(1, +(o.hpMax || 600)), up: traitVar(o.up || 'burr', vars, json, -1),
-    origin: o.origin || 'burr', lr: lamp[0], lg: lamp[1], lb: lamp[2],
+    origin: o.origin || 'burr', lr: lamp[0], lg: lamp[1], lb: lamp[2], perch: traitVar(o.perch || 'perch', vars, json, -1),
   });
 }
 
@@ -361,20 +365,81 @@ function compileCrackle(raw, vars, json) {
   });
 }
 
+/**
+ * fighter.fx.aura: [{var, min, max, color, on: 'self' | 'opponent', at: body point, style}] drawn while trait var > min,
+ * stronger toward max. Styles: glow, haze (heat shimmer + streaks), smoke, hum (rings at the head), knit (bone-white
+ * flecks), strands (resin on the legs), thrum (rings at the feet), plates (rime plates, one per step of the var).
+ */
+const AURA_STYLE = { glow: 0, haze: 1, smoke: 2, hum: 3, knit: 4, strands: 5, thrum: 6, plates: 7 };
+function compileAura(raw, vars, json) {
+  const list = Array.isArray(raw) ? raw : [raw];
+  const out = [];
+  for (const o of list) {
+    if (!o || !o.var) continue;
+    const v = traitVar(o.var, vars, json, -1);
+    if (v < 0) continue;
+    out.push(Object.assign(compileMarkColor(o, [1.6, 0.5, 0.3]), {
+      v, min: +(o.min || 0), max: +(o.max || 1), other: o.on === 'opponent', style: AURA_STYLE[o.style || 'glow'] | 0,
+      at: FROM[o.at || (o.style === 'strands' || o.style === 'thrum' ? 'feet' : o.style === 'hum' ? 'head' : 'chest')] | 0, size: +(o.size || 1),
+    }));
+  }
+  return out.length ? out : null;
+}
+/** fighter.fx.disguise: {var, edge}: while the var > 0 the renderer draws the opponent's body and palette. */
+function compileDisguise(raw, vars, json) {
+  const o = raw === true ? {} : raw;
+  const edge = [0.74, 0.77, 0.81];
+  parseColor(o.edge, edge);
+  const v = traitVar(o.var || 'disguise', vars, json, -1);
+  return v < 0 ? null : { v, er: edge[0], eg: edge[1], eb: edge[2] };
+}
+/** fighter.fx.patches: flat floor patches (Svalla's ice) at trait vars x (cm) while their life vars > 0, like the doors. */
+function compilePatches(raw, vars, json) {
+  const o = raw;
+  const xs = Array.isArray(o.x) ? o.x : ['iceA', 'iceB'], ls = Array.isArray(o.life) ? o.life : ['aLife', 'bLife'];
+  return Object.assign(compileMarkColor(o, [0.75, 1.0, 1.25]), {
+    x0: traitVar(xs[0], vars, json, -1), x1: traitVar(xs[1], vars, json, -1), life0: traitVar(ls[0], vars, json, -1), life1: traitVar(ls[1], vars, json, -1),
+    count: traitVar(o.count || 'patches', vars, json, -1), fade: Math.max(1, (o.fade || 30) | 0), hw: (+(o.w || 170)) * 0.005,
+    unit: UNIT[o.unit || 'cm'] || 0.01, look: o.look === 'resin' ? ST_RESIN : o.look === 'moss' ? ST_MOSS : ST_ICE,
+  });
+}
+
 // Stopgap until the kits carry these in fighter.fx (data wins when it does): the trait-driven looks per fighter id.
 const DEFAULT_FIGHTER_FX = {
   ledger: { prop: { look: 'shield', state: 'door', x: 'doorX', y: 'doorY', show: [2, 3, 4], floor: [3] } },
   ninefold: { echo: true },
-  the_regent: { orbit: { count: 'moons', max: 9 } },
+  the_regent: { orbit: { count: 'moons', max: 9, grow: 'moonTimer', growMax: 240 }, flash: [{ code: 9, color: '#c8ccd8', on: 'self', size: 0.9 }] },
   // Caber: grows with his temper (view.p.size); a hot flash on himself when a tier is gained
   caber: { grow: { var: 'tier', per: 0.1 }, flash: [{ code: 1, color: '#ff6a3a', on: 'self', size: 1.3 }] },
   // Velvet Hammer (src/sim/traits/velvet_hammer.js): the maul flies home as trait state; storm crawls on her hand
+  svalla: {
+    patches: { x: ['iceA', 'iceB'], life: ['aLife', 'bLife'], w: 170, color: '#bfe8ff' },
+    aura: [{ var: 'armour', max: 2, style: 'plates', color: '#cfefff' }],
+    on: [{ code: 2, fx: { name: 'frostBreath', color: '#cfefff', size: 0.6 } }],
+  },
+  ossuary: {
+    aura: [{ var: 'under', max: 300, style: 'glow', color: '#ff2a2a', size: 1.2 }, { var: 'healing', max: 2, style: 'knit', color: '#f2ead6' }],
+  },
+  redline: {
+    aura: [{ var: 'heat', min: 499, max: 1000, style: 'haze', color: '#ff5a24' }, { var: 'overheat', max: 120, style: 'smoke', color: '#5a5550' }],
+    on: [{ code: 2, fx: { name: 'smoke', color: '#e8eef2', size: 1.4 } }],
+  },
+  tremolo: {
+    flash: [{ code: 1, color: '#d8ffc0', on: 'opponent' }],
+    aura: [{ var: 'noteTimer', max: 36, style: 'hum', on: 'opponent', color: '#d8ffc0' }, { var: 'flightLeft', max: 300, style: 'thrum', color: '#d8ffc0', size: 0.8 }],
+  },
+  glasswing: {
+    aura: [{ var: 'slowT', max: 120, style: 'strands', on: 'opponent', color: '#e8a83a' }],
+    on: [{ code: 7, fx: { name: 'smoke', color: '#c8c4bc', size: 0.7 } }],
+  },
+  tin_prophet: { flash: [{ code: 4, color: '#d6dde6', on: 'self', size: 0.8 }] },
+  // Mirrorjack: while `disguise` > 0 he wears the opponent's model and palette, edged in #dfe3e8 (the renderer swaps them)
+  mirrorjack: { disguise: { var: 'disguise', edge: '#dfe3e8' } },
   velvet_hammer: {
     prop: { look: 'hammer', state: 'flight', x: 'maulX', y: 'maulY', show: [2, 3, 4], floor: [3] },
     crackle: { count: 'storm', max: 3, while: 'maul', color: '#c04a9a' },
     on: [{ code: 7, fx: { name: 'lightningStrike', color: '#c04a9a' }, x: 'c' }],
   },
-  tremolo: { flash: [{ code: 1, color: '#d8ffc0', on: 'opponent' }] },
   bramble_and_burr: { companion: { x: 104, y: 138, hp: 'burrHp', hpMax: 600, up: 'burr', origin: 'burr', color: '#2f7a7a', lamp: '#f6c8f0' } },
   // Tangent (src/sim/traits/tangent.js): 0 doors (count), 1 doorA x cm, 2 doorB x cm, 3 aLife, 4 bLife
   tangent: { doors: { count: 'doors', x: ['doorA', 'doorB'], life: ['aLife', 'bLife'], w: 60, h: 150, color: '#7fe9ff' } },
@@ -409,7 +474,8 @@ export function compileKit(K, slot, json, accent, vars) {
   const d = (json && DEFAULT_FIGHTER_FX[json.id]) || {};
   const doors = f.doors || d.doors, echo = f.echo || d.echo, prop = f.prop || d.prop;
   const orbit = f.orbit || d.orbit, flash = f.flash || d.flash, companion = f.companion || d.companion, grow = f.grow || d.grow;
-  const on = f.on || d.on, crackle = f.crackle || d.crackle;
+  const on = f.on || d.on, crackle = f.crackle || d.crackle, aura = f.aura || d.aura, patches = f.patches || d.patches;
+  const disguise = f.disguise || d.disguise;
   if (doors && !f.doors && json.id === 'tangent' && !(vars && vars.indexOf('aLife') >= 0)) doors.life = [3, 4];
   K.fighter[slot] = {
     dash: f.dash ? compileSpec(f.dash, { startup: 0, active: 20, recovery: 0 }) : null,
@@ -425,12 +491,17 @@ export function compileKit(K, slot, json, accent, vars) {
     grow: grow ? { v: traitVar(grow.var || 'tier', vars, json, -1), per: +(grow.per != null ? grow.per : 0.1) } : null,
     on: on ? compileOn(on) : null,
     crackle: crackle ? compileCrackle(crackle, vars, json) : null,
+    aura: aura ? compileAura(aura, vars, json) : null,
+    patches: patches ? compilePatches(patches, vars, json) : null,
+    disguise: disguise ? compileDisguise(disguise, vars, json) : null,
   };
   const FF = K.fighter[slot];
   if (FF.dash) found.push(FF.dash.name); if (FF.air) found.push(FF.air.name); if (FF.run) found.push(FF.run.name);
   if (doors) found.push('doors'); if (echo) found.push('echo'); if (prop) found.push('prop:' + (prop.look || 'shield'));
   if (orbit) found.push('orbit'); if (flash) found.push('flash'); if (companion) found.push('companion');
   if (FF.on) for (const e of FF.on) found.push('on:' + e.spec.name); if (FF.crackle) found.push('crackle');
+  if (FF.aura) for (const a of FF.aura) found.push('aura:' + a.style); if (FF.patches) found.push('patches');
+  if (FF.disguise) found.push('disguise');
   return found;
 }
 
@@ -630,6 +701,8 @@ export function updateKit(K, ctx) {
       if (F.prop) upProp(K, i, F.prop, p, ctx);
       if (F.orbit) upOrbit(K, i, F.orbit, p, ctx);
       if (F.crackle) upCrackle(K, i, F.crackle, p);
+      if (F.aura) for (let q = 0; q < F.aura.length; q++) upAura(K, i, F.aura[q], p, ctx);
+      if (F.patches) upPatches(K, i, F.patches, p, ctx);
     }
   }
   // dash events start the fighter's dash effect
@@ -705,7 +778,7 @@ export function updateKit(K, ctx) {
   }
   K.live = live;
   for (let i = 0; i < 2; i++) { if (K.ghostOn[i] > 0) drawGhosts(K, i, K.ghostOn[i]); K.ghostOn[i] = 0; }
-  K.compRide[0] = 0; K.compRide[1] = 0;
+  K.compRide[0] = 0; K.compRide[1] = 0; K.compEnt[0] = 0; K.compEnt[1] = 0;
   upProjectiles(K, ctx);
   for (let i = 0; i < 2; i++) { const F = K.fighter[i]; if (F && F.companion) upCompanion(K, i, F.companion, vn.p[i], ctx); else K.compOn[i] = 0; }
   K.stats.slots = live; K.stats.segs = K.add.n + K.alpha.n;
@@ -1390,18 +1463,115 @@ function upOrbit(K, i, O, p, ctx) {
   if (!Bb) return;
   let n = tr !== undefined && tr !== null && O.count >= 0 ? tr[O.count] | 0 : O.max;
   if (n > O.max) n = O.max;
-  if (n <= 0) return;
+  // one more, growing in, while the timer runs toward the next moon
+  let gk = 0;
+  if (n < O.max && O.grow >= 0 && tr) { gk = tr[O.grow] / O.growMax; if (gk > 1) gk = 1; if (gk < 0) gk = 0; }
+  if (n <= 0 && gk <= 0.02) return;
   jp(K, i, F_HEAD, 0);
   const hx = V3[0], hy = V3[1] + 0.16, hz = V3[2], R = O.radius * O.size, r = 0.042 * O.size;
   markColor(K, O, i);
-  for (let m = 0; m < n; m++) {
-    const a = K.t * 1.3 + (m * 6.2832) / n;
+  const nn = gk > 0.02 ? n + 1 : n;
+  for (let m = 0; m < nn; m++) {
+    const rm = m === n ? r * gk : r;   // the newest one, still forming
+    const a = K.t * 1.3 + (m * 6.2832) / nn;
     const c = Math.cos(a), sn = Math.sin(a);
-    BQ[0] = hx + c * R; BQ[1] = hy + sn * R * 0.22 + Math.sin(K.t * 2.1 + m) * 0.015; BQ[2] = hz + sn * R * 0.8; BQ[3] = r * 0.95;
+    BQ[0] = hx + c * R; BQ[1] = hy + sn * R * 0.22 + Math.sin(K.t * 2.1 + m) * 0.015; BQ[2] = hz + sn * R * 0.8; BQ[3] = rm * 0.95;
     BQ[4] = 1; BQ[5] = 0; BQ[6] = 0; BQ[7] = 0; BQ[8] = 1; BQ[9] = 0; BQ[10] = 0; BQ[11] = 0; BQ[12] = 1;
-    BQ[13] = r; BQ[14] = r; BQ[15] = r;
-    BQ[16] = 2; BQ[17] = O.glow ? 0.4 : 0; BQ[18] = TMP[0]; BQ[19] = TMP[1]; BQ[20] = TMP[2]; BQ[21] = 0.65;
+    BQ[13] = rm; BQ[14] = rm; BQ[15] = rm;
+    BQ[16] = 2; BQ[17] = m === n ? 0.5 * (1 - gk) : (O.glow ? 0.4 : 0); BQ[18] = TMP[0]; BQ[19] = TMP[1]; BQ[20] = TMP[2]; BQ[21] = 0.65;
     blobQ(Bb);
+  }
+}
+
+/** A trait-driven aura on this fighter or the opponent (fighter.fx.aura). */
+function upAura(K, i, Au, p, ctx) {
+  const tr = p.trait;
+  if (tr === undefined || tr === null) return;
+  const v = tr[Au.v];
+  if (!(v > Au.min)) return;
+  let k = Au.max > Au.min ? (v - Au.min) / (Au.max - Au.min) : 1;
+  if (k > 1) k = 1;
+  const t = Au.other ? 1 - i : i;
+  if (!K.anims[t]) return;
+  markColor(K, Au, i);
+  const r = TMP[0], g = TMP[1], b = TMP[2], S = Au.size, st = Au.style;
+  const n = rnd(K), u0 = RT[n & 1023], u1 = RT[(n + 7) & 1023], u2 = RS[(n + 13) & 1023];
+  if (st === 7) {
+    // rime plates on the shoulders and chest, one per step
+    const plates = v | 0;
+    const A = K.anims[t], W = A.P.Wj, Bb = ctx.Bb;
+    if (!Bb) return;
+    for (let q = 0; q < plates && q < 3; q++) {
+      const j = q === 0 ? 6 : q === 1 ? 10 : 3;   // shoulders, then chest
+      BQ[0] = W[j * 3]; BQ[1] = W[j * 3 + 1] + (q === 2 ? 0.05 : 0.03); BQ[2] = W[j * 3 + 2] + 0.07; BQ[3] = 0.02;
+      BQ[4] = 1; BQ[5] = 0.25; BQ[6] = 0; BQ[7] = -0.25; BQ[8] = 1; BQ[9] = 0; BQ[10] = 0; BQ[11] = 0; BQ[12] = 1;
+      BQ[13] = 0.085 * S; BQ[14] = 0.06 * S; BQ[15] = 0.03 * S; BQ[16] = 3; BQ[17] = 0.25; BQ[18] = r * 0.5; BQ[19] = g * 0.5; BQ[20] = b * 0.5; BQ[21] = 0.9;
+      blobQ(Bb);
+    }
+    return;
+  }
+  jp(K, t, Au.at, 0);
+  const x = V3[0], y = V3[1], z = V3[2];
+  const P = ctx.fx.add;
+  SQ.set(SQ_DEFAULT);
+  if (st === 0) {
+    // glow on the body, steady
+    SQ[0] = x; SQ[1] = y; SQ[2] = z + 0.15; SQ[6] = 0.55 * S; SQ[8] = r; SQ[9] = g; SQ[10] = b; SQ[11] = 0.22 * k; SQ[12] = 0.06; SQ[13] = SH_GLOW;
+    spawnQ(P);
+    if (u0 < 0.25 * k) { SQ[0] = x + u2 * 0.25; SQ[1] = y - 0.4 + u1 * 0.9; SQ[4] = 0.6; SQ[6] = 0.06 * S; SQ[11] = 0.7; SQ[12] = 0.5; spawnQ(P); }
+  } else if (st === 1) {
+    // heat: a faint shimmer rising off the body, red streaks now and then
+    if (u0 < 0.6) { SQ[0] = x + u2 * 0.3; SQ[1] = K.floorY + 0.3 + u1 * 1.4; SQ[2] = z + 0.1; SQ[4] = 0.9; SQ[6] = 0.18 * S; SQ[7] = 0.3; SQ[8] = r * 0.6; SQ[9] = g * 0.6; SQ[10] = b * 0.6; SQ[11] = 0.12 * k + 0.05; SQ[12] = 0.5; SQ[13] = SH_GLOW; spawnQ(P); }
+    if (u1 < 0.12 * k) { SQ.set(SQ_DEFAULT); SQ[0] = x + u2 * 0.35; SQ[1] = y - 0.5 + u0; SQ[2] = z + 0.15; SQ[4] = 2.2; SQ[6] = 0.012; SQ[8] = r * 1.5; SQ[9] = g * 1.5; SQ[10] = b * 1.5; SQ[12] = 0.3; SQ[13] = SH_SPARK; SQ[14] = 0.06; spawnQ(P); }
+  } else if (st === 2) {
+    // smoke from the back and shoulders
+    if (u0 < 0.35 + 0.4 * k) { SQ[0] = x + u2 * 0.2; SQ[1] = y + 0.2; SQ[2] = z - 0.05; SQ[3] = u2 * 0.3; SQ[4] = 0.7 + u1 * 0.5; SQ[6] = 0.12 * S; SQ[7] = 0.35; SQ[8] = r; SQ[9] = g; SQ[10] = b; SQ[11] = 0.4 * k + 0.1; SQ[12] = 1.1; SQ[13] = SH_SMOKE; SQ[16] = 0.6; spawnQ(ctx.fx.alpha); }
+    if (u1 < 0.08) { SQ.set(SQ_DEFAULT); SQ[0] = x + u2 * 0.2; SQ[1] = y + 0.1; SQ[2] = z + 0.1; SQ[3] = u2 * 2; SQ[4] = 1.5 + u0 * 2; SQ[6] = 0.01; SQ[8] = 3; SQ[9] = 1.6; SQ[10] = 0.6; SQ[12] = 0.3; SQ[13] = SH_SPARK; SQ[14] = 0.02; SQ[15] = 6; spawnQ(P); }
+  } else if (st === 3 || st === 6) {
+    // rings: humming at the head, or a thrum under the feet while flying
+    const per = st === 3 ? 10 : 18, ph = ((K.t * 60) | 0) % per;
+    if (ph === 0) { SQ[0] = x; SQ[1] = y + (st === 3 ? 0.05 : -0.05); SQ[2] = z + 0.2; SQ[6] = (st === 3 ? 0.1 : 0.16) * S; SQ[7] = (st === 3 ? 1.1 : 1.6) * S; SQ[8] = r; SQ[9] = g; SQ[10] = b; SQ[11] = 0.55 * (0.4 + 0.6 * k); SQ[12] = 0.35; SQ[13] = SH_RING; spawnQ(P); }
+  } else if (st === 4) {
+    // bone knitting: pale flecks gathering at the chest and arms
+    if (u0 < 0.5) { const j = u1 < 0.33 ? 3 : u1 < 0.66 ? 9 : 13, W = K.anims[t].P.Wj; SQ[0] = W[j * 3] + u2 * 0.12; SQ[1] = W[j * 3 + 1] + RS[(n + 3) & 1023] * 0.12; SQ[2] = W[j * 3 + 2] + 0.12; SQ[3] = -u2 * 0.4; SQ[4] = 0.15; SQ[6] = 0.018; SQ[8] = r * 1.3; SQ[9] = g * 1.3; SQ[10] = b * 1.3; SQ[11] = 0.9; SQ[12] = 0.35; SQ[13] = SH_STAR; spawnQ(P); }
+  } else if (st === 5) {
+    // resin strands from the shins to the floor
+    const A = K.anims[t], W = A.P.Wj;
+    for (let leg = 0; leg < 2; leg++) {
+      const kn = leg === 0 ? 15 : 19, an = leg === 0 ? 16 : 20;   // knee, ankle
+      const ax = W[an * 3], ay = W[an * 3 + 1], az = W[an * 3 + 2], kx = W[kn * 3], ky = W[kn * 3 + 1];
+      const mx = (ax + kx) * 0.5, my = (ay + ky) * 0.5;
+      for (let q = 0; q < 2; q++) {
+        const sw = RS[((K.t * 4) | 0) * 7 + leg * 31 + q * 13 & 1023] * 0.05;
+        G[0] = mx + (q ? 0.03 : -0.03); G[1] = my; G[2] = az + 0.06; G[3] = 0.008; G[4] = mx + sw + (q ? 0.08 : -0.06); G[5] = K.floorY + 0.01; G[6] = az + 0.08; G[7] = 0.004;
+        G[8] = r * 0.6; G[9] = g * 0.6; G[10] = b * 0.6; G[11] = 0.75 * (0.4 + 0.6 * k); G[12] = ST_ROPE; G[13] = leg * 3 + q; G[14] = 0; G[15] = 1;
+        seg(K.alpha);
+      }
+    }
+  }
+}
+
+/** Flat floor patches from trait state (fighter.fx.patches: Svalla's ice). */
+function upPatches(K, i, Pa, p, ctx) {
+  const tr = p.trait;
+  const has = tr !== undefined && tr !== null;
+  const kd = 1 - Math.exp(-ctx.dt * 8);
+  for (let j = 0; j < 2; j++) {
+    const q = i * 2 + j, xv = j === 0 ? Pa.x0 : Pa.x1, lv = j === 0 ? Pa.life0 : Pa.life1;
+    let stand = false, want = 0;
+    if (has && xv >= 0) {
+      if (lv >= 0) { const life = tr[lv] | 0; stand = life > 0; want = life >= Pa.fade ? 1 : life / Pa.fade; }
+      else { stand = Pa.count >= 0 && (tr[Pa.count] | 0) > j; want = stand ? 1 : 0; }
+    }
+    if (stand) K.patchX[q] = ctx.ox + tr[xv] * Pa.unit;
+    K.patchK[q] = want < K.patchK[q] ? want : K.patchK[q] + (want - K.patchK[q]) * kd;
+    if (K.patchK[q] < 0.02) { if (!stand) K.patchK[q] = 0; continue; }
+    const k = K.patchK[q], x = K.patchX[q], y = K.floorY + 0.007, z = ctx.oz + 0.2;
+    markColor(K, Pa, i);
+    const hw = Pa.hw * (0.5 + 0.5 * (k > 0.6 ? 1 : k / 0.6));
+    G[0] = x - hw; G[1] = y; G[2] = z; G[3] = 0.9; G[4] = x + hw; G[5] = y; G[6] = z; G[7] = 0.9;
+    G[8] = TMP[0]; G[9] = TMP[1]; G[10] = TMP[2]; G[11] = 0.9 * k; G[12] = Pa.look; G[13] = q * 53 + 7; G[14] = 0; G[15] = 1;
+    seg(K.alpha);
   }
 }
 
@@ -1446,14 +1616,22 @@ function upCompanion(K, i, C, p, ctx) {
   const A = K.anims[i], tr = p.trait, Bb = ctx.Bb, Cb = ctx.Cb;
   if (!A || !Bb || !Cb) return;
   const has = tr !== undefined && tr !== null;
-  const up = !has || C.up < 0 || tr[C.up] > 0;
-  const hp = has && C.hp >= 0 ? tr[C.hp] / C.hpMax : 1;
+  // the sim's companion entity (view.ents kind 4) wins: its place, hp and down; else the trait vars
+  const ce = K.compEnt[i] > 0 ? ctx.vn.ents[K.compEnt[i] - 1] : null;
+  const up = ce !== null ? !ce.down : !has || C.up < 0 || tr[C.up] > 0;
+  const hp = ce !== null ? ce.hp / C.hpMax : has && C.hp >= 0 ? tr[C.hp] / C.hpMax : 1;
   const ride = K.compRide[i] === 1;
   const f = A.facing, o3 = i * 3, S = C.size;
   let tx = 0, ty = 0, tz = 0, dir = f;
   if (ride) { tx = K.compRide3[o3]; ty = K.compRide3[o3 + 1]; tz = K.compRide3[o3 + 2]; dir = K.compDir[i]; }
+  else if (up && has && C.perch >= 0 && tr[C.perch] > 0) {
+    // perched on her shoulder (render only: the entity keeps his hover spot)
+    const W = A.P.Wj, j = f > 0 ? 10 : 6;
+    tx = W[j * 3] - f * 0.02; ty = W[j * 3 + 1] + 0.11; tz = W[j * 3 + 2] + 0.02;
+  }
+  else if (ce !== null && up) { tx = ctx.ox + ce.x; ty = ctx.oy + ce.y + Math.sin(K.t * 2.6 + i) * 0.03; tz = A.worldZ + 0.15; dir = ce.facing < 0 ? -1 : 1; }
   else if (up) { tx = A.worldX + f * C.x; ty = A.worldY + C.y + Math.sin(K.t * 2.6 + i) * 0.05; tz = A.worldZ + 0.15; }
-  else { tx = A.worldX - f * 0.55; ty = K.floorY + 0.1; tz = A.worldZ + 0.25; }
+  else { tx = ce !== null ? ctx.ox + ce.x : A.worldX - f * 0.55; ty = K.floorY + 0.1; tz = A.worldZ + 0.25; }
   if (!K.compOn[i]) { K.compPos[o3] = tx; K.compPos[o3 + 1] = ty; K.compPos[o3 + 2] = tz; }
   const kf = ride ? 1 : 1 - Math.exp(-ctx.dt * (up ? 6 : 3));
   K.compPos[o3] += (tx - K.compPos[o3]) * kf; K.compPos[o3 + 1] += (ty - K.compPos[o3 + 1]) * kf; K.compPos[o3 + 2] += (tz - K.compPos[o3 + 2]) * kf;
@@ -1605,7 +1783,9 @@ function releaseMetal(K, s, F) {
   for (let m = 0; m < 7; m++) {
     metalPos(K, s, m);
     const dx = TMP[8] - sf[b + F_OX], dy = TMP[9] - sf[b + F_OY];
-    debris(F, TMP[8], TMP[9], TMP[10], dx * 3, dy * 3 + 1, RS[(seed + m) & 1023], 0.05, 0.025, 0.03, 0.3, 0.29, 0.28, 2.5);
+    DQ[0] = TMP[8]; DQ[1] = TMP[9]; DQ[2] = TMP[10]; DQ[3] = dx * 3; DQ[4] = dy * 3 + 1; DQ[5] = RS[(seed + m) & 1023];
+    DQ[6] = 0.05; DQ[7] = 0.025; DQ[8] = 0.03; DQ[9] = 0.3; DQ[10] = 0.29; DQ[11] = 0.28; DQ[12] = 2.5;
+    debrisQ(F);
   }
 }
 
@@ -2398,6 +2578,12 @@ function upProjectiles(K, ctx) {
   const ne = ents.length < MAXE ? ents.length : MAXE;
   for (let ei = 0; ei < ne; ei++) {
     const e = ents[ei];
+    // kind 4 = a companion (Burr): not a shot. upCompanion follows it (position, hp, down, riding).
+    if (e && e.active && e.kind === 4) {
+      const co = e.owner === 1 ? 1 : 0;
+      K.compEnt[co] = ei + 1; K.eWas[ei] = 0;
+      continue;
+    }
     const on = !!(e && e.active);
     if (on) {
       const own = e.owner === 1 ? 1 : 0;

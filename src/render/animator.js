@@ -18,6 +18,7 @@ import {
   POSE_N, createPuppet, solvePuppet, toWorld, emitPuppet,
   P_HX, P_HY, P_CPITCH, P_CYAW, P_CROLL, P_NPITCH, P_NYAW, P_SQUASH, P_GLOW,
   P_FLX, P_FLY, P_FLP, P_FRX, P_FRY, P_FRP, P_FLOC, P_KNL, P_KNR, P_FYL, P_FYR,
+  P_HLX, P_HLY, P_HLZ, P_HRX, P_HRY, P_HRZ, P_SHL, P_SHR, P_ELL, P_ELR, P_FISTL, P_FISTR, JOINTS,
 } from './puppet.js';
 import {
   compileMoveAnim, attackPoseAt, ATTACK_FRAME, statePose, mix, copyPose, GAIT_D, RUN_D, runStride, compileStyle, createPoseCtx, STANCE,
@@ -127,8 +128,48 @@ function compileMoves(A, json, style) {
 function restyle(A, styleJson) {
   A.style = compileStyle(A.json, styleJson);
   A.ctx.style = A.style;
+  fitBuild(A);
   compileMoves(A, A.json, A.style);
   A.clip = null;
+}
+
+/**
+ * The fighter's build, once outside the round: arm length (style.armLength), and for style.hang the fight
+ * stance's arms hang to the knees, the knuckles meeting the knee: knees bent, shoulders dropped and rounded
+ * forward, wrists a hand's length above the knee (no extra spine stoop: the model carries its own).
+ */
+function fitBuild(A) {
+  const P = A.P, S = A.style;
+  if (!(A.upper0 > 0)) { A.upper0 = P.upper; A.fore0 = P.fore; }
+  P.upper = A.upper0 * S.armLength; P.fore = A.fore0 * S.armLength;
+  const k = S.hang;
+  if (!(k > 0)) return;
+  const Q = S.STANCE, sc = P.sc, J = P.J, reach = (P.upper + P.fore) * 0.985, hand = 0.045 * P.H;
+  Q[P_HY] -= 0.04 * k; Q[P_KNL] += 0.06 * k; Q[P_KNR] += 0.06 * k;
+  Q[P_SHL] += 0.09 * k; Q[P_SHR] += 0.08 * k;
+  Q[P_ELL] = 0.15 + 0.15 * k; Q[P_ELR] = 0.15 + 0.15 * k; Q[P_FISTL] = 0.8; Q[P_FISTR] = 0.8;
+  const hy0 = Q[P_HY];
+  for (let it = 0; it < 12; it++) {
+    solvePuppet(P, Q);
+    let short = 0;
+    for (let s = 0; s < 2; s++) {
+      const kn = (s === 0 ? JOINTS.J_KNL : JOINTS.J_KNR) * 3, sh = (s === 0 ? JOINTS.J_SHL : JOINTS.J_SHR) * 3;
+      const zs = s === 0 ? -1 : 1, ix = s === 0 ? P_HLX : P_HRX;
+      // wrist just in front of and outside the knee, a hand's length above it; blend from the old guard by k
+      const tx = J[kn] + 0.05 * sc, ty = J[kn + 1] + hand, tz = J[kn + 2] + zs * 0.07 * sc;
+      // the chest's translation is added back by the solver (P_HFOL): take it out of the target
+      const ch = JOINTS.J_CHEST * 3, fol = Q[35];
+      const cdx = (J[ch] - 0.004 * P.H) * fol, cdy = (J[ch + 1] - (P.pelvisY + 0.195 * P.H)) * fol, cdz = J[ch + 2] * fol;
+      const qx = (tx - cdx) / sc, qy = (ty - cdy) / sc, qz = (tz - cdz) / sc;
+      if (it === 0) { A.hang0[s * 3] = Q[ix]; A.hang0[s * 3 + 1] = Q[ix + 1]; A.hang0[s * 3 + 2] = Q[ix + 2]; }
+      Q[ix] = A.hang0[s * 3] + (qx - A.hang0[s * 3]) * k; Q[ix + 1] = A.hang0[s * 3 + 1] + (qy - A.hang0[s * 3 + 1]) * k;
+      Q[ix + 2] = A.hang0[s * 3 + 2] + (qz - A.hang0[s * 3 + 2]) * k;
+      const dx = tx - J[sh], dy = ty - J[sh + 1], dz = tz - J[sh + 2];
+      if (Math.sqrt(dx * dx + dy * dy + dz * dz) > reach) short = 1;
+    }
+    // out of reach: sink a little lower into the knees and try again
+    if (short && Q[P_HY] > hy0 - 0.03) { Q[P_HY] -= 0.01; Q[P_KNL] += 0.01; Q[P_KNR] += 0.01; } else if (it > 1) break;
+  }
 }
 
 /**
@@ -153,7 +194,7 @@ export function createAnimator(json, slot, styleJson) {
     blendStart: 0, blendDur: 1, clip: null, lastState: null, prevState: null, stateStart: 0, lastFrame: -1, act: 0, now: 0, rootX: 0,
     hitstunMax: 1, blockstunMax: 1, hitStrength: 1, hitY: 0.8, hitSpin: 0, hitCount: 0, hitFlags: 0, counter: 0, launch: 0,
     faceDown: 0, hardDown: 0, wake: 0, koFrom: 0, loseFrom: 0, jumpDir: 0, winCount: 0,
-    flyLean: 0, feintAt: -1, feintRec: tp.feintRecovery > 0 ? tp.feintRecovery : 6,
+    flyLean: 0, feintAt: -1, feintRec: tp.feintRecovery > 0 ? tp.feintRecovery : 6, upper0: 0, fore0: 0, hang0: new Float32Array(6),
     walkPhase: 0, dashPhase: 0, lastX: 0, hasX: false, lastPivotFacing: 0,
     sv: new Float32Array(NS), sp: new Float32Array(NS), springInit: false,
     shakeAmp: 0, flash: 0, glow: 0, ev: new Float32Array(EV_MAX * 4), evN: 0,
@@ -168,6 +209,7 @@ export function createAnimator(json, slot, styleJson) {
     worldX: 0, worldY: 0, worldZ: 0, facing: 1, side: slot & 1, scale: 1, scaleTo: 1,
   };
   A.ctx.sc = P.sc;
+  fitBuild(A);
   compileMoves(A, json, style);
   if (slot === 0 || slot === 1) SIDES[slot] = A;
   if (sj === undefined && id) { LIVE.add(A); loadAnimStyle(id); }

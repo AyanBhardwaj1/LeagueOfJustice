@@ -10,7 +10,7 @@
 //   node tests/run.mjs --verbose       stream every line of every test
 //   node tests/run.mjs --jobs 2        run two files at once (default 1: the machine is shared)
 //   node tests/run.mjs --timeout 300   seconds per file before it is killed (default 180)
-//   node tests/run.mjs --browser       also run tests that open a browser (QA_BROWSER=1)
+//   node tests/run.mjs --browser       also run tests that open a browser (QA_BROWSER=1), each under flock /tmp/loj-browser.lock
 //   node tests/run.mjs --browser --soak  also the 10-minute browser soak (QA_SOAK=1)
 //   node tests/run.mjs --strict        a skipped test counts as a failure
 //   node tests/run.mjs -- --rounds 50  everything after -- is passed to every test file
@@ -21,9 +21,14 @@
 // or never prints the summary line counts as one failure.
 
 import { spawn } from 'node:child_process';
-import { readdirSync, statSync, readFileSync } from 'node:fs';
+import { readdirSync, statSync, readFileSync, existsSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+const BROWSER_LOCK = '/tmp/loj-browser.lock'; // shared with every desk's browser runs (flock)
+// children run in their own process groups (so a timeout can stop a browser test and its browser): pass a
+// Ctrl-C or kill of this runner on to them
+const live = new Set();
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { for (const k of live) k('SIGTERM'); process.exit(130); });
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
@@ -80,18 +85,25 @@ function runFile(file) {
     const env = { ...process.env };
     if (opts.browser) env.QA_BROWSER = '1';
     if (opts.soak) env.QA_SOAK = '1';
-    const child = spawn(process.execPath, ['--expose-gc', file, ...opts.pass], {
-      cwd: root, env, stdio: ['ignore', 'pipe', 'pipe'],
-    });
+    // tests that open a browser take the shared browser lock (one browser on the machine at a time)
+    let src = '';
+    try { src = readFileSync(file, 'utf8').slice(0, 3000); } catch { /* unreadable: run it plainly */ }
+    const lock = opts.browser && /QA_BROWSER/.test(src) && existsSync('/usr/bin/flock') ? ['/usr/bin/flock', BROWSER_LOCK] : [];
+    const cmd = lock.length ? lock[0] : process.execPath;
+    const argv = [...lock.slice(1), ...(lock.length ? [process.execPath] : []), '--expose-gc', file, ...opts.pass];
+    const child = spawn(cmd, argv, { cwd: root, env, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+    const killAll = (sig) => { try { process.kill(-child.pid, sig); } catch { try { child.kill(sig); } catch { /* gone */ } } };
+    live.add(killAll);
     let out = '';
     let err = '';
     let killed = false;
     // a file may ask for more time with a "// qa-timeout: <seconds>" line near its top (browser runs)
     let limit = opts.timeout;
-    try { const m = readFileSync(file, 'utf8').slice(0, 3000).match(/\/\/\s*qa-timeout:\s*(\d+)/); if (m) limit = Math.max(limit, Number(m[1])); } catch { /* keep the default */ }
+    { const m = src.match(/\/\/\s*qa-timeout:\s*(\d+)/); if (m) limit = Math.max(limit, Number(m[1])); }
+    if (lock.length) limit += 1800; // time spent waiting for the browser lock
     // SIGTERM first so a browser test can close its browser; SIGKILL if it is still there 15 s later
     let hard = 0;
-    const timer = setTimeout(() => { killed = true; child.kill('SIGTERM'); hard = setTimeout(() => child.kill('SIGKILL'), 15000); }, limit * 1000);
+    const timer = setTimeout(() => { killed = true; killAll('SIGTERM'); hard = setTimeout(() => killAll('SIGKILL'), 15000); }, limit * 1000);
     child.stdout.on('data', (d) => {
       out += d;
       if (opts.verbose) process.stdout.write(prefixLines(rel, String(d)));
@@ -102,6 +114,7 @@ function runFile(file) {
     });
     child.on('close', (code, signal) => {
       clearTimeout(timer); clearTimeout(hard);
+      live.delete(killAll);
       resolve({ file: rel, code, signal, killed, out, err, ms: Date.now() - t0, limit });
     });
   });

@@ -196,6 +196,7 @@ export const P_OFF_T = g();      // partner: frames since it left the screen (re
 export const P_FLY = g();        // 1 in flight (traitApi.fly): no gravity, 8-way control between hover and ceiling
 export const P_REPEAT_MOVE = g(); // last move started (decree 'remember'), and how many times in a row
 export const P_REPEAT_N = g();
+export const P_NO_GUARD = g();   // nonzero: this fighter can't block, guard or Perfect Guard (a trait writes it; Ossuary)
 export const P_SIZE_PCT = g();   // body size percent (100; a trait may write it): hurt and push boxes scale around the feet
 export const P_TRAIT = o; o += 16; // fighter-defined trait vars
 export const P_SIZE = o;

@@ -247,7 +247,7 @@ function roots() {
 
   // ---- earth walls and the ceiling (the crust's underside with the hole above the middle)
   m.range('walls_casts');
-  const earth = (p, n, d) => scale(mix(scale(EARTH, 1.5), scale(EARTH_D, 1.2), fbm(p[0] * 0.8, p[1] * 1.2, p[2] * 0.8, 3)), 0.9 + (d || 0) * 2);
+  const earth = (p, n, d) => scale(mix(scale(EARTH, 2.2), scale(EARTH_D, 1.8), fbm(p[0] * 0.8, p[1] * 1.2, p[2] * 0.8, 3)), 0.9 + (d || 0) * 2);
   m.grid([-6.6, 0, ZB], [13.2, 0, 0], [0, TOP, 0], { disp: (p) => (fbm(p[0] * 0.7, p[1] * 0.9, 1, 3) - 0.5) * 0.35, color: earth, sub: 0.3 });
   for (const s of [-1, 1]) m.grid(s < 0 ? [-5.0, 0, ZF] : [5.0, 0, ZB], [0, 0, s < 0 ? ZB - ZF : ZF - ZB], [0, TOP, 0], { disp: (p) => (fbm(p[1] * 0.9, p[2] * 0.8, s, 3) - 0.5) * 0.3, color: earth, sub: 0.35 });
   m.range('ceiling', { casts: false });

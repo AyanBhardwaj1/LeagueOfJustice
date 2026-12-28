@@ -679,11 +679,16 @@ function nightFreight() {
     // the cutting's retaining wall (z -8): panels, drains, a cable trough
     for (let x = -24; x < WRAP + 22; x += 4) {
       const k = Math.round(x / 4);
-      const c = vary(scale(hex('#3a3a40'), 0.75 + hash3(k, 1, 1) * 0.35), 0.18, 0.8, k);
+      const c = vary(scale(hex('#5a5a62'), 0.75 + hash3(k, 1, 1) * 0.35), 0.18, 0.8, k);
       m.quad([x + 0.03, YR, -7.6], [3.94, 0, 0], [0, 5.2, 0], { color: c, sub: 1.3 });
       if (hash3(k, 2, 2) < 0.35) m.quad([x + 0.6, YR + 0.9, -7.58], [2.4, 0, 0], [0, 1.6, 0], { color: [hex('#6a2a5a'), hex('#2a5a6a'), hex('#7a5a1a')][(hash3(k, 3, 3) * 3) | 0], sub: 0.8 });
     }
     m.box([WRAP / 2, YR + 5.25, -7.5], [WRAP / 2 + 24, 0.08, 0.25], { color: hex('#2a2a2e'), sub: 6, maxSeg: 96 });
+    // bulkhead lamps on the wall every 8 m: sodium pools streaming past
+    for (let x = -24; x < WRAP + 24; x += 8) {
+      m.box([x, YR + 3.7, -7.5], [0.16, 0.1, 0.08], { color: scale(SODIUM, 0.6), mat: 5, sub: 0.2, seed: (x * 7) & 255 });
+      m.box([x, YR + 3.82, -7.48], [0.2, 0.03, 0.1], { color: hex('#2a2a2e'), mat: 4, sub: 0.3 });
+    }
     m.box([WRAP / 2, YR + 0.25, -6.9], [WRAP / 2 + 24, 0.2, 0.25], { color: hex('#24242a'), sub: 6, maxSeg: 96 });
     // catenary masts every 24 m: an H mast with a cantilever over our train and the next track
     for (let x = -12; x <= WRAP + 12; x += 24) {
@@ -785,6 +790,7 @@ function nightFreight() {
         { kind: 'spot', pos: [2.0, 5.0, 2.5], axis: [-0.3, -1, -0.45], color: L('#c4dcff', 1), range: 12, power: 9, cosIn: 0.8, cosOut: 0.55 },
         ...[-12, 12, 36, 60, 84, 108].map((x) => ({ kind: 'spot', pos: [x + 0.2, 1.65, -6.75], axis: [0, -0.55, -1], color: SODIUM, range: 9, power: 7, cosIn: 0.7, cosOut: 0.3 })),
         ...[0, 48, 96].map((x) => ({ kind: 'point', pos: [x, 3.3, -7.6], color: x === 48 ? CYAN : MAGENTA, range: 6, power: 1.6 })),
+        ...Array.from({ length: 18 }, (_, i) => -24 + i * 8).map((x) => ({ kind: 'point', pos: [x, -4.25 + 3.45, -7.2], color: SODIUM, range: 4.5, power: 1.4, noShadow: true })),
       ],
     },
     moon: { dir: [0.15, 0.3, 0.94], size: 0.6, color: '#e8d8ff' },

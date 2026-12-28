@@ -47,6 +47,14 @@ def march(field, o, d, r0=.25, n=140):
 def grad(field, c, e=8e-4):
     c = np.asarray(c, float); return nrm(np.array([float(field((c+d)[None])[0]-field((c-d)[None])[0]) for d in np.eye(3)*e]))
 
+def coat_weights(k, S, B, yw, stiff=.5):
+    """Weights for a coat whose skirt hangs below the waist: the body's own weights above, blending to skirt weights
+    (pelvis and the nearer thigh, never the calves) over the ten centimetres below the waist."""
+    import rig
+    def w(v):
+        a = ss(yw, yw-.10, v[:, 1])[:, None]; return (1-a)*rig.weights(S, B, v)[0]+a*k.skirt_weights(v, stiff=stiff)
+    return w
+
 def build(B, S, spec):
     k = Kit(B, S, spec); f = k.f; J = k.J; Y = k.y; hs = k.hd.s/1000.
     parts = []; regions = {}
@@ -132,7 +140,7 @@ def build(B, S, spec):
     bp = project(jsolid, np.array([[.100, Y['chest']-.005, k.front_z(.100, Y['chest']-.005)+.03]]), .0)[0]; bn = grad(jsolid, bp); bR = k.frame(bn)
     welt = k.plate(bp+bn*.0016, (.050, .0085, .0016), bR, .0012)
     jacket = Union([upper, Fn(skirt_f), Fn(lapel_f), Fn(collar_f, CP.min(0)-.05, CP.max(0)+.05)]+buttons+flaps+[welt], k=.0015)
-    parts.append(k.part('jacket', jacket, (-.85, yhem-.05, -.30), (.85, Y['neck']+.08, .32), .0020, 3100, FABRIC, keep_out=False))
+    parts.append(k.part('jacket', jacket, (-.85, yhem-.05, -.30), (.85, Y['neck']+.08, .32), .0020, 3100, FABRIC, keep_out=False, weights=coat_weights(k, S, B, Y['waist']-.01, .4)))
     regions['jacket'] = lambda p: np.maximum(np.minimum(jtor(p), jslv(p)), opening(p)+.02)
     info = dict(hides={'shirt': regions['jacket']})
     pen_a = bp+bR[:, 1]*.004+bn*.006; pen_b = pen_a+bR[:, 1]*.034             # the fountain pen clipped in the breast pocket

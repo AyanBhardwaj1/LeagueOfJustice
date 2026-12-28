@@ -246,6 +246,7 @@ in vec3 vP; in vec3 vN; in vec3 vAlb; in vec3 vBake; in vec2 vM;
 out vec4 fragColor;
 uniform vec4 uPulse; // x heavy-hit pulse 0..1, y time-low beacon 0..1
 uniform vec4 uMoon;  // xyz toward the moon, w disc size (0 = default)
+uniform vec4 uSmear[4]; // wet-floor smear lights: world x, linear rgb
 float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
@@ -343,13 +344,11 @@ void main() {
   float spec = pow(max(dot(N, H), 0.0), mix(12.0, 120.0, gloss)) * gloss * 1.2;
   col = alb * (vBake + uKeyColor.rgb * ndl * sh) + uKeyColor.rgb * spec * sh;
   if (mat > 5.5) {
-    float streak = 0.0;
-    for (int i = 0; i < 4; i++) {
-      float lx = -9.0 + float(i) * 6.0;
-      streak += exp(-pow((P.x - lx) * 1.6, 2.0));
-    }
+    // light smeared on the wet floor: uSmear[i] = world x, linear rgb (the scene's smear lights, else sodium)
+    vec3 streak = vec3(0.0);
+    for (int i = 0; i < 4; i++) streak += uSmear[i].yzw * exp(-pow((P.x - uSmear[i].x) * 1.6, 2.0));
     float wet = smoothstep(0.35, 0.75, n2(P.xz * 0.9));
-    col += vec3(1.0, 0.6, 0.3) * streak * wet * 0.08 * pow(1.0 - max(dot(N, V), 0.0), 2.0);
+    col += streak * wet * 0.08 * pow(1.0 - max(dot(N, V), 0.0), 2.0);
   }
   fragColor = vec4(lojFinish(col, P), 1.0);
 }

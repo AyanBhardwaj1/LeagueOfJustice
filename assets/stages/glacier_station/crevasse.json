@@ -1,0 +1,233 @@
+{
+ "format": "loj-stage-1",
+ "stage": "glacier_station",
+ "area": "crevasse",
+ "bin": "crevasse.bin",
+ "vertexCount": 6273,
+ "indexCount": 26424,
+ "triangles": 8808,
+ "bounds": [
+  [
+   -6.2,
+   -0.42,
+   -2.49
+  ],
+  [
+   6.2,
+   14.1,
+   4.4
+  ]
+ ],
+ "moon": {
+  "dir": [
+   0,
+   -1,
+   0
+  ],
+  "size": 0,
+  "color": "#bfe4ff"
+ },
+ "detail": null,
+ "ranges": [
+  {
+   "name": "floor",
+   "first": 0,
+   "count": 7308,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "walls_casts",
+   "first": 7308,
+   "count": 10428,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "relics_casts",
+   "first": 17736,
+   "count": 2442,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "obj:ice_ledge_l",
+   "first": 20178,
+   "count": 630,
+   "casts": true,
+   "show": "always",
+   "object": "ice_ledge_l",
+   "pivot": [
+    -4,
+    1,
+    -1.2
+   ]
+  },
+  {
+   "name": "obj:ice_ledge_r",
+   "first": 20808,
+   "count": 630,
+   "casts": true,
+   "show": "always",
+   "object": "ice_ledge_r",
+   "pivot": [
+    4,
+    1,
+    -1.2
+   ]
+  },
+  {
+   "name": "obj:serac_slope",
+   "first": 21438,
+   "count": 1380,
+   "casts": true,
+   "show": "always",
+   "object": "serac_slope",
+   "pivot": [
+    0,
+    0,
+    -1.2
+   ]
+  },
+  {
+   "name": "stream",
+   "first": 22818,
+   "count": 372,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "icicles",
+   "first": 23190,
+   "count": 3150,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "sky_slit",
+   "first": 26340,
+   "count": 12,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "aurora_slit",
+   "first": 26352,
+   "count": 72,
+   "casts": false,
+   "show": "always"
+  }
+ ],
+ "breakPieces": [],
+ "life": [
+  {
+   "id": "ice_glow",
+   "emitter": "glow",
+   "pos": [
+    0,
+    3,
+    -2.2
+   ],
+   "params": {
+    "material": 7
+   }
+  },
+  {
+   "id": "stream",
+   "emitter": "flow",
+   "pos": [
+    0,
+    -0.04,
+    -1.8
+   ],
+   "params": {
+    "dir": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "lantern",
+   "emitter": "lights",
+   "pos": [
+    2.7,
+    1.12,
+    -1.9
+   ],
+   "params": {
+    "flicker": true,
+    "color": "#ffc27a"
+   }
+  },
+  {
+   "id": "aurora_slit",
+   "emitter": "glow",
+   "pos": [
+    0,
+    13.8,
+    -0.2
+   ],
+   "params": {
+    "range": "aurora_slit"
+   }
+  },
+  {
+   "id": "icicle_fall",
+   "emitter": "debris",
+   "pos": [
+    0,
+    3.5,
+    -1.5
+   ],
+   "params": {
+    "icicles": true
+   }
+  },
+  {
+   "id": "snow_sift",
+   "emitter": "drips",
+   "pos": [
+    0,
+    11,
+    0
+   ],
+   "params": {
+    "snow": true,
+    "spanX": 1.6
+   }
+  }
+ ],
+ "lights": [
+  {
+   "kind": "spot",
+   "pos": [
+    0,
+    13.5,
+    0.1
+   ],
+   "dir": [
+    0,
+    -1,
+    -0.12
+   ],
+   "color": "#bfe4ff",
+   "use": "shaft+key"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    2.7,
+    1.12,
+    -1.9
+   ],
+   "color": "#ffc27a",
+   "use": "halo"
+  }
+ ],
+ "built": {
+  "tool": "tools/stagebuild",
+  "samples": 32
+ }
+}

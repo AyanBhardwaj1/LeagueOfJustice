@@ -25,18 +25,17 @@ def build(B, S, spec):
     y_cuff = y['ankle']+.065*sc
     def legs_f(p):
         fb = f(p); seat = np.maximum(fb-.0050, np.maximum(p[:, 1]-(yr+.01), y['crotch']-.03-p[:, 1]))
-        u = smin(seat, np.minimum(tubes[0](p), tubes[1](p)), .02)
-        u = np.maximum.reduce([u, p[:, 1]-(yr+.01), y_cuff-.012-p[:, 1]])
-        cuff = np.maximum(np.minimum(tubes[0](p), tubes[1](p))-.0105*gs((p[:, 1]-y_cuff)/.016, 1)*1.0, np.abs(p[:, 1]-y_cuff)-.022)   # rolled cuffs
-        u = np.minimum(u, cuff); u = np.maximum(u, (y_cuff-.030)-p[:, 1])
-        return np.maximum(u, -(u+.0040))                                                       # hollow: open at the cuff
+        tt = np.minimum(tubes[0](p), tubes[1](p))
+        u = smin(seat, tt-.0105*gs((p[:, 1]-y_cuff)/.016, 1), .02)                             # a rolled cuff bulging round each ankle
+        u = np.maximum(u, -np.maximum(u+.0040, p[:, 1]-(y_cuff+.12)))                          # hollow near the cuff only, then cut: open at the cuff
+        return np.maximum.reduce([u, p[:, 1]-(yr+.01), (y_cuff-.026)-p[:, 1]])
     def roll_f(p):                                                                              # the suit's top rolled down into a thick band at the hips
         fb = f(p); return np.maximum(fb-(.008+.026*gs((p[:, 1]-yr)/.030, 1)), np.abs(p[:, 1]-yr)-.045)
-    knot = V(-.035*sc, yr+.050*sc, 0.); knot[2] = k.front_z(knot[0], knot[1])+.034
+    knot = k.on(V(-.035*sc, yr+.050*sc, .15), .046)[0]
     slv = []
-    for s_ in (1, -1):
-        pts = [V(s_*.11*sc, yr+.02, k.back_z(s_*.11*sc, yr+.02)-.026), V(s_*.19*sc, yr+.035, -.02), V(s_*.15*sc, yr+.045, k.front_z(s_*.15*sc, yr+.045)+.028), knot+V(s_*.022, 0, 0),
-               knot+V(s_*.030-.008, -.070, .008), knot+V(s_*.040-.012, -.175*sc, .004)]
+    for s_ in (1, -1):                                                                          # from the armholes at the back, round the sides, knotted in front
+        ring_ = k.on(np.array([[s_*.10*sc, yr+.022, -.15], [s_*.30, yr+.034, -.03], [s_*.16*sc, yr+.044, .15]]), .052)
+        pts = list(ring_)+[knot+V(s_*.022, 0, 0), knot+V(s_*.030-.008, -.090, .012), knot+V(s_*.040-.010, -.210*sc, .010), knot+V(s_*.046-.012, -.340*sc, .004)]   # to mid-thigh
         slv.append(_poly(pts, 50))
     def sleeves_f(p):
         o = np.full(len(p), 1.)
@@ -45,64 +44,100 @@ def build(B, S, spec):
             o = np.minimum(o, d-r)
         return smin(o, Ellipsoid(knot, (.042*sc, .034*sc, .030))(p), .012)
     suit = Fn(lambda p: smin(smin(legs_f(p), roll_f(p), .012), sleeves_f(p), .010))
+    def suit_w(v):                                                                              # the knotted sleeves ride on the pelvis, the legs skin as usual
+        W, _ = rig.weights(S, B, v); d = np.min(np.stack([_seg_dist(v, P)[0] for P in slv], 1), 1); t = ss(.062, .036, d)
+        One = np.zeros_like(W); One[:, S['pelvis']] = 1.; return W*(1-t[:, None])+One*t[:, None]
     # ---------------------------------------------------------------- sleeveless knit vest
     vreg = k.torso(bottom=yr-.02, neck_mm=-172., armhole=.86)
     vest = k.layer(vreg, .0026)
     # ---------------------------------------------------------------- brass corselet: yoke, rim bead, wing-nut studs, threaded neck ring (rigid to the chest)
-    zn = k.bone('neck')[2]; ax_, az_ = .212*sc, .170*sc
+    zn = k.bone('neck')[2]; ax_, az_ = .270*sc, .200*sc                                       # out over the deltoids, as on the turnaround
     def yoke_r(p): return ((np.abs(p[:, 0])/ax_)**2.4+(np.abs(p[:, 2]-zn)/az_)**2.4)**(1/2.4)-1.
-    y_low = y['shoulder']-.10*sc
+    ylo = lambda x: y['shoulder']-.170*sc+.135*sc*np.clip(np.abs(x)/ax_, 0, 1)**2          # the lower edge: deep at front and back, up over the arms
+    y_low = y['shoulder']-.170*sc; R_hole = .088*sc
+    # the plate is a rigid radial height field round a point in the upper chest: rays cast in from outside find the body,
+    # the plate stands 20 mm off it, smoothed into one broad flat shape that never follows the arms
+    Cc = V(0, y['shoulder']-.07*sc, zn); th_ = np.linspace(0, .75*np.pi, 46); ph_ = np.linspace(-np.pi, np.pi, 81)
+    TH, PH = np.meshgrid(th_, ph_, indexing='ij'); Dg = np.stack([np.sin(TH)*np.sin(PH), np.cos(TH), np.sin(TH)*np.cos(PH)], -1)
+    rs = np.linspace(.42, .03, 66); Pg = (Cc+Dg[:, :, None, :]*rs[None, None, :, None]).reshape(-1, 3)
+    Fg = np.concatenate([f(Pg[i:i+40000]) for i in range(0, len(Pg), 40000)]).reshape(len(th_), len(ph_), len(rs))   # in chunks: memory is tight
+    ins = Fg < 0; hi_ = np.clip(np.argmax(ins, -1), 1, len(rs)-1); has = ins.any(-1)
+    f0 = np.take_along_axis(Fg, (hi_-1)[..., None], -1)[..., 0]; f1 = np.take_along_axis(Fg, hi_[..., None], -1)[..., 0]
+    rh = np.where(has, rs[hi_-1]+(rs[hi_]-rs[hi_-1])*np.clip(f0/np.maximum(f0-f1, 1e-6), 0, 1), .03)
+    Rg = rh+.020
+    for _ in range(10):                                                                         # smooth (wraps round in azimuth), never closer than 13 mm
+        Rp = np.pad(Rg, ((1, 1), (0, 0)), mode='edge'); Rg = (Rp[:-2]+2*Rp[1:-1]+Rp[2:]+np.roll(Rg, 1, 1)+np.roll(Rg, -1, 1))/6.
+        Rg = np.maximum(Rg, rh+.013)
+    dth = th_[1]-th_[0]; dph = ph_[1]-ph_[0]
+    def _bil(G, th, ph):
+        u = np.clip(th/dth, 0, len(th_)-1.001); v = np.clip((ph+np.pi)/dph, 0, len(ph_)-1.001); i = u.astype(int); j = v.astype(int); u -= i; v -= j
+        return G[i, j]*(1-u)*(1-v)+G[i+1, j]*u*(1-v)+G[i, j+1]*(1-u)*v+G[i+1, j+1]*u*v
+    gth, gph = np.gradient(Rg, dth, dph)
+    def dmid(p):                                                                                # signed distance to the plate's mid surface (+ outward)
+        q = p-Cc; r = np.maximum(length(q), 1e-4); th = np.arccos(np.clip(q[:, 1]/r, -1, 1)); ph = np.arctan2(q[:, 0], q[:, 2])
+        Rr = _bil(Rg, th, ph); sl = np.hypot(_bil(gth, th, ph), _bil(gph, th, ph)/np.maximum(np.sin(th), .25))/r
+        return (r-Rr)/np.sqrt(1.+sl**2)
+    ring_c = V(0, y['neck'], zn+.004)
     def collar_f(p):
-        fb = f(p); er = yoke_r(p)*.18
-        plate = np.maximum.reduce([np.abs(fb-.0175)-.0035, er, y_low-p[:, 1]])
-        bead = np.maximum(np.hypot(er, fb-.0190)-.0068, y_low-.006-p[:, 1])
-        ring_c = V(0, y['neck']-.012*sc, zn+.004); q = p-ring_c; rr = np.hypot(q[:, 0], q[:, 2]-q[:, 1]*.18)
-        neckring = np.maximum.reduce([np.abs(rr-.092*sc)-.0075, q[:, 1]-.042*sc, -q[:, 1]-.025])
-        return np.minimum(smin(plate, bead, .004), neckring)
-    studs = []; stud_c = []
-    for i in range(12):
-        a = 2*np.pi*(i+.5)/12; cx, cz = np.cos(a), np.sin(a); s0 = (np.abs(cx)**2.4+np.abs(cz)**2.4)**(1/2.4)
-        x0, z0 = ax_*cx/s0*.93, zn+az_*cz/s0*.93
-        yy0 = y['shoulder']+.06; c = k.on(V(x0, yy0, z0)[None], .022)[0]
-        if c[1] < y_low+.01: c = k.on(V(x0*.97, y_low+.025, z0*.97 if z0 > 0 else z0)[None], .022)[0]
-        e = 4e-4; g = nrm(np.array([f(c[None]+e*np.eye(3)[j])[0]-f(c[None]-e*np.eye(3)[j])[0] for j in range(3)])); R_ = frame_from(g, V(0, 1, 0))
-        studs += [k.cyl(c-g*.004, c+g*.010, .0085, .0075), RBox(c+g*.012, (.016, .0045, .0022), .0012, R_)]
+        dm = dmid(p); er = yoke_r(p)*.18; hole = R_hole-np.hypot(p[:, 0], p[:, 2]-zn)
+        lo = ylo(p[:, 0])-p[:, 1]; edge = np.maximum.reduce([er, lo, hole])
+        plate = np.maximum(np.abs(dm)-.0034, edge)
+        bead = np.maximum(np.hypot(np.maximum(er, lo)+.003, dm)-.0058, -hole-.002)             # a rolled rim round the outer edge
+        q = p-ring_c; rr = np.hypot(q[:, 0], q[:, 2]-q[:, 1]*.18)
+        neckring = np.maximum.reduce([np.abs(rr-(R_hole+.006))-.0072, q[:, 1]-.040*sc, -q[:, 1]-.034])
+        return np.minimum(smin(plate, bead, .003), neckring)
+    studs = []; stud_c = []; yv = np.linspace(y['neck']+.04, y_low-.01, 140)
+    for i in range(12):                                                                         # twelve wing-nut studs round the rim
+        a = 2*np.pi*(i+.5)/12; cx, cz = np.sin(a), np.cos(a); s0 = (np.abs(cx)**2.4+np.abs(cz)**2.4)**(1/2.4); best = None
+        for sf in np.linspace(.45, .90, 16):
+            x0, z0 = ax_*cx/s0*sf, zn+az_*cz/s0*sf; dv = dmid(np.c_[np.full(len(yv), x0), yv, np.full(len(yv), z0)])
+            j = np.argmax(dv < 0)
+            if dv[0] > 0 and j > 0 and yv[j] > ylo(x0)+.022: best = V(x0, yv[j-1]+(yv[j]-yv[j-1])*dv[j-1]/(dv[j-1]-dv[j]), z0)
+        if best is None: continue
+        c = best; e = 5e-4; g = nrm(np.array([dmid((c+e*np.eye(3)[j])[None])[0]-dmid((c-e*np.eye(3)[j])[None])[0] for j in range(3)]))
+        R_ = frame_from(g, V(0, 1, 0) if abs(g[1]) < .9 else V(0, 0, 1))
+        studs += [k.cyl(c-g*.002, c+g*.012, .0085, .0072), RBox(c+g*.014, (.017, .0048, .0022), .0012, R_)]
         stud_c.append((c, g))
     collar = Union([Fn(collar_f)]+studs, k=.002)
     # ---------------------------------------------------------------- hooked bone blades along the outside of the forearms (rigid to each forearm)
     Rh = B['hand'][3]
     def blade(sd, sx):
+        # per the turnaround: a broad fin standing out from the outer (back-of-hand) side of the forearm, its flat facing
+        # forward, running past the fist and curving forward (thumb side) and outward at the tip into the hook
         el, wr = k.bone('forearm_'+sd), k.bone('hand_'+sd); fd = nrm(wr-el); Lf = float(length((wr-el)[None])[0])
-        mir = V(sx, 1., 1.); pinky = nrm(-(Rh[:, 2]*mir)); pinky = nrm(pinky-fd*(pinky@fd)); dors = nrm(np.cross(fd, pinky))
-        L = .64*sc; s = np.linspace(0, 1, 40)
-        off = np.interp(s*L, [0, Lf*.5, Lf, Lf+.10, L], [.030, .040, .046, .060, .050])*sc            # out from the ulnar edge
-        bend = -.085*sc*ss(Lf+.14*sc, L, s*L)**1.8                                                      # the hook curls back in front of the fist
-        P = el[None]+np.outer(s*L, fd)+np.outer(off+bend, pinky)
-        w = np.interp(s*L, [0, .06, Lf, Lf+.16, L-.05, L], [.006, .016, .040, .038, .016, .002])*sc
-        th = np.interp(s*L, [0, Lf, L], [.008, .015, .004])*sc
-        return P, w, th, pinky, dors
+        mir = V(sx, 1., 1.); out = nrm(Rh[:, 1]*mir); out = nrm(out-fd*(out@fd)); fwd = nrm(Rh[:, 2]*mir); fwd = nrm(fwd-fd*(fwd@fd)-out*(fwd@out))
+        L = .58*sc; s = np.linspace(0, 1, 44); a_ = s*L
+        w = np.interp(a_, [0, .05*sc, Lf*.40, Lf, Lf+.10*sc, L-.06*sc, L], [.010, .028, .040, .033, .026, .012, .002])*sc   # half-widths: 9 cm at most
+        lat = np.interp(a_, [0, Lf*.5, Lf, Lf+.12*sc, L], [.024, .030, .030, .044, .050])*sc+w            # inner edge on the forearm, clear of the fist
+        hook = ss(Lf+.06*sc, L, a_); fw = np.interp(a_, [0, Lf*.5, Lf], [-.012, 0., .012])*sc+.105*sc*hook**1.7
+        lat = lat+.050*sc*hook**1.5
+        P = el[None]+np.outer(a_, fd)+np.outer(lat, out)+np.outer(fw, fwd)
+        th = np.interp(a_, [0, Lf, L], [.009, .015, .004])*sc
+        return P, w, th, out, fwd
     blades = []; binfo = []
     for sd, sx in (('L', 1.), ('R', -1.)):
-        P, w, th, pk, dr = blade(sd, sx); cum = np.r_[0, np.cumsum(length(np.diff(P, axis=0)))]; cum /= cum[-1]
+        P, w, th, pk, fw_ = blade(sd, sx); cum = np.r_[0, np.cumsum(length(np.diff(P, axis=0)))]; cum /= cum[-1]
         tan = np.gradient(P, axis=0); tan /= length(tan)[:, None]
-        def bl(p, P=P, w=w, th=th, dr=dr, cum=cum, tan=tan):
+        Dt = fw_[None]-tan*(tan@fw_)[:, None]; Dt /= length(Dt)[:, None]; dr = fw_                  # thickness runs fore and aft: the flat faces forward
+        def bl(p, P=P, w=w, th=th, Dt=Dt, cum=cum, tan=tan):
             d, t = _seg_dist(p, P); c = np.stack([np.interp(t, cum, P[:, j]) for j in range(3)], 1); tg = np.stack([np.interp(t, cum, tan[:, j]) for j in range(3)], 1)
-            o = p-c; b = o@dr; nrm_ = np.cross(tg, dr); n_ = (o*nrm_).sum(1); a = (o*tg).sum(1)
-            wt, tt = np.interp(t, cum, np.linspace(0, 1, len(P))*0+w), np.interp(t, cum, th)
+            dt_ = np.stack([np.interp(t, cum, Dt[:, j]) for j in range(3)], 1)
+            o = p-c; b = (o*dt_).sum(1); nrm_ = np.cross(tg, dt_); n_ = (o*nrm_).sum(1); a = (o*tg).sum(1)
+            wt, tt = np.interp(t, cum, w), np.interp(t, cum, th)
             lens = np.maximum(np.abs(n_)-wt, np.abs(b)-tt*np.clip(1-(n_/np.maximum(wt, 1e-4))**2, .08, 1))   # a lens section: sharp edges
             return np.maximum(lens, np.abs(a)-.003)
         blades.append(Fn(bl, P.min(0)-.06, P.max(0)+.06)); binfo.append((P, pk, dr))
     # ---------------------------------------------------------------- parts (5)
     keep_out = lambda p: f(p) > -.002
     parts = [
-        Part('suit', suit, (-.34, y_cuff-.05, -.24), (.34, yr+.12, .26), .0021, 3800, FABRIC, keep=None),
-        Part('vest', vest, (-.26, yr-.05, -.18), (.26, k.from_head_mm(V(0, -165, 0))[1], .18), .0020, 1200, FABRIC, keep=keep_out),
-        Part('collar', collar, V(-.30, y_low-.04, zn-.24), V(.30, y['neck']+.07, zn+.24), .0014, 2600, METAL, rigid='spine3', keep=None),
-        Part('bladeL', blades[0], binfo[0][0].min(0)-.07, binfo[0][0].max(0)+.07, .0011, 900, STONE, rigid='forearm_L', keep=None),
-        Part('bladeR', blades[1], binfo[1][0].min(0)-.07, binfo[1][0].max(0)+.07, .0011, 900, STONE, rigid='forearm_R', keep=None),
+        Part('suit', suit, (-.36, y_cuff-.05, -.26), (.36, yr+.12, .28), .0021, 3800, FABRIC, keep=None, weights=suit_w),
+        Part('vest', vest, (-.26, yr-.05, -.18), (.26, k.from_head_mm(V(0, -165, 0))[1], .18), .0020, 1200, FABRIC, keep=None),
+        Part('collar', collar, V(-.33, y_low-.04, zn-.27), V(.33, y['neck']+.07, zn+.27), .0014, 2600, METAL, rigid='spine3', keep=None),
+        Part('bladeL', blades[0], binfo[0][0].min(0)-.07, binfo[0][0].max(0)+.07, .0011, 900, STONE, rigid='forearmTw_L', keep=None),
+        Part('bladeR', blades[1], binfo[1][0].min(0)-.07, binfo[1][0].max(0)+.07, .0011, 900, STONE, rigid='forearmTw_R', keep=None),
     ]
     regions = dict(vest=vreg, legs=k.legs(top=y['waist'], bottom=y_cuff-.02))
-    info = dict(k=k, sc=sc, yr=yr, y_cuff=y_cuff, knot=knot, slv=slv, legc=legc, yoke_r=yoke_r, y_low=y_low, studs=stud_c, binfo=binfo, zn=zn,
+    info = dict(k=k, sc=sc, yr=yr, y_cuff=y_cuff, knot=knot, slv=slv, legc=legc, yoke_r=yoke_r, y_low=y_low, studs=stud_c, binfo=binfo, zn=zn, ring_c=ring_c, R_hole=R_hole,
                 hides={'vest': lambda p: np.abs(p[:, 1]-yr)-.04})
     return parts, regions, info
 
@@ -140,10 +175,10 @@ def painter(spec, info, body):
                 c = brass*(1+.12*g2[:, None]); r = .30+.15*np.clip(g2, 0, 1)
                 tarn = np.clip(fbm(q, 6.)*1.3, 0, 1); c = c*(1-.35*tarn[:, None]); r = r+.15*tarn
                 er = info['yoke_r'](p)
-                seam = np.exp(-np.abs(er+.04)/.006)+np.exp(-np.abs(yy-(y['neck']-.012*sc))/.004)
+                seam = np.exp(-np.abs(er+.012)/.004)+np.exp(-np.abs(np.hypot(x, z-info['zn'])-info['R_hole'])/.004)
                 for c0, g in info['studs']: seam = seam+np.exp(-np.maximum(length(p-c0)-.010, 0)/.004)
                 vg = np.clip(seam*(.6+.8*np.clip(fbm(q, 12.), 0, 1)), 0, 1); c = c*(1-vg[:, None])+verd*vg[:, None]; r = r*(1-vg)+.75*vg
-                ringm = (np.abs(yy-(y['neck']+.004)) < .03) & (np.hypot(x, z-info['zn']) < .11*sc)
+                ringm = (yy > info['ring_c'][1]-.030) & (np.hypot(x, z-info['zn']) < info['R_hole']+.016)
                 thread = gs(np.sin(yy*2*np.pi/.004), .5)*ringm; H[m] = .25e-3*thread
                 C[m] = c; R[m] = r
             elif nm in ('bladeL', 'bladeR'):

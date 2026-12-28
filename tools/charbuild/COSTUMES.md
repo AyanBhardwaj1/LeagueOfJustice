@@ -138,12 +138,13 @@ examples. Read them.
 ## Build and look
 
 ```sh
-nice -n 10 python3 tools/charbuild/build.py <id> --fast      # ~3 min; full quality: drop --fast (~5 min)
-timeout 600 nice -n 10 node tools/charbuild/shoot.cjs $TMPDIR/<you>/<id> <id>
+flock /tmp/loj-build.lock nice -n 10 python3 tools/charbuild/build.py <id> --fast   # ~3 min; full: drop --fast (~5 min)
+flock /tmp/loj-browser.lock timeout 600 nice -n 10 node tools/charbuild/shoot.cjs $TMPDIR/<you>/<id> <id>
 # viewer shots: full three back face face34 profile hands triumph; or name:query, e.g. 'side:view=profile&pose=guard'
 # in the game: 'g:game=1&stage=tidal_lock&frame=200&size=1280x720&a=<id>'
 ```
 
 The machine has 4 cores shared by many agents. Run **one build at a time** with `nice -n 10`. Only one browser at a
-time, so never run two shoot.cjs at once. The build writes `assets/fighters/<id>/` (keep it under 15 MB). Send me
+time, so never run two shoot.cjs at once. The `flock` prefixes queue the whole team (the chief's rule):
+a second build or shoot waits until the first one finishes. The build writes `assets/fighters/<id>/` (keep it under 15 MB). Send me
 (chartech) the shot paths for review.

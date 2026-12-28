@@ -24,7 +24,7 @@ def build(B, S, spec):
         return o
     moss = lambda p: .0026*fbm(p*1000., 22.)+.0012*noise(p*1000., .25, 5)                 # lumpy moss over the wool
     # ---------------------------------------------------------------- staff slung across the back (under the cloak), rigid to the spine
-    st_a = V(-.20*sc, y['shoulder']+.24*sc, 0.); st_b = V(.24*sc, y['hip']-.38*sc, 0.)
+    st_a = V(-.20*sc, y['shoulder']+.24*sc, 0.); st_b = V(.335*sc, y['hip']-.40*sc, 0.)          # the foot pokes out past the cloak's edge, as on the turnaround
     st_a[2] = k.back_z(-.10*sc, y['shoulder']-.02)-.045; st_b[2] = k.back_z(.10*sc, y['hip'])-.045
     tt = np.linspace(.15, .85, 12); line = st_a[None]+np.outer(tt, st_b-st_a)
     zb_line = _bz(f, line[:, 0], line[:, 1]); push = max(0., float(np.max(line[:, 2]-(np.where(zb_line < -.01, zb_line, 0.)-.034))))
@@ -73,16 +73,23 @@ def build(B, S, spec):
         return W*(1-onb[:, None])+Wr*onb[:, None]
     # ---------------------------------------------------------------- bracket fungi stepping down the spine, gills faintly lit
     shelves = []; gills = []; sh_info = []
-    for i in range(5):
-        yi = y['shoulder']-.07*sc-i*.098*sc; xi = (.028 if i % 2 else -.028)*sc
+    def bracket(c, r, low=.45):                                                                # half-moon shelf: domed top, flatter underside
+        r = np.asarray(r, float)
+        def fn(p):
+            q = p-c; rr = np.c_[np.full(len(q), r[0]), np.where(q[:, 1] > 0, r[1], r[1]*low), np.full(len(q), r[2])]
+            k0 = length(q/rr); k1 = length(q/rr**2); return k0*(k0-1.)/np.maximum(k1, 1e-9)
+        return fn
+    for i in range(5):                                                                         # per the turnaround: 37 cm wide at the top down to 25, 19 cm out to 12
+        yi = y['shoulder']-.070*sc-i*.130*sc; xi = (.010 if i % 2 else -.010)*sc
         zo = float(np.interp(yi, ys, z_env))+float(wr_y(yi))*(xi/float(w_y(yi)))**2-t_cl
-        rx, rz = (.074-.005*i)*sc, (.058-.004*i)*sc; c = V(xi, yi, zo+.004)                 # rooted in the cloak, standing out behind it
-        top = Ellipsoid(c, (rx, .014, rz), (0, 0, -.12 if xi > 0 else .12))
-        shelves.append(Fn(lambda p, top=top, zo=zo: np.maximum(top(p), p[:, 2]-(zo+.002)), c-.09, c+.09))
-        gl = Ellipsoid(c-V(0, .010, .004), (rx*.86, .004, rz*.84)); gills.append(Fn(lambda p, gl=gl, zo=zo: np.maximum(gl(p), p[:, 2]-(zo-.004)), c-.09, c+.09))
+        rx, ry, rz = (.185-.015*i)*sc, (.036-.003*i)*sc, (.190-.018*i)*sc; c = V(xi, yi, zo+.008)   # rooted in the cloak, standing out behind it
+        top = bracket(c, (rx, ry, rz))
+        shelves.append(Fn(lambda p, top=top, zo=zo: np.maximum(top(p), p[:, 2]-(zo+.010)), c-V(rx, ry, rz)-.02, c+V(rx, ry, .03)))
+        gl = bracket(c-V(0, ry*.45-.0015, .004), (rx*.90, .0035, rz*.88), 1.)
+        gills.append(Fn(lambda p, gl=gl, zo=zo: np.maximum(gl(p), p[:, 2]-(zo-.002)), c-V(rx, ry, rz)-.02, c+V(rx, ry, .03)))
         sh_info.append((c, rx, rz))
     fungi = Union(shelves, k=.004); gillf = Union(gills, k=.002)
-    fg_lo = np.min([s_[0] for s_ in sh_info], 0)-.10; fg_hi = np.max([s_[0] for s_ in sh_info], 0)+.10
+    fg_lo = np.min([s_[0] for s_ in sh_info], 0)-V(.22, .08, .22); fg_hi = np.max([s_[0] for s_ in sh_info], 0)+V(.22, .08, .04)
     # ---------------------------------------------------------------- ranger shirt (sleeves pushed up), trousers with patched knees
     t_sl = 1.30
     stor = k.torso(bottom=y['waist']-.07, neck_mm=-175., armhole=1.0)
@@ -166,7 +173,7 @@ def build(B, S, spec):
     keep_out = lambda p: f(p) > -.002
     parts = [
         Part('cloak', cloak, (-.42, y_hem-.08, -.40), (.42, k.from_head_mm(V(0, -125, 0))[1], .25), .0021, 3700, FABRIC, keep=keep_out, weights=cloak_w),
-        Part('fungi', fungi, fg_lo, fg_hi, .0013, 650, STONE, keep=None, weights=cloak_w),
+        Part('fungi', fungi, fg_lo, fg_hi, .0016, 900, STONE, keep=None, weights=cloak_w),
         Part('gills', gillf, fg_lo, fg_hi, .0013, 220, GLOW, keep=None, weights=cloak_w),
         Part('shirt', shirt, (-.60, y['waist']-.10, -.20), (.60, k.from_head_mm(V(0, -170, 0))[1], .20), .0020, 1800, FABRIC, keep=keep_out),
         Part('trousers', trousers, (-.30, boot_top-.04, -.20), (.30, y['waist']+.05, .20), .0022, 1300, FABRIC, keep=None),
@@ -210,7 +217,7 @@ def painter(spec, info, body):
             elif nm == 'fungi':
                 c = cream*(1+.05*g2[:, None]); r = np.full(len(p), .85)
                 for (cc, rx, rz) in info['sh_info']:
-                    near = length((p-cc)/V(rx+.01, .03, rz+.01)) < 1.2
+                    near = length((p-cc)/V(rx+.01, .05, rz+.01)) < 1.2
                     rad = length(((p-cc)*V(1, 0, 1))/V(rx, 1, rz)); ring = gs(np.sin(rad*2*np.pi*9.), .35)*near
                     c = c*(1-.35*ring[:, None])+tanr*.35*ring[:, None]; edge = ss(.85, .98, rad)*near; c = c*(1+.10*edge[:, None])
                     under = near & (p[:, 1] < cc[1]-.002); c = np.where(under[:, None], lin('#d8e8a0')*(1+.08*g1[:, None]), c)

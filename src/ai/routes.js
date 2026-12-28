@@ -124,6 +124,8 @@ export function buildRoutes(K, rules) {
     n: nr, len: new Int8Array(nr), mv: new Int16Array(nr * MAXLEN), link: new Int8Array(nr * MAXLEN),
     dmg: new Int32Array(nr), cost: new Int16Array(nr), endBlock: new Int16Array(nr), endKnock: new Int8Array(nr),
     gap: new Int16Array(nr), nLinks: new Int8Array(nr), confirm: new Int8Array(nr), starter: new Int16Array(nr),
+    // the highest bottom edge of any hit in the route, cm: a target whose hurt boxes end below it is passed over
+    yLo: new Int16Array(nr),
   };
   for (let r = 0; r < nr; r++) {
     const x = keep[r];
@@ -131,6 +133,9 @@ export function buildRoutes(K, rules) {
     for (let s = 0; s < x.moves.length; s++) { RT.mv[r * MAXLEN + s] = x.moves[s]; RT.link[r * MAXLEN + s] = x.links[s]; }
     RT.dmg[r] = x.dmg; RT.cost[r] = x.cost; RT.endBlock[r] = x.endBlock; RT.endKnock[r] = x.endKnock;
     RT.gap[r] = x.gap; RT.nLinks[r] = x.nLinks; RT.confirm[r] = x.confirm; RT.starter[r] = x.moves[0];
+    let y = 0;
+    for (const m of x.moves) if (K.nHits[m] > 0 && K.yLo[m] > y) y = K.yLo[m];
+    RT.yLo[r] = y;
   }
   return RT;
 }

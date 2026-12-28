@@ -255,7 +255,7 @@ def painter(spec, info, body):
     k = info['k']; cov = k.covers; prp = k.props
     coatc = lin(cov.get('long coat', {}).get('color', '#2e3a3f')); knit = lin('#2b2e31'); glove = lin(cov.get('gloves', {}).get('color', '#1c1d1f'))
     bootc = lin(cov.get('boots', {}).get('color', '#1c1d1f')); steel = lin(prp.get('grapple launcher', {}).get('color', '#9aa1a6')); slat = lin(prp.get('shutter shield', {}).get('color', '#b5bcc1'))
-    strapc = lin(prp.get('smoke bandolier', {}).get('color', '#2b2e31')); orange = lin('#ff6a14'); brass = lin('#c8b48a'); horn = lin('#1a1716'); trous = lin('#25282b')
+    strapc = lin(prp.get('smoke bandolier', {}).get('color', '#2b2e31')); orange = lin('#ff6a14'); brass = lin('#c8b48a'); horn = lin('#4e5254'); trous = lin('#25282b')
     keyc = lin(prp.get('key ring on lanyard', {}).get('color', '#8a8f93')); wood = lin('#c9a46a'); chalk = lin('#e8e4da'); graphite = lin('#2a2a2c')
     hem, yb = info['hem'], info['yb']
 
@@ -281,8 +281,9 @@ def painter(spec, info, body):
                 h = h-.25e-3*gs((ax_-.0)/.0016, 1)*front*(yy < 1.6)
                 h = h+.10e-3*stitch(ax_-.014, yy)*front
                 by = np.arange(yb+.075, 1.40*info['sc'], .075)                            # double-breasted: two rows above the belt
-                bd = np.min(np.abs(yy[:, None]-by[None]), 1); bx = np.abs(ax_-.048*info['sc']); btn = ss(.0085, .0065, np.hypot(bx, bd))*front*(yy > yb+.03)
-                c = c*(1-btn[:, None])+horn*btn[:, None]*(1+.2*g1[:, None]); h = h+.7e-3*btn*np.sqrt(np.clip(1-(np.hypot(bx, bd)/.0085)**2, 0, 1)); r = np.where(btn > .5, .30, r)
+                bd = np.min(np.abs(yy[:, None]-by[None]), 1); bx = np.abs(ax_-.048*info['sc']); br_ = np.hypot(bx, bd); btn = ss(.0102, .0082, br_)*front*(yy > yb+.03)
+                rim_ = gs((br_-.0080)/.0012, 1)*btn                                                       # a lighter rim so the rows read at fight distance
+                c = c*(1-btn[:, None])+horn*btn[:, None]*(1+.2*g1[:, None]+.6*rim_[:, None]); h = h+.7e-3*btn*np.sqrt(np.clip(1-(br_/.0102)**2, 0, 1)); r = np.where(btn > .5, .30, r)
                 # hem, cuff and collar-top topstitching
                 h = h+.12e-3*stitch(yy-(hem+.018), x+z)
                 hq_ = k.head_mm(p); tl = info['top_line'](p); h = h+.12e-3*stitch((hq_[:, 1]-(tl-7.))*k.hd.s/1000., x+z)
@@ -293,8 +294,13 @@ def painter(spec, info, body):
                     e = np.maximum(np.abs(x-xc)-hw_, np.abs(yy-yc)-hh_); inside = e < 0; fy = yc+hh_-.010
                     ef = np.maximum(np.abs(x-xc)-(hw_+.004), np.abs(yy-fy)-.017)
                     h = h+.10e-3*stitch(e+.005, x+yy)*inside*(z > .02)+.10e-3*stitch(ef+.004, x+yy)*(ef < 0)*(z > .02)
+                    ol = (gs((e+.0008)/.0016, 1)+.8*gs((yy-(fy-.019))/.0022, 1)*(np.abs(x-xc) < hw_+.004))*(z > .02)      # seam and flap shadow in the colour too
+                    c = c*(1-.45*np.clip(ol, 0, 1)[:, None]); c = c*(1+.10*((ef < 0)*(z > .02))[:, None])
                     AO_ = 1-.35*gs((e-.0005)/.0025, 1)*(z > .02)-.40*gs((yy-(fy-.019))/.004, 1)*(np.abs(x-xc) < hw_)*(z > .02)
                     AO[np.where(m)[0]] *= np.clip(AO_, .3, 1)
+                # a contact shadow either side of the bandolier, so the strap reads against the coat
+                dsb, _ = __import__('costume')._seg_dist(p, info['strap']); wsb = .029*info['sc']
+                shb = gs((dsb-(wsb+.002))/.0045, 1)*(dsb > wsb); c = c*(1-.40*shb[:, None]); AO[np.where(m)[0]] *= 1-.35*shb
                 # back vent and slit edges darker; hem dirt; wear on the shoulders
                 dirt = ss(hem+.16, hem, yy)*np.clip(.6+.8*g2, 0, 1); c = c*(1-.18*dirt[:, None])+lin('#4a4438')*.10*dirt[:, None]
                 C[m] = c; H[m] = h; R[m] = r
@@ -302,8 +308,9 @@ def painter(spec, info, body):
                 c, h, r = paint_material(LEATHER, strapc, p, nn, wear=.35, seed=5)
                 onb = np.abs(yy-yb) < .03; h = h+.10e-3*stitch(np.abs(yy-yb)-.016, x+z)*onb
                 ds_, ts_ = __import__('costume')._seg_dist(p, info['strap']); w_ = .029*info['sc']; ons = (ds_ < w_+.003) & ~onb
-                st_ = stitch(np.abs(ds_-(w_-.0045)), ts_*.5)*ons; edge = ss(w_-.003, w_-.0005, ds_)*ons      # light thread and worn, lighter edges
-                c = c*(1-.8*st_[:, None])+lin('#8a8c86')*.8*st_[:, None]; c = c*(1+.45*edge[:, None]); h = h+.12e-3*st_-.15e-3*edge
+                st_ = stitch(np.abs(ds_-(w_-.0050)), ts_*.5)*ons; edge = ss(w_-.0055, w_-.0010, ds_)*ons      # light thread and worn, lighter edges
+                c = c*(1-.85*st_[:, None])+lin('#9a9c96')*.85*st_[:, None]; c = c*(1+1.1*edge[:, None]); h = h+.12e-3*st_-.15e-3*edge
+                r = np.where(ons, r-.12, r)                                                                      # oiled leather: a touch glossier than the coat
                 # pencils / chalk
                 for i, (a_, b_) in enumerate(info['pen']):
                     d = b_-a_; t = np.clip(((p-a_)@d)/(d@d), 0, 1); dd = length(p-a_-t[:, None]*d); sel = dd < .007

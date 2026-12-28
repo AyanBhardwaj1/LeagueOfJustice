@@ -22,7 +22,10 @@ export function createFx() {
     deb: { d: new Float32Array(128 * 20), max: 128, next: 0 },
     rng: 0x9e3779b9 | 0, ri: 0,
     floorY: 0,
+    // per-frame inputs for updateFxQ (fields seeded with fractions stay unboxed doubles; arguments would be boxed)
+    dtIn: 0.5, floorIn: 0.5,
   };
+  F.dtIn = 0; F.floorIn = 0;
   return F;
 }
 
@@ -67,7 +70,9 @@ export function spawnQ(P) {
   d[o + 17] = q[14]; d[o + 18] = q[15]; d[o + 19] = q[16]; d[o + 20] = q[19] || 1; d[o + 21] = q[20] || 1;
 }
 
-function updatePool(P, dt, floorY) {
+// reads the step from F.dtIn (a double argument to a call that is not inlined is boxed: one allocation a call)
+function updatePool(P, F) {
+  const dt = F.dtIn, floorY = F.floorY;
   const d = P.d;
   let n = 0;
   const inst = P.inst;
@@ -96,8 +101,15 @@ function updatePool(P, dt, floorY) {
 }
 
 export function updateFx(F, dt) {
-  updatePool(F.add, dt, F.floorY);
-  updatePool(F.alpha, dt, F.floorY);
+  F.dtIn = dt;
+  updatePool(F.add, F);
+  updatePool(F.alpha, F);
+}
+/** updateFx + updateDebris, reading F.dtIn and F.floorIn (no double crosses a call). */
+export function updateFxQ(F, B) {
+  updatePool(F.add, F);
+  updatePool(F.alpha, F);
+  debrisStep(F, B);
 }
 
 export function clearFx(F) {
@@ -209,19 +221,71 @@ export function chips(F, x, y, z, n, dir, r, g, b) {
 // ---------------------------------------------------------------- 3D debris chunks
 
 // layout (20 floats): 0-2 pos, 3-5 vel, 6-8 half size, 9-11 axis (unit), 12 angle, 13 angVel, 14-16 colour, 17 life, 18 bevel, 19 mat
+/** debris() arguments for debrisQ: x y z, vx vy vz, hx hy hz, r g b, life (13 doubles would each be boxed). */
+export const DQ = new Float64Array(13);
 export function debris(F, x, y, z, vx, vy, vz, hx, hy, hz, r, g, b, life) {
+  DQ[0] = x; DQ[1] = y; DQ[2] = z; DQ[3] = vx; DQ[4] = vy; DQ[5] = vz; DQ[6] = hx; DQ[7] = hy; DQ[8] = hz;
+  DQ[9] = r; DQ[10] = g; DQ[11] = b; DQ[12] = life;
+  debrisQ(F);
+}
+export function debrisQ(F) {
+  const q = DQ, hx = q[6], hy = q[7], hz = q[8];
   const D = F.deb, d = D.d, o = D.next * 20;
   D.next = (D.next + 1) % D.max;
-  d[o] = x; d[o + 1] = y; d[o + 2] = z; d[o + 3] = vx; d[o + 4] = vy; d[o + 5] = vz;
+  d[o] = q[0]; d[o + 1] = q[1]; d[o + 2] = q[2]; d[o + 3] = q[3]; d[o + 4] = q[4]; d[o + 5] = q[5];
   d[o + 6] = hx; d[o + 7] = hy; d[o + 8] = hz;
   let ax = RS[F.ri = (F.ri + 1) & 1023], ay = RS[F.ri = (F.ri + 1) & 1023], az = RS[F.ri = (F.ri + 1) & 1023]; const l = Math.sqrt(ax * ax + ay * ay + az * az) || 1;
   d[o + 9] = ax / l; d[o + 10] = ay / l; d[o + 11] = az / l;
   d[o + 12] = RT[F.ri = (F.ri + 1) & 1023] * 6; d[o + 13] = RS[F.ri = (F.ri + 1) & 1023] * 9;
-  d[o + 14] = r; d[o + 15] = g; d[o + 16] = b; d[o + 17] = life; d[o + 18] = Math.min(hx, hy, hz) * 0.35; d[o + 19] = 3;
+  d[o + 14] = q[9]; d[o + 15] = q[10]; d[o + 16] = q[11]; d[o + 17] = q[12]; d[o + 18] = (hx < hy ? (hx < hz ? hx : hz) : (hy < hz ? hy : hz)) * 0.35; d[o + 19] = 3;
+}
+
+/** Break pieces, flattened for piecesQ: PB floats each (side, x, y, z, hx, hy, hz, r, g, b). */
+export const PB = 10;
+export function packPieces(list) {
+  const a = new Float64Array((list ? list.length : 0) * PB);
+  for (let i = 0; i < a.length / PB; i++) {
+    const p = list[i], o = i * PB;
+    a[o] = p.side | 0; a[o + 1] = p.x; a[o + 2] = p.y; a[o + 3] = p.z; a[o + 4] = p.hx; a[o + 5] = p.hy; a[o + 6] = p.hz;
+    a[o + 7] = p.c[0]; a[o + 8] = p.c[1]; a[o + 9] = p.c[2];
+  }
+  return a;
+}
+/**
+ * A wall or floor breaks: the pieces on `side` (-1, 1; 0 = the floor) fly off whole (mode 0) or each shatters into
+ * three chunks (mode 1). Here rather than in the renderer so warmFx gets it optimized: it runs once a match at
+ * most, and unoptimized code boxes every double it works out.
+ */
+export function piecesQ(F, a, side, mode) {
+  const n = (a.length / PB) | 0;
+  for (let i = 0; i < n; i++) {
+    const o = i * PB;
+    if (a[o] !== side) continue;
+    if (mode === 0) {
+      DQ[0] = a[o + 1]; DQ[1] = a[o + 2]; DQ[2] = a[o + 3];
+      DQ[3] = side * (2 + RT[F.ri = (F.ri + 1) & 1023] * 4) + RS[F.ri = (F.ri + 1) & 1023];
+      DQ[4] = (side === 0 ? -1 : 1) * (0.5 + RT[F.ri = (F.ri + 1) & 1023] * 3); DQ[5] = (RT[F.ri = (F.ri + 1) & 1023] - 0.3) * 2.5;
+      DQ[6] = a[o + 4]; DQ[7] = a[o + 5]; DQ[8] = a[o + 6]; DQ[9] = a[o + 7]; DQ[10] = a[o + 8]; DQ[11] = a[o + 9];
+      DQ[12] = 4 + RT[F.ri = (F.ri + 1) & 1023] * 2;
+      debrisQ(F);
+      continue;
+    }
+    for (let k = 0; k < 3; k++) {
+      DQ[0] = a[o + 1] + RS[F.ri = (F.ri + 1) & 1023] * 0.1; DQ[1] = a[o + 2] + RS[F.ri = (F.ri + 1) & 1023] * 0.5 * a[o + 5];
+      DQ[2] = a[o + 3] + RS[F.ri = (F.ri + 1) & 1023] * 0.5 * a[o + 6];
+      DQ[3] = side * (2 + RT[F.ri = (F.ri + 1) & 1023] * 5); DQ[4] = 1 + RT[F.ri = (F.ri + 1) & 1023] * 3.5; DQ[5] = (RT[F.ri = (F.ri + 1) & 1023] - 0.3) * 3;
+      DQ[6] = a[o + 4] * (0.6 + RT[F.ri = (F.ri + 1) & 1023] * 0.5); DQ[7] = a[o + 5] * (0.3 + RT[F.ri = (F.ri + 1) & 1023] * 0.3);
+      DQ[8] = a[o + 6] * (0.3 + RT[F.ri = (F.ri + 1) & 1023] * 0.3);
+      DQ[9] = a[o + 7] * 1.3; DQ[10] = a[o + 8] * 1.3; DQ[11] = a[o + 9] * 1.3; DQ[12] = 4 + RT[F.ri = (F.ri + 1) & 1023] * 2;
+      debrisQ(F);
+    }
+  }
 }
 
 /** Physics + emit the chunks into the blob batch. */
-export function updateDebris(F, dt, floorY, B) {
+export function updateDebris(F, dt, floorY, B) { F.dtIn = dt; F.floorIn = floorY; debrisStep(F, B); }
+function debrisStep(F, B) {
+  const dt = F.dtIn, floorY = F.floorIn;
   const D = F.deb, d = D.d;
   for (let i = 0; i < D.max; i++) {
     const o = i * 20;
@@ -261,16 +325,33 @@ export function updateDebris(F, dt, floorY, B) {
  * few thousand times into a throwaway set of pools gets them optimized before the first fight. Varied arguments
  * so the optimized code does not bail out on the first real hit.
  */
+const WB = { data: new Float32Array(128 * 20), n: 0, max: 128 };
 export function warmFx() {
   const F = createFx();
+  // debris spawns come in bursts on wall and floor breaks: too few for V8 to optimize debrisQ, which would then
+  // box every double it works out (~8 B a frame averaged). 6000 calls get it compiled.
+  for (let i = 0; i < 6000; i++) {
+    DQ[0] = (i % 13) * 0.3; DQ[1] = 1 + (i % 5) * 0.1; DQ[2] = (i % 3) * 0.1; DQ[3] = (i & 1 ? 2 : -2) + (i % 7) * 0.1; DQ[4] = 3.5; DQ[5] = 0.25;
+    DQ[6] = 0.1 + (i % 4) * 0.01; DQ[7] = 0.05; DQ[8] = 0.08; DQ[9] = 0.4; DQ[10] = 0.41; DQ[11] = 0.42; DQ[12] = 2.5;
+    debrisQ(F);
+  }
+  const WP = packPieces([
+    { side: -1, x: -6, y: 1, z: 0, hx: 0.2, hy: 0.5, hz: 0.6, c: [0.1, 0.11, 0.12] }, { side: 1, x: 6, y: 1.5, z: 0.3, hx: 0.21, hy: 0.52, hz: 0.58, c: [0.2, 0.19, 0.18] },
+    { side: 0, x: 0.5, y: 0, z: -0.4, hx: 0.4, hy: 0.1, hz: 0.3, c: [0.3, 0.3, 0.31] }]);
+  for (let i = 0; i < 3000; i++) piecesQ(F, WP, (i % 3) - 1, i & 1);
   for (let i = 0; i < 2500; i++) {
     const d = i & 1 ? 1 : -1, s = i % 5, c = (i & 4) !== 0, x = (i % 13) * 0.3 - 2, y = 0.5 + (i % 7) * 0.2;
     hitSpark(F, x, y, 0.1, d, s, c, 1.2, 0.9, 0.5, (i & 8) !== 0);
     blockSpark(F, x, y, 0.1, d, s, (i & 8) !== 0);
     dust(F, x, 0, 0.1, 0.3 + (i % 9) * 0.2, d, 0.3, 0.3, 0.3);
     if ((i & 3) === 0) { perfectRing(F, x, y, 0.1, c); sweat(F, x, y, 0.1, d, 4 + s); burst(F, x, y, 0.1, 1, 0.8, 0.5, 0.25, 8); chips(F, x, y, 0.1, 6, d, 0.5, 0.5, 0.5); }
-    if ((i & 7) === 0) debris(F, x, y, 0, d * 2, 3, 0.5, 0.1, 0.05, 0.08, 0.4, 0.4, 0.4, 2);
+    if ((i & 1) === 0) {
+      DQ[0] = x; DQ[1] = y; DQ[2] = 0; DQ[3] = d * 2; DQ[4] = 3 + s * 0.3; DQ[5] = 0.5; DQ[6] = 0.1; DQ[7] = 0.05; DQ[8] = 0.08;
+      DQ[9] = 0.4; DQ[10] = 0.4; DQ[11] = 0.4; DQ[12] = 2 + (i % 3) * 0.5;
+      debrisQ(F);
+    }
     trail(F, x, y, 0.1, 1, 1, 1, 0.1);
-    if ((i & 15) === 0) updateFx(F, 1 / 60);
+    // the chunks' physics too: it only does work after a wall or floor breaks, too rarely to get optimized
+    if ((i & 3) === 0) { F.dtIn = 1 / 60 + (i & 1) * 0.001; F.floorIn = (i & 2) ? 0.5 : 0; WB.n = 0; updateFxQ(F, WB); }
   }
 }

@@ -231,6 +231,9 @@ def build_meridian(B, S, spec):
     side = nrm(np.cross(fd, dors)); reel_c = project(Fn(lambda p: f(p)-.0085), (el+fd*Lf*.55+side*.06)[None], .0085)[0]
     reel = _Cyl(reel_c-side*.001, reel_c+side*.014, .017, .015)
     bracer = Union([Fn(bracer_f), comp, reel], k=.003)
+    kn_side = -1. if 'right thigh' in json.dumps(spec.get('props', [])).lower() else 1.
+    kn_s = 'L' if kn_side > 0 else 'R'
+    knife, kc0, kRk = _dive_knife(cloth, S.P('thigh_'+kn_s), S.P('calf_'+kn_s), yl-.02, kn_side)   # through the thigh loop at yl
     lo3 = lambda c, r: (np.asarray(c)-r, np.asarray(c)+r)
     parts = [
         Part('vest', vest, (-.30, yp-.04, -.20), (.30, hd.o[1]-.10, .20), .0020, 3600, CLOTH, keep=lambda p: f(p) > -.002),
@@ -243,8 +246,9 @@ def build_meridian(B, S, spec):
         Part('tank', Union([tank, valve], k=.006), np.minimum(a, b)-.15, np.maximum(a, b)+.20, .0030, 1200, METAL, rigid='spine2'),
         Part('rope', rope, hipc-.16+V(0, -.20, 0), hipc+.16, .0016, 1200, ROPE, rigid='pelvis'),
         Part('bracer', bracer, np.minimum(el, wr)-.09, np.maximum(el, wr)+.09, .0013, 1100, METAL, rigid='forearmTw_R'),
+        Part('knife', knife, kc0-.19, kc0+.19, .0012, 650, RUBBER, rigid='thigh_'+kn_s),
     ]
-    info = dict(y_plate=y_plate, yb=yb, yl=yl, waist=waist, boot=boot, tank=(a, b, ax), hipc=hipc, plate=(pc, n0, Rp), comp=(comp_c, dors), metal=[(k, m) for k, m in metal],
+    info = dict(y_plate=y_plate, yb=yb, yl=yl, waist=waist, boot=boot, tank=(a, b, ax), hipc=hipc, knife=(kc0, kRk), plate=(pc, n0, Rp), comp=(comp_c, dors), metal=[(k, m) for k, m in metal],
                 zip=lambda p: np.abs(p[:, 0]), vest_reg=vest_reg, hides=dict(legs=vest_reg))    # the leggings' top under the vest can't flicker through
     return parts, regions, info
 
@@ -275,6 +279,32 @@ def _side_x(f, y, z):
 def _dorsal(B, sx):
     Rh = B['hand'][3]; d = Rh[:, 1].copy(); d[0] *= sx; return nrm(d)
 
+def _dive_knife(cloth, hip, knee, y, side):
+    """A dive knife in a rubber sheath strapped to the outer front of a thigh, tip down, handle up, centred at height y.
+    Returns (shape, c0, Rk): Rk columns are the blade axis (down), the width and the surface normal."""
+    ax = nrm(knee-hip); s_ = (y-hip[1])/(knee[1]-hip[1]); o = hip+(knee-hip)*s_
+    d = nrm(V(.62*side, 0, .78)); d = nrm(d-ax*(d@ax)); c0 = project(cloth, (o+d*.16)[None], .0105)[0]
+    e = 4e-4; g = nrm(np.array([cloth(c0[None]+e*np.eye(3)[i])[0]-cloth(c0[None]-e*np.eye(3)[i])[0] for i in range(3)]))
+    Rk = _fr(ax-g*(ax@g), g)
+    def knife_f(p):
+        q = (p-c0)@Rk; t = q[:, 0]
+        w = .021-.010*ss(.03, .115, t)                                            # the sheath narrows to the tip
+        a = np.stack([np.abs(t-.02)-(.095-.003), np.abs(q[:, 1])-(w-.003), np.abs(q[:, 2])-(.0062-.003)], -1)
+        sheath = length(np.maximum(a, 0))+np.minimum(a.max(-1), 0)-.003
+        ht = np.clip(t, -.170, -.082); grip = length(np.c_[t-ht, q[:, 1], q[:, 2]*1.25])-.0112
+        guard = np.maximum(np.abs(t+.079)-.0035, length(np.c_[q[:, 1]*.85, q[:, 2]*1.35])-.0215)
+        return np.minimum.reduce([sheath, grip, guard])
+    return Fn(knife_f, c0-.20, c0+.20), c0, Rk
+
+def _paint_knife(p, c0, Rk, sheath_c):
+    """Albedo, height, roughness for _dive_knife: black rubber sheath, ribbed grip, steel guard and butt cap."""
+    t = (p-c0)@Rk[:, 0]; grip = t < -.0755; steel = (np.abs(t+.079) < .0040) | (t < -.176)
+    c = np.tile(sheath_c, (len(p), 1)); c[grip] = sheath_c*1.45; c[steel] = lin('#8a9096')
+    rib = (np.sin(t*2*np.pi/.0095) > .2)*grip*(~steel)
+    h = .12e-3*rib-.03e-3*ss(.004, .0, np.abs(t-.115))                            # grip ribs, a worn tip
+    r = np.where(steel, .30, np.where(grip, .62, .55))
+    return c, h, r
+
 # ---------------------------------------------------------------- paint
 def painter_meridian(spec, info, f):
     cs = {c['piece']: c for c in spec.get('costume', [])}; pr = {c['piece']: c for c in spec.get('props', [])}
@@ -301,7 +331,8 @@ def painter_meridian(spec, info, f):
                 C[m] = c; H[m] = h; R[m] = .7+.15*s_
             elif nm == 'harness':
                 wear = np.clip(.5+.8*k2+ .6*ss(-.3, .8, N[m, 1])*ss(info['y_plate']+.08, info['y_plate']+.20, p[:, 1]), 0, 1.4)
-                c = leather*.62*(1+.12*k1[:, None])*(1+.30*wear[:, None]*V(1.0, .80, .70)); c = c*.85+(c@V(.3, .6, .1))[:, None]*.15   # oxblood, sun-faded on top h = .02e-3*k3+.015e-3*noise(q, .9, 4)-gs(fbm(q, 4.)/.08, 1)*.01e-3
+                c = leather*.62*(1+.12*k1[:, None])*(1+.30*wear[:, None]*V(1.0, .80, .70)); c = c*.85+(c@V(.3, .6, .1))[:, None]*.15   # oxblood, sun-faded on top
+                h = .02e-3*k3+.015e-3*noise(q, .9, 4)-gs(fbm(q, 4.)/.08, 1)*.01e-3
                 C[m] = c; H[m] = h; R[m] = .5-.12*wear+.06*k1
             elif nm == 'plate':
                 pc, n0, Rp = info['plate']; behind = ss(-.0005, -.0025, (p-pc)@n0); grow = np.sin(length(q-pc*1000)*1.9+k2*2.5)
@@ -317,6 +348,8 @@ def painter_meridian(spec, info, f):
             elif nm == 'rope':
                 tw = np.sin(np.arctan2(q[:, 1], q[:, 2])*0+(q[:, 0]+q[:, 1]+q[:, 2])*2*np.pi/4.0)
                 C[m] = ropec*(1+.10*k2[:, None])*(.85+.15*tw[:, None]); H[m] = .25e-3*np.abs(tw)+.02e-3*k3; R[m] = .8
+            elif nm == 'knife':
+                kc0, kRk = info['knife']; C[m], H[m], R[m] = _paint_knife(p, kc0, kRk, lin(pr.get('dive knife', {}).get('color', '#16191c')))
             elif nm == 'bracer':
                 cc, dors = info['comp']; on = ss(.020, .017, length(np.cross(p-cc, dors)[:, :])) * ss(.006, .009, (p-cc)@dors)
                 c = brass*(1+.15*k2[:, None]); c = c*(1-on[:, None])+V(.015, .025, .025)*on[:, None]

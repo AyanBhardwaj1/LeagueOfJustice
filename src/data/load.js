@@ -674,6 +674,30 @@ export function compileMoveTable(moves, rules, extra, traitVars, hidden) {
 // ---------------------------------------------------------------- fighters
 // trait.moves (hidden moves, ids like "~burst") plus each named hit record in trait.hits (or the older
 // trait.rules.lineHit / burst) as a one-hit hidden move "~hit:<name>", so traitApi.hitIndex can find it
+// match rule switches (the Regent): trait.params.decrees [{id, name, line}] with the rules in trait.rules[id].
+// sw: [flags, kinds mask, timer %, gravity %, jump speed %, reflect %, lift, repeat limit, repeat %, super lock %, him]
+function compileDecrees(trait) {
+  const t = trait || {}, list = (t.params || {}).decrees;
+  if (!Array.isArray(list) || !list.length) return [];
+  return list.map((d) => {
+    const r = (t.rules || {})[d.id] || {}, sw = new Int32Array(11);
+    sw[0] = (r.blockDisabled ? 1 : 0) | (r.perfectGuardDisabled ? 2 : 0) | (r.notThrowable ? 4 : 0);
+    for (const k of r.disabledKinds || []) sw[1] |= 1 << kindCode(k);
+    sw[2] = int(r.timerSpeedPercent, 0);
+    const gp = int(r.gravityPercent, 0), jp = int(r.jumpHeightPercent, 0);
+    sw[3] = gp;
+    // the same jump height ratio jp with gravity gp needs take-off speed sqrt(jp * gp) %
+    sw[4] = gp || jp ? Math.round(Math.sqrt((jp || 100) * (gp || 100))) : 0;
+    sw[5] = int(r.reflectDamagePercent, 0);
+    sw[6] = cm(num(r.liftCm, 0));
+    sw[7] = int(r.repeatLimit, 0);
+    sw[8] = int(r.repeatDamagePercent, 0);
+    sw[9] = int(r.foeSuperLockedUntilRegentHealthBelowPercent, 0);
+    sw[10] = r.him ? 1 : 0;
+    return { id: String(d.id), name: String(d.name || d.id), line: String(d.line || ''), sw };
+  });
+}
+
 // a companion entity (Bramble & Burr): trait.companion {hover, hurt, hp, followSpeed, returnFrames}, or the same
 // names in trait.params (hp may be params.burrHp). null when the fighter has none.
 function compileCompanion(trait) {
@@ -769,6 +793,7 @@ export function compileFighter(json, rules) {
     // move kinds this fighter can copy from its opponents (trait.rules.copyKinds): the match adds hidden copies
     copyKinds: Array.isArray((trait.rules || {}).copyKinds) ? trait.rules.copyKinds.map(String) : [],
     companion: compileCompanion(trait),
+    decrees: compileDecrees(trait),
     // flight (traitApi.fly): speeds in cm per frame, heights in cm, from the trait's params
     flySpeed: cm(num((trait.params || {}).flySpeed, 4.5)),
     flyUp: cm(num((trait.params || {}).flyUpSpeed, 4)),

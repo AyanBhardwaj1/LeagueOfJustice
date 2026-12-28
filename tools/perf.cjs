@@ -209,7 +209,7 @@ function instrument(cfg) {
 }
 
 function parseArgs(argv) {
-  const o = { seconds: 30, p1: '', p2: '', stage: '', level: 6, seed: 1, width: 1440, height: 900, dpr: 2, out: path.join(ROOT, 'out', 'perf'), chrome: '', extra: '', quiet: false, warm: 30, fc: false, gcEvery: 0 };
+  const o = { seconds: 30, p1: '', p2: '', stage: '', level: 6, seed: 1, width: 1440, height: 900, dpr: 2, out: path.join(ROOT, 'out', 'perf'), chrome: '', extra: '', quiet: false, warm: 30, fc: false, gcEvery: 0, sampling: true };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i].replace(/^--/, '');
     if (!(k in o)) throw new Error(`unknown option ${argv[i]}`);
@@ -327,7 +327,10 @@ async function runPerf(opts) {
     await cdp.send('HeapProfiler.collectGarbage');
     const heap0 = (await cdp.send('Runtime.getHeapUsage')).usedSize;
     await page.evaluate(() => { window.__qa.warmAt = performance.now(); window.__qa.warmFrame = window.__qa.n; });
-    await cdp.send('HeapProfiler.startSampling', SAMPLING);
+    // the sampling heap profiler keeps every sample (collected ones too) for the whole run: fine for 30 s, but
+    // the soak turns it off (o.sampling false) so the profiler's own memory does not swamp what is measured
+    const NO_PROFILE = { head: { callFrame: { url: '', functionName: '', lineNumber: 0 }, selfSize: 0, children: [] }, samples: [] };
+    if (o.sampling) await cdp.send('HeapProfiler.startSampling', SAMPLING);
     const heapSamples = [];
     const tRun = Date.now();
     const gcSamples = [];
@@ -339,7 +342,7 @@ async function runPerf(opts) {
         gcSamples.push({ s: Math.round((Date.now() - tRun) / 1000), bytes: (await cdp.send('Runtime.getHeapUsage')).usedSize });
       } else heapSamples.push((await cdp.send('Runtime.getHeapUsage')).usedSize);
     }
-    const { profile } = await cdp.send('HeapProfiler.stopSampling');
+    const { profile } = o.sampling ? await cdp.send('HeapProfiler.stopSampling') : { profile: NO_PROFILE };
     await cdp.send('HeapProfiler.collectGarbage');
     const heap1 = (await cdp.send('Runtime.getHeapUsage')).usedSize;
     const runSecs = (Date.now() - tRun) / 1000;

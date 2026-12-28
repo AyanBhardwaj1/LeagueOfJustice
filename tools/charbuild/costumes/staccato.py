@@ -59,11 +59,11 @@ def build(B, S, spec):
     def trous_f(p):
         fb = f(p); seat = np.maximum(fb-.0045, np.maximum(p[:, 1]-waist_t, y['crotch']-.03-p[:, 1]))
         tt = np.minimum(tubes[0](p), tubes[1](p)); u = smin(seat, tt, .02)
-        u = np.maximum(u, np.maximum(p[:, 1]-waist_t, hemT-p[:, 1]))
         for c, s_ in pk:                                                                    # bellows pocket: a raised box on the outside of the thigh
             q = p-c; box = np.maximum.reduce([np.abs(q[:, 1])-.085*sc, np.abs(q[:, 2])-.065*sc, -(q[:, 0]*s_)])
             u = np.minimum(u, np.maximum(tt-.010, box))
-        return np.maximum(u, -(u+.0035))                                                     # a hollow shell: the flared hem is open
+        u = np.maximum(u, -np.maximum(u+.0035, p[:, 1]-(hemT+.12)))                          # hollow near the hem only (cut after): the flare is open
+        return np.maximum(u, np.maximum(p[:, 1]-waist_t, hemT-p[:, 1]))
     trousers = Fn(trous_f)
     # ---------------------------------------------------------------- chunky white high-tops
     top = y['ankle']+.085
@@ -96,7 +96,7 @@ def build(B, S, spec):
     yn = y['neck']+.012; nz = k.bone('neck')[2]
     cups = []; ends = []; cupc = []; cupax = []
     for s_ in (1, -1):                                                                   # cups rest on the collarbones at the front of the neck
-        x_ = s_*.074*sc; yc_ = y['neck']-.012; c = V(x_, yc_, k.front_z(x_, yc_)+.031); ax = nrm(V(s_*.30, .55, 1.))
+        x_ = s_*.080*sc; yc_ = y['neck']-.008; c = V(x_, yc_, k.front_z(x_, yc_)+.031); ax = nrm(V(s_*.62, .50, .80))   # turned out: reads as a cup, not a button
         cups.append(k.cyl(c-ax*.004, c+ax*.024, .038*sc, .033*sc))                      # shell, facing out
         cups.append(k.cyl(c-ax*.017, c-ax*.002, .035*sc, .028*sc))                      # pad, facing the body
         up = nrm(V(0, 1, 0)-ax*ax[1]); ends.append(c+up*.030*sc-ax*.004); cupc.append(c); cupax.append(ax)
@@ -141,7 +141,7 @@ def build(B, S, spec):
         Part('bomber', jacket, (-.62, hem0-.02, -.22), (.62, k.from_head_mm(V(0, -160, 0))[1], .22), .0019, 4700, CLOTH, keep=keep_out),
         Part('tank', tank, (-.25, y['waist']-.06, -.16), (.25, y['shoulder']+.06, .16), .0022, 450, FABRIC, keep=lambda p: (f(p) > -.002) & (jacket(p) > -.001)),
         Part('trousers', trousers, (-.30, hemT-.01, -.20), (.30, waist_t+.02, .20), .0022, 2900, FABRIC, keep=keep_out),
-        Part('shoes', shoes, (-.25, -.004, -.14), (.25, top+.02, .32), .0018, 1500, LEATHER, keep=keep_out),
+        Part('shoes', shoes, (-.25, -.004, -.14), (.25, top+.02, .32), .0018, 1500, LEATHER, keep=None),
         Part('tape', tape, (-.75, .70, -.20), (.75, 1.12, .30), .0010, 1000, FABRIC, keep=None),
         Part('stickL', sticks[0], np.minimum(*stick_pts(1))-.02, np.maximum(*stick_pts(1))+.02, .0009, 300, METAL, rigid='hand_L', keep=None),
         Part('stickR', sticks[1], np.minimum(*stick_pts(-1))-.02, np.maximum(*stick_pts(-1))+.02, .0009, 300, METAL, rigid='hand_R', keep=None),
@@ -228,7 +228,12 @@ def painter(spec, info, body):
                 for c0, ax in zip(info['cupc'], info['cupax']):
                     pad |= ((p-c0)@ax < -.0015) & (length(p-c0) < .06)
                 c = np.where(pad[:, None], lin('#121214')*(1+.10*g2[:, None]), copper*(1+.10*g2[:, None])); c = np.where(bandm[:, None], lin('#161618'), c)
-                C[m] = c; H[m] = .02e-3*g3*pad; R[m] = np.where(pad | bandm, .62, .28)
+                face = np.zeros(len(p)); ringm = np.zeros(len(p)); grv = np.zeros(len(p))
+                for c0, ax in zip(info['cupc'], info['cupax']):                                   # outer face: gunmetal cap inside a polished ring
+                    q_ = p-c0; a_ = q_@ax; rr = length(q_-a_[:, None]*ax[None]); on_ = (a_ > .014) & (length(q_) < .06)
+                    face = np.maximum(face, ss(.0215, .0195, rr)*on_); ringm = np.maximum(ringm, gs((rr-.0245)/.0022, 1)*on_); grv = np.maximum(grv, gs((rr-.0205)/.0012, 1)*on_)
+                c = c*(1-face[:, None])+lin('#2c2d31')*face[:, None]; c = c*(1+.9*ringm[:, None])
+                C[m] = c; H[m] = .02e-3*g3*pad-.15e-3*grv; R[m] = np.where(pad | bandm, .62, np.where(face > .5, .45, .28-.12*ringm))
             elif nm == 'metronome':
                 mc = info['mc']; near = length(p-mc) < .035; c = np.where(near[:, None], brass*(1+.12*g2[:, None]), lin('#a08a5a')*(1+.15*g1[:, None]))
                 arm = near & (np.abs(p[:, 0]-mc[0]) < .0012) & (p[:, 2] > mc[2]+.005); c = np.where(arm[:, None], lin('#2a2420'), c)

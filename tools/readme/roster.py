@@ -43,11 +43,20 @@ body = []
 add = body.append
 add(T('THE 24', 15, weight=800, tracking=0.28, x=40, y=44, fill=GOLD))
 add(T('Every fighter at true height, in character-select order. Each one must read from a black outline alone.', 14, weight=500, font='text', x=40, y=68, fill='#8f97b8'))
+BODY = {r['id'] for r in roster if os.path.exists(os.path.join(ROOT, 'assets', 'fighters', r['id'], 'model.json'))}
+PLAY = {r['id'] for r in roster if r.get('status') in ('playable', 'greybox')}
 add('<g transform="translate(%d 50)">' % (W - 40))
-add('<circle cx="-226" cy="-6" r="5" fill="%s"/>' % GOLD)
-add(T('playable now (grey box)', 12, weight=600, font='text', x=-214, y=-2, fill='#cdb98f'))
-add('<circle cx="-226" cy="14" r="4.5" fill="none" stroke="#6b7190" stroke-width="1.5"/>')
-add(T('planned', 12, weight=600, font='text', x=-214, y=18, fill='#6b7190'))
+legend = []
+if BODY:
+    legend.append(('<circle cx="-226" cy="%d" r="6.5" fill="none" stroke="%s" stroke-width="1.5"/><circle cx="-226" cy="%d" r="3.5" fill="%s"/>', 'playable, full body', '#f3d9a0'))
+if PLAY - BODY:
+    legend.append(('<circle cx="-226" cy="%d" r="4.5" fill="%s"/>', 'playable as a grey-box figure', '#cdb98f'))
+if len(PLAY) < len(roster):
+    legend.append(('<circle cx="-226" cy="%d" r="4.5" fill="none" stroke="#6b7190" stroke-width="1.5"/>', 'planned', '#6b7190'))
+for k, (mark, label, col) in enumerate(legend):
+    y = -12 + k * 19
+    add(mark % ((y - 4, GOLD, y - 4, GOLD) if mark.count('%') == 4 else (y - 4, GOLD) if mark.count('%') == 2 else (y - 4,)))
+    add(T(label, 12, weight=600, font='text', x=-214, y=y, fill=col))
 add('</g>')
 
 for row in range(2):
@@ -78,7 +87,10 @@ for i, r in enumerate(roster):
     add(T(r['name'].upper(), 13.5, weight=800, tracking=0.06, x=cx, y=ny, anchor='middle', fill='#f3eee2'))
     add(T(TYPE.get(r['id'], ''), 10, weight=500, font='text', x=cx, y=ny + 15, anchor='middle', fill='#9aa0bd'))
     add('</g>')
-    if playable:
+    if r['id'] in BODY:
+        add('<circle cx="%.1f" cy="%d" r="6.5" fill="none" stroke="%s" stroke-width="1.5"/>' % (cx, ny + 27, GOLD))
+        add('<circle cx="%.1f" cy="%d" r="3.5" fill="%s"/>' % (cx, ny + 27, GOLD))
+    elif playable:
         add('<circle cx="%.1f" cy="%d" r="4" fill="%s"/>' % (cx, ny + 27, GOLD))
     else:
         add('<circle cx="%.1f" cy="%d" r="3.5" fill="none" stroke="#4d5270" stroke-width="1.3"/>' % (cx, ny + 27))

@@ -213,5 +213,16 @@ export function createCharRenderer(gl) {
     out[0] = W[0] * x + W[3] * y + W[6] * z + W[9]; out[1] = W[1] * x + W[4] * y + W[7] * z + W[10]; out[2] = W[2] * x + W[5] * y + W[8] * z + W[11];
     return out;
   }
-  return { load, createInstance, setPose, posePuppet, setFace, draw, drawShadow, bonePos, programs: progs };
+  /** Frees what an instance owns on the GPU (its bone UBO). The model stays loaded. */
+  function destroyInstance(inst) {
+    if (inst && inst.ubo) { gl.deleteBuffer(inst.ubo); inst.ubo = null; }
+  }
+  /** Frees a loaded model's buffers, vertex arrays and textures. Destroy its instances first. */
+  function destroyModel(model) {
+    if (!model || model.destroyed) return;
+    for (const L of model.lods) { gl.deleteVertexArray(L.vao); gl.deleteBuffer(L.vb); gl.deleteBuffer(L.ib); }
+    for (const k in model.tex) gl.deleteTexture(model.tex[k]);
+    model.destroyed = true;
+  }
+  return { load, createInstance, destroyInstance, destroyModel, setPose, posePuppet, setFace, draw, drawShadow, bonePos, programs: progs };
 }

@@ -72,7 +72,7 @@ const MOVE_CUES = {
   mirrorjack: [[/^(236|623|63214)[LMH]+$/, 'stretch_snap'], [/^214/, 'scale_shimmer'], [/^22[LMH]+\.c$/, 'scale_shimmer'], [/^41236/, '', 'coin_jingle'],
     [/^236236/, 'glass_rise', '', 'mirror_chime']],
   bramble_and_burr: [[/^236[LMH]+$/, 'bow_twang', 'bike_bell'], [/^214[LMH]/, 'bow_twang', 'wet_pop'], [/^623/, 'bow_twang'], [/^22[LMH]/, 'bow_twang', 'gas_hiss'],
-    [/^41236/, 'bow_twang', 'nut_ping'], [/^63214/, 'chain_rattle'], [/^T$/, 'spoke_whirr'], [/^6T$/, 'chain_rattle'], [/^4T$/, 'whistle'], [/^2T$/, 'wrench_ratchet'],
+    [/^41236/, 'bow_twang', 'nut_ping'], [/^63214/, 'chain_rattle'], [/^T$/, 'spoke_whirr'], [/^6T$/, 'chain_rattle'], [/^2T$/, 'wrench_ratchet'], // (4T: the recall's whistle is TRAIT 4)
     [/^236236/, 'bow_twang', '', 'bike_bell']],
   the_regent: [[/^236[LMH]+$/, 'moon_hum'], [/^214/, 'orbit_whirl'], [/^623/, 'eclipse_swell'], [/^22[LMH]/, 'gold_fire'], [/^41236/, 'moon_hum', 'stone_thud'],
     [/^63214/, 'orbit_whirl', 'stone_thud'], [/^T$/, 'orbit_whirl']],
@@ -97,11 +97,13 @@ const TRAIT_FX = {
   glasswing: { 3: ['hand_bell', 0.5, 0], 5: ['cloth_flip', 0.5, 0], 7: ['cloth_flip', 0.7, 0], 8: ['hand_bell', 0.25, 0] }, // (zip and pitch: the move's own whirr)
   ossuary: { 1: ['water_rush', 0.9, 0], 2: ['splash', 0.5, 0], 3: ['heal_hum', 0.6, 0], 5: ['stone_thud', 0.5, 0] },
   redline: { 1: ['steam_vent', 0.9, 0], 2: ['steam_vent', 0.8, 0], 3: ['engine_rev', 0.5, 0], 5: ['steam_vent', 0.3, 0] },
-  tremolo: { 1: ['fork_ring', 0.6, 0], 2: ['fork_hum', 0.7, 0], 3: ['stone_thud', 0.5, 0] },
-  tin_prophet: { 1: ['clockwork', 0.8, 0], 2: ['clockwork', 0.8, 0], 3: ['clockwork', 0.8, 0] }, // the arms changing: clank, turn, lock
-  svalla: { 1: ['ice_spread', 0.7, 0], 2: ['ice_shatter', 0.9, 0], 3: ['frost_crackle', 0.8, 0] },
-  mirrorjack: { 1: ['mirror_chime', 0.8, 0], 3: ['scale_shimmer', 0.6, 0], 4: ['mirror_chime', 0.5, 0] }, // 2 (Encore) in traitEffect
-  bramble_and_burr: { 1: ['metal_clang', 0.6, 0], 2: ['metal_clang', 0.9, 0], 3: ['wrench_ratchet', 0.6, 0], 4: ['whistle', 0.7, 0] },
+  tremolo: { 1: ['fork_ring', 0.6, 0], 2: ['fork_hum', 0.7, 0], 3: ['stone_thud', 0.5, 0], 5: ['fork_hum', 0.35, 0] },
+  tin_prophet: { 4: ['metal_clang', 0.6, 0] }, // 1 to 3 (the arms changing) in traitEffect
+  svalla: { 1: ['ice_spread', 0.7, 0], 2: ['ice_shatter', 0.9, 0], 3: ['frost_crackle', 0.8, 0], 4: ['frost_breath', 0.3, 0], 5: ['frost_crackle', 0.35, 0],
+    6: ['ice_skid', 0.8, 0] },
+  mirrorjack: { 1: ['mirror_chime', 0.8, 0], 3: ['scale_shimmer', 0.6, 0], 4: ['mirror_chime', 0.5, 0], 5: ['coin_jingle', 0.7, 0] }, // 2 (Encore) in traitEffect
+  bramble_and_burr: { 1: ['metal_clang', 0.6, 0], 2: ['metal_clang', 0.9, 0], 3: ['wrench_ratchet', 0.6, 0], 4: ['whistle', 0.7, 0],
+    5: ['bike_bell', 0.3, 0] }, // 5: Burr perches (the bell on his leg)
   the_regent: { 9: ['moon_hum', 0.5, 0] }, // 1 to 8 (decrees) in traitEffect
   ledger: { 1: ['vault_clunk', 0.7, 0], 2: ['door_whoosh', 0.6, 0], 3: ['dial_click', 1, 0], 5: ['dial_click', 0.4, 0], 8: ['dial_click', 0.6, 0] }, // 4 and 7 in traitEffect
 };
@@ -215,6 +217,7 @@ export function createAudio(opts = {}) {
   // ---- state -----------------------------------------------------------------------
   let ctx = null, graph = false;
   let master = null, limiter = null, musicBus = null, musicDuck = null, sfxBus = null, voiceBus = null, roomSend = null;
+  let muffleM = null, muffleA = null, muffled = 0;
   const buses = [null, null, null];
   const raw = new Array(SFX_NAMES.length).fill(null);   // Float32Array per sound until it is an AudioBuffer
   const abuf = new Array(SFX_NAMES.length).fill(null);  // AudioBuffer per sound
@@ -314,9 +317,15 @@ export function createAudio(opts = {}) {
       master.connect(limiter); limiter.connect(ctx.destination);
     } else master.connect(ctx.destination);
     musicBus = ctx.createGain(); musicDuck = ctx.createGain();
-    musicBus.connect(musicDuck); musicDuck.connect(master);
     sfxBus = ctx.createGain(); sfxBus.connect(master);
-    ambGain = ctx.createGain(); ambGain.gain.value = 0; ambGain.connect(sfxBus);
+    ambGain = ctx.createGain(); ambGain.gain.value = 0;
+    // "time stops" (Redline's Pit lane): the music and the ambience go muffled, as if far away
+    if (ctx.createBiquadFilter) {
+      muffleM = ctx.createBiquadFilter(); muffleM.type = 'lowpass'; muffleM.frequency.value = 20000; muffleM.Q.value = 0.5;
+      muffleA = ctx.createBiquadFilter(); muffleA.type = 'lowpass'; muffleA.frequency.value = 20000; muffleA.Q.value = 0.5;
+      musicBus.connect(musicDuck); musicDuck.connect(muffleM); muffleM.connect(master);
+      ambGain.connect(muffleA); muffleA.connect(sfxBus);
+    } else { musicBus.connect(musicDuck); musicDuck.connect(master); ambGain.connect(sfxBus); }
     voiceBus = ctx.createGain(); voiceBus.connect(master);
     buses[BUS_SFX] = sfxBus; buses[BUS_VOICE] = voiceBus; buses[BUS_MUSIC] = musicBus;
     // A shared hall on the music bus only (sound effects carry their own baked rooms).
@@ -325,7 +334,7 @@ export function createAudio(opts = {}) {
         const conv = ctx.createConvolver();
         const [L, R] = impulseResponse(1.6, 3.2, 9, SR);
         const ir = ctx.createBuffer(2, L.length, SR);
-        ir.getChannelData(0).set(L); ir.getChannelData(1).set(R);
+        ir.getChannelData(0).set(L); ir.getChannelData(1).set(R); ir.lms = 0;
         conv.buffer = ir;
         roomSend = ctx.createGain(); roomSend.gain.value = 0.16;
         musicBus.connect(roomSend); roomSend.connect(conv); conv.connect(musicDuck);
@@ -357,6 +366,7 @@ export function createAudio(opts = {}) {
   function toBuffer(s) {
     const b = ctx.createBuffer(s.ch.length, s.ch[0].length, s.sr);
     for (let c = 0; c < s.ch.length; c++) b.getChannelData(c).set(s.ch[c]);
+    b.lms = Math.ceil(s.ch[0].length * 1000 / s.sr); // (every buffer gets it: one shape)
     return b;
   }
   function refill() {
@@ -593,6 +603,16 @@ export function createAudio(opts = {}) {
   // Pan in hundredths from x in cm, all in integers: 3.4 m off centre is full (0.294 per cm).
   function panX(xcm) { const v = ((xcm - pcm[2]) * 301) >> 10; return v < -75 ? -75 : v > 75 ? 75 : v; }
   function panP(p) { return havePx ? panX(pcm[p]) : (p === 0 ? -25 : 25); }
+  function muffle(on) {
+    if (!graph || muffleM === null || (on ? 1 : 0) === muffled) return;
+    muffled = on ? 1 : 0;
+    const t = ctx.currentTime;
+    for (const f of [muffleM, muffleA]) {
+      f.frequency.cancelScheduledValues(t);
+      if (on) { f.frequency.setValueAtTime(f.frequency.value, t); f.frequency.exponentialRampToValueAtTime(420, t + 0.12); }
+      else { f.frequency.setValueAtTime(f.frequency.value, t); f.frequency.exponentialRampToValueAtTime(20000, t + 0.25); }
+    }
+  }
   function duck(depth, hold) {
     if (!graph) return;
     const g = musicDuck.gain, t = ctx.currentTime;
@@ -678,6 +698,7 @@ export function createAudio(opts = {}) {
         if (music) music.bump(0.15);
         return;
       case EV.KO:
+        muffle(false);
         sfx(S.ko_boom, 1, panP(p), 7, 0, 0);
         effort(p, E.ko, 1, 0.08);
         announcer.sayLine(p, 'ko', 1.5); // after the announcer's call
@@ -686,6 +707,7 @@ export function createAudio(opts = {}) {
         return;
       case EV.ROUND_START:
         if (a <= 1) { wins[0] = 0; wins[1] = 0; RS[0] = 0; }
+        muffle(false);
         sfx(S.round_bell, 0.9, 0, 6, 0, 0);
         if (music) music.roundStart();
         return;
@@ -740,6 +762,7 @@ export function createAudio(opts = {}) {
         if (music) music.bump(0.3);
         return;
       case EV.SUPER_END:
+        if (muffled && (p === 0 || p === 1) && fcode[p] === FC_REDLINE) muffle(false); // time starts again
         if ((p === 0 || p === 1) && a >= 0 && a < MAX_MOVES) { const e2 = cueE[p + 2 * pointIx[p]][a]; if (e2 >= 0) { sfx(e2, 1, panP(p), 6, 0, 0); duck(0.4, 0.8); } }
         return;
       case EV.VOW_START:
@@ -983,6 +1006,7 @@ export function createAudio(opts = {}) {
       for (let k = 0; k < seqN[fc]; k++) playBuf(abuf[seqSnd[o + k]], seqGain[o + k] * 0.01, pn + seqPan[o + k], seqRate[o + k], 2, BUS_SFX, seqMs[o + k] * 0.001);
       seq = true;
     }
+    if (fc === FC_REDLINE && hasSuper(sl, m)) muffle(true); // Pit lane: time stops
     if (c < 0) return seq;
     sfx(c, 0.85, panP(p), 3, 0, 30);
     if (c === S.gas_hiss && chance(700)) effort(p, E.taunt, 0.8, 0.25); // Paper Tiger's giggle gas: a giggle
@@ -1028,13 +1052,20 @@ export function createAudio(opts = {}) {
       case FC_SABLE: if (a === 1) { if (c === 1) sfx(S.bracer_clang, 0.9, pan, 3, 0, 50); else if (c === 0) sfx(S.war_horn, 0.25, pan, 2, 0, 0); return true; } break; // a deflect, or valor rising
       case FC_MIRROR: if (a === 2) { // Encore: the copied move's own sound (b = its index in the opponent's moves), silvered
         sfx(S.scale_shimmer, 0.9, pan, 3, 0, 30);
-        const os = (p ^ 1) + 2 * pointIx[p ^ 1];
+        const os = (p ^ 1) + 2 * (c === 1 ? 1 : 0); // c: the enemy member it was copied from
         if (b >= 0 && b < MAX_MOVES && hasCues[os] === 1 && cueS[os][b] >= 0) playBuf(abuf[cueS[os][b]], 0.8, pan, 1030, 3, BUS_SFX, 0.02);
+        return true;
+      } break;
+      case FC_TIN: if (a >= 1 && a <= 3) { // the arms change: clank, turn, lock, then the new arm (bell, lamp, stone)
+        sfx(S.clockwork, 0.75, pan, 3, 0, 20);
+        sfx(a === 1 ? S.clapper_bong : a === 2 ? S.lamp_whoosh : S.stone_thud, a === 1 ? 0.45 : 0.6, pan, 3, 0.7, 30);
         return true;
       } break;
       case FC_TANGENT: if (a === 5) { sfx(S.pane_break, 1, pan, 6, 0, 0); sfx(S.door_slam, 1, pan, 6, 0.1, 0); duck(0.35, 0.9); return true; } break; // every door at once, shut
       case FC_CABER: if (a === 2) { sfx(S.floor_crack, 0.9, pan, 4, 0, 30); effort(p, E.unbind, 1, 0); return true; } break; // Boil over: a roar
       case FC_REGENT: if (a >= 1 && a <= 8) { // a decree: everything stops for a beat, then his voice
+        // (decrees laid at round start sit under the announcer: softer, no duck, no line)
+        if (lastPhase !== 'fight') { sfx(S.decree_hush, 0.45, pan, 3, 0, 0); return true; }
         sfx(S.decree_hush, 0.9, pan, 5, 0, 0); duck(0.6, 0.7); announcer.sayLine(p, 'trait', 0.45); return true;
       } break;
       case FC_LEDGER: if (a === 4) { sfx(S.door_ring, b === 2 ? 0.6 : 1, pan, 4, 0, 30); return true; }
@@ -1340,6 +1371,7 @@ export function createAudio(opts = {}) {
     get musicState() { return music ? { playing: music.playing, title: music.current, level: music.level, stemsOn: music.stemsOn, stems: music.stemCount, part: music.part } : { playing: false, title: '', level: 0, stemsOn: 0, stems: 0, part: 0 }; },
     // test hooks
     _sfxIndex: IDX,
+    get _muffled() { return muffled; },
     _playIndex(i, gain = 1, pan = 0, delay = 0) { return playBuf(abuf[i], gain, Math.round(pan * 100), 1000, 7, BUS_SFX, delay); },
     _playEffort(p, kind, delay = 0) { const set = effortBuf[p]; if (set) playBuf(set[EFFORT_INDEX[kind] * EFFORT_VARIANTS], 1, 0, 1000, 7, BUS_VOICE, delay); },
     _buffers: abuf,

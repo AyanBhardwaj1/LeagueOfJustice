@@ -13,7 +13,9 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/jav
 const root = path.resolve(__dirname, '..', '..');
 const out = path.resolve(process.argv[2] || '.'); const id = process.argv[3] || 'meridian';
 const DEF = ['full:view=full&pose=relaxed', 'three:view=three&pose=guard', 'back:view=back&pose=relaxed', 'face:view=face', 'face34:view=face&yaw=32', 'profile:view=profile', 'hands:view=hands&pose=relaxed', 'triumph:view=face&expr=triumph&yaw=18'];
-const shots = process.argv.slice(4).length ? process.argv.slice(4) : DEF;
+const named = Object.fromEntries(DEF.map((d) => [d.split(':')[0], d]));
+// a bare name ('full', 'hands') means the standard shot of that name; 'name:query' is a custom one
+const shots = (process.argv.slice(4).length ? process.argv.slice(4) : DEF).map((s) => (s.includes(':') ? s : named[s] || `${s}:view=${s}`));
 fs.mkdirSync(out, { recursive: true });
 const server = http.createServer((req, res) => {
   const p = path.normalize(path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname)));

@@ -1,0 +1,542 @@
+{
+ "format": "loj-stage-1",
+ "stage": "glacier_station",
+ "area": "deck",
+ "bin": "deck.bin",
+ "vertexCount": 42133,
+ "indexCount": 128700,
+ "triangles": 42900,
+ "bounds": [
+  [
+   -170,
+   -60,
+   -211.98
+  ],
+  [
+   180,
+   132.4,
+   2.8
+  ]
+ ],
+ "moon": {
+  "dir": [
+   0.5,
+   0.22,
+   -0.84
+  ],
+  "size": 0.6,
+  "color": "#dfe8ff"
+ },
+ "detail": null,
+ "ranges": [
+  {
+   "name": "ice_under",
+   "first": 0,
+   "count": 3300,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "deck_casts",
+   "first": 3300,
+   "count": 47436,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "rail_casts",
+   "first": 50736,
+   "count": 3768,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "snow_casts",
+   "first": 54504,
+   "count": 10308,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "huts_casts",
+   "first": 64812,
+   "count": 22560,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "deck_intact",
+   "first": 87372,
+   "count": 6840,
+   "casts": true,
+   "show": "intact",
+   "side": 0
+  },
+  {
+   "name": "obj:ice_anchor_l",
+   "first": 94212,
+   "count": 1752,
+   "casts": true,
+   "show": "always",
+   "object": "ice_anchor_l",
+   "pivot": [
+    -4.9,
+    0,
+    -1.4
+   ]
+  },
+  {
+   "name": "obj:ice_anchor_r",
+   "first": 95964,
+   "count": 1752,
+   "casts": true,
+   "show": "always",
+   "object": "ice_anchor_r",
+   "pivot": [
+    4.9,
+    0,
+    -1.4
+   ]
+  },
+  {
+   "name": "obj:core_rack_l",
+   "first": 97716,
+   "count": 2904,
+   "casts": true,
+   "show": "always",
+   "object": "core_rack_l",
+   "pivot": [
+    -2.4,
+    0,
+    -1.55
+   ]
+  },
+  {
+   "name": "obj:core_rack_r",
+   "first": 100620,
+   "count": 2904,
+   "casts": true,
+   "show": "always",
+   "object": "core_rack_r",
+   "pivot": [
+    2.4,
+    0,
+    -1.55
+   ]
+  },
+  {
+   "name": "obj:storm_shutter",
+   "first": 103524,
+   "count": 1080,
+   "casts": true,
+   "show": "always",
+   "object": "storm_shutter",
+   "pivot": [
+    0,
+    2.6,
+    -2.85
+   ]
+  },
+  {
+   "name": "tower",
+   "first": 104604,
+   "count": 9492,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "glacier",
+   "first": 114096,
+   "count": 5082,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "aurora",
+   "first": 119178,
+   "count": 2592,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "sky",
+   "first": 121770,
+   "count": 1728,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "deck_broken",
+   "first": 123498,
+   "count": 5202,
+   "casts": true,
+   "show": "broken",
+   "side": 0
+  }
+ ],
+ "breakPieces": [
+  {
+   "box": [
+    -0.75,
+    -0.03,
+    -1.833,
+    0.73,
+    0.03,
+    0.357
+   ],
+   "albedo": "#4a5058",
+   "crack": 1,
+   "side": 0,
+   "seed": 241
+  },
+  {
+   "box": [
+    -0.75,
+    -0.03,
+    -1.1,
+    0.73,
+    0.03,
+    0.357
+   ],
+   "albedo": "#4a5058",
+   "crack": 2,
+   "side": 0,
+   "seed": 22
+  },
+  {
+   "box": [
+    -0.75,
+    -0.03,
+    -0.367,
+    0.73,
+    0.03,
+    0.357
+   ],
+   "albedo": "#4a5058",
+   "crack": 3,
+   "side": 0,
+   "seed": 59
+  },
+  {
+   "box": [
+    -0.75,
+    -0.03,
+    0.367,
+    0.73,
+    0.03,
+    0.357
+   ],
+   "albedo": "#4a5058",
+   "crack": 4,
+   "side": 0,
+   "seed": 96
+  },
+  {
+   "box": [
+    -0.75,
+    -0.03,
+    1.1,
+    0.73,
+    0.03,
+    0.357
+   ],
+   "albedo": "#4a5058",
+   "crack": 1,
+   "side": 0,
+   "seed": 133
+  },
+  {
+   "box": [
+    -0.75,
+    -0.03,
+    1.833,
+    0.73,
+    0.03,
+    0.357
+   ],
+   "albedo": "#4a5058",
+   "crack": 2,
+   "side": 0,
+   "seed": 170
+  },
+  {
+   "box": [
+    0.75,
+    -0.03,
+    -1.833,
+    0.73,
+    0.03,
+    0.357
+   ],
+   "albedo": "#4a5058",
+   "crack": 3,
+   "side": 0,
+   "seed": 0
+  },
+  {
+   "box": [
+    0.75,
+    -0.03,
+    -1.1,
+    0.73,
+    0.03,
+    0.357
+   ],
+   "albedo": "#4a5058",
+   "crack": 4,
+   "side": 0,
+   "seed": 37
+  },
+  {
+   "box": [
+    0.75,
+    -0.03,
+    -0.367,
+    0.73,
+    0.03,
+    0.357
+   ],
+   "albedo": "#4a5058",
+   "crack": 1,
+   "side": 0,
+   "seed": 74
+  },
+  {
+   "box": [
+    0.75,
+    -0.03,
+    0.367,
+    0.73,
+    0.03,
+    0.357
+   ],
+   "albedo": "#4a5058",
+   "crack": 2,
+   "side": 0,
+   "seed": 111
+  },
+  {
+   "box": [
+    0.75,
+    -0.03,
+    1.1,
+    0.73,
+    0.03,
+    0.357
+   ],
+   "albedo": "#4a5058",
+   "crack": 3,
+   "side": 0,
+   "seed": 148
+  },
+  {
+   "box": [
+    0.75,
+    -0.03,
+    1.833,
+    0.73,
+    0.03,
+    0.357
+   ],
+   "albedo": "#4a5058",
+   "crack": 4,
+   "side": 0,
+   "seed": 185
+  }
+ ],
+ "life": [
+  {
+   "id": "aurora",
+   "emitter": "glow",
+   "pos": [
+    0,
+    60,
+    -190
+   ],
+   "params": {
+    "range": "aurora",
+    "shiftTo": "#b48cff"
+   }
+  },
+  {
+   "id": "snow",
+   "emitter": "rain",
+   "pos": [
+    0,
+    5,
+    0
+   ],
+   "params": {
+    "snow": true,
+    "from": [
+     0.6,
+     -0.4,
+     0
+    ],
+    "spanX": 16
+   }
+  },
+  {
+   "id": "masts",
+   "emitter": "sway",
+   "pos": [
+    0,
+    6,
+    -3
+   ],
+   "params": {
+    "spin": [
+     [
+      -9.4,
+      6,
+      -2.9
+     ],
+     [
+      9.5,
+      6.5,
+      -2.8
+     ],
+     [
+      -3.6,
+      8,
+      -8.5
+     ]
+    ]
+   }
+  },
+  {
+   "id": "drill_lamp",
+   "emitter": "lights",
+   "pos": [
+    4.4,
+    12.5,
+    -5.6
+   ],
+   "params": {
+    "rotate": true,
+    "color": "#ffc27a"
+   }
+  },
+  {
+   "id": "town_shutters",
+   "emitter": "lights",
+   "pos": [
+    50,
+    -46,
+    -90
+   ],
+   "params": {
+    "windows": "material2",
+    "closing": true
+   }
+  },
+  {
+   "id": "strand",
+   "emitter": "strand",
+   "pos": [
+    46,
+    -46.5,
+    -92
+   ],
+   "params": {
+    "pinprick": true
+   }
+  },
+  {
+   "id": "watcher",
+   "emitter": "lights",
+   "pos": [
+    -1.4,
+    1.73,
+    -2.92
+   ],
+   "params": {
+    "slit": true
+   }
+  },
+  {
+   "id": "ice_fracture",
+   "emitter": "cracks",
+   "pos": [
+    0,
+    -0.3,
+    0
+   ],
+   "params": {
+    "spanX": 1.5,
+    "color": "#6cc8ff"
+   }
+  },
+  {
+   "id": "roof_slide",
+   "emitter": "debris",
+   "pos": [
+    0,
+    2.9,
+    -4.5
+   ],
+   "params": {
+    "snow": true
+   }
+  },
+  {
+   "id": "deck_fold",
+   "emitter": "debris",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "params": {
+    "pieces": "breakPieces",
+    "snow": true
+   }
+  }
+ ],
+ "lights": [
+  {
+   "kind": "spot",
+   "pos": [
+    3.8,
+    6.8,
+    3.4
+   ],
+   "dir": [
+    -0.45,
+    -1,
+    -0.55
+   ],
+   "color": "#e8f0ff",
+   "use": "halo+key"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -4.5,
+    6.2,
+    2.8
+   ],
+   "dir": [
+    0.35,
+    -1,
+    -0.5
+   ],
+   "color": "#e8f0ff",
+   "use": "halo"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    4.4,
+    12.5,
+    -5.6
+   ],
+   "color": "#ffc27a",
+   "use": "beacon"
+  }
+ ],
+ "built": {
+  "tool": "tools/stagebuild",
+  "samples": 32
+ }
+}

@@ -1,0 +1,242 @@
+{
+ "format": "loj-stage-1",
+ "stage": "forest_of_glass",
+ "area": "roots",
+ "bin": "roots.bin",
+ "vertexCount": 5405,
+ "indexCount": 24372,
+ "triangles": 8124,
+ "bounds": [
+  [
+   -6.6,
+   -0.11,
+   -2.54
+  ],
+  [
+   6.6,
+   4.44,
+   4.4
+  ]
+ ],
+ "moon": {
+  "dir": [
+   0,
+   -1,
+   0
+  ],
+  "size": 0,
+  "color": "#9fe0d8"
+ },
+ "detail": null,
+ "ranges": [
+  {
+   "name": "floor",
+   "first": 0,
+   "count": 6792,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "walls_casts",
+   "first": 6792,
+   "count": 6144,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "roots_casts",
+   "first": 12936,
+   "count": 5712,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "obj:root_loop_l",
+   "first": 18648,
+   "count": 768,
+   "casts": true,
+   "show": "always",
+   "object": "root_loop_l",
+   "pivot": [
+    -4.2,
+    4.2,
+    -0.5
+   ]
+  },
+  {
+   "name": "obj:root_loop_r",
+   "first": 19416,
+   "count": 768,
+   "casts": true,
+   "show": "always",
+   "object": "root_loop_r",
+   "pivot": [
+    4.2,
+    4.2,
+    -0.5
+   ]
+  },
+  {
+   "name": "obj:puffball",
+   "first": 20184,
+   "count": 816,
+   "casts": true,
+   "show": "always",
+   "object": "puffball",
+   "pivot": [
+    0,
+    0,
+    -1.1
+   ]
+  },
+  {
+   "name": "pools",
+   "first": 21000,
+   "count": 180,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "ceiling",
+   "first": 21180,
+   "count": 2208,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "sky_hole",
+   "first": 23388,
+   "count": 24,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "life:strand",
+   "first": 23412,
+   "count": 960,
+   "casts": false,
+   "show": "always",
+   "pivot": [
+    0,
+    2,
+    -2.05
+   ]
+  }
+ ],
+ "breakPieces": [],
+ "life": [
+  {
+   "id": "root_glow",
+   "emitter": "glow",
+   "pos": [
+    0,
+    2,
+    -2
+   ],
+   "params": {
+    "material": 7,
+    "pulse": 1.1
+   }
+  },
+  {
+   "id": "strand",
+   "emitter": "strand",
+   "pos": [
+    0,
+    1.8,
+    -2.05
+   ],
+   "params": {
+    "range": "life:strand"
+   }
+  },
+  {
+   "id": "pools",
+   "emitter": "ripples",
+   "pos": [
+    0,
+    0.02,
+    -1.85
+   ],
+   "params": {
+    "at": [
+     [
+      -1.6,
+      -1.85
+     ],
+     [
+      1.6,
+      -1.85
+     ]
+    ]
+   }
+  },
+  {
+   "id": "spores",
+   "emitter": "motes",
+   "pos": [
+    0,
+    1.2,
+    0
+   ],
+   "params": {
+    "spanX": 9,
+    "color": "#d8ffb0"
+   }
+  },
+  {
+   "id": "shard_drips",
+   "emitter": "drips",
+   "pos": [
+    0,
+    4.2,
+    0
+   ],
+   "params": {
+    "spanX": 1.4,
+    "glass": true
+   }
+  }
+ ],
+ "lights": [
+  {
+   "kind": "spot",
+   "pos": [
+    0,
+    8.5,
+    0
+   ],
+   "dir": [
+    0,
+    -1,
+    -0.05
+   ],
+   "color": "#9fe0d8",
+   "use": "shaft+key"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -2.9,
+    1.4,
+    -1.9
+   ],
+   "color": "#ffc070",
+   "use": "halo+rim"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    2.9,
+    1.4,
+    -1.9
+   ],
+   "color": "#ffc070",
+   "use": "halo+rim"
+  }
+ ],
+ "built": {
+  "tool": "tools/stagebuild",
+  "samples": 32
+ }
+}

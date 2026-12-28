@@ -30,7 +30,7 @@ const EV_KO = 9, EV_HIT = 1, EV_PROJ_SPAWN = 29;
 const finite = (a, n) => { for (let i = 0; i < n; i++) if (!Number.isFinite(a[i])) return false; return true; };
 
 /** One match: ids [a, b] (versus) or [[a1, a2], [b1, b2]] (tag). Returns what it saw. */
-function playMatch(ids, stageId, seed, maxFrames, poke) {
+function playMatch(ids, stageId, seed, maxFrames, poke, tpoke) {
   const tag = Array.isArray(ids[0]);
   const J = tag ? ids.map((t) => t.map((id) => json('data/fighters/' + id + '.json'))) : ids.map((id) => json('data/fighters/' + id + '.json'));
   const Fc = tag ? J.map((t) => t.map((j) => compileFighter(j, R))) : J.map((j) => compileFighter(j, R));
@@ -55,7 +55,7 @@ function playMatch(ids, stageId, seed, maxFrames, poke) {
   let views = [createView(), createView()];
   const out = { frames: 0, ko: 0, hits: 0, projSpawn: 0, phases: new Set(), bad: '', maxAdd: 0, maxAlpha: 0, maxB: 0, maxSlots: 0, found,
     swaps: 0, wrongBody: 0, partnerFrames: 0, partnerStates: new Set(), projLooks: 0, projDefault: 0, end: '', propFrames: 0, propLying: 0,
-    echoFrames: 0, echoReplay: 0, doorFrames: 0, compFrames: 0, compRide: 0, orbitFrames: 0 };
+    echoFrames: 0, echoReplay: 0, doorFrames: 0, compFrames: 0, compRide: 0, orbitFrames: 0, auraFrames: 0, patchFrames: 0, auraStyles: new Set() };
   fillView(m, views[0]);
   for (let f = 0; f < maxFrames; f++) {
     const vp = views[0], vn = views[1];
@@ -86,11 +86,15 @@ function playMatch(ids, stageId, seed, maxFrames, poke) {
     }
     kctx.vn = vn; kctx.t = f / 60; kctx.events = ev; kctx.frozen0 = stop || vn.p[0].hitstopSelf > 0; kctx.frozen1 = stop || vn.p[1].hitstopSelf > 0;
     kctx.wallL = -(vn.stage.halfWidth || 6); kctx.wallR = vn.stage.halfWidth || 6;
+    if (tpoke) tpoke(vn, f);   // render-side only: trait values the computer players never reach (heat, plates)
     updateKit(K, kctx);
     for (let i = 0; i < 2; i++) {
       if (K.propOn[i]) { out.propFrames++; const P = K.fighter[i] && K.fighter[i].prop; if (P && ((P.floor >> vn.p[i].trait[P.state]) & 1)) out.propLying++; }
       if (K.doorK[i * 2] > 0.5 || K.doorK[i * 2 + 1] > 0.5) out.doorFrames++;
       if (K.compOn[i]) { out.compFrames++; if (K.compRide[i]) out.compRide++; }
+      if (K.patchK[i * 2] > 0.5 || K.patchK[i * 2 + 1] > 0.5) out.patchFrames++;
+      const AU = K.fighter[i] && K.fighter[i].aura;
+      if (AU) for (const a of AU) if (vn.p[i].trait[a.v] > a.min) { out.auraFrames++; out.auraStyles.add(a.style); }
       if (K.fighter[i] && K.fighter[i].orbit && vn.p[i].trait[K.fighter[i].orbit.count] > 0) out.orbitFrames++;
       if (K.echoK[i] > 0.5) { out.echoFrames++; for (let w = 0; w < 2; w++) if (vn.frame >= K.echoWin[i * 4 + w * 2] && vn.frame < K.echoWin[i * 4 + w * 2 + 1]) out.echoReplay++; }
     }
@@ -153,6 +157,16 @@ check('versus: KO events reached the renderer in at least one match (' + vsKo + 
   check('tangent: standing doors drawn from the trait vars (' + r.doorFrames + ' frames)', r.doorFrames > 0);
   check('bramble_and_burr: Burr flies by her and on her shots (' + r.compFrames + ' frames, ' + r.compRide + ' on a shot)', r.compFrames > 0 && r.compRide > 0);
   check('tangent vs bramble_and_burr: every instance and matrix finite', !r.bad, r.bad);
+  const sv = playMatch(['svalla', 'redline'], 'greybox', 4, 24000, tapT);
+  check('svalla vs redline: ice patches from the trait vars (' + sv.patchFrames + ' frames)', sv.patchFrames > 0);
+  // the CPUs never fill Redline's heat or Svalla's plates: set them on the view (the sim is not touched) to draw them
+  const hp = playMatch(['svalla', 'redline'], 'greybox', 4, 6000, tapT, (vn, f) => {
+    vn.p[0].trait[2] = (f >> 9) % 3; vn.p[1].trait[0] = 400 + ((f * 3) % 600); vn.p[1].trait[1] = (f % 600) < 120 ? 120 - (f % 600) : 0;
+  });
+  check('svalla vs redline: rime plates, heat haze and overheat smoke drawn (' + hp.auraFrames + ' frames, styles ' + [...hp.auraStyles].join(',') + ')', hp.auraStyles.has(7) && hp.auraStyles.has(1) && hp.auraStyles.has(2));
+  check('svalla vs redline: every instance and matrix finite, pools under caps (add ' + hp.maxAdd + ', alpha ' + hp.maxAlpha + ', blobs ' + hp.maxB + ')', !sv.bad && !hp.bad && hp.maxAdd < 640 && hp.maxAlpha < 320, sv.bad || hp.bad);
+  const og = playMatch(['ossuary', 'glasswing'], 'greybox', 6, 24000, tapT);
+  check('ossuary vs glasswing: auras drawn (' + og.auraFrames + ' frames, styles ' + [...og.auraStyles].join(',') + '), all finite', og.auraFrames > 0 && !og.bad, og.bad);
   const v = playMatch(['velvet_hammer', 'ninefold'], 'greybox', 8, 24000);
   check('velvet_hammer: the maul flies home from the trait vars (' + v.propFrames + ' frames, ' + v.propLying + ' dropped)', v.propFrames > 0);
   check('velvet_hammer vs ninefold: every instance and matrix finite', !v.bad, v.bad);

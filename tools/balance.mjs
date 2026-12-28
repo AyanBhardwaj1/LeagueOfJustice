@@ -20,6 +20,7 @@ import { createView, fillView } from '../src/sim/view.js';
 import * as EV from '../src/sim/events.js';
 import { createCpu } from '../src/ai/cpu.js';
 import { LEVELS } from '../src/ai/levels.js';
+import { startsAt } from '../src/ai/know.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
@@ -157,15 +158,16 @@ export function skillTracker(react) {
   const busy = (q) => !!q.move || q.airborne || (q.hitstun | 0) > 0 || q.knockdown || q.state === 'thrown';
   const free = (q) => !q.move && !q.airborne && (q.hitstun | 0) === 0 && (q.blockstun | 0) === 0 && !q.knockdown && q.state !== 'thrown';
   // a move of cpu's fighter that starts hitting within w frames and reaches gap cm (from its feet to their body)
-  function fits(cpu, w, gap) {
+  function fits(cpu, w, gap, feet) {
     const K = cpu.knowledge;
     for (let i = 0; i < K.n; i++) {
-      if (K.nHits[i] <= 0 || K.cost[i] > 0 || K.kind[i] === 5 || K.proj[i]) continue;
+      if (K.nHits[i] <= 0 || K.cost[i] > 0 || K.kind[i] === 5 || K.proj[i] || K.airborneMove[i] || !startsAt(K, i, feet)) continue;
       if (K.firstHit[i] <= w - 1 && K.reach[i] + 5 >= gap) return true;
     }
     return false;
   }
   function gapOf(v, d, cpu) { return Math.abs(v.p[d].x - v.p[1 - d].x) * 100 - cpu.opponentKnowledge.bodyFront; }
+  const feetOf = (v) => Math.abs(v.p[0].x - v.p[1].x) * 100;
   return {
     stats: S,
     pre(v) { for (let p = 0; p < 2; p++) { const q = v.p[p], o = prev[p]; o.hitstun = q.hitstun | 0; o.blockstun = q.blockstun | 0; o.combo = q.combo | 0; o.airborne = !!q.airborne; o.move = q.move || ''; o.busy = busy(q); o.state = q.state; } },
@@ -231,7 +233,7 @@ export function skillTracker(react) {
           if (free(v.p[d]) && q.move && (q.moveLength | 0) > 0) {
             const rem = (q.moveLength | 0) - (q.moveFrame | 0);
             // it is seen about `react - 3` frames late: only what is left after that counts
-            if (rem >= 8 && fits(cpus[d], rem - (react[d] - 3), gapOf(v, d, cpus[d]))) { S[d].wpun++; wpunUntil[d] = frame + rem + 2; }
+            if (rem >= 8 && fits(cpus[d], rem - (react[d] - 3), gapOf(v, d, cpus[d]), feetOf(v))) { S[d].wpun++; wpunUntil[d] = frame + rem + 2; }
           }
         }
       }
@@ -239,13 +241,14 @@ export function skillTracker(react) {
       for (let d = 0; d < 2; d++) {
         if ((v.p[d].meter | 0) >= 4000) S[d].superReady++;
         if (!punArm[d] || !free(v.p[d])) continue;
-        punArm[d] = 0;
         const q = v.p[1 - d];
+        if (q.airborne && q.move) continue;   // a rising move: the chance is once it is down again
+        punArm[d] = 0;
         if (!q.move || q.movePhase === 'startup' || (q.moveLength | 0) <= 0) continue;
         // reaction-limited: it can act once it is free and has seen the move start (react - 3 frames after)
         const late = mvStart[1 - d] + (react[d] - 3) + 1 - frame;
         const rem = (q.moveLength | 0) - (q.moveFrame | 0) - (late > 0 ? late : 0);
-        if (rem >= 3 && fits(cpus[d], rem, gapOf(v, d, cpus[d]))) { S[d].pun++; punUntil[d] = frame + rem + (late > 0 ? late : 0) + 2; }
+        if (rem >= 3 && fits(cpus[d], rem, gapOf(v, d, cpus[d]), feetOf(v))) { S[d].pun++; punUntil[d] = frame + rem + (late > 0 ? late : 0) + 2; }
       }
     },
   };

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createCpu } from '../../src/ai/cpu.js';
-import { X } from '../../src/core/input-bits.js';
+import { X, G, LEFT } from '../../src/core/input-bits.js';
 import { makeView, placeIdle, setMove } from './fakeview.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -98,6 +98,32 @@ guard('armour through attacks', () => {
   check(g6 >= 0.3, `level 6 grappler armours through a slow attack it sees coming (${(g6 * 100).toFixed(0)}%)`);
   check(g1 === 0, `level 1 never does (${(g1 * 100).toFixed(0)}%)`);
   check(m6 < g6, `an all-rounder without free armour does it less (${(m6 * 100).toFixed(0)}% vs ${(g6 * 100).toFixed(0)}%)`);
+});
+
+// no guard (view noGuard: Ossuary's Going under, a decree): it never holds back or presses Guard, and it acts instead
+function noGuardRun(level, n) {
+  let held = 0, acted = 0, frames = 0;
+  for (let s = 1; s <= n; s++) {
+    const cpu = createCpu({ level, player: 0, seed: s * 104729, fighter: MER, opponent: SLOW, rules });
+    const v = makeView(); placeIdle(v, -0.4, 0.4);
+    let did = false;
+    for (let t = 0; t < 90; t++) {
+      v.frame = t;
+      if (t >= 40) setMove(v, 1, SLOW, 'f5H', t - 39); else placeIdle(v, -0.4, 0.4);
+      v.p[0].noGuard = true;
+      const b = cpu.think(v, null);
+      if (t >= 40) { frames++; if ((b & G) !== 0 || ((b & LEFT) !== 0 && /guard|block/.test(cpu.doing))) held++; }   // back dash and jump back are fine
+      if (/^no guard|^back dash|^jump/.test(cpu.doing)) did = true;
+    }
+    if (did) acted++;
+  }
+  return { held: held / Math.max(1, frames), acted: acted / n };
+}
+guard('no guard', () => {
+  const r6 = noGuardRun(6, 40), r1 = noGuardRun(1, 40);
+  check(r6.held === 0 && r1.held === 0, `with no guard it never holds back to block or presses Guard (level 6 ${(r6.held * 100).toFixed(1)}%, level 1 ${(r1.held * 100).toFixed(1)}% of frames)`);
+  check(r6.acted >= 0.7, `level 6 gets through, beats or gets away from an attack it cannot block (${(r6.acted * 100).toFixed(0)}%)`);
+  check(r1.acted < r6.acted, `level 1 does it less (${(r1.acted * 100).toFixed(0)}%)`);
 });
 
 console.log(`${passed} passed, ${failed} failed`);

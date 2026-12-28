@@ -176,7 +176,7 @@ def painter(spec, info, body):
                 c, h, r = paint_material(FABRIC, C_['char'], p, Nm, seed=6)
                 ax, t = leg_axis(k, p); qv = p-ax; arc = np.arctan2(qv[:, 0], qv[:, 2])*.075
                 arc = np.where(y > k.y['crotch']+.02, x, arc)                  # over the seat and waist, stripes run straight down
-                st = ss(.0016, .0008, np.abs(np.mod(arc, .015)-.0075)); c = c*(1-st[:, None])+C_['stripe']*st[:, None]
+                st = ss(.0032, .0020, np.abs(np.mod(arc, .022)-.011)); c = c*(1-st[:, None])+C_['stripe']*st[:, None]
                 C[m] = c; H[m] = h; R[m] = r
             elif nm == 'shoes':
                 yy = y; sole = ss(.014, .010, yy)+ss(.024, .020, yy)*ss(float(k.J['heel'][2])+.07, float(k.J['heel'][2])+.06, z)

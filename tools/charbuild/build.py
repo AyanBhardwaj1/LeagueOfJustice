@@ -52,7 +52,7 @@ def face_params(spec):
     p = dict(width=.96 if long_ else 1.05 if sq else 1.02 if rnd else 1., height=1.04 if long_ else .99 if sq else 1., cheekout=4.*fc.get('cheekbones', .5)-.2, cheek=2.*fc.get('cheekbones', .5)-.3, jaw=4.*fc.get('jaw', 0)-.5, chin=2.*fc.get('chin', 0),
              brow=3.*fc.get('brow_ridge', 0), orbit=2.*e.get('depth', .5)-.2, full=-.6-2.*(fc.get('cheekbones', .5)-.5), nose=.96, nosew=n.get('width', 1.), flare=1+.6*(n.get('width', 1.)-1), nosel=3*(n.get('length', 1.)-1),
              bridge=-3*(.5-n.get('bridge', .5)), bridgew=1+.6*(n.get('width', 1.)-1), tipr=n.get('tip', 1.), mouthw=25.6*l.get('width', 1.), upper=1.0+1.6*(l.get('full', 1.)-1)+.08, lower=1.0+1.9*(l.get('full', 1.)-1)+.10,
-             lipz=1+.9*(l.get('full', 1.)-1), eyew=1.02*e.get('size', 1.), eyeh=1.03*e.get('size', 1.), lid=-.5, tilt=e.get('tilt_deg', 1.8), crease=1. if e.get('lids', 'crease') == 'crease' else .5, ear=_num(fc.get('ears'), 1.),
+             lipz=1+.9*(l.get('full', 1.)-1), eyew=1.02*e.get('size', 1.), eyeh=1.03*e.get('size', 1.), lid=-.5, tilt=e.get('tilt_deg', 1.8), crease=1. if e.get('lids', 'crease') == 'crease' else .5, ear=_num(fc.get('ears'), 1.) if isinstance(((spec.get('_raw') or {}).get('face') or {}).get('ears', 1.), (int, float, dict)) else .55,
              neck=1.0*spec.get('build', {}).get('neck', 1.)**.5, scm=1.1, adam=0. if fem else 1.5)
     lids = str(e.get('lids', '')).lower()
     if 'hood' in lids: p.update(hood=1.0, lid=.1, crease=.5)
@@ -138,6 +138,7 @@ def main(fid, fast=False):
     hidden = lambda p, m: np.minimum.reduce([r(p) for r in regions.values()]) < -m
     # ------------------------------------------------------------ head
     HL = hair_look(spec); hairc = dict(hairline=dict(front=HL['front'], recede=HL['recede']))
+    if info.get('faceless'): HL.update(bald=True, moustache=False, beard=False, stubble=0.)   # a costume head shell covers it all (tin_prophet)
     line = HG.scalp(hairc, **hairc['hairline'])
     if HL['bald']: line = lambda p: np.zeros(np.shape(p)[:-1])
     v, t = band_mesh(Fn(fh), (-104, -240, -122), (104, 128, 122), 1.3 if fast else 1.1); log('head mc', len(t))
@@ -151,6 +152,8 @@ def main(fid, fast=False):
     roll = np.where(near, 1.0*a*(1-np.sqrt(np.clip(1-(1-dy/2.4)**2, 0, 1))), 0)
     q = v.copy(); q[:, 1] += np.where(side != 0, side*.5, 0); n = sgrad(fh, q, .55); nm = vnormals(v-V(0, 0, 1)*roll[:, None], t); fl = (n*nm).sum(1) < 0; n[fl] = nm[fl]; k = ss(3.4, 1.6, dy)*near; n = nrm(n*(1-k[:, None])+nm*k[:, None]); hv = v-V(0, 0, 1)*roll[:, None]
     head = dict(v=hm(hv), t=t, n=n, side=side, q=hv); log('head', len(t), 'tris')
+    if info.get('faceless'):                                   # drop what the shell hides (triangles only: vertex ids stay valid for the lips)
+        hh_ = hidden(head['v'], .003); head['t'] = head['t'][~hh_[head['t']].all(1)]; log('head under the shell: kept', len(head['t']))
     # inside of the lips
     lp = loop; up_ = np.concatenate([loop[:1], loop[1:-1], loop[-1:]]); lo_ = up_.copy(); nl = len(loop)-2; lo_[1:-1] = np.arange(len(v)-nl, len(v)); inner = []
     for ids, s_ in ((up_, 1), (lo_, -1)):
@@ -174,7 +177,7 @@ def main(fid, fast=False):
         a_, b_, d_ = HP.ball(F.E*V(s_, 1, 1), F_EYER(F)); eyes.append(dict(q=a_, t=b_, d=d_, side=s_))
     strands = []
     br = paint_params(spec, F)['brow']
-    for s_ in (1, -1):
+    for s_ in ((1, -1) if not info.get('faceless') else ()):
         qb = HG.brows(F, dict(br, x0=13, len=41), rng, 430); qb['w'] = qb['w']*1.45; gap = None
         if s_ > 0 and 'scar' in json.dumps(spec.get('face', {}).get('brows', {})).lower() or 'left tail' in str(spec.get('face', {}).get('brows', {}).get('gap', '')):
             if s_ > 0: keepb = ~((qb['p'][:, 0, 0] > 41) & (qb['p'][:, 0, 0] < 45.5)); qb = {k_: (v_[keepb] if isinstance(v_, np.ndarray) and len(v_) == len(keepb) else v_) for k_, v_ in qb.items()}
@@ -357,16 +360,20 @@ def main(fid, fast=False):
     log('LOD0 triangles', L0.tris())
     # ------------------------------------------------------------ LOD1: decimate the big parts, drop the small ones
     L1 = pack.Mesh()
-    for p_ in L0.parts:
-        mt = p_['mat']; k = len(p_['t'])
-        if mt in (STRAND, TEAR): continue
-        if mt == MOUTH and k < 300: continue
-        target = dict({SKIN: 5200, HAIRCAP: 700, EYE: 140, MOUTH: 120, CLOTH: 1600, LEATHER: 900, METAL: 900, NACRE: 120, ROPE: 400, RUBBER: 500, STONE: 700, FABRIC: 1600, GLOW: 300, HAIRVOL: 900}).get(mt, k//4)
-        if mt == EYE: target = 160
+    MT1 = {SKIN: 5200, HAIRCAP: 700, EYE: 160, MOUTH: 120, CLOTH: 1600, LEATHER: 900, METAL: 900, NACRE: 120, ROPE: 400, RUBBER: 500, STONE: 700, FABRIC: 1600, GLOW: 300, HAIRVOL: 900}
+    keep1 = [p_ for p_ in L0.parts if p_['mat'] not in (STRAND, TEAR) and not (p_['mat'] == MOUTH and len(p_['t']) < 300)]
+    per_mat = {}
+    for p_ in keep1: per_mat[p_['mat']] = per_mat.get(p_['mat'], 0)+len(p_['t'])
+    # a material's LOD1 budget is shared by all its parts (a costume has many leather parts), then everything is scaled to 11.9k
+    own1 = (SKIN, EYE, MOUTH, HAIRCAP, HAIRVOL)    # body parts keep their own budget each (head and body skin are separate parts)
+    want1 = [min(len(p_['t']), MT1[p_['mat']] if p_['mat'] in own1 else int(MT1.get(p_['mat'], per_mat[p_['mat']]//4)*len(p_['t'])/per_mat[p_['mat']])+1) for p_ in keep1]
+    s1 = min(1., 11900/max(sum(want1), 1))
+    for p_, w1 in zip(keep1, want1):
+        mt = p_['mat']; k = len(p_['t']); target = max(int(w1*s1), 40 if mt != EYE else 120)
         if k <= target: L1.parts.append(p_); continue
-        lock = None; v_, t_, mp = qem.simplify(p_['v'], p_['t'], target, klen=1e-3)
+        v_, t_, mp = qem.simplify(p_['v'], p_['t'], target, klen=1e-3)
         L1.add(mt, v_, t_, nrm(p_['n'][mp]), p_['bi'][mp], p_['bw'][mp], p_['uv'][mp], p_['tan'][mp], p_['ts'][mp], p_['x'][mp])
-    log('LOD1 triangles', L1.tris())
+    log('LOD1 triangles', L1.tris(), '(scale', round(s1, 3), ')')
     # ------------------------------------------------------------ textures -> webp and pack
     tex = {}
     for nm in ('skin_a', 'skin_b', 'gear_a', 'gear_b', 'hair_a', 'hair_b'):

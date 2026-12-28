@@ -10,7 +10,7 @@ const BLACKPAINT = hex('#262022'), VELOUR = hex('#2e2628'), VELVET = hex('#8e182
 const GOLD = hex('#c49a4a'), GOLD_D = hex('#7a5a26'), BRASS = hex('#a8823a'), IRON = hex('#4a4644'), IRON_D = hex('#2e2c2c');
 const PLASTER = hex('#aaa294'), CANVAS = hex('#9a8c70'), BATTEN = hex('#7e5e3e'), ROPE = hex('#9a8a62'), SACK = hex('#8a7856');
 const SKYP = hex('#30407a'), SKYP_H = hex('#46406e'), CITYP = hex('#20243e'), CITYP_L = hex('#3a3e66'), STARP = hex('#d8c890');
-const LANTERNP = hex('#c8a050'), MOONP = hex('#c8c0a0'), BRICK = hex('#6a3c30'), STONE = hex('#6e6052'), CONCRETE = hex('#6a6058');
+const LANTERNP = hex('#c8a050'), MOONP = hex('#c8c0a0'), BRICK = hex('#6a3c30'), STONE = hex('#6e6052'), CONCRETE = hex('#5c544c');
 const FIRE_Y = hex('#ffb040'), FIRE_O = hex('#ff6a18'), FIRE_R = hex('#c02808'), EMBER = hex('#ff4a10'), GLOWD = hex('#5a1806');
 const WARM = hex('#ffc070'), EXITB = hex('#4ab0ff'), REDLAMP = hex('#ff2a1a'), STRAND = hex('#b88aff'), GLASS = hex('#c8d4dc');
 const L = (h, k) => scale(hex(h), k);
@@ -18,7 +18,7 @@ const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const soot = (base, k = 0.4, seed = 0) => (p) => {
   const n = fbm(p[0] * 0.8 + seed, p[1] * 0.9, p[2] * 0.8 - seed, 3);
-  return mix(base, SOOT, clamp01((n - 0.45) * 2.2) * k);
+  return mix(typeof base === 'function' ? base(p) : base, SOOT, clamp01((n - 0.45) * 2.2) * k);
 };
 
 // ---------------------------------------------------------------- shared helpers
@@ -249,7 +249,7 @@ function stageArea() {
     const R = rot(0, 0, -s * lean), D = (z1 - z0) / 2, zc = (z0 + z1) / 2;
     const F = frame([s * (HW + dx), 0, zc], R);
     // the canvas face toward the stage centre, then the timber frame proud of it
-    const cv = soot(vary(CANVAS, 0.12, 1.3, seed), 0.55, seed);
+    const cv = soot(vary(scale(CANVAS, 0.72), 0.14, 1.3, seed), 0.7, seed);
     m2.box(F.P([s * 0.02, h / 2, 0]), [0.02, h / 2, D], { rot: R, color: cv, sub: 0.6 });
     const bat = soot(BATTEN, 0.4, seed + 1);
     for (const zz of [-D + 0.04, D - 0.04]) m2.box(F.P([-s * 0.012, h / 2, zz]), [0.014, h / 2, 0.04], { rot: R, color: bat, sub: 0.9 });
@@ -493,7 +493,7 @@ function stageArea() {
     // little flames licking along the burning edge (short: the fire stays above 2.8 m)
     for (let x = -11.6; x < 11.6; x += 0.34 + 0.3 * hash3(Math.round(x * 10), 2, 2)) {
       const h = 0.18 + 0.5 * hash3(Math.round(x * 10), 3, 3);
-      flame(m, x, burnY(x) - 0.03, BZ + 0.012, 0.16 + 0.12 * hash3(Math.round(x * 10), 4, 4), h, { k: 0.55, seed: (Math.round(x * 10) * 7) & 255, lean: 0.15 * (hash3(Math.round(x * 10), 5, 5) - 0.5) });
+      flame(m, x, burnY(x) - 0.03, BZ + 0.012, 0.16 + 0.12 * hash3(Math.round(x * 10), 4, 4), h, { k: 0.45, seed: (Math.round(x * 10) * 7) & 255, lean: 0.15 * (hash3(Math.round(x * 10), 5, 5) - 0.5) });
     }
   }
   // the painting itself, on the canvas: the city's towers and domes, painted windows lit by pinholes, nine lanterns, a moon
@@ -502,7 +502,7 @@ function stageArea() {
     const z = BZ + 0.005, r = rng(2027);
     const n = [0, 0, 1];
     const silhouette = (x0, x1, h, kind) => {
-      const col = scale(CITYP, 0.85 + 0.3 * r());
+      const col = scale(CITYP, 0.7 + 0.25 * r());
       paint(m, [x0, 0.0, z], [x1 - x0, 0, 0], [0, h, 0], col);
       paint(m, [x1 - 0.04, 0.0, z + 0.0005], [0.04, 0, 0], [0, h, 0], CITYP_L);
       if (kind === 'dome') { disc(m, [(x0 + x1) / 2, h, z], (x1 - x0) / 2, n, col, { arc: 0.5, seg: 14 }); m.quad([(x0 + x1) / 2 - 0.02, h + (x1 - x0) / 2, z], [0.04, 0, 0], [0, 0.35, 0], { color: col, sub: 9 }); }
@@ -512,8 +512,8 @@ function stageArea() {
       }
       if (kind === 'step') paint(m, [x0 + (x1 - x0) * 0.25, h, z], [(x1 - x0) * 0.5, 0, 0], [0, 0.3, 0], col);
       for (let wy = 0.35; wy < h - 0.15; wy += 0.22) for (let wx = x0 + 0.08; wx < x1 - 0.1; wx += 0.16) {
-        if (r() > 0.22) continue;
-        m.quad([wx, wy, z + 0.001], [0.05, 0, 0], [0, 0.08, 0], { color: scale(LANTERNP, 0.35), mat: 2, sub: 9, seed: (r() * 255) | 0 });
+        if (r() > (wy > 1.5 ? 0.12 : 0.06)) continue;
+        m.quad([wx, wy, z + 0.001], [0.05, 0, 0], [0, 0.08, 0], { color: scale(LANTERNP, 0.16), mat: 2, sub: 9, seed: (r() * 255) | 0 });
       }
     };
     let x = -12;
@@ -549,15 +549,29 @@ function stageArea() {
   m.range('fire', { casts: false });
   {
     const r = rng(404);
-    for (const [z, k, y0, y1, step] of [[-7.6, 0.45, 2.6, 4.2, 0.55], [-6.4, 0.75, 2.9, 3.9, 0.42]]) {
+    // flames in clusters: where the fire has taken hold (fbm along x), tall; elsewhere sparse and low
+    const heat = (x) => clamp01((fbm(x * 0.22 + 7.3, 2.1, 0.4, 3) - 0.35) * 2.6);
+    for (const [z, k, y0, y1, step] of [[-7.6, 0.3, 2.6, 4.0, 0.5], [-6.4, 0.5, 2.9, 3.8, 0.4]]) {
       for (let x = -12; x < 12; x += step * (0.7 + 0.6 * r())) {
-        const h = 1.0 + r() * 1.9, w = 0.5 + r() * 0.6;
-        flame(m, x, y0 + r() * (y1 - y0), z, w, h, { k: k * (0.7 + 0.5 * r()), seed: (r() * 255) | 0, lean: 0.25 * (r() - 0.5) });
+        const hx = heat(x);
+        if (r() > 0.25 + 0.75 * hx) continue;
+        const h = 0.6 + hx * (1.0 + r() * 1.6), w = 0.4 + r() * 0.5 + hx * 0.3;
+        flame(m, x, y0 + r() * (y1 - y0), z, w, h, { k: k * (0.6 + 0.6 * hx) * (0.8 + 0.4 * r()), seed: (r() * 255) | 0, lean: 0.25 * (r() - 0.5) });
       }
     }
-    // the glow of the fire on the smoke, high over the stage, and a burning border behind the backdrop
-    m.quad([-14, 3.0, -8.45], [28, 0, 0], [0, 8, 0], { color: (p) => scale(GLOWD, 0.35 + 0.5 * fbm(p[0] * 0.25, p[1] * 0.3, 1, 3) * clamp01((p[1] - 3) / 2)), mat: 5, sub: 1.2, seed: 140 });
-    for (let x = -11; x < 11; x += 0.6) flame(m, x + r() * 0.3, 6.3, -6.0, 0.35, 0.6 + r() * 0.6, { k: 0.6, seed: (r() * 255) | 0 });
+    // the glow of the fire on the smoke: patchy, hottest low over the fire clusters, dying to dark smoke up high
+    m.quad([-14, 3.0, -8.45], [28, 0, 0], [0, 8, 0], { color: (p) => {
+      const n = clamp01((fbm(p[0] * 0.3, p[1] * 0.35, 1, 3) - 0.38) * 2.2), up = clamp01(1 - (p[1] - 4.5) / 4.5);
+      return scale(GLOWD, (0.06 + 0.55 * n * (0.4 + 0.6 * heat(p[0]))) * up);
+    }, mat: 5, sub: 0.8, seed: 140 });
+    // smoke banks rolling under the fly gallery: dark, lit orange from below by the bake
+    for (let i = 0; i < 16; i++) {
+      const x = -12 + i * 1.6 + r() * 0.8, y = 5.4 + r() * 2.8, z = -7.0 + r() * 0.5;
+      blob(m, [x, y, z], [1.0 + r() * 0.9, 0.55 + r() * 0.5, 0.35], { color: scale(hex('#3a2a22'), 0.7 + 0.5 * r()), seg: 9, rings: 5 });
+    }
+    // a burning border behind the backdrop, burning in patches
+    for (let x = -11; x < 11; x += 0.7) { if (r() < 0.2 + heat(x) * 0.6) flame(m, x + r() * 0.4, 6.3, -6.0, 0.28, 0.6 + r() * 0.9, { k: 0.35, seed: (r() * 255) | 0, lean: 0.3 * (r() - 0.5) }); }
+    m.box([0, 6.3, -6.05], [11, 0.03, 0.03], { color: IRON_D, mat: 4, sub: 2 });
     // the strand: a thread of violet light caught high in the fly tower
     let prev = [-5.5, 8.6, -6.9];
     for (let i = 1; i <= 12; i++) {
@@ -723,10 +737,13 @@ function trapRoom() {
   m.range('floor', { casts: false });
   const conc = (p) => {
     const n = fbm(p[0] * 0.5 + 1, 0.3, p[2] * 0.5, 3), n2 = fbm(p[0] * 2.4, 2, p[2] * 2.4, 2);
-    let c = scale(mix(CONCRETE, scale(CONCRETE, 0.7), n2), 0.9 + 0.2 * n);
-    const pool = Math.exp(-Math.pow(p[0] / 2.2, 2)) * Math.exp(-Math.pow((p[2] - 0.1) / 1.6, 2));
-    c = mix(c, hex('#8a7a62'), pool * 0.25);
-    if (fbm(p[0] * 0.8 + 5, 1, p[2] * 0.8, 2) > 0.64) c = mix(c, hex('#2a2420'), 0.45);
+    let c = scale(mix(CONCRETE, scale(CONCRETE, 0.62), n2), 0.85 + 0.3 * n);
+    // sawdust drifts (pale) and oil (dark), slab joints every 2 m
+    const dust = clamp01((fbm(p[0] * 1.3 + 9, 4, p[2] * 1.3, 3) - 0.58) * 4);
+    c = mix(c, hex('#a8906a'), dust * 0.45);
+    if (fbm(p[0] * 0.8 + 5, 1, p[2] * 0.8, 2) > 0.62) c = mix(c, hex('#241e1a'), 0.55);
+    const jx = Math.abs(((p[0] + 41) % 2.0) - 1.0), jz = Math.abs(((p[2] + 41) % 2.0) - 1.0);
+    if (jx > 0.97 || jz > 0.97) c = scale(c, 0.6);
     return c;
   };
   m.quad([-10, 0, 3.5], [20, 0, 0], [0, 0, -6.5], { color: conc, sub: 0.35, maxSeg: 96 });
@@ -734,6 +751,13 @@ function trapRoom() {
   m.quad([-10, 0, -4.6], [20, 0, 0], [0, 0, BACK + 4.6], { color: conc, sub: 0.5 });
   // the grave trap's well: a dark gap round the platform
   paint(m, [-0.5, 0.002, 0.5], [1.0, 0, 0], [0, 0, -1.0], hex('#0e0a08'));
+  {
+    const hz = (p) => (Math.floor((p[0] + p[2] + 20) / 0.12) & 1 ? hex('#c8a020') : hex('#1a1a1a'));
+    paint(m, [-0.62, 0.003, 0.62], [1.24, 0, 0], [0, 0, -0.1], hz, { sub: 0.06 });
+    paint(m, [-0.62, 0.003, -0.52], [1.24, 0, 0], [0, 0, -0.1], hz, { sub: 0.06 });
+    paint(m, [-0.62, 0.003, 0.52], [0.1, 0, 0], [0, 0, -1.04], hz, { sub: 0.06 });
+    paint(m, [0.52, 0.003, 0.52], [0.1, 0, 0], [0, 0, -1.04], hz, { sub: 0.06 });
+  }
 
   // ======== ceiling: the underside of the stage boards and their joists, burnt through in places
   m.range('ceiling', { casts: false });
@@ -961,15 +985,15 @@ function trapRoom() {
   m.quad([10, 0, 3.5], [-20, 0, 0], [0, CY, 0], { color: scale(STONE, 0.5), sub: 4 });
 
   const lights = [
-    ...HOLES.filter((h) => h.fire).map((h) => ({ kind: 'spot', pos: [(h.x0 + h.x1) / 2, CY + 0.3, (h.z0 + h.z1) / 2], axis: [0, -1, 0.05], color: L('#ff7a30', 1), range: 9, power: 16, cosIn: 0.8, cosOut: 0.35 })),
-    { kind: 'spot', pos: [0, CY + 0.6, 0], axis: [0, -1, 0], color: L('#ff8a40', 1), range: 9, power: 12, cosIn: 0.85, cosOut: 0.45 },
+    ...HOLES.filter((h) => h.fire).map((h) => ({ kind: 'spot', pos: [(h.x0 + h.x1) / 2, CY + 0.3, (h.z0 + h.z1) / 2], axis: [0, -1, 0.15], color: L('#ff7a30', 1), range: 9, power: 22, cosIn: 0.85, cosOut: 0.5 })),
+    { kind: 'spot', pos: [0, CY + 0.8, 0.2], axis: [0, -1, 0], color: L('#ffa050', 1), range: 9, power: 20, cosIn: 0.9, cosOut: 0.6 },
     ...[[-2.2, 2.75, -0.9], [2.2, 2.75, -0.9], [1.4, 3.1, BACK + 0.25]].map((p) => ({ kind: 'point', pos: p, color: REDLAMP, range: 3.5, power: 0.6 })),
     ...[-1, 1].map((s) => ({ kind: 'point', pos: [s * (HW - 0.25), 2.95, 0.9], color: REDLAMP, range: 3, power: 0.45 })),
     { kind: 'point', pos: [-3.6, 2.42, BACK + 0.35], color: EXITB, range: 3, power: 0.7 },
   ];
   return {
     area: 'trap_room', mesh: m,
-    env: { sky: L('#ff6a20', 0.9), ground: L('#0a0604', 0.1), samples: 28, maxDist: 16, bounce: 1, emissive: 1.4, lights },
+    env: { sky: L('#ff6a20', 0.3), ground: L('#0a0604', 0.1), samples: 28, maxDist: 16, bounce: 1, emissive: 1.4, lights },
     moon: { dir: [0.15, 0.3, 0.94], size: 0.0, color: '#000000' },
     lights: [
       { kind: 'point', pos: [-3.45, CY, -5.05], hex: '#ff7a30', use: 'halo' },

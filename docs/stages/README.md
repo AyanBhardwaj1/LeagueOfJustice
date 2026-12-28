@@ -13,11 +13,11 @@ Owner: **stages**. Files: `docs/stages/*`, `data/stages/*.json`, `assets/stages/
 | [Tidal lock](tidal_lock.md), at night | Saltmarrow | Meridian, Drydock, Velvet Hammer | floor: mitre deck | below: drained lock chamber | tide 2 / 3 | sodium / moon | **scene built** (51.8k tris) |
 | [Slate quarry](slate_quarry.md), in a storm | Cairnmoor | Gravel Saint, Bramble & Burr | floor: undercut terrace | below: the old gallery | wind 2 | tungsten / storm | **scene built** (36.5k tris) |
 | [Opera house](opera_house.md), on fire | Vesperine | Staccato, Sable Choir | floor: burning boards | below: the trap room | draught 2 | follow spot / fire | planned |
-| [Forest of glass](forest_of_glass.md) | Hollowglass | Kiln, Understory | floor: glass crust | below: the roots | none | teal sky / amber glow | planned |
+| [Forest of glass](forest_of_glass.md) | Hollowglass | Kiln, Understory | floor: glass crust | below: the roots | none | teal sky / amber glow | **scene built** (56.4k tris) |
 | [Orbital elevator](orbital_elevator.md) | Spindle | Ninefold, Tangent | wall: boarding gates | behind: Halfway platform | gravity 1 | hard sun / sky blue | planned |
 | [Drowned crypt](drowned_crypt.md) | Orison | Ossuary, Mirrorjack | wall: name stones | behind: the drowned street | current 2 | candle / water teal | planned |
 | [Neon freight yard](neon_freight_yard.md) | Halogen | Breaker Nine, Redline | wall: end containers | below: moving freight train | magnet 1 | mercury / magenta neon | planned |
-| [Glacier station](glacier_station.md) | Rimeholt | The Curfew, Svalla | floor: deck over a crevasse | below: the blue crevasse | wind 1 | work light / aurora | planned |
+| [Glacier station](glacier_station.md) | Rimeholt | The Curfew, Svalla | floor: deck over a crevasse | below: the blue crevasse | wind 1 | work light / aurora | **scene built** (51.7k tris) |
 | [Paper city](paper_city.md) | Vellum | Paper Tiger, Ledger | wall: night screens | behind: the Roe vault | draught 1 | lantern paper / safelight | planned |
 | [Bronze cathedral](bronze_cathedral.md) | Orison | Tin Prophet, Glasswing | floor: bell frame | below: ringing chamber | wind 1 | dawn sun / morning sky | planned |
 | [Highland bridge](highland_bridge.md) | Cairnmoor | Caber, Tremolo | floor: central arch | below: gorge ledge | wind 2 / current 3 | morning sun / mist | planned |

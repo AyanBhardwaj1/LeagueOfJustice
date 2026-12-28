@@ -3,9 +3,9 @@
  "stage": "opera_house",
  "area": "trap_room",
  "bin": "trap_room.bin",
- "vertexCount": 24829,
- "indexCount": 78144,
- "triangles": 26048,
+ "vertexCount": 25075,
+ "indexCount": 79080,
+ "triangles": 26360,
  "bounds": [
   [
    -10.05,
@@ -118,27 +118,27 @@
   {
    "name": "floor",
    "first": 33264,
-   "count": 9798,
+   "count": 10734,
    "casts": false,
    "show": "always"
   },
   {
    "name": "ceiling",
-   "first": 43062,
+   "first": 43998,
    "count": 22452,
    "casts": false,
    "show": "always"
   },
   {
    "name": "fire",
-   "first": 65514,
+   "first": 66450,
    "count": 2652,
    "casts": false,
    "show": "always"
   },
   {
    "name": "back",
-   "first": 68166,
+   "first": 69102,
    "count": 9978,
    "casts": false,
    "show": "always"
@@ -317,6 +317,6 @@
  ],
  "built": {
   "tool": "tools/stagebuild",
-  "samples": 8
+  "samples": 28
  }
 }

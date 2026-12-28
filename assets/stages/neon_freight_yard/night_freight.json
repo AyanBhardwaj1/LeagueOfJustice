@@ -3,9 +3,9 @@
  "stage": "neon_freight_yard",
  "area": "night_freight",
  "bin": "night_freight.bin",
- "vertexCount": 25725,
- "indexCount": 69498,
- "triangles": 23166,
+ "vertexCount": 26877,
+ "indexCount": 71658,
+ "triangles": 23886,
  "bounds": [
   [
    -90,
@@ -118,7 +118,7 @@
   {
    "name": "life:scenery",
    "first": 41916,
-   "count": 16800,
+   "count": 18960,
    "casts": false,
    "show": "always",
    "pivot": [
@@ -129,7 +129,7 @@
   },
   {
    "name": "life:skyline",
-   "first": 58716,
+   "first": 60876,
    "count": 8622,
    "casts": false,
    "show": "always",
@@ -141,7 +141,7 @@
   },
   {
    "name": "sky",
-   "first": 67338,
+   "first": 69498,
    "count": 2160,
    "casts": false,
    "show": "always"
@@ -324,6 +324,6 @@
  ],
  "built": {
   "tool": "tools/stagebuild",
-  "samples": 8
+  "samples": 28
  }
 }

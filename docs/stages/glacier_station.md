@@ -97,6 +97,15 @@ Inside the glacier: walls of glowing blue ice, a meltwater stream along the back
 - Textures: 10 MB (aurora gradient strip, sky, snow flake sprite).
 - The grating is real geometry (bars), not alpha-tested, so the ice cracks show through without overdraw.
 
+## As built
+
+Data `data/stages/glacier_station.json` (passes stagecheck), scene script `tools/stagebuild/scenes/glacier_station.mjs`, files in `assets/stages/glacier_station/`.
+
+- **Survey deck:** 42.9k triangles, 16 ranges, 12 grating break pieces. The grating is real bars (bearing bars every 0.11 m, cross rods every 0.3 m) in 1.5 m panels over blue ice. The two centre panels are the break; the broken state shows torn bar ends and a blue-ice shaft 8 m down. There's a low back rail and no rail on the camera side. Snow banks form the walls. Three dark huts with closed shutters stand behind the fight (one warm slit where a scientist watches), along with the drill tower and its lamp, and instrument masts with guy wires. The glacier, ridge, valley and the town of Rimeholt (windows, and the strand at the Sigrun Gate) are `far`. The aurora is three emissive curtains, green fading to violet.
+- **Crevasse:** 8.8k triangles, 10 ranges. Blue ice walls (material 7) lean in to a slit of sky and aurora 14 m up, with icicles, the meltwater stream, the Sigrun survey's sled, the lantern on an ice shelf, the two ice ledges and the serac block.
+- Whole stage 51.7k triangles of the declared 170k, 1.89 MB. Not yet shot through render, and frame time is not measured.
+- To check in the first shots: the town lies 48 m below the deck inside 15–90 m fog, so it may show only as window points.
+
 ## Fairness and notes
 
 - Mirror-fair. No slippery floor from the stage (Svalla's ice is her own trait).

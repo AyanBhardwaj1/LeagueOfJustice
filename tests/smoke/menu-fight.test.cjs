@@ -64,10 +64,16 @@ if (!RUN) { console.log('skip smoke/menu-fight opens a browser: run with QA_BROW
     const failedBoot = await ev(() => window.__lojBootFailed || '');
     if (failedBoot) throw new Error('boot failed: ' + failedBoot);
     check(await screen() === 'title', 'title screen', await screen());
-    // record every screen the page shows (polled in the page every 40 ms, so a quick one is not missed)
+    // record every screen the UI shows: ui.show sets data-screen on the UI root each time, and a mutation
+    // observer sees every change in order, even several in one busy frame
     await ev(() => {
       const list = window.__screens = [];
-      setInterval(() => { const s = window.__loj.phase(); if (list[list.length - 1] !== s) list.push(s); }, 40);
+      const root = document.querySelector('[data-screen]');
+      if (!root) return;
+      new MutationObserver((recs) => {
+        for (const r of recs) { if (r.oldValue !== null && list[list.length - 1] !== r.oldValue) list.push(r.oldValue); }
+        const now = root.dataset.screen; if (list[list.length - 1] !== now) list.push(now);
+      }).observe(root, { attributes: true, attributeFilter: ['data-screen'], attributeOldValue: true });
     });
 
     // ---- through the menus with Enter (and Right once on the setup screen for tag)
@@ -104,15 +110,23 @@ if (!RUN) { console.log('skip smoke/menu-fight opens a browser: run with QA_BROW
     await snap('menu-fight' + tag + '-fight.png');
     const h = await ev(() => [window.__loj.view.p[0].health, window.__loj.view.p[1].health, window.__loj.view.tag]);
     check(!!h && h[0] < 10000 + 2000, 'fight is on', h ? 'health ' + h[0] + ' / ' + h[1] + (TAG ? ', view.tag ' + h[2] : '') : '?');
+    // wait while the sim moves: a starved software-GL browser can run far below 60 Hz, so the budget is
+    // MATCH_WALL_MS of wall time, extended (up to 3x) as long as sim frames keep advancing
     const tFight = Date.now();
-    let res = null;
-    while (Date.now() - tFight < MATCH_WALL_MS) {
+    let res = null, last = null, lastMove = Date.now(), lastFrames = -1;
+    const f0 = (await ev(() => window.__loj.simFrames)) || 0;
+    while (Date.now() - tFight < MATCH_WALL_MS * 3 && (Date.now() - tFight < MATCH_WALL_MS || Date.now() - lastMove < 60000)) {
       await page.waitForTimeout(3000);
-      const r = await ev(() => ({ s: window.__loj.phase(), frames: window.__loj.simFrames, round: window.__loj.view.round, wins: window.__loj.view.wins.slice(), phase: window.__loj.view.phase }));
+      const r = await ev(() => ({ s: window.__loj.phase(), frames: window.__loj.simFrames, round: window.__loj.view.round, wins: window.__loj.view.wins.slice(), phase: window.__loj.view.phase, timer: window.__loj.view.timer, hp: [window.__loj.view.p[0].health, window.__loj.view.p[1].health] }));
       if (!r) continue;
+      last = r;
+      if (r.frames !== lastFrames) { lastFrames = r.frames; lastMove = Date.now(); }
       if (r.s === 'results') { res = r; break; }
     }
-    check(!!res, 'the match reaches the results screen', res ? 'after ' + res.frames + ' sim frames, wins ' + res.wins.join('-') + ', ' + Math.round((Date.now() - tFight) / 1000) + ' s wall' : 'no results within ' + MATCH_WALL_MS / 1000 + ' s');
+    const secs = Math.round((Date.now() - tFight) / 1000);
+    const rate = last ? ' (' + Math.round((last.frames - f0) / Math.max(1, secs)) + ' sim frames/s here; 60 is real time)' : '';
+    check(!!res, 'the match reaches the results screen', res ? 'after ' + res.frames + ' sim frames, wins ' + res.wins.join('-') + ', ' + secs + ' s wall' + rate
+      : 'no results in ' + secs + ' s; last: ' + JSON.stringify(last) + rate);
     if (res) {
       await page.waitForTimeout(800);
       await snap('menu-fight' + tag + '-results.png');

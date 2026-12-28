@@ -17,13 +17,13 @@
     "caber": {"f0": 88, "tract": 0.84, "breath": 0.22, "rasp": 0.4, "tense": 0.7, "words": {"light": [["h", "o"], ["h", "uh", "p"]], "medium": [["h", "e", "e"], ["e", "r"]], "heavy": [["h", "o", "o", "a"], ["uh", "a", "a", "r"]], "hurt_light": [["h", "a", "h", "a"], ["h", "a"]], "hurt_heavy": [["u", "u", "p"], ["o", "o", "h"]]}},
     "glasswing": {"f0": 232, "tract": 1.18, "breath": 0.34, "rasp": 0.03, "tense": 0.6, "words": {"light": [["h", "a"], ["h", "uh", "p"]], "medium": [["u", "e", "n"], ["e", "e", "p"]], "heavy": [["o", "o", "p"], ["o", "u", "r"]], "hurt_light": [["a", "u"], ["o", "u"]], "hurt_heavy": [["a", "a", "h"], ["a", "a"]]}},
     "velvet_hammer": {"f0": 172, "tract": 1.04, "breath": 0.3, "rasp": 0.34, "tense": 0.6, "words": {"light": [["ae", "p"], ["h", "uh", "p"]], "medium": [["h", "u", "u"], ["e", "r"]], "heavy": [["h", "ae", "m", "e"], ["o", "u", "e"]], "hurt_light": [["u", "u"], ["o", "o", "h"]], "hurt_heavy": [["u", "u", "p"], ["h", "u", "u"]]}},
-    "tremolo": {"f0": 124, "tract": 0.99, "breath": 0.24, "rasp": 0.1, "tense": 0.55},
-    "svalla": {"f0": 200, "tract": 1.1, "breath": 0.38, "rasp": 0.06, "tense": 0.5},
-    "mirrorjack": {"f0": 116, "tract": 0.98, "breath": 0.28, "rasp": 0.08, "tense": 0.5},
-    "tin_prophet": {"f0": 80, "tract": 0.8, "breath": 0.05, "rasp": 0.75, "tense": 0.9},
-    "ossuary": {"f0": 108, "tract": 0.92, "breath": 0.42, "rasp": 0.42, "tense": 0.38},
-    "redline": {"f0": 220, "tract": 1.15, "breath": 0.26, "rasp": 0.14, "tense": 0.7},
-    "bramble_and_burr": {"f0": 262, "tract": 1.24, "breath": 0.34, "rasp": 0.02, "tense": 0.55},
-    "the_regent": {"f0": 84, "tract": 0.85, "breath": 0.12, "rasp": 0.28, "tense": 0.8}
+    "tremolo": {"f0": 124, "tract": 0.99, "breath": 0.24, "rasp": 0.1, "tense": 0.55, "words": {"light": [["e", "e", "n"], ["e", "n"]], "medium": [["e", "e", "r"], ["e", "n", "n"]], "heavy": [["e", "e", "o"], ["e", "a", "e"]], "hurt_light": [["a", "a"], ["a", "h"]], "hurt_heavy": [["a", "u"], ["o", "u"]]}},
+    "svalla": {"f0": 200, "tract": 1.1, "breath": 0.38, "rasp": 0.06, "tense": 0.5, "words": {"light": [["h", "uh"], ["e", "h"]], "medium": [["e", "e", "m"], ["e", "e", "e"]], "heavy": [["ae", "e", "r"], ["ae", "a", "u"]], "hurt_light": [["h", "m"], ["m", "m"]], "hurt_heavy": [["a", "a", "h"], ["a", "h"]]}},
+    "mirrorjack": {"f0": 116, "tract": 0.98, "breath": 0.28, "rasp": 0.08, "tense": 0.5, "words": {"light": [["h", "a"], ["m", "a", "e"]], "medium": [["a", "a", "n"], ["ae", "a"]], "heavy": [["u", "a", "a"], ["a", "e", "a", "a"]], "hurt_light": [["a", "u"], ["o", "u"]], "hurt_heavy": [["a", "a", "h"], ["a", "a"]]}},
+    "tin_prophet": {"f0": 80, "tract": 0.8, "breath": 0.05, "rasp": 0.75, "tense": 0.9, "words": {"light": [["o", "p"], ["e", "p"]], "medium": [["e", "e", "p"], ["o", "o", "r"]], "heavy": [["a", "a", "u", "r"], ["e", "e", "n"]], "hurt_light": [["e", "n"], ["e", "h"]], "hurt_heavy": [["ae", "p"], ["a", "h"]]}},
+    "ossuary": {"f0": 108, "tract": 0.92, "breath": 0.42, "rasp": 0.42, "tense": 0.38, "words": {"light": [["h", "a"], ["e", "h"]], "medium": [["h", "u", "p"], ["a", "a", "p"]], "heavy": [["a", "u", "n"], ["uh", "n", "r"]], "hurt_light": [["h", "n"], ["n", "n"]], "hurt_heavy": [["a", "a", "h"], ["a", "h"]]}},
+    "redline": {"f0": 220, "tract": 1.15, "breath": 0.26, "rasp": 0.14, "tense": 0.7, "words": {"light": [["h", "a"], ["e", "a"]], "medium": [["e", "e", "r"], ["h", "uh", "p"]], "heavy": [["e", "e", "a", "e"], ["ae", "a", "u"]], "hurt_light": [["a", "u"], ["o", "u"]], "hurt_heavy": [["a", "a", "h"], ["a", "h"]]}},
+    "bramble_and_burr": {"f0": 262, "tract": 1.24, "breath": 0.34, "rasp": 0.02, "tense": 0.55, "words": {"light": [["h", "a"], ["e", "a"]], "medium": [["e", "o"], ["u", "u", "e"]], "heavy": [["u", "r", "r", "a"], ["e", "e", "m"]], "hurt_light": [["a", "u"], ["o", "u"]], "hurt_heavy": [["a", "u", "a", "u"], ["u", "r", "r"]]}},
+    "the_regent": {"f0": 84, "tract": 0.85, "breath": 0.12, "rasp": 0.28, "tense": 0.8, "words": {"light": [["h", "m"], ["e", "e", "r"]], "medium": [["e", "e", "n"], ["e", "e", "e"]], "heavy": [["e", "n", "uh"], ["a", "u"]], "hurt_light": [["a", "a"], ["a", "h"]], "hurt_heavy": [["a", "u", "u"], ["u", "u", "n"]]}}
   }
 }

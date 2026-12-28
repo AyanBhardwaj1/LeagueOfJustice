@@ -73,6 +73,11 @@ const evs = (m, n, b0, b1, log) => { for (let i = 0; i < n; i++) { step(m, typeo
   const c = mk({ decrees: null });
   toFight(c);
   check(c.S[Lay.G_DECREE] > 0, 'decrees: null is the same as no key (random)');
+  const tr = mk({ mode: 'training' });
+  for (let i = 0; i < 5; i++) step(tr, 0, 0);
+  check(tr.S[Lay.G_DECREE] === 0, 'training: no decree unless the option (or the trait) lays one down');
+  const tr2 = mk({ mode: 'training', decrees: ['owed'] });
+  check(tr2.S[Lay.G_DECREE] === ix('owed') + 1, 'training with decrees: the option applies');
   const t = createMatch({ fighters: [FIGHTERS.meridian, FIGHTERS.gravel_saint], rules: R, stage: STAGES.greybox, seed: 1, mode: 'versus', decrees: ['no_guard'] });
   toFight(t);
   check(t.S[Lay.G_DECREE] === 0 && t.S[Lay.G_RULE_FLAGS] === 0, 'without the Regent there are no decrees (the option is ignored)');
@@ -181,5 +186,18 @@ const count = (log, type, p) => log.filter((e) => e[0] === type && (p === undefi
   n.S[o1 + Lay.P_HEALTH] = (n.S[o1 + Lay.P_HEALTH_MAX] * 0.4) | 0;
   evs(n, 20, (i) => seq[i] || 0, 0, l2);
   check(sf === 0 && count(l2, E.SUPER_FLASH, 0) === 1, 'not_yet: no super while he is at 50%+; at 40% it comes out', `${sf} ${count(l2, E.SUPER_FLASH, 0)}`);
+}
+// ---- P_NO_GUARD (a trait writes it, Ossuary's Going under): as no_guard, for that fighter only
+{
+  const m = tm('remember'), log = [];
+  const run = (mm, b1, lg) => { for (let i = 0; i < 30; i++) { mm.S[o1 + Lay.P_NO_GUARD] = 1; step(mm, i === 0 ? M : 0, typeof b1 === 'function' ? b1(i) : b1); for (let k = 0; k < mm.events.count; k++) lg.push(Array.from(mm.events.data.subarray(k * 8, k * 8 + 8))); } };
+  run(m, dirBits(4, -1), log);
+  check(count(log, E.HIT, 0) >= 1 && count(log, E.BLOCK) === 0, 'P_NO_GUARD: holding back gets hit');
+  const n = tm('remember'), l2 = [];
+  run(n, (i) => (i === 0 ? G : G), l2);
+  check(count(l2, E.HIT, 0) >= 1 && count(l2, E.PERFECT_GUARD) === 0 && count(l2, E.BLOCK) === 0, 'P_NO_GUARD: Guard (held or pressed) does nothing');
+  const k = tm('remember');
+  k.S[o1 + Lay.P_NO_GUARD] = 1; resetPositions(k, 'close');
+  check(k.S[o1 + Lay.P_NO_GUARD] === 0, 'P_NO_GUARD resets with the fighter (default 0)');
 }
 done();

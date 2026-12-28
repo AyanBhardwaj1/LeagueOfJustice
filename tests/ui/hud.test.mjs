@@ -280,6 +280,26 @@ check('tag: the sim\'s out flag greys the partner and its assist is not ready', 
   check('tag (sim): after a tag the partner block shows the fighter who left', swapped && mateNames()[0] === 'Meridian', 'point ' + sv.p[0].id + ', partner shown ' + mateNames()[0]);
 }
 
+// ---------- the Regent's decree against the real sim: view.decree with its name and line, no setDecrees
+{
+  const { readFileSync } = await import('node:fs');
+  const { createMatch, step } = await import('../../src/sim/sim.js');
+  const { createView, fillView } = await import('../../src/sim/view.js');
+  const { compileRules, compileFighter, compileStage } = await import('../../src/data/load.js');
+  const rd = (p) => JSON.parse(readFileSync(new URL('../../' + p, import.meta.url), 'utf8'));
+  const R = compileRules(rd('data/rules.json'));
+  const F = (id) => compileFighter(rd('data/fighters/' + id + '.json'), R);
+  const want = (rd('data/fighters/the_regent.json').trait.params.decrees || []).find((d) => d.id === 'heavy_court') || {};
+  const m = createMatch({ fighters: [F('meridian'), F('the_regent')], rules: R, stage: compileStage(rd('data/stages/greybox.json'), R), seed: 5, decrees: ['heavy_court', null] });
+  const sv = createView();
+  const hs = createHud(root, { nameOf: (id) => id, fighterOf: () => null });
+  const frame = () => { step(m, 0, 0); fillView(m, sv); hs.update(sv, m.events); };
+  for (let i = 0; i < 600 && sv.phase !== 'fight'; i++) frame();
+  const dc = findCls(hs.el, /^hud-decree/)[0];
+  const txt = dc ? findText(dc).join(' ') : '';
+  check('decree (sim): round 1 shows the decree story picked, with its name and line', sv.decree === 'heavy_court' && dc.className.includes('show') && txt.includes(want.name || '?') && (!want.line || txt.includes(want.line)), 'decree=' + sv.decree + ' cls=' + (dc && dc.className) + ' text=' + txt);
+}
+
 // ---------- training overlay
 const tr = createTrainingOverlay(root, { ctx: { settings: { inputDisplay: true, frameData: true } } });
 const info = { recording: false, playing: false, recLen: 0, recPos: 0, dummy: 'stand', keys: 'Backspace resets',

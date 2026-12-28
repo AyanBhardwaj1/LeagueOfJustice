@@ -70,7 +70,7 @@ const {
   P_MEMBER, P_PRESENT, P_PT, P_PT_T, P_PT_HIT, P_OUT, P_ASSIST_CD, P_TAG_INV, P_TAG_CD, P_OFF_T, P_GUARD_HOLD, P_TAG_BUF, P_TAG_BUF_T, P_CTR_T, P_FEINTED, P_SIZE_PCT, P_FLY,
   G_TAG, G_TAGKO_T0, ST_TAG_LEAVE, ST_OFF, G_DECREE, G_DECREE_BY, G_DECREE_LAST, G_RULE_FLAGS, G_RULE_KINDS,
   G_RULE_TIMER, G_TIMER_ACC, G_RULE_GRAV, G_RULE_JUMPVY, G_RULE_REFLECT, G_RULE_LIFT, G_RULE_REPEAT, G_RULE_REPEAT_PCT,
-  G_RULE_SUPERLOCK, P_REPEAT_MOVE, P_REPEAT_N,
+  G_RULE_SUPERLOCK, P_REPEAT_MOVE, P_REPEAT_N, P_NO_GUARD,
 } = L;
 const NOHOOKS = {};
 // the opponent point of block p (blocks 2/3 are tag partners of side 0/1)
@@ -367,7 +367,7 @@ function startRound(m) {
 
 // ---------------------------------------------------------------------------------------- decrees
 // the decree for this round: the match option decrees[round - 1] (an id, null for none, 'random'), else random
-// from the match seed and never last round's. Only a fighter with F.decrees (the Regent) lays them down.
+// from the match seed and never last round's (training: none by default). Only a fighter with F.decrees lays them down.
 function roundDecree(m) {
   const S = m.S;
   let b = -1;
@@ -375,7 +375,7 @@ function roundDecree(m) {
   if (S[G_DECREE] > 0) S[G_DECREE_LAST] = S[G_DECREE];
   if (b < 0) { setDecree(m, -1, -1); return; }
   const D = m.F[b].decrees, list = m.decrees, r = S[G_ROUND];
-  let pick = 'random';
+  let pick = S[G_MODE] === 1 ? null : 'random';   // training: none unless the option asks (or the trait lays one down)
   if (list && list.length) { let k = r - 1; if (k >= list.length) k = list.length - 1; if (k < 0) k = 0; pick = list[k]; }
   let idx = -1;
   if (pick === null) idx = -1;
@@ -492,7 +492,7 @@ function inputState(m, p, live, frozen) {
   if (S[o + P_PG_T] < 999) S[o + P_PG_T]++;
   if (S[o + P_PG_PENDING] && S[o + P_PG_T] >= R.pgProjWindow) S[o + P_PG_PENDING] = 0;
   if (!frozen && S[o + P_PG_LOCK] > 0) S[o + P_PG_LOCK]--;
-  if ((press & B_G) && !(bits & B_X) && S[o + P_PG_LOCK] === 0 && !(S[G_RULE_FLAGS] & 3) && canGuardState(m, p)) {
+  if ((press & B_G) && !(bits & B_X) && S[o + P_PG_LOCK] === 0 && !(S[G_RULE_FLAGS] & 3) && !S[o + P_NO_GUARD] && canGuardState(m, p)) {
     S[o + P_PG_PENDING] = 1;
     S[o + P_PG_T] = 0;
     S[o + P_PG_LOCK] = R.pgLockout;
@@ -898,7 +898,7 @@ function endSuper(m, p) {
 // is the opponent attacking (before its last hit) or sending a projectile at p, within proximity range?
 function opponentThreat(m, p) {
   const S = m.S, o = pOff(p), q = pOff(opp(p)), R = m.R;
-  if (S[G_RULE_FLAGS] & 1) return false;   // decree: no guard, so no guard stance either
+  if ((S[G_RULE_FLAGS] & 1) || S[o + P_NO_GUARD]) return false;   // no guard (decree, P_NO_GUARD): no guard stance either
   const dx = S[q + P_X] - S[o + P_X];
   const adx = dx < 0 ? -dx : dx;
   if (S[q + P_STATE] === ST_ATTACK && adx <= R.proximityGuard + 10000) {
@@ -940,7 +940,8 @@ function neutral(m, p, live) {
   if (S[o + P_STATE] === ST_PG_WHIFF) setState(m, p, ST_IDLE);
   if (S[o + P_LOCK_T] > 0) { S[o + P_VX] = 0; return; }
   if (tryBuffered(m, p, CTX_GROUND)) return;
-  const g = (bits & B_G) !== 0;
+  const ng = (S[G_RULE_FLAGS] & 1) !== 0 || S[o + P_NO_GUARD] !== 0;   // no guard (decree, P_NO_GUARD): Guard does nothing
+  const g = (bits & B_G) !== 0 && !ng;
   const back = (BACKSET & (1 << dir)) !== 0;
   if (UPSET & (1 << dir)) {
     setState(m, p, ST_PREJUMP);
@@ -948,12 +949,13 @@ function neutral(m, p, live) {
     S[o + P_JUMP_DIR] = dir;
     return;
   }
-  if (dir === 6 && doubleTap(S, p, facing, 1 << 6, 12)) { startDash(m, p, 1); return; }
-  if (dir === 4 && doubleTap(S, p, facing, 1 << 4, 12)) { startDash(m, p, -1); return; }
+  // a dash percent of 0 (dashPercent): no dash, the double tap is ignored
+  if (dir === 6 && doubleTap(S, p, facing, 1 << 6, 12)) { const dp = dashPct(m, p); if (dp > 0) { startDash(m, p, 1, dp); return; } }
+  if (dir === 4 && doubleTap(S, p, facing, 1 << 4, 12)) { const dp = dashPct(m, p); if (dp > 0) { startDash(m, p, -1, dp); return; } }
   let st;
   if (DOWNSET & (1 << dir)) {
     st = (g || (back && opponentThreat(m, p))) ? ST_GUARD_CROUCH : ST_CROUCH;
-    if (g || back) S[o + P_GUARDING] = 2;
+    if ((g || back) && !ng) S[o + P_GUARDING] = 2;
     S[o + P_VX] = 0;
   } else if (g) {
     st = ST_GUARD; S[o + P_VX] = 0; S[o + P_GUARDING] = 1;
@@ -961,7 +963,7 @@ function neutral(m, p, live) {
     st = ST_WALK_F; S[o + P_VX] = (((F.walkF * walkPct(m, p)) / 100) | 0) * facing;
     if (++S[o + P_WALK_T] >= R.walkMeterEvery) { S[o + P_WALK_T] = 0; gainMeter(m, p, R.walkMeterGain); }
   } else if (dir === 4) {
-    S[o + P_GUARDING] = 1;
+    if (!ng) S[o + P_GUARDING] = 1;
     if (opponentThreat(m, p)) { st = ST_GUARD; S[o + P_VX] = 0; } else { st = ST_WALK_B; S[o + P_VX] = (0 - (((F.walkB * walkPct(m, p)) / 100) | 0)) * facing; }
   } else {
     st = ST_IDLE; S[o + P_VX] = 0;
@@ -997,6 +999,17 @@ function walkPct(m, p) {
   return v;
 }
 
+// a dash's speed (so its distance) percent: each trait's dashPercent(m, self, p), or its walkPercent if it has none
+function dashPct(m, p) {
+  let v = 100;
+  for (let s = 0; s < 2; s++) {
+    const t = m.traits[s];
+    if (t.dashPercent) v = ((v * t.dashPercent(m, s, p)) / 100) | 0;
+    else if (t.walkPercent) v = ((v * t.walkPercent(m, s, p)) / 100) | 0;
+  }
+  return v;
+}
+
 // jump gravity: the fighter's own, its trait's gravityPercent, and a decree's gravity
 function jumpG(m, p) {
   const F = m.F[p], tg = p < 2 ? m.traits[p] : NOHOOKS;
@@ -1013,13 +1026,13 @@ function jumpPct(m, p) {
   return v;
 }
 
-function startDash(m, p, d) {
+function startDash(m, p, d, dp) {
   const S = m.S, o = pOff(p), F = m.F[p];
   setState(m, p, d > 0 ? ST_DASH_F : ST_DASH_B);
   const frames = d > 0 ? F.dashF : F.dashB;
   const dist = d > 0 ? F.dashFDist : F.dashBDist;
   S[o + P_DASH_T] = frames;
-  S[o + P_VX] = ((((dist / frames) | 0) * walkPct(m, p)) / 100 | 0) * d * S[o + P_FACING];
+  S[o + P_VX] = ((((dist / frames) | 0) * dp) / 100 | 0) * d * S[o + P_FACING];
   emit(m, E.DASH, p, d, 0, 0, 0, 0);
 }
 
@@ -2629,7 +2642,7 @@ function gainMeter(m, p, v) {
 
 function canBlockNow(m, d) {
   const S = m.S, od = pOff(d);
-  if (S[G_RULE_FLAGS] & 1) return false;   // decree: no guard
+  if ((S[G_RULE_FLAGS] & 1) || S[od + P_NO_GUARD]) return false;   // decree: no guard; a trait's P_NO_GUARD
   if (S[od + P_AIR] && !m.R.airBlock) return false;
   const st = S[od + P_STATE];
   return st === ST_IDLE || st === ST_WALK_F || st === ST_WALK_B || st === ST_CROUCH || st === ST_GUARD ||
@@ -2754,11 +2767,12 @@ function applyStrike(m, a, d, h, ent, cx, cy) {
       return;
     }
   }
-  // ---- armour (supers and unblockables go through)
-  if (S[od + P_STATE] === ST_ATTACK && guard !== GU_UNBLOCKABLE && kind !== KIND_SUPER) {
+  // ---- armour (supers and unblockables go through). Outside a move the trait is asked with move -1 (Svalla's Rime)
+  if (guard !== GU_UNBLOCKABLE && kind !== KIND_SUPER && (S[od + P_STATE] === ST_ATTACK || td.extraArmor)) {
+    const atk = S[od + P_STATE] === ST_ATTACK;
     let viaTrait = 0;
-    let have = S[od + P_ARMOR] > 0;
-    if (!have && td.extraArmor && td.extraArmor(m, d, S[od + P_MOVE], S[od + P_MOVE_T]) > 0) {
+    let have = atk && S[od + P_ARMOR] > 0;
+    if (!have && td.extraArmor && td.extraArmor(m, d, atk ? S[od + P_MOVE] : -1, atk ? S[od + P_MOVE_T] : 0) > 0) {
       have = true; viaTrait = 1;
     }
     if (have) {
@@ -2767,7 +2781,9 @@ function applyStrike(m, a, d, h, ent, cx, cy) {
       if (ghost || (isProj && (S[eo + E_FLAGS] & 4))) dmg = ((dmg * S[eo + E_PCT]) / 100) | 0;
       if (ta.damageOut) dmg = ta.damageOut(m, a, d, dmg, isProj);
       if (td.damageIn) dmg = td.damageIn(m, d, a, dmg);
+      if (own && S[G_RULE_REPEAT] > 0 && S[oa + P_REPEAT_N] >= S[G_RULE_REPEAT] && S[oa + P_REPEAT_MOVE] === i + 1) dmg = ((dmg * S[G_RULE_REPEAT_PCT]) / 100) | 0;
       dealDamage(m, a, d, dmg);
+      if (S[G_RULE_REFLECT] > 0 && d === S[G_DECREE_BY]) reflectDamage(m, d, a, ((dmg * S[G_RULE_REFLECT]) / 100) | 0);
       addRed(m, d, (dmg * R.armorToRed / 100) | 0);
       const stop = H[ho + HT_HITSTOP];
       S[od + P_HITSTOP] = stop;

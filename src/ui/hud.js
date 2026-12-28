@@ -114,8 +114,8 @@ export function createHud(parent, opts = {}) {
   const vowText = ['', ''];
   const roundText = ['', ''];
 
-  // the Regent's decree (story and versus): view.decree is the rule's id ('' for none); names and lines
-  // come from his fighter file (trait.params.decrees), given once with setDecrees()
+  // the Regent's decree (story and versus): view.decree is the rule's id ('' for none); the name and line
+  // come from view.decreeName/decreeLine (cached per id), or from setDecrees() with his fighter file's list
   const dcName = txt(''), dcLine = txt('');
   const decreeEl = h('div.hud-decree', h('div.dc-k', 'Decree'), h('div.dc-name', dcName), h('div.dc-line', dcLine));
   el.appendChild(decreeEl);
@@ -469,7 +469,12 @@ export function createHud(parent, opts = {}) {
     const did = view.decree || '';
     if (did !== dc.id) {
       dc.id = did;
-      const d = did ? decrees.get(did) : null;
+      let d = did ? decrees.get(did) : null;
+      // the sim gives the name and line too (view.decreeName/decreeLine): cached once per id
+      if (did && !d && view.decreeName) {
+        d = { name: view.decreeName, line: view.decreeLine ? '\u201c' + view.decreeLine + '\u201d' : '' };
+        decrees.set(did, d);
+      }
       if (did) {
         dcName.nodeValue = d ? d.name : did;
         dcLine.nodeValue = d ? d.line : S.empty;

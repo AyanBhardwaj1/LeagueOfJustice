@@ -62,7 +62,7 @@ export function createPuppet(body, slot) {
   const W = BUILDS[b.build] || 1;
   const mass = b.mass || 1;
   const P = {
-    slot, H, W, sc: H / 1.8, mass, drawScale: 1,
+    slot, H, W, sc: H / 1.8, mass, drawScale: 1.5,   // (set to 1 below: seeded with a fraction so the field holds unboxed doubles)
     // segment lengths
     thigh: 0.245 * H, shin: 0.246 * H, upper: 0.172 * H, fore: 0.150 * H, foot: 0.14 * H, ankleH: 0.045 * H,
     pelvisY: 0.535 * H, hipW: 0.052 * H * (0.85 + 0.15 * W), shW: 0.112 * H * W,
@@ -82,6 +82,7 @@ export function createPuppet(body, slot) {
   hexToLinear(cols[3] || cols[2] || '#e8f0ff', P.colors, 9); // visor/eyes
   // dark under-suit: primary darkened
   P.colors[12] = P.colors[3] * 0.35; P.colors[13] = P.colors[4] * 0.35; P.colors[14] = P.colors[5] * 0.38;
+  P.drawScale = 1;
   return P;
 }
 

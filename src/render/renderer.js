@@ -21,7 +21,7 @@ import { createAnimator, updateAnimator, emitAnimator, animHit, animConnect } fr
 import * as ANIM from './animator.js';
 import { buildStage, hexLin, SV_FLOATS } from './stage.js';
 import {
-  createFx, updateFx, clearFx, hitSpark, blockSpark, perfectRing, dust, sweat, burst, chips, debris, updateDebris,
+  createFx, updateFx, clearFx, hitSpark, blockSpark, perfectRing, dust, sweat, burst, chips, DQ, debrisQ, updateFxQ, packPieces, piecesQ,
   FX_FLOATS, rand, warmFx } from './fx.js';
 import { clamp, damp, mat4LookAt, mat4LookAtA, mat4Ortho, mat4Mul } from './mathx.js';
 
@@ -29,7 +29,7 @@ import { clamp, damp, mat4LookAt, mat4LookAtA, mat4Ortho, mat4Mul } from './math
 const EV_HIT = 1, EV_BLOCK = 2, EV_PERFECT = 3, EV_THROW = 6, EV_BREAKAWAY = 8, EV_KO = 9, EV_ROUND_START = 10,
   EV_WALL_SPLAT = 14, EV_WALL_BREAK = 15, EV_FLOOR_BREAK = 16, EV_GROUND_BOUNCE = 17, EV_KNOCKDOWN = 18, EV_WAKEUP = 19,
   EV_SUPER_FLASH = 20, EV_VOW_START = 22, EV_JUMP = 24, EV_LAND = 25, EV_DASH = 26, EV_TRAIT = 27,
-  EV_PROJ_SPAWN = 29, EV_PROJ_HIT = 30, EV_STAGE_TRANSITION = 31;
+  EV_PROJ_SPAWN = 29, EV_PROJ_HIT = 30, EV_STAGE_TRANSITION = 31, EV_COMPANION_HIT = 40, EV_RULE = 41;
 const F_COUNTER = 1, F_LAUNCH = 4, F_SUPER = 64, F_KO = 1024;
 
 const DU = 0.16; // dust colour (linear, unlit)
@@ -42,6 +42,10 @@ const QUALITY = {
   high: { samples: 4, shadow: 2048, fixedPixels: 2300000, dynamic: false },
   auto: { samples: 4, shadow: 2048, fixedPixels: 0, dynamic: true },
 };
+
+const NO_PIECES = new Float64Array(0);   // stage areas before a break (see flyPieces)
+const SMEAR_DEFAULT = [-9, 1, 0.6, 0.3, -3, 1, 0.6, 0.3, 3, 1, 0.6, 0.3, 9, 1, 0.6, 0.3];   // wet-floor sodium streaks
+const LIFE_ON = { round_start: 1, hit_heavy: 2 };   // stage life cues
 
 export function createRenderer(canvas, opts) {
   const o = opts || {};
@@ -181,16 +185,30 @@ export function createRenderer(canvas, opts) {
   let stage = null, stageVAO = null, stageIdxType = gl.UNSIGNED_INT;
   const wallSide = new Int8Array(2); // 1 = broken (index 0 left, 1 right)
   let floorBroken = 0;
+  // every GL object a stage owns (its procedural buffers, the scene files' VAOs and buffers): deleted when the next
+  // stage is uploaded. Without this each match leaked the last stage's geometry (several MB to tens of MB).
+  const stageGL = [];
+  function freeStageGL() {
+    for (let i = 0; i < stageGL.length; i++) {
+      const o = stageGL[i];
+      if (o.kind === 0) gl.deleteVertexArray(o.obj); else gl.deleteBuffer(o.obj);
+    }
+    stageGL.length = 0;
+    stageVAO = null;
+    gl.bindVertexArray(null); S.vao = null;
+  }
   function uploadStage(st) {
-    if (stageVAO) gl.deleteVertexArray(stageVAO);
+    freeStageGL();
     stage = st;
     stageVAO = gl.createVertexArray();
     gl.bindVertexArray(stageVAO);
     const stride = SV_FLOATS * 4;
-    attribs(S, createBuffer(S, gl.ARRAY_BUFFER, st.verts), stride,
+    const svb = createBuffer(S, gl.ARRAY_BUFFER, st.verts);
+    attribs(S, svb, stride,
       [[0, 3, F32, false, 0], [1, 3, F32, false, 12], [2, 3, F32, false, 24], [3, 3, F32, false, 36], [4, 2, F32, false, 48]], 0);
-    createBuffer(S, gl.ELEMENT_ARRAY_BUFFER, st.idx);
+    const sib = createBuffer(S, gl.ELEMENT_ARRAY_BUFFER, st.idx);
     gl.bindVertexArray(null); S.vao = null;
+    stageGL.push({ kind: 0, obj: stageVAO }, { kind: 1, obj: svb }, { kind: 1, obj: sib });
     for (let a = 0; a < st.areas.length; a++) {
       const A = st.areas[a];
       let first = 1e12, last = 0, cf = 1e12, cl = 0;
@@ -200,9 +218,14 @@ export function createRenderer(canvas, opts) {
       }
       A.drawFirst = first; A.drawCount = Math.max(0, last - first);
       A.castFirst = cf; A.castCount = Math.max(0, cl - cf);
-      A.vao = stageVAO; A.packed = 0; A.off = new Float32Array(3); A.debris = null;
+      A.vao = stageVAO; A.packed = 0; A.off = new Float32Array(3); A.debris = []; A.debrisP = NO_PIECES; A.piecesP = NO_PIECES;
+      // every field the scene-file path sets exists on every area from here, so all areas share one map (an area
+      // with an extra field would deoptimize frame() the first time the fight moved there)
+      A.sceneFile = '';
       A.moon = new Float32Array(4);
-      A.rng = A.ranges.map((r) => ({ first: r.first, count: r.count, casts: r.casts, show: 'always', side: 0, object: '', objIndex: -1 }));
+      A.rng = A.ranges.map((r) => mkRange(r.first, r.count, r.casts, 'always', 0, ''));
+      A.smear = new Float32Array(SMEAR_DEFAULT);
+      A.lifeN = 0;
       prepLight(A);
     }
     wallSide[0] = 0; wallSide[1] = 0; floorBroken = 0;
@@ -269,6 +292,8 @@ export function createRenderer(canvas, opts) {
     tagMode = !!pj;
     pointOf[0] = 0; pointOf[1] = 0; partnerOn[0] = 0; partnerOn[1] = 0;
     sizeLast.fill(-1); growLast.fill(-1);
+    disgOn[0] = 0; disgOn[1] = 0; disgK[0] = 0; disgK[1] = 0;
+    for (let s2 = 0; s2 < 2; s2++) { freeCharInst(disgInst[s2]); disgInst[s2] = null; }
     if (pj) {
       // partners take animator slots 2, 3 (anim's throw-timing registry), but draw as their side (rim light per side)
       mem = [[anims[0], createAnimator(pj[0] || null, 2)], [anims[1], createAnimator(pj[1] || null, 3)]];
@@ -282,6 +307,8 @@ export function createRenderer(canvas, opts) {
     clearKit(kit);
     uploadStage(buildStage(a.stage || null));
     charInst[0] = null; charInst[1] = null; stats.models = 0;
+    // each instance owns a bone UBO: free the last match's (the models themselves stay cached)
+    for (let s2 = 0; s2 < 2; s2++) for (let m2 = 0; m2 < 2; m2++) freeCharInst(memChar[s2][m2]);
     memChar = [[null, null], [null, null]];
     clearFx(fx);
     cam.ready = false;
@@ -294,6 +321,11 @@ export function createRenderer(canvas, opts) {
     if (tok === loadToken) stats.streaming = 1;
   }
   function loadDone() { return modelsDone; }
+  function freeCharInst(inst) {
+    if (!inst) return;
+    if (CR && CR.destroyInstance) { CR.destroyInstance(inst); return; }
+    if (inst.ubo) { gl.deleteBuffer(inst.ubo); inst.ubo = null; }
+  }
 
   // Skinned fighters from chartech (src/render/char/chardraw.js, assets/fighters/<id>/model.json).
   // A fighter without a model keeps the procedural puppet; the puppet still drives the model's pose.
@@ -342,15 +374,58 @@ export function createRenderer(canvas, opts) {
       resetState(S);
       stats.models = (memChar[0][0] ? 1 : 0) + (memChar[1][0] ? 1 : 0) + (memChar[0][1] ? 1 : 0) + (memChar[1][1] ? 1 : 0);
     }
+    // a fighter who can disguise himself as the opponent gets an instance of the opponent's model (if it has one)
+    for (let i = 0; i < 2; i++) {
+      if (tok !== loadToken) return;
+      const F = kit.fighter[i], other = fj[1 - i];
+      if (!F || !F.disguise || !other || !CR) continue;
+      const om = modelCache.get(other.id);
+      if (!om) continue;
+      try { disgInst[i] = CR.createInstance(om, i); } catch (e) { disgInst[i] = null; }
+    }
   }
+  // body size and Caber's flush (its own function: a first-time path here would deoptimize all of frame())
+  function growStep(i, vn) {
+    // a fighter that grows with a trait var (fighter.fx.grow: Caber's temper)
+    // body size: view.p[].size (percent; the sim scales hurt and push boxes by it) wins over fighter.fx.grow
+    const gw = kit.fighter[i] && kit.fighter[i].grow, tr = vn.p[i].trait, pz = vn.p[i].size;
+    if (ANIM.setAnimatorScale && pz > 0 && pz !== sizeLast[i]) { sizeLast[i] = pz; ANIM.setAnimatorScale(anims[i], pz * 0.01); }
+    if (gw && tr && gw.v >= 0) {
+      const gv = tr[gw.v] | 0;
+      if (gv !== growLast[i]) { growLast[i] = gv; if (ANIM.setAnimatorScale && !(pz > 0)) ANIM.setAnimatorScale(anims[i], 1 + gw.per * gv); }
+      // the skin flushes ruddy to brick red with the steps, veins from the first (chartech inst.look:
+      // scale, tint rgb, vein; scale stays 1: the mesh follows the animator's scale)
+      const L = charInst[i] && charInst[i].look;
+      if (L && L.length >= 5) { const g = gv < 0 ? 0 : gv > 3 ? 3 : gv; L[1] = 1 + 0.07 * g; L[2] = 1 - 0.1 * g; L[3] = 1 - 0.13 * g; L[4] = g > 0 ? 0.25 + 0.25 * g : 0; }
+    }
+  }
+  /** Mirrorjack's disguise: swap in the opponent's model and palette while the trait var is up. */
+  function disguiseStep(i, vn) {
+    const D = kit.fighter[i] && kit.fighter[i].disguise;
+    if (!D) { disgK[i] = 0; return; }
+    const tr = vn.p[i].trait;
+    const on = tr && tr[D.v] > 0 ? 1 : 0;
+    disgK[i] += ((on ? 1 : 0) - disgK[i]) * 0.2;
+    if (on === disgOn[i]) return;
+    disgOn[i] = on;
+    const P = anims[i].P;
+    if (on) { ownPal[i].set(P.colors); P.colors.set(anims[1 - i].P.colors); }
+    else P.colors.set(ownPal[i]);
+    const own = mem ? memChar[i][pointOf[i]] : memChar[i][0];
+    charInst[i] = on ? (disgInst[i] || null) : own;
+    if (charInst[i]) charInst[i].lod = 0;
+  }
+  let faceTick = 0;
   function charFace(i, nv) {
+    if (i === 0) faceTick = (faceTick + 1) % 1000000;
     const st = nv.state;
     const effort = nv.movePhase === 'startup' || nv.movePhase === 'active' ? 1 : nv.movePhase === 'recovery' ? 0.4 : 0;
     const pain = st === 'hitHigh' || st === 'hitLow' || st === 'hitCrouch' || st === 'hitAir' || st === 'crumple' || st === 'wallSplat' || st === 'knockdown' || st === 'thrown' || st === 'ko' ? 1 : 0;
     const triumph = st === 'win' ? 1 : 0;
     const contempt = st === 'intro' || st === 'vow' ? 0.6 : 0;
-    const bt = (FV.time + i * 1.7) % 3.9;
-    const blink = pain > 0 ? 0.6 : bt < 0.12 ? 1 : 0;
+    // blink for 7 frames in every 234 (integer clock: no double maths here)
+    const bt = (faceTick + i * 102) % 234;
+    const blink = pain > 0 ? 0.6 : bt < 7 ? 1 : 0;
     // straight into the instance's weights (chardraw FACES order: effort, pain, contempt, triumph, blink): going
     // through an object and setFace's keyed reads boxes every double weight (perf: 11-15 B a frame)
     const fw = charInst[i].face;
@@ -400,12 +475,14 @@ export function createRenderer(canvas, opts) {
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(bin, J.vertexCount * 28, J.indexCount * 4), gl.STATIC_DRAW);
         gl.bindVertexArray(null); S.vao = null;
+        stageGL.push({ kind: 0, obj: vao }, { kind: 1, obj: vb }, { kind: 1, obj: ib });
         A.vao = vao; A.packed = 1;
         A.off[0] = A.origin[0]; A.off[1] = A.origin[1]; A.off[2] = A.origin[2];
-        A.rng = (J.ranges || []).map((r) => ({ first: r.first | 0, count: r.count | 0, casts: !!r.casts, show: r.show || 'always', side: r.side | 0, object: r.object || '', objIndex: -1 }));
+        A.rng = (J.ranges || []).map((r) => mkRange(r.first | 0, r.count | 0, !!r.casts, r.show || 'always', r.side | 0, r.object || ''));
+        stageLife(A, J);
         const objs = sj.areas[a].objects || [];
         for (const r of A.rng) if (r.object) r.objIndex = objs.findIndex((o) => o.id === r.object);
-        A.pieces = []; A.props = [];
+        A.pieces = []; A.props = []; A.piecesP = NO_PIECES; A.debrisP = NO_PIECES;
         A.debris = (J.breakPieces || []).map((b) => {
           const c = hexLin(b.albedo || '#808080', new Float32Array(3), 0);
           return { side: b.side | 0, x: A.origin[0] + b.box[0], y: A.origin[1] + b.box[1], z: A.origin[2] + b.box[2], hx: b.box[3], hy: b.box[4], hz: b.box[5], c, crack: b.crack | 0, seed: b.seed | 0 };
@@ -429,11 +506,19 @@ export function createRenderer(canvas, opts) {
   // the animator's per-frame doubles (alpha, t, dt, ox, oy, oz) travel in an array: no boxing at the call
   const AF = new Float64Array(6);
   const growLast = new Int32Array([-1, -1]);
+  // Mirrorjack's disguise: the opponent's model instance (when it has one) and palette while trait disguise > 0
+  const disgInst = [null, null], disgOn = new Int8Array(2), disgK = new Float64Array([0.5, 0.5]);
+  const ownPal = [new Float32Array(15), new Float32Array(15)];
+  disgK[0] = 0; disgK[1] = 0;
   const sizeLast = new Int32Array([-1, -1]);
   const updF = typeof ANIM.updateAnimatorF === 'function' ? ANIM.updateAnimatorF : null;
   function animate(A, pv, nv, simFrame, globalStop) {
+    // view.p[].lift (m): the Regent's "above it all" lifts his boxes, so the whole body floats that high
+    const lift = nv.lift > 0 ? nv.lift : 0, oy = AF[4];
+    if (lift > 0) AF[4] = oy + lift;
     if (updF) updF(A, pv, nv, AF, simFrame, globalStop);
     else updateAnimator(A, pv, nv, AF[0], simFrame, globalStop, AF[1], AF[2], AF[3], AF[4], AF[5]);
+    if (lift > 0) AF[4] = oy;
   }
   const INV_D = [gl.DEPTH_ATTACHMENT], INV_C = [gl.COLOR_ATTACHMENT0];
   // computed doubles handed to a WebGL call are boxed one by one: per-frame uniforms go through this array instead
@@ -529,9 +614,12 @@ export function createRenderer(canvas, opts) {
         case EV_FLOOR_BREAK:
           floorBroken = 1;
           flyPieces(A, 0);
-          for (let k = 0; k < (A.debris ? 6 : 18); k++) {
-            debris(fx, ox + (rand(fx) - 0.5) * 3, oy - 0.1, (rand(fx) - 0.5) * 2, (rand(fx) - 0.5) * 4, 1 + rand(fx) * 4, (rand(fx) - 0.5) * 3,
-              0.15 + rand(fx) * 0.25, 0.05 + rand(fx) * 0.08, 0.12 + rand(fx) * 0.2, 0.06, 0.065, 0.07, 3);
+          for (let k = 0; k < (A.debris.length ? 6 : 18); k++) {
+            DQ[0] = ox + (rand(fx) - 0.5) * 3; DQ[1] = oy - 0.1; DQ[2] = (rand(fx) - 0.5) * 2;
+            DQ[3] = (rand(fx) - 0.5) * 4; DQ[4] = 1 + rand(fx) * 4; DQ[5] = (rand(fx) - 0.5) * 3;
+            DQ[6] = 0.15 + rand(fx) * 0.25; DQ[7] = 0.05 + rand(fx) * 0.08; DQ[8] = 0.12 + rand(fx) * 0.2;
+            DQ[9] = 0.06; DQ[10] = 0.065; DQ[11] = 0.07; DQ[12] = 3;
+            debrisQ(fx);
           }
           cameraShake(cam, 0.8); FV.flashAmt = Math.max(FV.flashAmt, reduce ? 0.05 : 0.25);
           break;
@@ -580,6 +668,22 @@ export function createRenderer(canvas, opts) {
         case EV_ROUND_START:
           wallSide[0] = 0; wallSide[1] = 0; floorBroken = 0; clearFx(fx); clearKit(kit);
           break;
+        case EV_COMPANION_HIT: {
+          // Burr is hit (a = his entity slot, c = hp left: 0 = he goes down on it)
+          const en = vn.ents && vn.ents[a];
+          if (!en) break;
+          const ex = ox + en.x, ey = oy + en.y, cc = accent[1 - pi];
+          if (c === 0) { burst(fx, ex, ey, 0.25, 2.2, 1.6, 0.8, 0.45, 16); chips(fx, ex, ey, 0.2, 10, dir, 0.32, 0.34, 0.36); cameraShake(cam, 0.25); }
+          else hitSpark(fx, ex, ey, 0.25, -dir, 1, false, cc[0], cc[1], cc[2], reduce);
+          break;
+        }
+        case EV_RULE:
+          // a = 1: the decree's "owed" damage comes back on the attacker (side c)
+          if (a === 1 && (c === 0 || c === 1) && anims[c]) {
+            const q = vn.p[c];
+            burst(fx, ox + q.x, oy + q.y + anims[c].P.H * 0.6, 0.25, 1.4, 1.1, 0.6, 0.25, 6);
+          }
+          break;
         case EV_STAGE_TRANSITION:
           cameraShake(cam, 0.6);
           break;
@@ -589,31 +693,19 @@ export function createRenderer(canvas, opts) {
   }
 
   function flyPieces(A, side) {
-    if (!A.debris) return;
-    for (let i = 0; i < A.debris.length; i++) {
-      const pc = A.debris[i];
-      if (pc.side !== side) continue;
-      const out = side === 0 ? 0 : side;
-      debris(fx, pc.x, pc.y, pc.z, out * (2 + rand(fx) * 4) + (rand(fx) - 0.5) * 2, (side === 0 ? -1 : 1) * (0.5 + rand(fx) * 3), (rand(fx) - 0.3) * 2.5,
-        pc.hx, pc.hy, pc.hz, pc.c[0], pc.c[1], pc.c[2], 4 + rand(fx) * 2);
-    }
+    if (A.debris.length === 0) return;
+    // (always a Float64Array in this field: a null -> array change would deprecate A's map and deoptimize frame())
+    if (A.debrisP.length === 0 && A.debris.length) A.debrisP = packPieces(A.debris);
+    piecesQ(fx, A.debrisP, side, 0);
   }
   function breakWall(side, A) {
     if (wallSide[side]) return;
     wallSide[side] = 1;
     const s = side === 0 ? -1 : 1;
     flyPieces(A, s);
-    for (let i = 0; i < A.pieces.length; i++) {
-      const pc = A.pieces[i];
-      if (pc.side !== s) continue;
-      // each panel shatters into a few chunks flying outward
-      for (let k = 0; k < 3; k++) {
-        debris(fx, pc.x + (rand(fx) - 0.5) * 0.2, pc.y + (rand(fx) - 0.5) * pc.hy, pc.z + (rand(fx) - 0.5) * pc.hz,
-          s * (2 + rand(fx) * 5), 1 + rand(fx) * 3.5, (rand(fx) - 0.3) * 3,
-          pc.hx * (0.6 + rand(fx) * 0.5), pc.hy * (0.3 + rand(fx) * 0.3), pc.hz * (0.3 + rand(fx) * 0.3),
-          pc.c[0] * 1.3, pc.c[1] * 1.3, pc.c[2] * 1.3, 4 + rand(fx) * 2);
-      }
-    }
+    // each panel shatters into a few chunks flying outward
+    if (A.piecesP.length === 0 && A.pieces.length) A.piecesP = packPieces(A.pieces);
+    piecesQ(fx, A.piecesP, s, 1);
     chips(fx, A.origin[0] + s * 6.2, A.origin[1] + 1.5, 0.1, 30, s, 0.5, 0.52, 0.55);
     dust(fx, A.origin[0] + s * 6.2, A.origin[1] + 0.5, 0.1, 1.5, s, DU, DU, DU);
     cameraShake(cam, 1);
@@ -643,6 +735,12 @@ export function createRenderer(canvas, opts) {
       U[72 + i * 4] = -f * Math.abs(lt.rim[0]) * 0.9; U[73 + i * 4] = lt.rim[1] + 0.1; U[74 + i * 4] = lt.rim[2]; U[75 + i * 4] = lt.rimI * 1.1 * (1 + FV.superDark * 0.6);
       const ac = accent[i];
       U[80 + i * 4] = lt.rimCol[0] * 0.75 + ac[0] * 0.12; U[81 + i * 4] = lt.rimCol[1] * 0.75 + ac[1] * 0.12; U[82 + i * 4] = lt.rimCol[2] * 0.75 + ac[2] * 0.12; U[83 + i * 4] = 0;
+      const dk = disgK[i];
+      if (dk > 0.01) {
+        // disguised: the rim goes to the edge colour, brighter (the tell that it is not really the opponent)
+        const DG = kit.fighter[i] && kit.fighter[i].disguise;
+        if (DG) { U[80 + i * 4] += (DG.er * 1.6 - U[80 + i * 4]) * dk; U[81 + i * 4] += (DG.eg * 1.6 - U[81 + i * 4]) * dk; U[82 + i * 4] += (DG.eb * 1.6 - U[82 + i * 4]) * dk; U[75 + i * 4] *= 1 + 0.8 * dk; }
+      }
     }
     U[88] = flashCol[0]; U[89] = flashCol[1]; U[90] = flashCol[2]; U[91] = FV.flashAmt * 0.5;
     U[92] = 1 / SH.size; U[93] = 0.0015; U[94] = 0.44; U[95] = 0.3;
@@ -731,6 +829,69 @@ export function createRenderer(canvas, opts) {
     return n;
   }
 
+  // ------------------------------------------------------------ stage life: moving ranges, wet-floor smears
+  // (stages2: assets/stages/*/<area>.json life[] with emitter path | scroll | drop and params.range naming a range)
+  function mkRange(first, count, casts, show, side, object) {
+    return { first, count, casts, show, side, object, objIndex: -1,
+      // motion: mv 0 none, 1 path, 2 scroll, 3 drop; along (ax, ay, az) in m; the offset is worked out per frame
+      mv: 0, ax: 0.5, ay: 0.5, az: 0.5, m0: 0.5, m1: 0.5, mT: 0.5, mP: 0.5, mOn: 0, mT0: -1e9, mOff: 0.5, mHide: 0 };
+  }
+  function stageLife(A, J) {
+    const life = J.life || [];
+    A.lifeN = 0;
+    for (const L of life) {
+      const pr = L.params || {};
+      const kind = L.emitter === 'path' ? 1 : L.emitter === 'scroll' ? 2 : L.emitter === 'drop' ? 3 : 0;
+      if (!kind || typeof pr.range !== 'string') continue;
+      const ri = (J.ranges || []).findIndex((r) => r.name === pr.range);
+      if (ri < 0 || !A.rng[ri]) continue;
+      const r = A.rng[ri], ax = pr.axis || [1, 0, 0];
+      r.mv = kind; r.ax = +ax[0] || 0; r.ay = +ax[1] || 0; r.az = +ax[2] || 0;
+      if (kind === 1) { r.m0 = +pr.from || 0; r.m1 = +pr.to || 0; r.mT = Math.max(0.1, +pr.seconds || 1); r.mP = +pr.period || 0; r.mOn = LIFE_ON[pr.on || L.on || (r.mP > 0 ? '' : 'round_start')] | 0; }
+      else if (kind === 2) { r.m0 = +pr.speed || 0; r.m1 = Math.max(0.1, +pr.wrap || 1); }
+      else { r.m0 = +pr.dy || 0; r.m1 = Math.abs(+pr.max || 0); r.mOn = LIFE_ON[pr.on || 'hit_heavy'] | 0; }
+      r.mT0 = -1e9; r.mOff = 0; r.mHide = kind === 1 ? 1 : 0;
+      A.lifeN++;
+    }
+    // smear lights on the wet floor (material 6): up to four, x and colour
+    const lights = Array.isArray(J.lights) ? J.lights.filter((l) => l.use === 'smear' || l.kind === 'smear') : [];
+    if (lights.length) {
+      A.smear.fill(0);
+      for (let i = 0; i < lights.length && i < 4; i++) {
+        const c = hexLin(lights[i].color || '#ffffff', new Float32Array(3), 0);
+        A.smear[i * 4] = A.origin[0] + (+(lights[i].pos && lights[i].pos[0]) || 0);
+        A.smear[i * 4 + 1] = c[0]; A.smear[i * 4 + 2] = c[1]; A.smear[i * 4 + 3] = c[2];
+      }
+    }
+  }
+  /** Per frame: the moving ranges' offsets (own function: its first-time paths must not deoptimize frame()). */
+  function stageLifeStep(A, t, events) {
+    if (A.lifeN === 0) return;
+    let round = 0, heavy = 0;
+    if (events) for (let k = 0; k < events.count; k++) {
+      const ty = events.data[k * 8];
+      if (ty === EV_ROUND_START) round = 1;
+      else if (ty === EV_HIT && events.data[k * 8 + 4] >= 3) heavy = 1;
+    }
+    const R = A.rng;
+    for (let i = 0; i < R.length; i++) {
+      const r = R[i];
+      if (r.mv === 0) continue;
+      if (r.mv === 1) {
+        if (r.mOn === 1 && round) r.mT0 = t;
+        let c = -1;
+        if (r.mP > 0) c = t % r.mP; else if (r.mT0 > -1e8) c = t - r.mT0;
+        if (c >= 0 && c < r.mT) { r.mHide = 0; r.mOff = r.m0 + (r.m1 - r.m0) * (c / r.mT); } else r.mHide = 1;
+      } else if (r.mv === 2) {
+        const sp = r.m0 < 0 ? -r.m0 : r.m0, w = (t * sp) % r.m1;
+        r.mOff = r.m0 < 0 ? -w : w - r.m1;
+      } else {
+        if (round) r.mOff = 0;
+        if (heavy) { r.mOff += r.m0; if (r.mOff < -r.m1) r.mOff = -r.m1; if (r.mOff > r.m1) r.mOff = r.m1; }
+      }
+    }
+  }
+
   // ------------------------------------------------------------ draw helpers
   function rangeVisible(A, r, vn) {
     if (r.show === 'intact' || r.show === 'broken') {
@@ -748,17 +909,33 @@ export function createRenderer(canvas, opts) {
     bindVAO(S, A.vao);
     const prog = shadow ? P.stageSh : P.stage;
     U4[0] = A.packed; U4[1] = A.off[0]; U4[2] = A.off[1]; U4[3] = A.off[2]; gl.uniform4fv(prog.u.uStageP, U4);
+    if (!shadow && prog.u.uSmear) gl.uniform4fv(prog.u.uSmear, A.smear);
     // merge neighbouring visible ranges into one draw
     let first = -1, end = -1;
     const R = A.rng;
     for (let i = 0; i < R.length; i++) {
       const r = R[i];
       if ((shadow && !r.casts) || !rangeVisible(A, r, vn) || r.count <= 0) continue;
+      if (r.mv !== 0) continue;   // moving: drawn below with its offset
       if (first >= 0 && r.first === end) { end += r.count; continue; }
       if (first >= 0) drawElements(S, gl.TRIANGLES, end - first, stageIdxType, first * 4);
       first = r.first; end = r.first + r.count;
     }
     if (first >= 0) drawElements(S, gl.TRIANGLES, end - first, stageIdxType, first * 4);
+    if (A.lifeN > 0) drawMoving(A, shadow, vn, prog);
+  }
+  function drawMoving(A, shadow, vn, prog) {
+    const R = A.rng;
+    let moved = 0;
+    for (let i = 0; i < R.length; i++) {
+      const r = R[i];
+      if (r.mv === 0 || r.mHide || (shadow && !r.casts) || r.count <= 0 || !rangeVisible(A, r, vn)) continue;
+      U4[0] = A.packed; U4[1] = A.off[0] + r.ax * r.mOff; U4[2] = A.off[1] + r.ay * r.mOff; U4[3] = A.off[2] + r.az * r.mOff;
+      gl.uniform4fv(prog.u.uStageP, U4);
+      drawElements(S, gl.TRIANGLES, r.count, stageIdxType, r.first * 4);
+      moved = 1;
+    }
+    if (moved) { U4[0] = A.packed; U4[1] = A.off[0]; U4[2] = A.off[1]; U4[3] = A.off[2]; gl.uniform4fv(prog.u.uStageP, U4); }
   }
   function drawBodies(shadow) {
     if (Bb.n > 0) {
@@ -796,6 +973,7 @@ export function createRenderer(canvas, opts) {
     for (let s = 0; s < 2; s++) {
       const pt = vn.team[s].point === 1 ? 1 : 0;
       if (pt === pointOf[s]) continue;
+      if (disgOn[s]) { anims[s].P.colors.set(ownPal[s]); disgOn[s] = 0; }
       pointOf[s] = pt;
       anims[s] = mem[s][pt];
       sizeLast[s] = -1; growLast[s] = -1;
@@ -890,18 +1068,8 @@ export function createRenderer(canvas, opts) {
     if (vn) {
       if (tagMode && vn.team) tagSwap(vn);
       for (let i = 0; i < 2; i++) {
-        // a fighter that grows with a trait var (fighter.fx.grow: Caber's temper)
-        // body size: view.p[].size (percent; the sim scales hurt and push boxes by it) wins over fighter.fx.grow
-        const gw = kit.fighter[i] && kit.fighter[i].grow, tr = vn.p[i].trait, pz = vn.p[i].size;
-        if (ANIM.setAnimatorScale && pz > 0 && pz !== sizeLast[i]) { sizeLast[i] = pz; ANIM.setAnimatorScale(anims[i], pz * 0.01); }
-        if (gw && tr && gw.v >= 0) {
-          const gv = tr[gw.v] | 0;
-          if (gv !== growLast[i]) { growLast[i] = gv; if (ANIM.setAnimatorScale && !(pz > 0)) ANIM.setAnimatorScale(anims[i], 1 + gw.per * gv); }
-          // the skin flushes ruddy to brick red with the steps, veins from the first (chartech inst.look:
-          // scale, tint rgb, vein; scale stays 1: the mesh follows the animator's scale)
-          const L = charInst[i] && charInst[i].look;
-          if (L && L.length >= 5) { const g = gv < 0 ? 0 : gv > 3 ? 3 : gv; L[1] = 1 + 0.07 * g; L[2] = 1 - 0.1 * g; L[3] = 1 - 0.13 * g; L[4] = g > 0 ? 0.25 + 0.25 * g : 0; }
-        }
+        growStep(i, vn);
+        disguiseStep(i, vn);
         animate(anims[i], vp.p[i], vn.p[i], simFrame, globalStop);
         anims[i].P.drawScale = anims[i].scale > 0 ? anims[i].scale : 1;
         if (charInst[i]) { CR.posePuppet(charInst[i], anims[i].P, anims[i].out); charFace(i, vn.p[i]); }
@@ -944,8 +1112,9 @@ export function createRenderer(canvas, opts) {
       updateKit(kit, K);
       stats.fxSegs = kit.add.n + kit.alpha.n;
     }
-    updateFx(fx, dt);
-    updateDebris(fx, dt, A.floorY, Bb);
+    fx.dtIn = dt; fx.floorIn = A.floorY;
+    updateFxQ(fx, Bb);   // particles + debris chunks
+    stageLifeStep(A, FV.time, events);
     emitStageDynamic(A, vn);
 
     // ---- upload instances

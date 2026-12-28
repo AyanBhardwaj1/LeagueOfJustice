@@ -1,0 +1,830 @@
+{
+ "format": "loj-stage-1",
+ "stage": "forest_of_glass",
+ "area": "grove",
+ "bin": "grove.bin",
+ "vertexCount": 35038,
+ "indexCount": 144828,
+ "triangles": 48276,
+ "bounds": [
+  [
+   -120,
+   -4,
+   -161.6
+  ],
+  [
+   120,
+   36,
+   3.7
+  ]
+ ],
+ "moon": {
+  "dir": [
+   0,
+   -1,
+   0
+  ],
+  "size": 0,
+  "color": "#bfeee6"
+ },
+ "detail": null,
+ "ranges": [
+  {
+   "name": "ground_casts",
+   "first": 0,
+   "count": 10560,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "trunks_casts",
+   "first": 10560,
+   "count": 27540,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "walls_casts",
+   "first": 38100,
+   "count": 9168,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "crust_intact",
+   "first": 47268,
+   "count": 3924,
+   "casts": true,
+   "show": "intact",
+   "side": 0
+  },
+  {
+   "name": "obj:bent_sapling_l",
+   "first": 51192,
+   "count": 660,
+   "casts": true,
+   "show": "always",
+   "object": "bent_sapling_l",
+   "pivot": [
+    -5.4,
+    0,
+    -0.6
+   ]
+  },
+  {
+   "name": "obj:bent_sapling_r",
+   "first": 51852,
+   "count": 660,
+   "casts": true,
+   "show": "always",
+   "object": "bent_sapling_r",
+   "pivot": [
+    5.4,
+    0,
+    -0.6
+   ]
+  },
+  {
+   "name": "obj:shard_drift_l",
+   "first": 52512,
+   "count": 900,
+   "casts": true,
+   "show": "always",
+   "object": "shard_drift_l",
+   "pivot": [
+    -2.4,
+    0,
+    -1.25
+   ]
+  },
+  {
+   "name": "obj:shard_drift_r",
+   "first": 53412,
+   "count": 900,
+   "casts": true,
+   "show": "always",
+   "object": "shard_drift_r",
+   "pivot": [
+    2.4,
+    0,
+    -1.25
+   ]
+  },
+  {
+   "name": "obj:bell_stump",
+   "first": 54312,
+   "count": 1584,
+   "casts": true,
+   "show": "always",
+   "object": "bell_stump",
+   "pivot": [
+    0,
+    0,
+    -1.35
+   ]
+  },
+  {
+   "name": "ground_back",
+   "first": 55896,
+   "count": 6156,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "curtain",
+   "first": 62052,
+   "count": 3288,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "canopy",
+   "first": 65340,
+   "count": 1800,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "far",
+   "first": 67140,
+   "count": 72360,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "sky",
+   "first": 139500,
+   "count": 1728,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "crust_broken",
+   "first": 141228,
+   "count": 3600,
+   "casts": true,
+   "show": "broken",
+   "side": 0
+  }
+ ],
+ "breakPieces": [
+  {
+   "box": [
+    -1.265,
+    -0.03,
+    -1.85,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#366364",
+   "crack": 1,
+   "side": 0,
+   "seed": 0
+  },
+  {
+   "box": [
+    -1.263,
+    -0.03,
+    -0.95,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#356262",
+   "crack": 1,
+   "side": 0,
+   "seed": 31
+  },
+  {
+   "box": [
+    -1.26,
+    -0.03,
+    -0.05,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#386666",
+   "crack": 1,
+   "side": 0,
+   "seed": 62
+  },
+  {
+   "box": [
+    -1.235,
+    -0.03,
+    0.85,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#2e5656",
+   "crack": 1,
+   "side": 0,
+   "seed": 93
+  },
+  {
+   "box": [
+    -1.257,
+    -0.03,
+    1.75,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#2b5152",
+   "crack": 1,
+   "side": 0,
+   "seed": 124
+  },
+  {
+   "box": [
+    -0.746,
+    -0.03,
+    -1.85,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#386666",
+   "crack": 2,
+   "side": 0,
+   "seed": 9
+  },
+  {
+   "box": [
+    -0.732,
+    -0.03,
+    -0.95,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#30595a",
+   "crack": 2,
+   "side": 0,
+   "seed": 40
+  },
+  {
+   "box": [
+    -0.734,
+    -0.03,
+    -0.05,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#356161",
+   "crack": 2,
+   "side": 0,
+   "seed": 71
+  },
+  {
+   "box": [
+    -0.76,
+    -0.03,
+    0.85,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#396969",
+   "crack": 2,
+   "side": 0,
+   "seed": 102
+  },
+  {
+   "box": [
+    -0.746,
+    -0.03,
+    1.75,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#2a4f50",
+   "crack": 2,
+   "side": 0,
+   "seed": 133
+  },
+  {
+   "box": [
+    -0.267,
+    -0.03,
+    -1.85,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#2c5253",
+   "crack": 4,
+   "side": 0,
+   "seed": 18
+  },
+  {
+   "box": [
+    -0.255,
+    -0.03,
+    -0.95,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#366363",
+   "crack": 4,
+   "side": 0,
+   "seed": 49
+  },
+  {
+   "box": [
+    -0.242,
+    -0.03,
+    -0.05,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#305a5a",
+   "crack": 4,
+   "side": 0,
+   "seed": 80
+  },
+  {
+   "box": [
+    -0.265,
+    -0.03,
+    0.85,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#335f5f",
+   "crack": 4,
+   "side": 0,
+   "seed": 111
+  },
+  {
+   "box": [
+    -0.26,
+    -0.03,
+    1.75,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#2c5353",
+   "crack": 4,
+   "side": 0,
+   "seed": 142
+  },
+  {
+   "box": [
+    0.24,
+    -0.03,
+    -1.85,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#2e5556",
+   "crack": 4,
+   "side": 0,
+   "seed": 27
+  },
+  {
+   "box": [
+    0.234,
+    -0.03,
+    -0.95,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#335e5e",
+   "crack": 4,
+   "side": 0,
+   "seed": 58
+  },
+  {
+   "box": [
+    0.241,
+    -0.03,
+    -0.05,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#315a5b",
+   "crack": 4,
+   "side": 0,
+   "seed": 89
+  },
+  {
+   "box": [
+    0.261,
+    -0.03,
+    0.85,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#396868",
+   "crack": 4,
+   "side": 0,
+   "seed": 120
+  },
+  {
+   "box": [
+    0.251,
+    -0.03,
+    1.75,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#305a5a",
+   "crack": 4,
+   "side": 0,
+   "seed": 151
+  },
+  {
+   "box": [
+    0.76,
+    -0.03,
+    -1.85,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#335e5e",
+   "crack": 2,
+   "side": 0,
+   "seed": 36
+  },
+  {
+   "box": [
+    0.733,
+    -0.03,
+    -0.95,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#325d5e",
+   "crack": 2,
+   "side": 0,
+   "seed": 67
+  },
+  {
+   "box": [
+    0.745,
+    -0.03,
+    -0.05,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#356162",
+   "crack": 2,
+   "side": 0,
+   "seed": 98
+  },
+  {
+   "box": [
+    0.765,
+    -0.03,
+    0.85,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#346060",
+   "crack": 2,
+   "side": 0,
+   "seed": 129
+  },
+  {
+   "box": [
+    0.758,
+    -0.03,
+    1.75,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#396969",
+   "crack": 2,
+   "side": 0,
+   "seed": 160
+  },
+  {
+   "box": [
+    1.253,
+    -0.03,
+    -1.85,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#2c5354",
+   "crack": 1,
+   "side": 0,
+   "seed": 45
+  },
+  {
+   "box": [
+    1.261,
+    -0.03,
+    -0.95,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#376565",
+   "crack": 1,
+   "side": 0,
+   "seed": 76
+  },
+  {
+   "box": [
+    1.258,
+    -0.03,
+    -0.05,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#386666",
+   "crack": 1,
+   "side": 0,
+   "seed": 107
+  },
+  {
+   "box": [
+    1.261,
+    -0.03,
+    0.85,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#335f5f",
+   "crack": 1,
+   "side": 0,
+   "seed": 138
+  },
+  {
+   "box": [
+    1.247,
+    -0.03,
+    1.75,
+    0.238,
+    0.03,
+    0.438
+   ],
+   "albedo": "#356262",
+   "crack": 1,
+   "side": 0,
+   "seed": 169
+  }
+ ],
+ "life": [
+  {
+   "id": "trunk_glow",
+   "emitter": "glow",
+   "pos": [
+    0,
+    4,
+    -4
+   ],
+   "params": {
+    "material": 7,
+    "rise": 0.2
+   }
+  },
+  {
+   "id": "leaves",
+   "emitter": "sway",
+   "pos": [
+    0,
+    6,
+    -4
+   ],
+   "params": {
+    "ranges": [
+     "canopy",
+     "curtain"
+    ]
+   }
+  },
+  {
+   "id": "leaf_chord",
+   "emitter": "sway",
+   "pos": [
+    0,
+    6,
+    -4
+   ],
+   "params": {
+    "shiver": true
+   }
+  },
+  {
+   "id": "fungus_pulse",
+   "emitter": "glow",
+   "pos": [
+    0,
+    0.4,
+    -3
+   ],
+   "params": {
+    "material": 5
+   }
+  },
+  {
+   "id": "furnace_sparks",
+   "emitter": "motes",
+   "pos": [
+    0,
+    30,
+    -150
+   ],
+   "params": {
+    "from": [
+     [
+      -38,
+      30
+     ],
+     [
+      -30,
+      36
+     ],
+     [
+      24,
+      32
+     ],
+     [
+      52,
+      26
+     ]
+    ],
+    "color": "#ff8a3a"
+   }
+  },
+  {
+   "id": "deer",
+   "emitter": "path",
+   "pos": [
+    -14,
+    0,
+    -12
+   ],
+   "params": {
+    "to": [
+     14,
+     0,
+     -13
+    ],
+    "silhouette": "deer"
+   }
+  },
+  {
+   "id": "pollen",
+   "emitter": "motes",
+   "pos": [
+    0,
+    1.5,
+    1.5
+   ],
+   "params": {
+    "spanX": 10,
+    "color": "#ffd890"
+   }
+  },
+  {
+   "id": "crust_cracks",
+   "emitter": "cracks",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "params": {
+    "spanX": 1.5,
+    "color": "#ffae4a"
+   }
+  },
+  {
+   "id": "ko_ring",
+   "emitter": "glow",
+   "pos": [
+    0,
+    4,
+    -4
+   ],
+   "params": {
+    "flash": true
+   }
+  },
+  {
+   "id": "crust_shatter",
+   "emitter": "debris",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "params": {
+    "pieces": "breakPieces",
+    "glass": true
+   }
+  }
+ ],
+ "lights": [
+  {
+   "kind": "point",
+   "pos": [
+    -3.5,
+    1.6,
+    -2.9
+   ],
+   "color": "#ffae4a",
+   "use": "halo"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    3.5,
+    1.6,
+    -3
+   ],
+   "color": "#ffae4a",
+   "use": "halo"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -5,
+    1.6,
+    -4.6
+   ],
+   "color": "#ffae4a",
+   "use": "halo"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    5.2,
+    1.6,
+    -4.3
+   ],
+   "color": "#ffae4a",
+   "use": "halo"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -1.1,
+    1.6,
+    -6.5
+   ],
+   "color": "#ffae4a",
+   "use": "halo"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    1.6,
+    1.6,
+    -7.8
+   ],
+   "color": "#ffae4a",
+   "use": "halo"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -8.2,
+    1.6,
+    -3.8
+   ],
+   "color": "#ffae4a",
+   "use": "halo"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    8.4,
+    1.6,
+    -4
+   ],
+   "color": "#ffae4a",
+   "use": "halo"
+  }
+ ],
+ "built": {
+  "tool": "tools/stagebuild",
+  "samples": 32
+ }
+}

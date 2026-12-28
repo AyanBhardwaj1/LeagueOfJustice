@@ -107,8 +107,8 @@ def build(B, S, spec):
     # ================================================================== two pewter organ pipes standing off her back
     pipes = []; pinfo = []
     zbk = k.back_z(0., Y['chest']+.03); Rp = .045
-    for s, top in ((1, .34), (-1, .26)):
-        a = V(s*.055, Y['chest']-.10, zbk-.060); b = V(s*.105, Y['shoulder']+top, zbk-.085); ax = nrm(b-a)
+    for s, top in ((1, .26), (-1, .34)):                                                      # the right pipe is the taller; both splay out like horns
+        a = V(s*.055, Y['chest']-.10, zbk-.060); b = V(s*.150, Y['shoulder']+top, zbk-.085); ax = nrm(b-a)
         u = nrm(np.cross(ax, V(1, 0, 0))); u = u if u[2] < 0 else -u                       # the mouth faces back
         def pipe(p, a=a, b=b, ax=ax, u=u):
             q = p-a; t = q@ax; L = float((b-a)@ax); r = length(q-t[:, None]*ax[None]); w = q@np.cross(ax, u)

@@ -31,7 +31,7 @@ const ui = {
   toast() {},
 };
 const playable = roster.fighters.filter((f) => f.status !== 'planned').map((f) => f.id);
-const stages = new Set(['greybox', 'neon_freight_yard', 'opera_house', 'slate_quarry', 'tidal_lock'].filter((s) => existsSync(join(root, 'data/stages/' + s + '.json'))));
+const stages = new Set(['greybox', 'neon_freight_yard', 'opera_house', 'slate_quarry', 'tidal_lock', 'forest_of_glass', 'glacier_station'].filter((s) => existsSync(join(root, 'data/stages/' + s + '.json'))));
 let story = null;
 const api = {
   fetchJson: async (p) => json(p), ui, roster: roster.fighters, storage, stages, defaultStage: 'greybox',

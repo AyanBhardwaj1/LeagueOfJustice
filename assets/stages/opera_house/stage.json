@@ -3,9 +3,9 @@
  "stage": "opera_house",
  "area": "stage",
  "bin": "stage.bin",
- "vertexCount": 41516,
- "indexCount": 111750,
- "triangles": 37250,
+ "vertexCount": 42109,
+ "indexCount": 116208,
+ "triangles": 38736,
  "bounds": [
   [
    -14,
@@ -13,7 +13,7 @@
    -8.6
   ],
   [
-   14,
+   14.37,
    16,
    4.6
   ]
@@ -133,34 +133,34 @@
   {
    "name": "backdrop",
    "first": 62526,
-   "count": 8559,
+   "count": 7974,
    "casts": false,
    "show": "always"
   },
   {
    "name": "fire",
-   "first": 71085,
-   "count": 5643,
+   "first": 70500,
+   "count": 10686,
    "casts": false,
    "show": "always"
   },
   {
    "name": "house",
-   "first": 76728,
+   "first": 81186,
    "count": 8454,
    "casts": false,
    "show": "always"
   },
   {
    "name": "proscenium",
-   "first": 85182,
+   "first": 89640,
    "count": 19530,
    "casts": false,
    "show": "always"
   },
   {
    "name": "life:fire_curtain",
-   "first": 104712,
+   "first": 109170,
    "count": 1644,
    "casts": false,
    "show": "always",
@@ -172,7 +172,7 @@
   },
   {
    "name": "life:chorus_run",
-   "first": 106356,
+   "first": 110814,
    "count": 2166,
    "casts": false,
    "show": "always",
@@ -184,7 +184,7 @@
   },
   {
    "name": "hole",
-   "first": 108522,
+   "first": 112980,
    "count": 3228,
    "casts": true,
    "show": "broken",
@@ -635,6 +635,6 @@
  ],
  "built": {
   "tool": "tools/stagebuild",
-  "samples": 8
+  "samples": 28
  }
 }

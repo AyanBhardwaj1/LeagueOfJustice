@@ -177,7 +177,7 @@ function run() {
     const F2 = P.fightersJson[d];
     const hw = ((P.stageJson.areas || [])[0] || {}).halfWidth || 600; // cm
     let backTried = 0;
-    const notes = { noReach: [], untested: [], landHit: [] };
+    const notes = { noReach: [], untested: [], landHit: [], followUp: [] };
     let tested = 0;
     const specials = F.moves.map((x, i) => [x, i]).filter(([x]) => x.kind === 'special' && (x.cost | 0) === 0 && !parseInput(x.input).air && !parseInput(x.input).charge);
     const airSpecials = F.moves.map((x, i) => [x, i]).filter(([x]) => x.kind === 'special' && (x.cost | 0) === 0 && parseInput(x.input).air && !parseInput(x.input).charge && !x.requires);
@@ -297,7 +297,15 @@ function run() {
         }
       }
       const groundAdv = !air && !mv.projectile && typeof mv.onHit === 'number' && !(mv.hits || []).some((x) => x.knock && x.knock !== 'none') && !isThrow;
-      if (h.hits.length && groundAdv && h.freeA >= 0 && h.freeD >= 0) {
+      // a trait follow-up that hits after the move ended (tremolo's echo) moves the measured window: the sim's own
+      // lastAdvantage for the move is judged instead
+      const listedHits = mv.projectile ? [hit0] : (mv.hits || []);
+      const followUp = (h.endFrame >= 0 && h.hits.some((x) => x.f >= h.endFrame)) || h.hits.some((x) => !listedHits.some((y) => y.damage === x.dmg))
+        || h.hits.length > listedHits.length * Math.max(1, (mv.projectile && mv.projectile.hitsMax) | 0 || 1);
+      if (h.hits.length && groundAdv && followUp) {
+        if (h.lastAdv !== null && h.lastAdv !== 32767 && h.lastAdv !== mv.onHit) fails.adv.push(`${mv.id}: on hit, sim's lastAdvantage ${h.lastAdv}, data ${mv.onHit} (a trait follow-up hit later)`);
+        notes.followUp.push(mv.id);
+      } else if (h.hits.length && groundAdv && h.freeA >= 0 && h.freeD >= 0) {
         const adv = h.freeD - h.freeA;
         if (adv !== mv.onHit) fails.adv.push(`${mv.id}: on hit ${adv >= 0 ? '+' : ''}${adv} measured, data ${mv.onHit}${h.lastAdv !== null && h.lastAdv !== 32767 ? ` (sim's own lastAdvantage ${h.lastAdv})` : ''}`);
       }
@@ -309,7 +317,8 @@ function run() {
         else {
           const chips = (mv.projectile ? [hit0] : (mv.hits || [])).map((x) => x.chip | 0);
           const tc = mv.requires ? traitPct(F, /chippercent/i) : [];
-          const chipOk = chips.includes(b.blocks[0].chip) || (mv.projectile ? [hit0] : (mv.hits || [])).some((x) => tc.some((pc) => Math.abs(Math.floor((x.damage | 0) * pc / 100) - b.blocks[0].chip) <= 1));
+          // a trait chip rule is a percent of the damage (kiln voidChipPercent) or of the data chip (tin_prophet lamplighterChipPercent)
+          const chipOk = chips.includes(b.blocks[0].chip) || (mv.projectile ? [hit0] : (mv.hits || [])).some((x) => tc.some((pc) => Math.abs(Math.floor((x.damage | 0) * pc / 100) - b.blocks[0].chip) <= 1 || Math.abs(Math.floor((x.chip | 0) * pc / 100) - b.blocks[0].chip) <= 1));
           if (!chipOk && !b.blocks[0].perfect) fails.block.push(`${mv.id}: chip ${b.blocks[0].chip}, data ${chips.join('/')}`);
           if (!air && !mv.projectile && typeof mv.onBlock === 'number' && b.freeA >= 0 && b.freeD >= 0) {
             const adv = b.freeD - b.freeA;
@@ -382,6 +391,7 @@ function run() {
     if (extraTested.length) R.note(`${F.id}: also tested: ${extraTested.join(', ')}`);
     for (const k of Object.keys(fails)) if (k !== 'special' || extraTested.length) R.check(!fails[k].length, `${F.id}: ${label[k]} (${tested} moves)`, () => `[${owner(k)}] ${show(fails[k])}`);
     if (notes.noReach.length) R.note(`${F.id}: boxes never touch a standing dummy at point blank (not judged): ${notes.noReach.join(', ')}`);
+    if (notes.followUp.length) R.note(`${F.id}: a trait follow-up hit after the move, so on-hit advantage is the sim's lastAdvantage: ${notes.followUp.join(', ')}`);
     if (notes.landHit.length) R.note(`${F.id}: fast boxes that hit on their first active frame before the view shows them touching (not judged): ${notes.landHit.join(', ')}`);
     if (notes.untested.length) R.note(`${F.id}: not tested here: ${notes.untested.join(', ')}`);
   }

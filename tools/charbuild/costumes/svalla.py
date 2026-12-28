@@ -52,6 +52,14 @@ def crystal(c, ax, L, r0, roll=0.):
         return np.maximum.reduce([np.maximum(a*.866+b*.5, b)-r, -w, w-L])
     return Fn(fn, c-L-r0, c+L+r0)
 
+def coat_weights(k, S, B, yw, stiff=.5):
+    """Weights for a coat whose skirt hangs below the waist: the body's own weights above, blending to skirt weights
+    (pelvis and the nearer thigh, never the calves) over the ten centimetres below the waist."""
+    import rig
+    def w(v):
+        a = ss(yw, yw-.10, v[:, 1])[:, None]; return (1-a)*rig.weights(S, B, v)[0]+a*k.skirt_weights(v, stiff=stiff)
+    return w
+
 def build(B, S, spec):
     k = Kit(B, S, spec); f = k.f; J = k.J; Y = k.y; sc = k.H/1.82; hs = k.hd.s/1000.
     parts = []; regions = {}
@@ -78,7 +86,7 @@ def build(B, S, spec):
         return np.maximum.reduce([np.abs(rr-Rk+.008)-.008, yhem-y, y-(Y['waist']-.010), opening(p)])
     hood_c = V(0., Y['neck']-.005, k.back_z(0., Y['neck']-.01)-.050)                       # the hood pushed back, bunched on the shoulders
     hood = Fn(lambda p: smax(Ellipsoid(hood_c, (.120, .075, .070))(p), -(f(p)-.010), .006), hood_c-.15, hood_c+.15)
-    parts.append(k.part('parka', Union([upper, Fn(skirt_f), hood], k=.008), (-.85, yhem-.05, -.35), (.85, Y['neck']+.12, .32), .0024, 2900, FABRIC, keep_out=False))
+    parts.append(k.part('parka', Union([upper, Fn(skirt_f), hood], k=.008), (-.85, yhem-.05, -.35), (.85, Y['neck']+.12, .32), .0024, 2900, FABRIC, keep_out=False, weights=coat_weights(k, S, B, Y['waist']-.01, .4)))
     regions['parka'] = lambda p: np.maximum(np.minimum(ptor(p), pslv(p)), opening(p)+.02)
     # the fur ruff standing round the neck and the hood's edge
     rp = []
@@ -135,18 +143,18 @@ def build(B, S, spec):
     # ================================================================== the ice axe in her right hand, leash round the wrist
     fing, back, thumb = hand_frame_R(B); fing = nrm(fing); back = nrm(back-fing*(back@fing)); up = nrm(np.cross(fing, back)); up = up if up@thumb > 0 else -up
     grip = k.bone('hand_R')+fing*.050*sc-back*.022*sc; hx = nrm(fing-up*(fing@up)); vv = nrm(np.cross(hx, up))
-    spike = grip-up*.12; head = grip+up*.46
-    axe = [k.cyl(spike+up*.02, head, .0130, .0115), k.cyl(grip-up*.10, grip+up*.10, .0160, .0150),
-           Fn(lambda p: (lambda t, r: np.maximum(r-.012*np.clip(t/.05, 0, 1), np.maximum(-t, t-.05)))((p-spike)@up, length(np.cross(p-spike, up[None]))), spike-.07, spike+.07)]
-    def pick(p):                                                                           # the pick curves down from the head; the adze is a flat blade the other way
-        q = p-head; a = q@hx; b = q@up; c = q@vv
-        cur = b+.10*np.clip(a/.17, 0, 1)**2*.25; pk = np.maximum.reduce([np.abs(c)-.0045, np.abs(cur)-(.012-.009*np.clip(a/.17, 0, 1)), -a, a-.17])
-        ad = np.maximum.reduce([np.abs(b+.006*(-a/.11))-.0035, np.abs(c)-(.016+.010*np.clip(-a/.11, 0, 1)), a, -a-.11])
+    head = grip; spike = head+hx*.60                                                        # carried by the head: the head in the fist, the shaft hanging from it
+    axe = [k.cyl(head+hx*.012, spike, .0130, .0115), k.cyl(head+hx*.38, head+hx*.52, .0158, .0150),
+           Fn(lambda p: (lambda t, r: np.maximum(r-.012*np.clip(1-t/.06, 0, 1), np.maximum(-t, t-.06)))((p-spike)@hx, length(np.cross(p-spike, hx[None]))), spike-.08, spike+.08)]
+    def pick(p):                                                                           # the pick curves down toward the shaft; the adze is a flat blade the other way
+        q = p-head; a = q@up; b = q@hx; c = q@vv; u_ = np.clip(a/.17, 0, 1)
+        pk = np.maximum.reduce([np.abs(c)-.0045, np.abs(b-.028*u_**2)-(.012-.009*u_), -a, a-.17])
+        ad = np.maximum.reduce([np.abs(b+.004*np.clip(-a/.11, 0, 1))-.0035, np.abs(c)-(.016+.010*np.clip(-a/.11, 0, 1)), a, -a-.11])
         return np.minimum(pk, ad)
     axe.append(Fn(pick, head-.20, head+.20)); axe.append(RBox(head, (.020, .025, .010), .003, np.stack([hx, up, vv], 1)))
     wrist = k.bone('hand_R'); leash = k.ring(wrist-fing*.010, fing, .040, .0035)
-    axe += [leash, Capsule(wrist-fing*.010+back*.03, grip-up*.10, .0030, .0030)]
-    parts.append(Part('prop_axe', Union(axe, k=.002), np.minimum(spike, head)-.20, np.maximum(spike, head)+.20, .0012, 650, METAL, rigid='hand_R'))
+    axe += [leash, Capsule(wrist-fing*.010+back*.03, head+hx*.30+vv*.014, .0030, .0030)]
+    parts.append(Part('prop_axe', Union(axe, k=.002), np.minimum(spike, head)-.22, np.maximum(spike, head)+.22, .0012, 650, METAL, rigid='hand_R'))
     # ================================================================== gear: the field instrument on its strap, the sample holster
     pko = lambda p: np.minimum(f(p)-pk_t(p), skirt_f(p)+.016)
     SP = k.path([(-.13, Y['shoulder']-.01, .0), (-.06, Y['chest']+.03, k.front_z(-.06, Y['chest']+.03)+.02), (.10, Y['waist']+.01, k.front_z(.10, Y['waist']+.01)+.03),
@@ -173,7 +181,7 @@ def build(B, S, spec):
         mit += [Capsule(c0, mc+V(0, .05, 0), .0025, .0025), Ellipsoid(mc, (.040, .070, .025)), Ellipsoid(mc+V(s*.035, .02, 0), (.015, .028, .020))]
     parts.append(Part('mittens', Union(mit, k=.006), V(-.85, Y['crotch']-.4, -.25), V(.85, Y['chest'], .25), .0016, 300, CLOTH, keep=lambda p: f(p) > -.002))
     # ================================================================== the braid: one two-strand rope braid from the nape down the back, 70 cm
-    nape = k.from_head_mm(V(0., -70., -80.)); yb = nape[1]-.70
+    nape = k.from_head_mm(V(0., -70., -80.)); yb = max(nape[1]-.70, Y['waist']+.05)            # down the back to the waist
     bpts = []
     for y_ in np.linspace(nape[1], yb, 16):
         zz = min(k.back_z(0., max(y_, Y['waist'])), hood_c[2]-.050 if y_ > hood_c[1]-.09 else 9.) if y_ < nape[1]-.03 else nape[2]
@@ -188,7 +196,7 @@ def build(B, S, spec):
         a = ss(nape[1], nape[1]-.10, v[:, 1]); b = ss(nape[1]-.10, Y['shoulder']-.15, v[:, 1]); c = ss(Y['shoulder']-.15, Y['waist'], v[:, 1])
         return {'head': 1-a, 'neck': a*(1-b), 'spine3': b*(1-c), 'spine2': c*.6, 'spine1': c*.4}
     parts.append(Part('braid', Union(strands, k=.003), BP.min(0)-.05, BP.max(0)+.05, .0016, 900, HAIRVOL, weights=braid_w))
-    info = dict(k=k, BP=BP, SP=SP, ic=ic, iR=iR, grip=grip, up=up, head=head, ywaist=Y['waist'], yhem=yhem, xarm=xarm)
+    info = dict(k=k, BP=BP, SP=SP, ic=ic, iR=iR, grip=grip, up=up, hx=hx, head=head, ywaist=Y['waist'], yhem=yhem, xarm=xarm)
     return parts, regions, info
 
 def painter(spec, info, body):
@@ -219,7 +227,7 @@ def painter(spec, info, body):
                 c = C_['ice']*(.80+.25*np.clip(Nm[:, 1], 0, 1)[:, None]); c = c*(1-frac[:, None])+V(.95, .97, 1.)*frac[:, None]; c = np.where(bub[:, None], c*1.1, c)
                 C[m] = c; H[m] = 0; R[m] = .06+.2*frac
             elif nm == 'prop_axe':
-                t = (p-info['grip'])@info['up']; grip = np.abs(t) < .10; C[m] = np.where(grip[:, None], C_['blue'], C_['steel']*(.85+.2*k1[:, None])); R[m] = np.where(grip, .7, .28); H[m] = 0
+                t = (p-info['head'])@info['hx']; grip = (t > .37) & (t < .53); C[m] = np.where(grip[:, None], C_['blue'], C_['steel']*(.85+.2*k1[:, None])); R[m] = np.where(grip, .7, .28); H[m] = 0
             elif nm == 'gear':
                 ql = (p-info['ic'])@info['iR']; inst = length(ql) < .12; c = np.where(inst[:, None], C_['brass']*(.85+.25*k1[:, None]), C_['strap'])
                 C[m] = c; H[m] = 0; R[m] = np.where(inst, .25, .7)

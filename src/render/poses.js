@@ -558,6 +558,8 @@ export const SIGNATURE_POSES = Object.keys(SIG);
 export const STYLE_DEFAULTS = {
   // stance
   width: 1, guardY: 0, guardX: 0, crouch: 1, lean: 0, hipTurn: 0, lowGuard: 0, open: 0, upright: 0,
+  // build: arm length (x the standard puppet arm), and arms hanging to the knees in the fight stance (0..1)
+  armLength: 1, hang: 0,
   // idle
   breathRate: 1, breath: 1, sway: 1, bounce: 0, hover: 0, heave: 0,
   // walk
@@ -633,6 +635,7 @@ export function compileStyle(fighterJson, animJson) {
   const S = { id: a.id || (fighterJson && fighterJson.id) || '', archetype: arch };
   for (const k in STYLE_DEFAULTS) S[k] = num(src[k], STYLE_DEFAULTS[k], -3, 4);
   S.width = clamp(S.width, 0.7, 1.5); S.hover = clamp(S.hover, 0, 0.2); S.crouch = clamp(S.crouch, 0.7, 1.3);
+  S.armLength = clamp(S.armLength, 0.8, 1.4); S.hang = clamp(S.hang, 0, 1);
   S.lowGuard = clamp(S.lowGuard, 0, 1); S.open = clamp(S.open, 0, 1); S.snap = clamp(S.snap, 0.5, 2); S.windup = clamp(S.windup, 0.3, 2);
   for (const k in STYLE_WORDS) S[k] = typeof src[k] === 'string' ? src[k] : STYLE_WORDS[k];
   if (DASH_STYLES.indexOf(S.dash) < 0) S.dash = 'run';
@@ -2368,13 +2371,15 @@ export function breathe(out, c, amp, S) {
   out[P_HX] += s * 0.012 * sw;
   out[P_HROLL] += s * 0.015 * sw;
   out[P_SHL] += b * 0.006 * a; out[P_SHR] += b * 0.006 * a;
-  out[P_HLY] += Math.sin(t * 2.4 * r + 0.6) * 0.012 * a; out[P_HRY] += Math.sin(t * 2.4 * r + 1.1) * 0.01 * a;
+  // hands hanging at the knees (S.hang) stay there through the breath
+  const hk = 1 - 0.85 * S.hang;
+  out[P_HLY] += Math.sin(t * 2.4 * r + 0.6) * 0.012 * a * hk; out[P_HRY] += Math.sin(t * 2.4 * r + 1.1) * 0.01 * a * hk;
   out[P_NPITCH] += Math.sin(t * 1.1) * 0.02 * amp;
   if (S.heave > 0) {
     // big shoulders rise and fall with each breath
     const hv = b * S.heave * amp;
     out[P_SQUASH] += hv * 0.012; out[P_CPITCH] -= hv * 0.02;
-    out[P_HLY] += hv * 0.02; out[P_HRY] += hv * 0.02;
+    out[P_HLY] += hv * 0.02 * hk; out[P_HRY] += hv * 0.02 * hk;
   }
   if (S.bounce > 0) {
     // light on the balls of the feet

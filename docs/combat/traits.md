@@ -369,7 +369,7 @@ Vars: `copies` 0–2, `copied` (opponent move index + 1), `disguise` (frames lef
 - **T, Mirror.** If the opponent starts a move of a kind in `rules.copyKinds` (special, oath) on frames `params.watchFrom`–`params.watchTo` (4–24) of T:
   - copied = that move's group;
   - copies = `params.copyUses` (2);
-  - TRAIT a=1 ("Ooh, I'll have that.").
+  - TRAIT a=1 ("Ooh, I'll have that."), b = the copied move's index in the opponent's move table.
 - **22x.c, Encore** (`requires` copies ≥ 1, spends 1). It is the stance twin of `22x` Palmed card, which needs copies = 0.
   - The trait swaps in the copied group's version for the button pressed: L/M/H, and the Oath on `22LM.c`.
   - The copy runs on his body, from his position.
@@ -442,7 +442,7 @@ Vars: `moons` 0–9 (starts 9), `decree` (0 none, else index + 1 into `params.de
 | tremolo | echo rings | take off | land | | |
 | tin_prophet | now Bell | now Lamplighter | now Mason | | |
 | svalla | ice patch spawned | armour plate breaks | rime armour on | | |
-| mirrorjack | move copied | Encore used | disguise on | disguise ends | |
+| mirrorjack | move copied | Encore used | disguise on | disguise ends | a = 1 and 2 carry b = the copied move's index in the opponent's move table (audio plays its sound) |
 | bramble_and_burr | Burr hit | Burr down | Burr mended or back | Burr recalled | |
 | the_regent | decree no_guard | not_yet | heavy_court | short_day | 5 plain_speech, 6 owed, 7 above_it_all, 8 remember (a = decree index + 1), 9 moon gathered |
 
