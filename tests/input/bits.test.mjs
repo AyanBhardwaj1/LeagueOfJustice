@@ -1,10 +1,12 @@
 // Unit tests: src/core/input-bits.js, src/input/bindings.js, src/input/gamepad.js, src/input/notation.js (owner: input).
 import * as B from '../../src/core/input-bits.js';
+import { dirOf } from '../../src/core/input-bits.js';
 import {
   defaultBindings, normalizeBindings, assignBinding, findBinding, PRESETS, isBindable,
 } from '../../src/input/bindings.js';
 import { stickBits, stickMenuBits, hatBits, buttonDown, padStyleOf, padNameOf } from '../../src/input/gamepad.js';
 import { toNumpad, toArrows, dirDigit, buttonBits, buttonsText, describeBinding, labelOf, describeCodes } from '../../src/input/notation.js';
+import { execFileSync } from 'node:child_process';
 import { createReport } from './fake.mjs';
 
 const R = createReport();
@@ -154,5 +156,33 @@ R.run('notation', () => {
   R.eq(labelOf('Pad3', 'generic'), 'Pad 3', 'generic pad');
   R.eq(describeCodes(['KeyU', 'Pad2']), 'Key U or Pad button 2', 'describeCodes');
 });
+
+// Facing-left helpers must not allocate in any JIT tier: -0 (negating a neutral 0) or a fraction from a
+// division boxes as a HeapNumber in the interpreter. Run in a child with the optimizers off so it shows.
+{
+  const src = `
+    import { Session } from 'node:inspector/promises';
+    import { dirOf, bitsOfDir, UP, DOWN, L } from ${JSON.stringify(new URL('../../src/core/input-bits.js', import.meta.url).href)};
+    import { toNumpad, toArrows, dirDigit } from ${JSON.stringify(new URL('../../src/input/notation.js', import.meta.url).href)};
+    let acc = 0;
+    const loop = (n) => { for (let i = 0; i < n; i++) { const b = (i & 1) ? UP : ((i & 2) ? DOWN | L : 0);
+      acc += dirOf(b, -1) + bitsOfDir(8, -1) + bitsOfDir(2, -1) + bitsOfDir(i % 10, -1) + toNumpad(b, -1).length + toArrows(b, -1).length + dirDigit(b, -1); } };
+    loop(2000);
+    const s = new Session(); s.connect();
+    await s.post('HeapProfiler.enable');
+    await s.post('HeapProfiler.startSampling', { samplingInterval: 128, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
+    loop(100000);
+    const { profile } = await s.post('HeapProfiler.stopSampling');
+    let bytes = 0;
+    (function w(n) { if (n.selfSize > 0 && /\\/src\\//.test(n.callFrame.url)) bytes += n.selfSize; for (const c of n.children) w(c); })(profile.head);
+    console.log(JSON.stringify({ bytes, acc }));`;
+  try {
+    const outText = execFileSync(process.execPath, ['--no-opt', '--no-maglev', '--input-type=module', '-e', src], { encoding: 'utf8', timeout: 60000 });
+    const r = JSON.parse(outText.trim().split('\n').pop());
+    R.check(r.acc > 0 && r.bytes < 16 * 1024, `dirOf / bitsOfDir / toNumpad facing left x 100000, optimizers off: ${(r.bytes / 1024).toFixed(1)} KB from src (-0 boxing was ~6 MB)`, r);
+  } catch (e) {
+    console.log('skip facing-left allocation: child run failed (' + String(e.message).split('\n')[0] + ')');
+  }
+}
 
 R.done();

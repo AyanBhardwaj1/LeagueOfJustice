@@ -68,7 +68,7 @@ export function yOf(bits) {
  *   1 2 3
  */
 export function dirOf(bits, facing = 1) {
-  const x = facing < 0 ? -xOf(bits) : xOf(bits);
+  const x = facing < 0 ? 0 - xOf(bits) : xOf(bits);   // 0 - 0 is +0; -0 would box as a HeapNumber
   return 5 + x + 3 * yOf(bits);
 }
 
@@ -77,8 +77,8 @@ export function bitsOfDir(dir, facing = 1) {
   dir |= 0;
   if (dir < 1 || dir > 9) return 0;
   const x0 = ((dir - 1) % 3) - 1;          // -1, 0, +1
-  const y = ((dir - 1) / 3 | 0) - 1;       // -1, 0, +1
-  const x = facing < 0 ? -x0 : x0;
+  const y = dir <= 3 ? -1 : (dir <= 6 ? 0 : 1);   // no division: (dir - 1) / 3 would box a fraction before tier-up
+  const x = facing < 0 ? 0 - x0 : x0;
   let b = 0;
   if (x > 0) b |= RIGHT; else if (x < 0) b |= LEFT;
   if (y > 0) b |= UP; else if (y < 0) b |= DOWN;
