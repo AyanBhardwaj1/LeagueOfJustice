@@ -218,7 +218,7 @@ export function createRenderer(canvas, opts) {
       }
       A.drawFirst = first; A.drawCount = Math.max(0, last - first);
       A.castFirst = cf; A.castCount = Math.max(0, cl - cf);
-      A.vao = stageVAO; A.packed = 0; A.off = new Float32Array(3); A.debris = []; A.debrisP = NO_PIECES; A.piecesP = NO_PIECES;
+      A.vao = stageVAO; A.packed = 0; A.off = new Float32Array(3); A.debris = []; A.debrisP = NO_PIECES; A.piecesP = NO_PIECES; A.rubble = new Float32Array([0.06, 0.065, 0.07]);
       // every field the scene-file path sets exists on every area from here, so all areas share one map (an area
       // with an extra field would deoptimize frame() the first time the fight moved there)
       A.sceneFile = '';
@@ -487,6 +487,10 @@ export function createRenderer(canvas, opts) {
           const c = hexLin(b.albedo || '#808080', new Float32Array(3), 0);
           return { side: b.side | 0, x: A.origin[0] + b.box[0], y: A.origin[1] + b.box[1], z: A.origin[2] + b.box[2], hx: b.box[3], hy: b.box[4], hz: b.box[5], c, crack: b.crack | 0, seed: b.seed | 0 };
         });
+        // the floor break's loose rubble takes the floor pieces' colour (oak boards splinter brown, not concrete grey)
+        let rn = 0, rr = 0, rg = 0, rb = 0;
+        for (const d of A.debris) if (d.side === 0) { rr += d.c[0]; rg += d.c[1]; rb += d.c[2]; rn++; }
+        if (rn) { A.rubble[0] = rr / rn; A.rubble[1] = rg / rn; A.rubble[2] = rb / rn; }
         if (J.moon && J.moon.dir) { A.moon[0] = J.moon.dir[0]; A.moon[1] = J.moon.dir[1]; A.moon[2] = J.moon.dir[2]; A.moon[3] = J.moon.size || 1; }
         A.sceneFile = scene;
         stats.stageFile = (stats.stageFile ? stats.stageFile + ' ' : '') + J.area;
@@ -617,8 +621,10 @@ export function createRenderer(canvas, opts) {
           for (let k = 0; k < (A.debris.length ? 6 : 18); k++) {
             DQ[0] = ox + (rand(fx) - 0.5) * 3; DQ[1] = oy - 0.1; DQ[2] = (rand(fx) - 0.5) * 2;
             DQ[3] = (rand(fx) - 0.5) * 4; DQ[4] = 1 + rand(fx) * 4; DQ[5] = (rand(fx) - 0.5) * 3;
-            DQ[6] = 0.15 + rand(fx) * 0.25; DQ[7] = 0.05 + rand(fx) * 0.08; DQ[8] = 0.12 + rand(fx) * 0.2;
-            DQ[9] = 0.06; DQ[10] = 0.065; DQ[11] = 0.07; DQ[12] = 3;
+            // with real floor pieces this is only splinters and grit between them: smaller, in the pieces' colour
+            const ks = A.debris.length ? 0.45 : 1, kc = 0.8 + rand(fx) * 0.4;
+            DQ[6] = (0.15 + rand(fx) * 0.25) * ks; DQ[7] = (0.05 + rand(fx) * 0.08) * ks; DQ[8] = (0.12 + rand(fx) * 0.2) * ks;
+            DQ[9] = A.rubble[0] * kc; DQ[10] = A.rubble[1] * kc; DQ[11] = A.rubble[2] * kc; DQ[12] = 3;
             debrisQ(fx);
           }
           cameraShake(cam, 0.8); FV.flashAmt = Math.max(FV.flashAmt, reduce ? 0.05 : 0.25);
