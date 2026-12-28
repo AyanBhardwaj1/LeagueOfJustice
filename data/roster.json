@@ -180,7 +180,7 @@
       "style": "Swinger; swings, zips, sticky lines, wall cling",
       "city": "orison",
       "stage": "bronze_cathedral",
-      "status": "planned"
+      "status": "greybox"
     },
     {
       "id": "velvet_hammer",
@@ -192,7 +192,7 @@
       "style": "Thunder fighter; lightning, maul throw and recall, flight",
       "city": "saltmarrow",
       "stage": "tidal_lock",
-      "status": "planned"
+      "status": "greybox"
     },
     {
       "id": "tremolo",

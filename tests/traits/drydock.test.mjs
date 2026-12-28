@@ -18,7 +18,7 @@ const lash = (m, log) => { run(m, 1, DOWN, 0, log); run(m, 1, DOWN | RIGHT, 0, l
 {
   const m = setup([-200, 200]);
   check(tvar(m, 0, FIRE) === tr.start.fire, `fire starts at ${tr.start.fire}`);
-  run(m, pr.decayFrames - 1); const before = tvar(m, 0, FIRE); run(m, 1);
+  setVar(m, 0, FIRE, 1); run(m, pr.decayFrames - 1); const before = tvar(m, 0, FIRE); run(m, 1);
   check(before === 1 && tvar(m, 0, FIRE) === 0, `fire decays by 1 after ${pr.decayFrames} frames with no gain`);
   const s = setup([-200, 200], 1); setVar(s, 0, DECAY_T, 100);
   run(s, 1, DOWN); const log = []; run(s, 6 + pr.stokeFrames, DOWN | T, 0, log);

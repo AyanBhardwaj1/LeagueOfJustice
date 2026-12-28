@@ -24,8 +24,12 @@ All eight have health 9800 or more, so no kit's bound depends on a lower-health 
 | 12 | ledger | Ledger | 10400 | 190 | 77 | all-rounder with a thrown shield that comes back | 48.2% |
 | 13 | tangent | Tangent | 9800 | 170 | 76 | zoner: shards, bindings, beams, doorways | 41.7% |
 | 14 | caber | Caber | 12000 | 215 | 76 | slow giant grappler who grows with his temper | 48.3% (with +15% top rage) |
-| 15 | glasswing | Carillon | 9800 | 160 | 77 | small fast swinger: lines, zips, wall cling | see below |
-| 16 | velvet_hammer | Velvet Hammer | 10500 | 172 | 81 | boxer with a thrown maul; fists while it is away | see below |
+| 15 | glasswing | Carillon | 9800 | 160 | 77 | small fast swinger: lines, zips, wall cling | 37.1% |
+| 16 | velvet_hammer | Velvet Hammer | 10500 | 172 | 82 | boxer with a thrown maul; fists while it is away | 48.9% (worse of the two maul stances) |
+
+**Multi-hit projectiles.** A shot faster than the defender's pushback overtakes them and drops hits. All of
+these were checked in the real sim with a hit counter, at point blank, at 300 to 400 cm, and with the defender at the wall:
+Ledger 236236H, Tangent 236236H and 236LM, Velvet 236LM. Each lands every hit its data promises.
 
 Bounds are from `tools/kitgen/bound.mjs`, which runs the same search as `tests/combat/combos.test.mjs`: widest defender,
 nearest start, counter-hit start. The trait hints in `trait.rules.bound` are counted.
@@ -60,7 +64,8 @@ nearest start, counter-hit start. The trait hints in `trait.rules.bound` are cou
 
 - **Trait:**
   - T *Hook and tow* throws the hook up to about 330 cm; on hit it tows them to 70 cm in front of her.
-  - Holding 2T stokes fire, up to 3.
+  - Holding 2T stokes fire, up to 3. She starts each round with 0 fire. With fire, a patch laid under a blocked
+    chain move bites as blockstun ends, so her block advantage is better than the data says.
   - While fire burns, her chain moves leave patches of green fire on the floor (`trait.hits.trail`). Each patch bites
     on touch and again every 30 frames.
   - Bound hint: one trail hit.
@@ -93,7 +98,11 @@ nearest start, counter-hit start. The trait hints in `trait.rules.bound` are cou
 - **Specials:** Door cast (236), Bank shot (214: L skims low, M angles up, H banks off the far wall and hits from
   behind), Bolt upward (623), Breach (41236, armour and projectile invulnerability; H wallsplats), Floor the door (22, a
   low on both sides), Air cast (j.236).
-- **Supers:** Paid in full (a projectile with `max: 3`, so it starts even while the door is out), Compound interest.
+- **Supers:**
+  - Paid in full is a slow door that grinds along with them for six hits. Speed 8, hitEvery 3 and a wide box land
+    all six from point blank to full screen and in the corner, checked in the real sim. Its sixth hit uses
+    `trait.hits.paidLast` (a hard knockdown). It has `max: 3`, so it starts even while the door is out.
+  - Compound interest.
 
 ## 13 Tangent: Doorways
 
@@ -107,7 +116,8 @@ nearest start, counter-hit start. The trait hints in `trait.rules.bound` are cou
   hold them 30 frames; recovery is too long to combo from up close), Keystone (623), Threshold (22, a door in the floor
   at a distance: low, they fall through and bounce), Cantilever (41236, a ruled beam out to 270 cm: L low, M mid, H up),
   Oblique pane (j.236).
-- **Supers:** Every door at once (a projectile with `max: 3`), Vanishing point (a low door, then the fall loop).
+- **Supers:** Every door at once (a slow storm of shards that grinds through seven hits; the seventh uses
+  `trait.hits.lastDoor`, a hard knockdown; `max: 3`), Vanishing point (a low door, then the fall loop).
 
 ## 14 Caber: The Muir temper
 

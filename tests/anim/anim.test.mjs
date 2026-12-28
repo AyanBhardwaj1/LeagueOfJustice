@@ -21,7 +21,7 @@ import {
   compileMoveAnim, attackPose, statePose, compileStyle, createPoseCtx, KNOWN_ANIMS, STATE_POSES, SIGNATURE_POSES,
   ARCHETYPES, STYLE_DEFAULTS, DASH_STYLES, WALK_STYLES, WIN_MOTIONS, STANCE,
 } from '../../src/render/poses.js';
-import { POSE_N, JOINTS, createPuppet, solvePuppet } from '../../src/render/puppet.js';
+import { POSE_N, JOINTS, P_FISTL, P_FISTR, createPuppet, solvePuppet } from '../../src/render/puppet.js';
 import { createAnimator, updateAnimator, emitAnimator, animHit, setAnimStyle } from '../../src/render/animator.js';
 import { createBatch, BLOB_FLOATS, CAPS_FLOATS } from '../../src/render/inst.js';
 import { createStubView, createDirector, directorStep } from '../../src/render/stubview.js';
@@ -307,6 +307,81 @@ function footSlide(F, state, speed, frames, moveId, period) {
   // without the turn the lead hand would jump by twice its reach in one frame
   const pop = 2 * Math.abs(A.P.J[JOINTS.J_HANDL * 3] - A.P.J[JOINTS.J_PELVIS * 3]);
   check(`side swap turns the body round instead of popping (lead hand ${(jump * 100).toFixed(0)} cm max per frame, a pop would be ${(pop * 100).toFixed(0)} cm)`, jump < pop * 0.5 && rot > 0.15);
+}
+
+// two victory poses: round wins alternate between them
+{
+  const bad = [];
+  for (const F of fighters) {
+    const A = createAnimator(F, 0, styleJson(F.id));
+    const pv = fakeView('idle', 0, 1), nv = fakeView('idle', 0, 1);
+    const hands = [];
+    let f = 0;
+    for (let round = 0; round < 3; round++) {
+      nv.state = pv.state = 'idle';
+      for (let i = 0; i < 20; i++) { nv.stateFrame = i; updateAnimator(A, pv, nv, 1, f, false, f / 60, 1 / 60, 0, 0, 0); f++; }
+      nv.state = pv.state = 'win';
+      for (let i = 0; i < 40; i++) { nv.stateFrame = i; updateAnimator(A, pv, nv, 1, f, false, f / 60, 1 / 60, 0, 0, 0); f++; }
+      const J = A.P.J;
+      hands.push([J[JOINTS.J_HANDL * 3] - J[0], J[JOINTS.J_HANDL * 3 + 1], J[JOINTS.J_HANDR * 3] - J[0], J[JOINTS.J_HANDR * 3 + 1]]);
+    }
+    const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2], a[3] - b[3]);
+    if (!(d(hands[0], hands[1]) > 0.08 && d(hands[0], hands[2]) < Math.min(0.12, d(hands[0], hands[1]) * 0.4))) bad.push(F.id + ' ' + d(hands[0], hands[1]).toFixed(2) + '/' + d(hands[0], hands[2]).toFixed(2));
+  }
+  check('two victory poses, alternating by round win (' + fighters.length + ' fighters)', bad.length === 0, bad.join('; '));
+}
+
+// feint: a move cancelled on its feint frames pulls the strike and shrugs instead
+{
+  const F = fighters.find((f) => moveList(f).some((m) => m.feint));
+  if (!F) skip('feint shows the psych pose', 'no fighter has a feint move');
+  else {
+    const mv = moveList(F).find((m) => m.feint);
+    const run = (feint) => {
+      const A = createAnimator(F, 0, styleJson(F.id));
+      const pv = fakeView('idle', 0, 1), nv = fakeView('idle', 0, 1);
+      const M = A.moves.get(mv.id);
+      let f = 0;
+      for (let i = 0; i < 12; i++, f++) { nv.stateFrame = i; updateAnimator(A, pv, nv, 1, f, false, f / 60, 1 / 60, 0, 0, 0); }
+      Object.assign(pv, nv);
+      const at = M.at0 + 1, fz = mv.feint[0] + 1, hands = [];
+      for (let k = 1; k <= at; k++, f++) {
+        Object.assign(pv, nv);
+        nv.state = 'attack'; nv.stateFrame = k; nv.move = mv.id; nv.moveFrame = k; nv.movePhase = k < M.at0 ? 'startup' : 'active';
+        nv.feinted = feint && k >= fz;
+        updateAnimator(A, pv, nv, 1, f, false, f / 60, 1 / 60, 0, 0, 0);
+        const J = A.P.J;
+        hands.push([J[JOINTS.J_HANDL * 3] - J[0], J[JOINTS.J_HANDL * 3 + 1], J[JOINTS.J_HANDR * 3] - J[0], J[JOINTS.J_HANDR * 3 + 1]]);
+      }
+      return { hands, open: A.disp[P_FISTL] + A.disp[P_FISTR], fin: A.P.J.every(Number.isFinite) };
+    };
+    const a = run(false), b = run(true);
+    const h0 = a.hands[a.hands.length - 1], h1 = b.hands[b.hands.length - 1];
+    const d = Math.hypot(h0[0] - h1[0], h0[1] - h1[1], h0[2] - h1[2], h0[3] - h1[3]);
+    check(`feint (${F.id}:${mv.id}): the strike is pulled and the hands open (${(d * 100).toFixed(0)} cm from the strike)`, b.fin && d > 0.1 && b.open < a.open);
+  }
+}
+
+// trait flight: the flyer hangs in the air, bobs, and leans into its travel
+{
+  const F = fighters.find((f) => f.id === 'tremolo') || fighters[0];
+  const A = createAnimator(F, 0, styleJson(F.id));
+  const pv = fakeView('jump', 0, 1), nv = fakeView('jump', 0, 1);
+  nv.flying = true; nv.airborne = true; nv.y = 1.0;
+  let minY = 9, maxY = -9, ok = true, leanFwd = 0, leanBack = 0, x = 0;
+  for (let f = 0; f < 240; f++) {
+    Object.assign(pv, nv);
+    nv.stateFrame = f; nv.vx = f < 80 ? 0 : f < 160 ? 0.07 : -0.07; x += nv.vx; nv.x = x;
+    updateAnimator(A, pv, nv, 1, f, false, f / 60, 1 / 60, 0, 0, 0);
+    const J = A.P.J;
+    if (!J.every(Number.isFinite)) ok = false;
+    const hipY = J[JOINTS.J_PELVIS * 3 + 1], ankY = Math.max(J[JOINTS.J_ANL * 3 + 1], J[JOINTS.J_ANR * 3 + 1]);
+    if (ankY > hipY - 0.45 * A.P.sc) ok = false; // legs hang, never tucked
+    if (f < 80 && f > 20) { minY = Math.min(minY, hipY); maxY = Math.max(maxY, hipY); }
+    const lean = J[JOINTS.J_HEAD * 3] - J[JOINTS.J_PELVIS * 3];
+    if (f === 155) leanFwd = lean; if (f === 235) leanBack = lean;
+  }
+  check(`trait flight hold (${F.id}): legs hang, the body bobs ${((maxY - minY) * 100).toFixed(1)} cm and leans into travel`, ok && maxY - minY > 0.02 && leanFwd > leanBack + 0.1, 'lean ' + leanFwd.toFixed(2) + ' / ' + leanBack.toFixed(2));
 }
 
 // ---------------------------------------------------------------- allocation and CPU (four animators)

@@ -1503,7 +1503,7 @@
         {
           "at": 22,
           "len": 3,
-          "box": [[18, 131, 80, 105]],
+          "box": [[18, 90, 80, 146]],
           "damage": 720,
           "chip": 0,
           "guard": "overhead",
@@ -1529,7 +1529,7 @@
       "onBlock": -2,
       "anim": "overheadChop",
       "tags": ["overhead"],
-      "hurtExtra": [[22, 31, 18, 131, 68, 105]]
+      "hurtExtra": [[22, 31, 18, 90, 68, 146]]
     },
     {
       "id": "6MM",
@@ -2319,7 +2319,7 @@
       "version": "oath",
       "startup": 7,
       "active": 2,
-      "recovery": 24,
+      "recovery": 27,
       "hits": [],
       "cancel": ["super"],
       "chain": [],
@@ -2356,8 +2356,8 @@
         },
         "fx": {"name": "metal", "color": "#3a3638"}
       },
-      "onHit": -3,
-      "onBlock": -9,
+      "onHit": -6,
+      "onBlock": -12,
       "anim": "moonOrbit",
       "tags": ["projectile", "reversal"],
       "fx": {"name": "magnetField", "from": "head", "color": "#ffe7a6"}

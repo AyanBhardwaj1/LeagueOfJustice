@@ -1,4 +1,8 @@
 {
-  "_note": "Fighters with a skinned model (assets/fighters/<id>/model.json + model.bin). The renderer fetches models only for these ids; every other fighter uses the procedural puppet. Owner: chartech (tools/charbuild should rewrite this after a build).",
-  "models": ["caber", "gravel_saint", "meridian"]
+  "_note": "Fighters with a skinned model (assets/fighters/<id>/model.json + model.bin). The renderer fetches models only for these ids; every other fighter uses the procedural puppet. Owner: chartech; tools/charbuild/build.py rewrites this after each build (or run: python3 tools/charbuild/build.py --manifest).",
+  "models": [
+    "caber",
+    "gravel_saint",
+    "meridian"
+  ]
 }

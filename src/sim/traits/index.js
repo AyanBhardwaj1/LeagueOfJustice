@@ -39,9 +39,10 @@ import drydock, { VARS as DRYDOCK_VARS, EVENTS as DRYDOCK_EVENTS } from './drydo
 import ledger, { VARS as LEDGER_VARS, EVENTS as LEDGER_EVENTS } from './ledger.js';
 import tangent, { VARS as TANGENT_VARS, EVENTS as TANGENT_EVENTS } from './tangent.js';
 import velvetHammer, { VARS as VELVET_VARS, EVENTS as VELVET_EVENTS } from './velvet_hammer.js';
+import caber, { VARS as CABER_VARS, EVENTS as CABER_EVENTS } from './caber.js';
 
 const NONE = {};
-export const TRAITS = { meridian, gravel_saint: gravelSaint, the_curfew: theCurfew, staccato, kiln, breaker_nine: breakerNine, understory, paper_tiger: paperTiger, ninefold, drydock, sable_choir: sableChoir, ledger, tangent, velvet_hammer: velvetHammer };
+export const TRAITS = { meridian, gravel_saint: gravelSaint, the_curfew: theCurfew, staccato, kiln, breaker_nine: breakerNine, understory, paper_tiger: paperTiger, ninefold, drydock, sable_choir: sableChoir, ledger, tangent, caber, velvet_hammer: velvetHammer };
 export function traitFor(id) { return TRAITS[id] || NONE; }
 
 export const TRAIT_VARS = {
@@ -58,6 +59,7 @@ export const TRAIT_VARS = {
   sable_choir: SABLE_VARS,
   ledger: LEDGER_VARS,
   tangent: TANGENT_VARS,
+  caber: CABER_VARS,
   velvet_hammer: VELVET_VARS,
 };
 export const TRAIT_EVENTS = {
@@ -74,5 +76,6 @@ export const TRAIT_EVENTS = {
   sable_choir: SABLE_EVENTS,
   ledger: LEDGER_EVENTS,
   tangent: TANGENT_EVENTS,
+  caber: CABER_EVENTS,
   velvet_hammer: VELVET_EVENTS,
 };

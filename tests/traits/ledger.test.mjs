@@ -126,4 +126,32 @@ const until = (m, n, pred, log) => { for (let i = 0; i < n; i++) { const l = [];
   check(e2 >= 0 && t7.length === 1 && t7[0][4] === 1 && hit && hit[3] === tr.hits.paidLast.damage && down && !m2.S[eo + E_ACTIVE],
     '236236H: its last hit is trait.hits.paidLast, a hard knockdown', JSON.stringify({ t7: t7.length, dmg: hit && hit[3], down }));
 }
+// 9. real play: the super lands all its hits at range, the last one (paidLast) knocking down
+for (const lay of [[-100, 50], [-200, 60], [-250, 150]]) {   // midscreen: at the grey box's wall the super breaks it
+  const m = setup(lay); setOption(m, 'infiniteMeter', 1); setOption(m, 'dummy', 0);
+  const f = m.S[pOff(0) + P_X] < m.S[pOff(1) + P_X] ? RIGHT : LEFT;
+  const log = [];
+  run(m, 1, DOWN, 0, log); run(m, 1, DOWN | f, 0, log); run(m, 1, f, 0, log); run(m, 1, DOWN, 0, log); run(m, 1, DOWN | f, 0, log); run(m, 1, f | H, 0, log);
+  let down = false;
+  for (let i = 0; i < 240; i++) { run(m, 1, 0, 0, log); if (pv(m, 1, P_STATE) === ST_KNOCKDOWN) down = true; }
+  const sup = F.json.moves.find((x) => x.id === '236236H').projectile;
+  const hits = eventsOf(log, HIT, 0).filter((e) => e[4] === 4).length;   // strength 4: the super's (not the door's return)
+  check(hits === sup.hitsMax && traitEvents(log, 0, 7).length === 1 && down, `236236H in real play from ${lay[1] - lay[0]} cm: all ${sup.hitsMax} hits, the last knocks down`, `hits ${hits}, last ${traitEvents(log, 0, 7).length}, down ${down}`);
+}
+{
+  // pinned at the wall: all its hits land (the last breaks the grey box's wall, so no knockdown check here)
+  const m = setup([300, 560]); setOption(m, 'infiniteMeter', 1); setOption(m, 'dummy', 0);
+  const log = [];
+  run(m, 1, DOWN, 0, log); run(m, 1, DOWN | RIGHT, 0, log); run(m, 1, RIGHT, 0, log); run(m, 1, DOWN, 0, log); run(m, 1, DOWN | RIGHT, 0, log); run(m, 1, RIGHT | H, 0, log);
+  run(m, 200, 0, 0, log);
+  const n = eventsOf(log, HIT, 0).filter((e) => e[4] === 4).length, want = F.json.moves.find((x) => x.id === '236236H').projectile.hitsMax;
+  check(n === want && traitEvents(log, 0, 7).length === 1, `236236H with them pinned at the wall: all ${want} hits`, `${n}`);
+}
+// 10. hit out of a throw in its startup: the door stays in his hand
+{
+  const m = setup('close'); setOption(m, 'dummy', 0);
+  const log = []; run(m, 1, 0, H, log); run(m, 4, 0, 0, log); fling(m, L, log); run(m, 40, 0, 0, log);
+  check(eventsOf(log, HIT, 1).length > 0 && eventsOf(log, PROJECTILE_SPAWN, 0).length === 0 && tvar(m, 0, SHIELD) === 1 && traitEvents(log, 0, 8).length === 1,
+    'hit in the throw\'s startup: the door is still his (shield 1)');
+}
 done();

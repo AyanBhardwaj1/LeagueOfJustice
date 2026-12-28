@@ -1982,15 +1982,15 @@
           "blockstun": 16,
           "hitstop": 11,
           "push": [20, 26],
-          "knock": "none",
-          "launch": [0, 0],
+          "knock": "launch",
+          "launch": [2, 6],
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
         },
         "fx": {"name": "arrow", "color": "#b8bcc0"}
       },
-      "onHit": 7,
+      "onHit": 51,
       "onBlock": -7,
       "anim": "bowLoose",
       "tags": ["projectile"]
@@ -2032,15 +2032,15 @@
           "blockstun": 16,
           "hitstop": 11,
           "push": [20, 26],
-          "knock": "none",
-          "launch": [0, 0],
+          "knock": "launch",
+          "launch": [2, 6],
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
         },
         "fx": {"name": "arrow", "color": "#b8bcc0"}
       },
-      "onHit": 7,
+      "onHit": 51,
       "onBlock": -7,
       "anim": "bowLoose",
       "tags": ["projectile"]
@@ -2082,15 +2082,15 @@
           "blockstun": 16,
           "hitstop": 11,
           "push": [20, 26],
-          "knock": "none",
-          "launch": [0, 0],
+          "knock": "launch",
+          "launch": [2, 6],
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
         },
         "fx": {"name": "arrow", "color": "#b8bcc0"}
       },
-      "onHit": 7,
+      "onHit": 51,
       "onBlock": -7,
       "anim": "bowLoose",
       "tags": ["projectile"]
@@ -2185,7 +2185,7 @@
           "blockstun": 10,
           "hitstop": 10,
           "push": [18, 24],
-          "knock": "none",
+          "knock": "down",
           "launch": [0, 0],
           "juggle": 2,
           "meter": [60, 0],
@@ -2193,7 +2193,7 @@
         },
         "fx": {"name": "arrow", "color": "#f6c8f0"}
       },
-      "onHit": 19,
+      "onHit": 43,
       "onBlock": -11,
       "anim": "bowLooseDown",
       "tags": ["projectile", "trap", "low"]
@@ -2236,7 +2236,7 @@
           "blockstun": 10,
           "hitstop": 10,
           "push": [18, 24],
-          "knock": "none",
+          "knock": "down",
           "launch": [0, 0],
           "juggle": 2,
           "meter": [60, 0],
@@ -2244,7 +2244,7 @@
         },
         "fx": {"name": "arrow", "color": "#f6c8f0"}
       },
-      "onHit": 19,
+      "onHit": 43,
       "onBlock": -11,
       "anim": "bowLooseDown",
       "tags": ["projectile", "trap", "low"]
@@ -2287,7 +2287,7 @@
           "blockstun": 10,
           "hitstop": 10,
           "push": [18, 24],
-          "knock": "none",
+          "knock": "down",
           "launch": [0, 0],
           "juggle": 2,
           "meter": [60, 0],
@@ -2295,7 +2295,7 @@
         },
         "fx": {"name": "arrow", "color": "#f6c8f0"}
       },
-      "onHit": 19,
+      "onHit": 43,
       "onBlock": -11,
       "anim": "bowLooseDown",
       "tags": ["projectile", "trap", "low"]
@@ -2339,7 +2339,7 @@
           "blockstun": 10,
           "hitstop": 10,
           "push": [18, 24],
-          "knock": "none",
+          "knock": "down",
           "launch": [0, 0],
           "juggle": 1,
           "meter": [0, 0],
@@ -2347,7 +2347,7 @@
         },
         "fx": {"name": "arrow", "color": "#f6c8f0"}
       },
-      "onHit": 23,
+      "onHit": 43,
       "onBlock": -11,
       "anim": "bowLooseDown",
       "tags": ["projectile", "trap", "low"]
@@ -3113,7 +3113,7 @@
       "version": "oath",
       "startup": 6,
       "active": 10,
-      "recovery": 24,
+      "recovery": 27,
       "hits": [
         {
           "at": 7,
@@ -3157,8 +3157,8 @@
       "armor": [],
       "cost": 1000,
       "projectile": null,
-      "onHit": 47,
-      "onBlock": -9,
+      "onHit": 44,
+      "onBlock": -12,
       "anim": "chainWhirl",
       "tags": ["reversal", "knockdown"],
       "fx": {"name": "chainLine", "from": "hand", "to": "forward"}
@@ -3382,15 +3382,15 @@
           "blockstun": 16,
           "hitstop": 10,
           "push": [18, 24],
-          "knock": "none",
-          "launch": [0, 0],
+          "knock": "launch",
+          "launch": [3, 6],
           "juggle": 2,
           "meter": [40, 20],
           "strength": 2
         },
         "fx": {"name": "metal", "color": "#2f7a7a"}
       },
-      "onHit": 16,
+      "onHit": 64,
       "onBlock": 6,
       "anim": "traitPointFetch",
       "tags": ["trait", "companion"],

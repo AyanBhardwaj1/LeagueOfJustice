@@ -84,15 +84,17 @@ export const ASSIST_OUT = 36;
 export const PARTNER_KO = 37;
 //   FEINT       player cancelled a move with T during its feint frames. a move index, b move frame
 //   COUNTER     player's counter stance caught a hit. a the attacker, b counter move index, c 1 if a projectile was caught
+//   COMPANION_HIT  player = the companion's side (Burr). a entity slot, b damage, c hp left (0: down), d attacker side
 export const FEINT = 38;
 export const COUNTER = 39;
+export const COMPANION_HIT = 40;
 
 export const EVENT_NAMES = [
   '', 'HIT', 'BLOCK', 'PERFECT_GUARD', 'WHIFF', 'MOVE_START', 'THROW', 'THROW_ESCAPE', 'BREAKAWAY', 'KO',
   'ROUND_START', 'ROUND_END', 'MATCH_END', 'TIMEOUT', 'WALL_SPLAT', 'WALL_BREAK', 'FLOOR_BREAK',
   'GROUND_BOUNCE', 'KNOCKDOWN', 'WAKEUP', 'SUPER_FLASH', 'SUPER_END', 'VOW_START', 'VOW_RESULT',
   'JUMP', 'LAND', 'DASH', 'TRAIT', 'INTERACT', 'PROJECTILE_SPAWN', 'PROJECTILE_HIT', 'STAGE_TRANSITION', 'ANNOUNCE',
-  'TAG_OUT', 'TAG_IN', 'ASSIST_IN', 'ASSIST_OUT', 'PARTNER_KO', 'FEINT', 'COUNTER',
+  'TAG_OUT', 'TAG_IN', 'ASSIST_IN', 'ASSIST_OUT', 'PARTNER_KO', 'FEINT', 'COUNTER', 'COMPANION_HIT',
 ];
 export const NAMES = EVENT_NAMES;
 

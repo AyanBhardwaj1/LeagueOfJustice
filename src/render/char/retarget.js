@@ -53,8 +53,8 @@ function bendAxis(D, a, b, fb, fo, out, o) {   // normalize(a x b) leaning on a 
 }
 export function retargetPuppet(inst, P, Q) {
   // anim may scale the solved joints about the floor (P.scale, Caber's temper): retarget at the unscaled size, scale the world
-  const sc = (P.scale > 0 ? P.scale : 1) * (inst.look ? inst.look[0] : 1);
-  const sk = inst.sk, J = P.J, m = inst.map, H = inst.model.json.height, k = H / (P.H || H) / (P.scale > 0 ? P.scale : 1);
+  const ps = typeof P.scale === 'number' && P.scale > 0 ? P.scale : 1, sc = ps * (inst.look ? inst.look[0] : 1);
+  const sk = inst.sk, J = P.J, m = inst.map, H = inst.model.json.height, k = H / (P.H || H) / ps;
   resetPose(sk);
   // root: pelvis displacement from the puppet's neutral height
       sk.rootP[0] = 0; sk.rootP[1] = 0; sk.rootP[2] = 0;
@@ -89,7 +89,7 @@ export function retargetPuppet(inst, P, Q) {
     jdir(J, hip + 2, hip + 3, D, 18);
     const tb = inst.map.leg[s][3], fbp = ft * 3, tbp = tb * 3;
     let ax = sk.bindP[tbp] - sk.bindP[fbp], ay = sk.bindP[tbp + 1] - sk.bindP[fbp + 1], az = sk.bindP[tbp + 2] - sk.bindP[fbp + 2]; const al = Math.sqrt(ax * ax + ay * ay + az * az) || 1; ax /= al; ay /= al; az /= al;
-    minRot(ax, ay, az, D[18], D[19], D[20], T, 45);
+    D[21] = ax; D[22] = ay; D[23] = az; minRot(D, 21, 18, T, 45);   // vectors go by array: float arguments would be boxed
     mulInto(T, 45, sk.bindR, ft * 9, sk.driveR, ft * 9); sk.drive[ft] = 1;
   }
   // limb lengths differ a little from the puppet's: put the lower ankle where the puppet's lower ankle is
@@ -126,7 +126,8 @@ function armIK(sk, J, sh, ua, LA, li, pp) {
   D[0] = d1x; D[1] = d1y; D[2] = d1z; D[3] = fx / fl; D[4] = fy / fl; D[5] = fz / fl; D[6] = nx; D[7] = ny; D[8] = nz;
 }
 function drive(sk, b, R, o) { mulInto(R, o, sk.bindR, b * 9, sk.driveR, b * 9); sk.drive[b] = 1; }
-function minRot(ax, ay, az, bx, by, bz, out, o) {
+function minRot(V, ai, bi, out, o) {
+  const ax = V[ai], ay = V[ai + 1], az = V[ai + 2], bx = V[bi], by = V[bi + 1], bz = V[bi + 2];
   const vx = ay * bz - az * by, vy = az * bx - ax * bz, vz = ax * by - ay * bx, c = ax * bx + ay * by + az * bz;
   const h = 1 / Math.max(1 + c, 1e-4);
   out[o] = 1 - (vy * vy + vz * vz) * h; out[o + 1] = vz + vx * vy * h; out[o + 2] = -vy + vx * vz * h;

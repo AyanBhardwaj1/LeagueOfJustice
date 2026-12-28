@@ -102,14 +102,15 @@ export function createMatch(opts) {
   const side = (k) => (Array.isArray(fl[k]) ? fl[k] : [fl[k] || fl[0], fl[k] || fl[0]]);
   const src = tag ? [side(0)[0], side(1)[0], side(0)[1] || side(0)[0], side(1)[1] || side(1)[0]] : [fl[0], fl[1] || fl[0]];
   const F = src.map((f) => compileFighter(f, R));
-  const T = F.map((f) => (stage.actions.length
-    ? compileMoveTable(f.json.moves || [], R, stage.actions, f.trait.vars, traitMoves(f.json.trait)) : f.table));
+  const T = F.map((f, b) => (f.copyKinds.length ? copyTable(F, b, R, stage) : (stage.actions.length
+    ? compileMoveTable(f.json.moves || [], R, stage.actions, f.trait.vars, traitMoves(f.json.trait)) : f.table)));
   const m = {
     S: new Int32Array(STATE_SIZE), R, F, T, stage,
     mode: tag ? 'tag' : (o.mode === 'training' ? 'training' : 'versus'),
     tag,
     events: createEvents(),
     traits: F.map((f) => traitFor(f.id)),
+    comp: F.some((f) => !!f.companion),
     tc: F.map(() => null),          // trait constants (per match, not state)
     mem: null,                      // tag: per side and member { F, T, trait, tc, entry, assist }
     forceRecovery: new Int32Array(2),
@@ -169,6 +170,34 @@ function entryTravel(T, i) {
     }
   }
   return d > 0 ? d : 0;
+}
+// a fighter that copies (Mirrorjack): its table gets hidden copies '~copy:<member>:<id>' of every enemy move of
+// a copied kind (no input, no chains, follow-ups or requirements); T.copy[enemy member][their move index] = own index
+function copyTable(F, b, R, stage) {
+  const f = F[b], tag = F.length > 2, enemies = tag ? [(b & 1) ^ 1, ((b & 1) ^ 1) + 2] : [b ^ 1];
+  const kinds = f.copyKinds, extra = [];
+  enemies.forEach((eb, member) => {
+    for (const fm of F[eb].json.moves || []) {
+      if (!fm || kinds.indexOf(String(fm.kind)) < 0) continue;
+      const c = Object.assign({}, fm, { id: '~copy:' + member + ':' + fm.id, input: '', chain: [] });
+      delete c.requires; delete c.follow; delete c.counter; delete c.feint; delete c.vow; delete c.group;
+      extra.push(c);
+    }
+  });
+  const T = compileMoveTable(f.json.moves || [], R, stage.actions, f.trait.vars, traitMoves(f.json.trait).concat(extra));
+  T.copy = enemies.map((eb, member) => {
+    const ms = F[eb].json.moves || [], a = new Int32Array(ms.length).fill(-1);
+    ms.forEach((fm, k) => { const i = T.idIndex['~copy:' + member + ':' + (fm && fm.id)]; if (i !== undefined) a[k] = i; });
+    return a;
+  });
+  return T;
+}
+/** traits: p's own index of its hidden copy of the opponent foe's move fm (copyKinds), or -1 */
+function traitCopyIndex(m, p, foe, fm) {
+  const T = m.T[p];
+  if (!T.copy || fm < 0) return -1;
+  const a = T.copy[T.copy.length > 1 ? m.S[pOff(foe) + P_MEMBER] & 1 : 0];
+  return a && fm < a.length ? a[fm] : -1;
 }
 function tagMove(T, id, fallbacks) {
   if (id && T.idIndex[id] !== undefined) return T.idIndex[id];
@@ -481,6 +510,7 @@ function fightFrame(m, live) {
     if (t1.afterPositions) t1.afterPositions(m, 1);
   }
   if (m.tag) { partnerFrame(m, 2, live); partnerFrame(m, 3, live); }
+  if (m.comp) ensureCompanions(m);
   updateEntities(m, live);
   if (live) combat(m);
   faceEachOther(m, false);
@@ -815,7 +845,7 @@ function opponentThreat(m, p) {
   }
   for (let e = 0; e < N_ENTS; e++) {
     const eo = eOff(e);
-    if (!S[eo + E_ACTIVE] || S[eo + E_OWNER] === p) continue;
+    if (!S[eo + E_ACTIVE] || S[eo + E_OWNER] === p || S[eo + E_KIND] === 4) continue;   // a companion is no threat
     const ex = S[eo + E_X] - S[o + P_X];
     if ((ex < 0 ? -ex : ex) <= R.proximityGuard + 6000) return true;
   }
@@ -1134,6 +1164,8 @@ function startMove(m, p, i, isCancel) {
   }
   const t = p < 2 ? m.traits[p] : NOHOOKS;
   if (t.onMoveStart) t.onMoveStart(m, p, i);
+  const tf = p < 2 ? m.traits[opp(p)] : NOHOOKS;
+  if (tf.onOpponentMoveStart) tf.onOpponentMoveStart(m, opp(p), p, i);
 }
 
 // a held move (or one whose resource ran out) skips to its recovery
@@ -1169,13 +1201,16 @@ function attackThink(m, p, live) {
   // pair upgrade: the second button of a pair arrives a frame or two after the first started a move
   if (live && t <= R.pairWindow + 1 && !S[o + P_FROM_CANCEL] && !mv[io + MV_PAIR] && S[o + P_BUF_AGE] === 0 &&
     !(S[o + P_BUF_BTN] & BUF_USED) && mv[io + MV_KIND] !== KIND_SUPER) {
+    // the first move's meter cost and trait-var spend are given back while the upgrade is judged (the pair's
+    // own requirements see the resources as they were before the first press), and taken again if it fails
+    const cost = !S[G_OPT_INF_METER] ? mv[io + MV_COST] : 0, rv = mv[io + MV_REQ_VAR], sp = rv >= 0 ? mv[io + MV_REQ_SPEND] : 0;
+    S[o + P_METER] += cost; if (sp) S[o + P_TRAIT + rv] += sp;
     const j = resolve(m, p, S[o + P_AIR] ? CTX_AIR : CTX_GROUND);
     if (j >= 0 && j !== i && mv[j * MV_SIZE + MV_PAIR]) {
-      const cost = mv[io + MV_COST];
-      if (cost > 0 && !S[G_OPT_INF_METER]) S[o + P_METER] += cost;
       startMove(m, p, j, 0);
       return;
     }
+    S[o + P_METER] -= cost; if (sp) S[o + P_TRAIT + rv] -= sp;
   }
   // hold moves: active frames continue only while the button is held
   if (mv[io + MV_HOLD] && t > st && t <= st + ac && !(S[o + P_BITS] & mv[io + MV_BTN])) {
@@ -1929,6 +1964,120 @@ function combat(m) {
   }
   if (m.tag) partnerCombat(m);
   projectileHits(m);
+  if (m.comp) companionCombat(m);
+}
+
+// ---------------------------------------------------------------------------------------- companions
+// a fighter with a companion (F.companion) always has one on screen while on point: spawned at its hover spot
+function ensureCompanions(m) {
+  const S = m.S;
+  for (let p = 0; p < 2; p++) {
+    const C = m.F[p].companion;
+    if (!C || companionOf(m, p) >= 0) continue;
+    let e = -1;
+    for (let s = 0; s < N_ENTS; s++) if (!S[eOff(s) + E_ACTIVE]) { e = s; break; }
+    if (e < 0) return;
+    const eo = eOff(e), o = pOff(p), f = S[o + P_FACING] || 1;
+    S.fill(0, eo, eo + E_SIZE);
+    S[eo + E_ACTIVE] = 1; S[eo + E_KIND] = 4; S[eo + E_OWNER] = p; S[eo + E_DATA] = p;
+    S[eo + E_X] = S[o + P_X] + f * C.hoverX; S[eo + E_Y] = S[o + P_Y] + C.hoverY; S[eo + E_FACING] = f;
+    S[eo + E_HP] = C.hp; S[eo + E_LIFE] = 1;
+  }
+}
+// p's companion entity (down or not), or -1
+function companionOf(m, p) {
+  const S = m.S;
+  for (let e = 0; e < N_ENTS; e++) {
+    const eo = eOff(e);
+    if (S[eo + E_ACTIVE] && S[eo + E_KIND] === 4 && S[eo + E_OWNER] === p) return e;
+  }
+  return -1;
+}
+// one frame of a companion: rides its projectile, falls when down, else follows its owner's hover spot
+function companionStep(m, e) {
+  const S = m.S, eo = eOff(e), p = S[eo + E_OWNER];
+  if (p > 1 && !S[pOff(p) + P_PRESENT]) { S[eo + E_ACTIVE] = 0; return; }   // tagged out: gone with her
+  const C = m.F[p].companion, o = pOff(p);
+  if (!C) { S[eo + E_ACTIVE] = 0; return; }
+  if (S[eo + E_FLAGS] & 32) {
+    S[eo + E_VY] -= 60; S[eo + E_Y] += S[eo + E_VY];
+    if (S[eo + E_Y] < 0) { S[eo + E_Y] = 0; S[eo + E_VY] = 0; }
+    return;
+  }
+  const r = S[eo + E_MOVE] - 1;
+  if (r >= 0) {
+    const ro = eOff(r);
+    if (S[ro + E_ACTIVE] && S[ro + E_KIND] === 1) { S[eo + E_X] = S[ro + E_X]; S[eo + E_Y] = S[ro + E_Y]; S[eo + E_FACING] = S[ro + E_FACING]; return; }
+    S[eo + E_MOVE] = 0;
+  }
+  const f = S[o + P_FACING] || 1;
+  S[eo + E_FACING] = f;
+  S[eo + E_X] = approach(S[eo + E_X], S[o + P_X] + f * C.hoverX, C);
+  S[eo + E_Y] = approach(S[eo + E_Y], S[o + P_Y] + C.hoverY, C);
+}
+function approach(v, t, C) {
+  const d = t - v, ad = d < 0 ? 0 - d : d;
+  let st = (ad / C.returnFrames) | 0;
+  if (st < C.follow) st = C.follow;
+  if (st >= ad) return t;
+  return d > 0 ? v + st : v - st;
+}
+function companionHurt(m, e, a, dmg, stop) {
+  const S = m.S, eo = eOff(e), p = S[eo + E_OWNER];
+  S[eo + E_HP] -= dmg;
+  S[eo + E_HITSTOP] = stop; S[eo + E_COOL] = stop + 10;
+  if (S[eo + E_HP] <= 0) { S[eo + E_HP] = 0; S[eo + E_FLAGS] |= 32; S[eo + E_MOVE] = 0; S[eo + E_VY] = 0; }
+  emit(m, E.COMPANION_HIT, p, e, dmg, S[eo + E_HP], a & 1, 0);
+  const t = p < 2 ? m.traits[p] : NOHOOKS;
+  if (t.onCompanionHit) t.onCompanionHit(m, p, e, dmg, a & 1);
+}
+// strikes of the enemy fighters and their projectiles hit a companion that is up (never blocks)
+function companionCombat(m) {
+  const S = m.S, c = m.cand;
+  for (let e = 0; e < N_ENTS; e++) {
+    const eo = eOff(e);
+    if (!S[eo + E_ACTIVE] || S[eo + E_KIND] !== 4 || (S[eo + E_FLAGS] & 32) || S[eo + E_COOL] > 0 || S[eo + E_MOVE] > 0) continue;
+    const side = S[eo + E_OWNER] & 1, C = m.F[S[eo + E_OWNER]].companion;
+    if (!C) continue;
+    const ex = S[eo + E_X], ey = S[eo + E_Y];
+    c[0] = ex + C.hurt[0]; c[1] = ey + C.hurt[1]; c[2] = ex + C.hurt[2]; c[3] = ey + C.hurt[3];
+    let done = false;
+    for (let a = side ^ 1; a < 4 && !done; a += 2) {
+      const oa = pOff(a);
+      if (a > 1 && (!m.tag || !S[oa + P_PRESENT])) continue;
+      if (S[oa + P_STATE] !== ST_ATTACK || S[oa + P_HITSTOP] > 0) continue;
+      const T = m.T[a], mv = T.mv, io = S[oa + P_MOVE] * MV_SIZE, t = S[oa + P_MOVE_T], H = T.hits;
+      if (mv[io + MV_KIND] === KIND_THROW) continue;
+      const n = mv[io + MV_NHIT], hb = mv[io + MV_HIT0];
+      for (let k = 0; k < n && !done; k++) {
+        const ho = (hb + k) * HT_SIZE;
+        if (t < H[ho + HT_AT] || t >= H[ho + HT_AT] + H[ho + HT_LEN]) continue;
+        const nb = H[ho + HT_NBOX], b0 = H[ho + HT_BOX0];
+        for (let j = 0; j < nb; j++) {
+          worldBox(S[oa + P_X], S[oa + P_Y], S[oa + P_FACING], T.boxes, (b0 + j) * 4, c, 4);
+          if (c[0] < c[6] && c[4] < c[2] && c[1] < c[7] && c[5] < c[3]) { companionHurt(m, e, a, H[ho + HT_DMG], H[ho + HT_HITSTOP]); done = true; break; }
+        }
+      }
+    }
+    for (let f = 0; f < N_ENTS && !done; f++) {
+      const fo = eOff(f);
+      if (!S[fo + E_ACTIVE] || S[fo + E_KIND] !== 1 || (S[fo + E_OWNER] & 1) === side || S[fo + E_HITSTOP] > 0 || S[fo + E_COOL] > 0) continue;
+      const T = m.T[S[fo + E_DATA]], mv = T.mv, io = S[fo + E_MOVE] * MV_SIZE, h = mv[io + MV_P_HIT];
+      if (h < 0) continue;
+      const nb = mv[io + MV_P_NBOX];
+      for (let k = 0; k < nb; k++) {
+        entBox(m, f, k, c, 4);
+        if (!(c[0] < c[6] && c[4] < c[2] && c[1] < c[7] && c[5] < c[3])) continue;
+        if (mv[io + MV_P_FAKE] === 1) { S[fo + E_ACTIVE] = 0; done = true; break; }
+        companionHurt(m, e, S[fo + E_OWNER], T.hits[h * HT_SIZE + HT_DMG], T.hits[h * HT_SIZE + HT_HITSTOP]);
+        S[fo + E_HITS]++;
+        if (S[fo + E_HITS] >= S[fo + E_HITMAX]) S[fo + E_ACTIVE] = 0;
+        else S[fo + E_COOL] = S[fo + E_EVERY] > 0 ? S[fo + E_EVERY] : 8;
+        done = true;
+        break;
+      }
+    }
+  }
 }
 
 // tag: assists strike the enemy point; points strike the enemy partner on screen (leaving or assisting)
@@ -2711,6 +2860,9 @@ function spawnProjectilesAt(m, p, i, x, y, f, pct) {
   const count = mv[io + MV_P_COUNT] > 0 ? mv[io + MV_P_COUNT] : 1;
   const dirs = mv[io + MV_P_BOTH] ? 2 : 1;
   const fromObj = pct < 0 && mv[io + MV_P_ORIGIN] === 1 && S[o + P_OBJ] > 0;
+  // origin companion: from the companion's live spot (no offset), and it rides the shot
+  const ce = pct < 0 && mv[io + MV_P_ORIGIN] === 2 && p < 2 ? companionOf(m, p) : -1;
+  const fromComp = ce >= 0 && !(S[eOff(ce) + E_FLAGS] & 32);
   for (let dd = 0; dd < dirs; dd++) {
     const fd = dd === 0 ? f : 0 - f;
     for (let k = 0; k < count; k++) {
@@ -2727,6 +2879,11 @@ function spawnProjectilesAt(m, p, i, x, y, f, pct) {
       const ox = fromObj ? m.stage.areas[S[G_AREA]].objects[S[o + P_OBJ] - 1].x : x;
       S[eo + E_X] = ox + fd * mv[io + MV_P_OX];
       S[eo + E_Y] = (fromObj ? 0 : y) + mv[io + MV_P_OY];
+      if (fromComp) {
+        const co = eOff(ce);
+        S[eo + E_X] = S[co + E_X]; S[eo + E_Y] = S[co + E_Y];
+        if (dd === 0 && k === 0) S[co + E_MOVE] = e + 1;
+      }
       if (pct >= 0) { S[eo + E_PCT] = pct; S[eo + E_FLAGS] |= 4; }
       S[eo + E_VX] = fd * mv[io + MV_P_SPEED];
       S[eo + E_VY] = count > 1 ? T.spreads[mv[io + MV_P_SPREAD0] + k] : mv[io + MV_P_VY];
@@ -2753,6 +2910,7 @@ function updateEntities(m, live) {
     S[eo + E_FRAME]++;
     if (S[eo + E_COOL] > 0) S[eo + E_COOL]--;
     if (S[eo + E_KIND] === 3) { ghostStep(m, e); continue; }
+    if (S[eo + E_KIND] === 4) { companionStep(m, e); continue; }
     S[eo + E_X] += S[eo + E_VX];
     S[eo + E_Y] += S[eo + E_VY];
     S[eo + E_VY] -= S[eo + E_GRAV];
@@ -2836,6 +2994,7 @@ function projectileHits(m) {
     if (!S[eo + E_ACTIVE] || S[eo + E_HITSTOP] > 0 || S[eo + E_COOL] > 0) continue;
     const owner = S[eo + E_OWNER];
     if (S[eo + E_KIND] === 3) { ghostHits(m, e); continue; }
+    if (S[eo + E_KIND] === 4) continue;
     const T = m.T[S[eo + E_DATA]], mv = T.mv, io = S[eo + E_MOVE] * MV_SIZE;
     const h = mv[io + MV_P_HIT];
     if (h < 0) continue;
@@ -2960,7 +3119,8 @@ function traitHitIndex(m, p, name) {
   return i === undefined ? -1 : T.mv[i * MV_SIZE + MV_HIT0];
 }
 function traitStartMove(m, p, i, isCancel) { startMove(m, p, i, isCancel ? 1 : 0); }
-export const traitApi = { touches: traitTouches, hit: traitHit, hitIndex: traitHitIndex, ghost, startMove: traitStartMove, splat: traitSplat, reflect: traitReflect, fly: traitFly };
+export const traitApi = { touches: traitTouches, hit: traitHit, hitIndex: traitHitIndex, ghost, startMove: traitStartMove, splat: traitSplat, reflect: traitReflect, fly: traitFly,
+  copyIndex: traitCopyIndex, companion: companionOf };
 
 // strong strikes destroy enemy projectiles they touch
 function strikeProjectiles(m, a, h) {

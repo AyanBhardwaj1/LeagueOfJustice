@@ -325,7 +325,7 @@ function stageArea() {
         const prof = [[0.12, 0.035], [0.22, 0.06], [0.38, 0.065], [0.52, 0.04], [0.62, 0.03]];
         let py = 0.12, pw = 0.03;
         for (const [yy, ww] of prof) {
-          m.quad([x - pw, py, z + 0.021], [2 * pw, 0, 0], [0, yy - py + 0.12 * 0, 0], { color: stoneP, sub: 9 });
+          if (yy - py > 1e-4) m.quad([x - pw, py, z + 0.021], [2 * pw, 0, 0], [0, yy - py, 0], { color: stoneP, sub: 9 });
           py = yy; pw = ww;
         }
         m.quad([x - pw, py, z + 0.021], [2 * pw, 0, 0], [0, 0.63 - py, 0], { color: stoneP, sub: 9 });

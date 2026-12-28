@@ -49,7 +49,7 @@ const moon = (b) => b === 'O'
     cancel: ['super'], anim: 'moonThrow', tags: ['projectile', 'zone'] });
 // 214 Orbit: the moons swing out and circle him, front and back. A get-off-me.
 const orbit = (b) => b === 'O'
-  ? m('214LM', 'Orbit, oath', 'oath', '214LM', S, 7, 2, 24, [], {
+  ? m('214LM', 'Orbit, oath', 'oath', '214LM', S, 7, 2, 27, [], {
     invuln: [[1, 9, 'strike']], projectile: { spawnAt: 8, speed: 0, life: 50, offset: [80, 110], both: true, box: [[-50, -110, 100, 220]], hp: 9, hitsMax: 3, hitEvery: 10,
       hit: h(1, 1, [-50, -110, 100, 220], 300, 'mid', 22, 16, { s: 3, chip: 40, juggle: 1, meter: [0, 0], knock: 'none' }) },
     cancel: ['super'], anim: 'moonOrbit', tags: ['projectile', 'reversal'] })

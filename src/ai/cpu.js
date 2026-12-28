@@ -558,6 +558,7 @@ export function createCpu(opts) {
     const oppHp = po(F_HP), d = feetDist();
     const spendOath = oathOk();
     const noise = (7 - level) * 220;
+    const slack = purpose === 2 && level >= 4 ? -8 : 5;   // a punish wants the reach to spare: pushback goes on
     let best = -1, bestS = -1000000000;
     for (let r = 0; r < RT.n; r++) {
       const s = RT.starter[r];
@@ -567,7 +568,7 @@ export function createCpu(opts) {
       if (!spendOath && RT.cost[r] > 0 && RT.cost[r] < superCost && RT.dmg[r] < oppHp) continue;
       if (!canUse(s) || !startsAt(K, s, d)) continue;
       if (firstActive(s) > window) continue;
-      if (K.reach[s] + 5 < gap || RT.gap[r] + 10 < gap) continue;
+      if (K.reach[s] + slack < gap || RT.gap[r] + 10 < gap) continue;
       if (K.nHits[s] > 0 && K.reachNear[s] > gap + 40 && K.proj[s] === 0) continue;
       // a full bar is there to be spent: a super costs little score from level 3 up
       let sc = RT.dmg[r] - (RT.cost[r] >= superCost && level >= 3 ? RT.cost[r] >> 4 : (RT.cost[r] * 3) >> 3);
@@ -789,8 +790,10 @@ export function createCpu(opts) {
     const ovx = po(F_VX);
     if (adx > 320 || (((ovx > 0 && dx > 0) || (ovx < 0 && dx < 0)) && adx > 60)) return -1;   // not coming at me (no product: -0)
     if (aaWillHit(aaMove, aaErr)) { aaGo = 0; return doMove(aaMove, 'anti-air'); }
-    // coming down on me with no anti-air timing left (or the attack already out): block it standing
-    if (adx < 170 && (po(F_VY) < 0 || po(F_MOVE) >= 0)) { dbgLast = 'guard jump-in'; return guardBits(1, face); }
+    // coming down on me by now (the arc seen `lag` frames ago, carried on) with no anti-air timing left, or the
+    // attack already out: block it standing
+    const vyNow = po(F_VY) - OK.grav100 * lag;
+    if (adx < 170 && (vyNow < 0 || po(F_MOVE) >= 0)) { dbgLast = 'guard jump-in'; return guardBits(1, face); }
     dbgLast = 'wait to anti-air';
     return bitsOfDir(5, face);   // do not walk under it
   }

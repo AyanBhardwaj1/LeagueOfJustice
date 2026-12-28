@@ -28,8 +28,8 @@
     "win": "lookAway",
     "lose": "winded",
     "winMotion": "hold",
-    "win2": "armsCrossed",
-    "winMotion2": "hold"
+    "win2": "casual",
+    "winMotion2": "breathe"
   },
   "dash": {
     "forward": "run",

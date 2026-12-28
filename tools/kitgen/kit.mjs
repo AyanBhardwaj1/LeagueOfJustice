@@ -156,7 +156,9 @@ export function commandKit(P) {
     }
     // y scales with height, but never above 150 cm (or the template's own y): a tall fighter's anti-air must still touch a normal head
     const ys = Math.min(Math.round(t.b[1] * hf), Math.max(t.b[1], 150));
-    const box = t.abs || ov.b ? t.b.slice() : [Math.round(t.b[0] * reach), ys, Math.round(t.b[2] * reach), Math.round(t.b[3] * hf)];
+    let box = t.abs || ov.b ? t.b.slice() : [Math.round(t.b[0] * reach), ys, Math.round(t.b[2] * reach), Math.round(t.b[3] * hf)];
+    // a ground overhead must reach the shortest crouch (Bramble's, 99 cm): its box starts no higher than 90 cm, same top
+    if (t.d[1] === 'overhead' && !t.in.startsWith('j.') && box[1] > 90) box = [box[0], 90, box[2], box[3] + box[1] - 90];
     const dmg = ov.d ? t.d[0] : r10(t.d[0] * dm);
     const hits = [h(st + 1, ac, box, dmg, t.d[1], t.d[2], t.d[3], t.o)];
     out.push(m(id, name, t.in.startsWith('j.') ? 'air' : 'command', t.in, t.from, st, ac, re, hits, { ...t.x, anim: (C.anims || {})[id] || t.anim }));

@@ -19,6 +19,8 @@ export const DRUM = {
   HEART: 29, GLASS_SHAKE: 71,
   // neon freight yard
   KICK_IND: 28, CLANK: 57, RAIL: 58, CLACK: 59, SPARK: 72,
+  // opera house
+  TIMPANI: 47, TIMPANI_LO: 43, WINCH: 83,
 };
 
 export function drum(id, seed = 3) {
@@ -173,6 +175,20 @@ export function drum(id, seed = 3) {
       b = buf(0.2, sr);
       addGrains(b, { dur: 0.12, rate: 1200, rateEnd: 300, amp: 0.6, hp: 3000, grainDur: 0.002 }, r, sr);
       addTone(b, { f0: 120, dur: 0.12, amp: 0.15, d: 0.05, type: 'square' }, sr); break;
+    }
+    case DRUM.TIMPANI: case DRUM.TIMPANI_LO: { // a tuned kettle drum: D2 (or A1), a soft felt attack, a long bloom
+      const f = id === DRUM.TIMPANI ? 73.4 : 55;
+      b = buf(1.6, LO); sr = LO;
+      addPartials(b, { f, dur: 1.5, amp: 0.8, a: 0.004, d: 0.45, partials: [[1, 1], [1.5, 0.5, 0.7], [1.98, 0.35, 0.5], [2.44, 0.2, 0.4], [2.9, 0.1, 0.3]] }, sr);
+      addTone(b, { f0: f * 1.5, f1: f, glide: 0.03, dur: 0.3, amp: 0.4, d: 0.08 }, sr);
+      addNoise(b, { dur: 0.05, amp: 0.25, d: 0.01, lp: 1200 }, r, sr);
+      drive(b, 1.3); b = room(b, { size: 0.8, mix: 0.3, tail: 0.8 }, sr); break;
+    }
+    case DRUM.WINCH: { // a stage winch: a ratchet pawl over a cog, then the cable creak
+      b = buf(0.5, sr);
+      for (let k = 0; k < 4; k++) { addTone(b, { t: k * 0.045, f0: 1700 - k * 90, dur: 0.01, amp: 0.5, d: 0.003 }, sr); addNoise(b, { t: k * 0.045, dur: 0.015, amp: 0.4, d: 0.004, bp: 2200, q: 2 }, r, sr); }
+      addTone(b, { t: 0.18, f0: 320, f1: 260, glide: 0.2, dur: 0.25, amp: 0.15, d: 0.08, type: 'saw', vib: 0.04, vibRate: 31 }, sr);
+      break;
     }
     default: b = buf(0.05, sr);
   }
@@ -444,6 +460,27 @@ export function trainHorn(midi, { len = 2.2 } = {}) {
 }
 
 // Glass chord: bowed wine glasses, one per chord note, spread left and right (a pad).
+// Soprano: a wordless "ah" with a singer's vibrato and a breathy edge that frays (fray 0..1:
+// how much the note shakes and the breath shows). Formants tuned for a high voice.
+export function soprano(midi, { len = 2.8, fray = 0.35, seed = 41 } = {}) {
+  const sr = LO, f = mtof(midi), r = makeRng(seed + midi);
+  const src = buf(len, sr);
+  for (let k = 1; k <= 10; k++) {
+    if (f * k > sr * 0.45) break;
+    addTone(src, { f0: f * k, dur: len, amp: 0.5 / k, a: 0.09, hold: true, r: 0.35, vib: 0.011 + fray * 0.006, vibRate: 5.6, phase: rnd(r) }, sr);
+  }
+  addNoise(src, { dur: len, amp: 0.05 + fray * 0.08, a: 0.15, hold: true, r: 0.35, bp: Math.min(sr * 0.4, f * 2), q: 1.5 }, r, sr);
+  const out = buf(len, sr);
+  for (const [ff, g, bw] of [[Math.max(f * 1.05, 880), 1.0, 130], [1350, 0.45, 150], [2950, 0.25, 220], [3900, 0.08, 300]]) {
+    const t = src.slice(0);
+    filter(t, 'bp', ff, ff, ff / bw, 0, sr);
+    for (let i = 0; i < t.length; i++) out[i] += t[i] * g;
+  }
+  for (let i = 0; i < out.length; i++) out[i] += src[i] * 0.08; // the body under the formants
+  dcBlock(out, sr); normalize(out, 0.7);
+  return mono(out, sr);
+}
+
 export function glassChord(midis, { len = 3.0 } = {}) {
   const sr = LOW;
   const L = buf(len, sr), R = buf(len, sr);

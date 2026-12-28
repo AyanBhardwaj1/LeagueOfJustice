@@ -571,7 +571,7 @@ export const STYLE_DEFAULTS = {
 };
 const STYLE_WORDS = { dash: 'run', backdash: 'hop', walk: 'step', intro: 'armsCrossed', win: 'fistRaised', lose: 'kneel', winMotion: 'pump', win2: '', winMotion2: '' };
 // the second victory pose when a fighter's file names none: something different from its first
-const WIN2_FOR = { fistRaised: 'victoryV', roar: 'flex', lookAway: 'armsCrossed', victoryV: 'fistRaised', casual: 'shrug', hoverArms: 'skyRaise',
+const WIN2_FOR = { fistRaised: 'victoryV', roar: 'flex', lookAway: 'casual', victoryV: 'fistRaised', casual: 'shrug', hoverArms: 'skyRaise',
   decree: 'meditate', shieldReady: 'salute', skyRaise: 'fistRaised', handsOnHips: 'armsCrossed', shrug: 'bow', bow: 'victoryV', heroLanding: 'victoryV' };
 export const DASH_STYLES = ['run', 'blur', 'fly', 'charge', 'hop', 'flip', 'glide'];
 export const WALK_STYLES = ['step', 'stalk', 'lumber', 'prowl', 'glide', 'bounce'];
@@ -1906,6 +1906,7 @@ export function createPoseCtx(style) {
     style: style || DEFAULT_STYLE,
     t: 0, ts: 0, dur: 0, vy: 0, walk: 0, walkDir: 0, dash: 0, hitY: 0.8, strength: 1, prog: 0, spin: 0, back: 0,
     launch: 0, counter: 0, alt: 0, faceDown: 0, hard: 0, wake: 0, from: 0, phase: 0, flip: 0, slam: 0, atFrac: 0.85, sc: 1, variant: 0,
+    fly: 0, lean: 0, air: 0,
   };
 }
 
@@ -1994,6 +1995,23 @@ export function statePose(out, state, c) {
     }
     case 'prejump': W[0] = ts / 3; blend(out, S.STANCE, PREJUMP, OUT); if (S.tuck > 1) out[P_HY] *= 1.1; return out;
     case 'jump': {
+      if (c.fly > 0) {
+        // trait flight: held up over the hips, legs hanging loose from the pelvis (so they trail when it leans),
+        // a slow bob with the arms a beat behind; leans into the travel, knees draw up as it sinks
+        const L = c.lean, b = Math.sin(c.t * 2.1), s2 = Math.sin(c.t * 1.3 + 0.7);
+        const vu = Math.min(Math.max(c.vy * 30, -1), 1), sink = vu < 0 ? -vu : 0;
+        copy(out, S.STANCE);
+        out[P_HX] = 0; out[P_HY] = 0.03 * b - 0.02; out[P_HZ] = 0;
+        out[P_HPITCH] = 0.06 + 0.5 * L - 0.06 * vu;
+        out[P_CPITCH] = out[P_CPITCH] * 0.5 + 0.1 * L;
+        out[P_NPITCH] -= 0.55 * L;
+        out[P_FLX] = 0.06 + 0.02 * s2; out[P_FLY] = 0.1 + 0.08 * sink; out[P_FLZ] = -0.09; out[P_FLP] = -0.8; out[P_FYL] = -0.2;
+        out[P_FRX] = -0.07 - 0.02 * s2; out[P_FRY] = 0.2 + 0.12 * sink; out[P_FRZ] = 0.1; out[P_FRP] = -0.95; out[P_FYR] = -0.5;
+        out[P_KNL] = 0.12; out[P_KNR] = 0.2; out[P_FLOC] = 1;
+        const ab = Math.sin(c.t * 2.1 - 0.9) * 0.02;
+        out[P_HLY] += ab; out[P_HRY] += ab; out[P_HLX] += 0.04 * L; out[P_HRX] += 0.03 * L;
+        return out;
+      }
       // rising: stretch then tuck; falling: legs reach for the floor
       const k = Math.min(Math.max(0.5 - c.vy * 4, 0), 1);
       if (S.hover > 0.03 || S.dash === 'fly') {
@@ -2013,6 +2031,19 @@ export function statePose(out, state, c) {
         out[P_FLY] += 0.12 * tk; out[P_FRY] += 0.14 * tk; out[P_HLY] -= 0.2 * tk; out[P_HRY] -= 0.2 * tk;
       } else if (dir > 0) out[P_HPITCH] += Math.sin(p * PI) * 0.45;
       else if (dir < 0) out[P_HPITCH] -= Math.sin(p * PI) * 0.25;
+      return out;
+    }
+    case 'psych': {
+      // a feint: the strike is pulled before it lands; a quick shrug (chest back, hands open up by the
+      // shoulders, head cocked), then straight back to the guard. c.prog runs 0..1 over the feint recovery.
+      const p = c.prog, u = p < 0.3 ? p / 0.3 : 1 - (p - 0.3) / 0.7;
+      const k = u * u * (3 - 2 * u);
+      copy(out, c.air > 0 ? AIR_FALL : S.STANCE);
+      out[P_HY] += 0.03 * k; out[P_HPITCH] -= 0.06 * k; out[P_CPITCH] -= 0.16 * k; out[P_CROLL] += 0.08 * k;
+      out[P_NPITCH] -= 0.12 * k; out[P_NYAW] += 0.25 * k;
+      out[P_HLX] -= 0.06 * k; out[P_HLY] += 0.1 * k; out[P_HLZ] -= 0.08 * k;
+      out[P_HRX] -= 0.04 * k; out[P_HRY] += 0.14 * k; out[P_HRZ] += 0.08 * k;
+      out[P_ELL] += 0.4 * k; out[P_ELR] += 0.4 * k; out[P_FISTL] -= 0.7 * k; out[P_FISTR] -= 0.7 * k; out[P_SQUASH] += 0.03 * k;
       return out;
     }
     case 'land': {
@@ -2359,7 +2390,7 @@ export const BASES = { STANCE, CROUCH, AIR, GUARD };
 /** Every state name statePose gives its own pose (the rest fall back to the idle stance). */
 export const STATE_POSES = ['intro', 'idle', 'walkF', 'walkB', 'crouch', 'guard', 'guardCrouch', 'prejump', 'jump', 'land', 'dashF', 'dashB',
   'block', 'blockCrouch', 'hitHigh', 'hitLow', 'hitCrouch', 'hitAir', 'crumple', 'wallSplat', 'knockdown', 'wakeup', 'backRoll', 'thrown',
-  'throwing', 'throwTech', 'breakaway', 'pgWhiff', 'ko', 'win', 'lose', 'vow', 'parry', 'tagIn', 'tagOut', 'tagLeave', 'assistIn', 'assistOut', 'partner'];
+  'throwing', 'throwTech', 'breakaway', 'pgWhiff', 'ko', 'win', 'lose', 'vow', 'parry', 'tagIn', 'tagOut', 'tagLeave', 'assistIn', 'assistOut', 'partner', 'psych'];
 
 // ---------------------------------------------------------------- warm-up
 
@@ -2398,6 +2429,7 @@ export function warmPoses() {
         c.hitY = v & 1 ? 0.5 : 0.9; c.strength = q % 4; c.counter = v & 1; c.launch = (v >> 1) & 1; c.spin = (v >> 2) & 1;
         c.alt = q & 1; c.faceDown = (q >> 1) & 1; c.hard = v & 1; c.wake = q % 4; c.from = q % 3; c.back = v & 1;
         c.slam = (q >> 1) & 1; c.atFrac = 0.6 + 0.031 * v; c.variant = (q >> 1) & 1;
+        c.fly = (v >> 1) & 1; c.lean = (q % 5) * 0.37 - 0.71; c.air = (v >> 2) & 1;
         statePose(out, names[ni], c);
       }
     }

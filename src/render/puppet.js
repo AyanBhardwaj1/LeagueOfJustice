@@ -62,7 +62,7 @@ export function createPuppet(body, slot) {
   const W = BUILDS[b.build] || 1;
   const mass = b.mass || 1;
   const P = {
-    slot, H, W, sc: H / 1.8, mass,
+    slot, H, W, sc: H / 1.8, mass, drawScale: 1,
     // segment lengths
     thigh: 0.245 * H, shin: 0.246 * H, upper: 0.172 * H, fore: 0.150 * H, foot: 0.14 * H, ankleH: 0.045 * H,
     pelvisY: 0.535 * H, hipW: 0.052 * H * (0.85 + 0.15 * W), shW: 0.112 * H * W,
@@ -290,7 +290,8 @@ const C_SKIN = 0, C_SUIT = 3, C_ACC = 6, C_VIS = 9, C_DARK = 12;
  * About 13 capsules and 27 blobs (~22k triangles).
  */
 export function emitPuppet(P, Bb, Cb, glow, flash) {
-  const Wj = P.Wj, H = P.H, Wd = P.W, s = P.slot, C = P.colors, f = P.facing;
+  // drawScale: the animator's live body scale (setAnimatorScale), so radii grow with the joints
+  const Wj = P.Wj, H = P.H * (P.drawScale > 0 ? P.drawScale : 1), Wd = P.W, s = P.slot, C = P.colors, f = P.facing;
   const fw = P.facing;
   const emi = flash;
   const fwdX = P.Rc[0] * fw, fwdY = P.Rc[1], fwdZ = P.Rc[2];   // chest forward (world)

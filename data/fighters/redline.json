@@ -1503,7 +1503,7 @@
         {
           "at": 20,
           "len": 3,
-          "box": [[13, 94, 59, 75]],
+          "box": [[13, 90, 59, 79]],
           "damage": 550,
           "chip": 0,
           "guard": "overhead",
@@ -1529,7 +1529,7 @@
       "onBlock": -1,
       "anim": "speedBump",
       "tags": ["overhead"],
-      "hurtExtra": [[20, 29, 13, 94, 47, 75]]
+      "hurtExtra": [[20, 29, 13, 90, 47, 79]]
     },
     {
       "id": "6MM",
@@ -1955,7 +1955,7 @@
       "version": "L",
       "startup": 9,
       "active": 7,
-      "recovery": 19,
+      "recovery": 20,
       "hits": [
         {
           "at": 10,
@@ -1999,8 +1999,8 @@
       "armor": [],
       "cost": 0,
       "projectile": null,
-      "onHit": 3,
-      "onBlock": -6,
+      "onHit": 2,
+      "onBlock": -7,
       "anim": "speedRush",
       "tags": ["rush"],
       "hurtExtra": [[10, 26, 6, 30, 64, 110]],
@@ -2246,7 +2246,7 @@
       "version": "L",
       "startup": 8,
       "active": 10,
-      "recovery": 16,
+      "recovery": 17,
       "hits": [
         {
           "at": 9,
@@ -2290,11 +2290,11 @@
       "armor": [],
       "cost": 0,
       "projectile": null,
-      "onHit": 3,
-      "onBlock": -6,
+      "onHit": 2,
+      "onBlock": -7,
       "anim": "driftSlide",
       "tags": ["low"],
-      "hurtExtra": [[9, 26, 10, 0, 92, 24]],
+      "hurtExtra": [[9, 27, 10, 0, 92, 24]],
       "fx": "afterimage"
     },
     {
@@ -2716,7 +2716,7 @@
           "blockstun": 15,
           "hitstop": 11,
           "push": [20, 26],
-          "knock": "none",
+          "knock": "down",
           "launch": [0, 0],
           "juggle": 2,
           "meter": [80, 40],
@@ -2730,7 +2730,7 @@
       "armor": [],
       "cost": 0,
       "projectile": null,
-      "onHit": 3,
+      "onHit": 47,
       "onBlock": -2,
       "anim": "flipKick",
       "tags": ["overhead"],
@@ -2759,7 +2759,7 @@
           "blockstun": 15,
           "hitstop": 11,
           "push": [20, 26],
-          "knock": "none",
+          "knock": "down",
           "launch": [0, 0],
           "juggle": 2,
           "meter": [80, 40],
@@ -2773,7 +2773,7 @@
       "armor": [],
       "cost": 0,
       "projectile": null,
-      "onHit": 3,
+      "onHit": 47,
       "onBlock": -2,
       "anim": "flipKick",
       "tags": ["overhead"],

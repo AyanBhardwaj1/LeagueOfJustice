@@ -467,5 +467,16 @@ def poses(S, stoop=0.):
                   'upperarm_R': dict(r=(0, -4, 88)), 'forearm_R': dict(r=(0, 0, 6)), 'hand_R': dict(r=(0, 0, 0))}
     return P
 
+def write_manifest():
+    """assets/fighters/index.json: the ids with both model.json and model.bin, so the game fetches only those (no 404s)."""
+    d = os.path.join(ROOT, 'assets', 'fighters')
+    ids = sorted(f for f in os.listdir(d) if os.path.isfile(os.path.join(d, f, 'model.json')) and os.path.isfile(os.path.join(d, f, 'model.bin')))
+    js = {'_note': 'Fighters with a skinned model (assets/fighters/<id>/model.json + model.bin). The renderer fetches models only for these ids; '
+                   'every other fighter uses the procedural puppet. Owner: chartech; tools/charbuild/build.py rewrites this after each build '
+                   '(or run: python3 tools/charbuild/build.py --manifest).', 'models': ids}
+    tmp = os.path.join(d, 'index.json.tmp'); json.dump(js, open(tmp, 'w'), indent=2); os.replace(tmp, os.path.join(d, 'index.json')); return ids
+
 if __name__ == '__main__':
-    a = [x for x in sys.argv[1:] if not x.startswith('-')]; main(a[0] if a else 'meridian', fast='--fast' in sys.argv)
+    a = [x for x in sys.argv[1:] if not x.startswith('-')]
+    if '--manifest' in sys.argv: print(write_manifest()); sys.exit(0)
+    main(a[0] if a else 'meridian', fast='--fast' in sys.argv); print('manifest', write_manifest())

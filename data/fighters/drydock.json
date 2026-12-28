@@ -3478,7 +3478,7 @@
     "name": "Drowned fire",
     "desc": "Throw the hook to tow your opponent in. Hold down+Trait to stoke green fire up the chain: while it burns, your chain moves leave fire on the floor that bites anyone who stands in it.",
     "vars": {"fire": 0, "stokeT": 1},
-    "start": {"fire": 1, "stokeT": 0},
+    "start": {"fire": 0, "stokeT": 0},
     "max": {"fire": 3, "stokeT": 40},
     "params": {"stokeFrames": 40, "decayFrames": 300, "towTo": 70, "towFrames": 14},
     "hits": {

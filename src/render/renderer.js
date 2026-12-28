@@ -426,6 +426,7 @@ export function createRenderer(canvas, opts) {
   mat4Ortho(lightProj, -SHADOW_HALF_W, SHADOW_HALF_W, -SHADOW_HALF_H, SHADOW_HALF_H, 1, 60);   // fixed: made once
   // the animator's per-frame doubles (alpha, t, dt, ox, oy, oz) travel in an array: no boxing at the call
   const AF = new Float64Array(6);
+  const growLast = new Int32Array([-1, -1]);
   const updF = typeof ANIM.updateAnimatorF === 'function' ? ANIM.updateAnimatorF : null;
   function animate(A, pv, nv, simFrame, globalStop) {
     if (updF) updF(A, pv, nv, AF, simFrame, globalStop);
@@ -794,6 +795,7 @@ export function createRenderer(canvas, opts) {
       if (pt === pointOf[s]) continue;
       pointOf[s] = pt;
       anims[s] = mem[s][pt];
+      if (ANIM.setAnimatorSlot) { ANIM.setAnimatorSlot(mem[s][pt], s, true); ANIM.setAnimatorSlot(mem[s][1 - pt], s, false); }
       const out = charInst[s];
       charInst[s] = memChar[s][pt];
       if (charInst[s]) charInst[s].lod = 0;
@@ -884,7 +886,18 @@ export function createRenderer(canvas, opts) {
     if (vn) {
       if (tagMode && vn.team) tagSwap(vn);
       for (let i = 0; i < 2; i++) {
+        // a fighter that grows with a trait var (fighter.fx.grow: Caber's temper)
+        const gw = kit.fighter[i] && kit.fighter[i].grow, tr = vn.p[i].trait;
+        if (gw && ANIM.setAnimatorScale && tr && gw.v >= 0) {
+          const gv = tr[gw.v] | 0;
+          if (gv !== growLast[i]) { growLast[i] = gv; ANIM.setAnimatorScale(anims[i], 1 + gw.per * gv); }
+          // the skin flushes ruddy to brick red with the steps, veins from the first (chartech inst.look:
+          // scale, tint rgb, vein; scale stays 1: the mesh follows the animator's scale)
+          const L = charInst[i] && charInst[i].look;
+          if (L && L.length >= 5) { const g = gv < 0 ? 0 : gv > 3 ? 3 : gv; L[1] = 1 + 0.07 * g; L[2] = 1 - 0.1 * g; L[3] = 1 - 0.13 * g; L[4] = g > 0 ? 0.25 + 0.25 * g : 0; }
+        }
         animate(anims[i], vp.p[i], vn.p[i], simFrame, globalStop);
+        anims[i].P.drawScale = anims[i].scale > 0 ? anims[i].scale : 1;
         if (charInst[i]) { CR.posePuppet(charInst[i], anims[i].P, anims[i].out); charFace(i, vn.p[i]); }
         else emitAnimator(anims[i], Bb, Cb);
       }

@@ -43,7 +43,7 @@ const slip = (b) => {
      h(21, 2, [6, 30, 90, 110], 550, 'mid', 30, 18, { s: 3, chip: 60, knock: 'wallsplat', launch: [9, 4] })],
     { invuln: [[1, 6, 'strike']], motion: [[1, 22, 16, 0]], followOnHit: true, cancel: ['super'], anim: 'speedRush', tags: ['rush', 'wallsplat'] });
   const st = { L: 9, M: 11, H: 13 }[b];
-  return m('236' + b, 'Slipstream', 'special', '236' + b, S, st, 7, { L: 19, M: 20, H: 21 }[b],
+  return m('236' + b, 'Slipstream', 'special', '236' + b, S, st, 7, { L: 20, M: 20, H: 21 }[b],
     [h(st + 1, 2, [6, 30, 76, 110], 380, 'mid', 18, 14, { s: 3, chip: 40, push: [4, 6] }),
      h(st + 5, 3, [6, 30, 84, 110], { L: 380, M: 420, H: 460 }[b], 'mid', 24, 15,
        { s: 3, chip: 40, push: [24, 30], knock: b === 'H' ? 'wallsplat' : 'none', launch: b === 'H' ? [9, 3] : [0, 0] })],
@@ -57,7 +57,7 @@ const drift = (b) => {
      h(20, 3, [6, 20, 80, 110], 600, 'mid', 30, 16, { s: 3, chip: 60, knock: 'launch', launch: [2, 10], juggle: 1 })],
     { motion: [[1, 16, 14, 0]], followOnHit: true, cancel: ['super'], anim: 'driftSlide', tags: ['low', 'launcher'] });
   const st = { L: 8, M: 10, H: 12 }[b];
-  return m('214' + b, 'Drift', 'special', '214' + b, S, st, 10, { L: 16, M: 17, H: 24 }[b],
+  return m('214' + b, 'Drift', 'special', '214' + b, S, st, 10, { L: 17, M: 17, H: 24 }[b],
     [h(st + 1, 4, [10, 0, 104, 24], 420, 'low', 18, 13, { s: 3, chip: 40, push: [3, 4] }),
      h(st + 7, 3, [6, 20, 80, 100], { L: 400, M: 440, H: 480 }[b], 'mid', 22, 13,
        { s: 3, chip: 40, push: [26, 32], knock: b === 'H' ? 'down' : 'none', launch: b === 'H' ? [5, 5] : [0, 0] })],
@@ -74,7 +74,7 @@ const apex = (b) => {
     [h(st + 1, 7, [4, 0, 50, 140], { L: 850, M: 950, H: 1050 }[b], 'mid', 36, 18, { s: 3, knock: 'launch', launch: [1, { L: 9, M: 10, H: 11 }[b]], juggle: 2 })],
     { invuln: [[1, { L: 4, M: 6, H: 7 }[b], b === 'H' ? 'all' : 'strike']], cancel: ['super'], anim: 'apexKnee', tags: b === 'L' ? ['antiair'] : ['reversal', 'antiair'] });
 };
-// 22 Nitrous: a burst hop that flips into a heel coming down. Overhead; H and oath bounce.
+// 22 Nitrous: a burst hop that flips into a heel coming down. Overhead; L/M knock down (no ground loop into her 3-frame jab), H and oath bounce.
 const nitrous = (b) => {
   if (b === 'O') return m('22LM', 'Nitrous, oath', 'oath', '22LM', S, 13, 6, 16,
     [h(14, 3, [0, 20, 70, 100], 500, 'overhead', 22, 16, { s: 3, chip: 50 }),
@@ -83,7 +83,7 @@ const nitrous = (b) => {
   const st = { L: 16, M: 19, H: 22 }[b], half = Math.floor(2 + (st - 2) / 2);
   return m('22' + b, 'Nitrous', 'special', '22' + b, S, st, 3, 15,
     [h(st + 1, 3, [0, 20, 70, 100], { L: 650, M: 700, H: 750 }[b], 'overhead', 20, 15,
-      { s: 3, chip: 60, knock: b === 'H' ? 'bounce' : 'none', launch: b === 'H' ? [1, -7] : [0, 0] })],
+      { s: 3, chip: 60, knock: b === 'H' ? 'bounce' : 'down', launch: b === 'H' ? [1, -7] : [0, 0] })],
     { motion: [[2, half, { L: 5, M: 7, H: 9 }[b], 7], [half + 1, st, { L: 5, M: 7, H: 9 }[b], -7]], invuln: [[2, st - 4, 'throw']], cancel: ['super'], anim: 'flipKick',
       tags: b === 'H' ? ['overhead', 'bounce'] : ['overhead'] });
 };

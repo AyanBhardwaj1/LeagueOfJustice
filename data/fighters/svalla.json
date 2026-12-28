@@ -1502,7 +1502,7 @@
         {
           "at": 21,
           "len": 3,
-          "box": [[14, 96, 64, 77]],
+          "box": [[14, 90, 64, 83]],
           "damage": 610,
           "chip": 0,
           "guard": "overhead",
@@ -1528,7 +1528,7 @@
       "onBlock": -1,
       "anim": "axeHammer",
       "tags": ["overhead"],
-      "hurtExtra": [[21, 30, 14, 96, 52, 77]]
+      "hurtExtra": [[21, 30, 14, 90, 52, 83]]
     },
     {
       "id": "6MM",

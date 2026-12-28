@@ -5,7 +5,7 @@
 import { createMatch, step, resetPositions, setOption } from '../../src/sim/sim.js';
 import { createView, fillView } from '../../src/sim/view.js';
 import * as E from '../../src/sim/events.js';
-import { R, FIGHTERS, STAGES, makeChecker, dirBits, L, M, H } from './_lib.mjs';
+import { R, FIGHTERS, STAGES, makeChecker, dirBits, read, L, M, H } from './_lib.mjs';
 
 const { check, done } = makeChecker();
 const v = createView();
@@ -62,5 +62,19 @@ for (let k = 0; k <= R.pairWindow + 1; k++) {
   const last = st.length ? st[st.length - 1][1] : '';
   if (k <= R.pairWindow) check(last === '236LM', `236 + L, M ${k} frame(s) later: 236LM (pair window ${R.pairWindow})`, JSON.stringify(st));
   else check(last === '236L', `236 + L, M ${k} frames later: stays 236L`, JSON.stringify(st));
+}
+// pair upgrade of a move that spends a trait var (Ledger's 236L spends his shield): the spend is given back
+// while the upgrade is judged, so 236L then M a frame later is 236LM
+{
+  const { compileFighter } = await import('../../src/data/load.js');
+  const Lay = await import('../../src/sim/layout.js');
+  const A = compileFighter(read('data/fighters/ledger.json'), R);
+  const m = createMatch({ fighters: [A, FIGHTERS.meridian], rules: R, stage: STAGES.greybox, seed: 1, mode: 'training' });
+  resetPositions(m, 'center'); for (let i = 0; i < 20; i++) step(m, 0, 0);
+  m.S[Lay.pOff(0) + Lay.P_METER] = 4000;
+  const seq = [dirBits(2, 1), dirBits(2, 1), dirBits(3, 1), dirBits(3, 1), dirBits(6, 1) | L, dirBits(6, 1) | L | M];
+  const out = [];
+  for (let f = 0; f < 30; f++) { step(m, f < seq.length ? seq[f] : 0, 0); for (let k = 0; k < m.events.count; k++) if (m.events.data[k * 8] === E.MOVE_START && m.events.data[k * 8 + 2] === 0) out.push(m.T[0].ids[m.events.data[k * 8 + 3]]); }
+  check(out.join(' ') === '236L 236LM', "a pair upgrade gives back the first move's trait-var spend while it is judged (Ledger 236L, M: 236LM)", out.join(' '));
 }
 done();

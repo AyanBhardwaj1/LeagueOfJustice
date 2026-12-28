@@ -1,0 +1,640 @@
+{
+ "format": "loj-stage-1",
+ "stage": "opera_house",
+ "area": "stage",
+ "bin": "stage.bin",
+ "vertexCount": 41516,
+ "indexCount": 111750,
+ "triangles": 37250,
+ "bounds": [
+  [
+   -14,
+   -2.4,
+   -8.6
+  ],
+  [
+   14,
+   16,
+   4.6
+  ]
+ ],
+ "moon": {
+  "dir": [
+   0.15,
+   0.3,
+   0.94
+  ],
+  "size": 0,
+  "color": "#000000"
+ },
+ "detail": null,
+ "ranges": [
+  {
+   "name": "stage",
+   "first": 0,
+   "count": 8616,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "wings",
+   "first": 8616,
+   "count": 17052,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "set",
+   "first": 25668,
+   "count": 13086,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "boards_break",
+   "first": 38754,
+   "count": 792,
+   "casts": false,
+   "show": "intact",
+   "side": 0
+  },
+  {
+   "name": "obj:fly_line_l",
+   "first": 39546,
+   "count": 1650,
+   "casts": true,
+   "show": "always",
+   "object": "fly_line_l",
+   "pivot": [
+    -5.2,
+    6.5,
+    -0.45
+   ]
+  },
+  {
+   "name": "obj:fly_line_r",
+   "first": 41196,
+   "count": 1650,
+   "casts": true,
+   "show": "always",
+   "object": "fly_line_r",
+   "pivot": [
+    5.2,
+    6.5,
+    -0.45
+   ]
+  },
+  {
+   "name": "obj:founder_bust_l",
+   "first": 42846,
+   "count": 1548,
+   "casts": true,
+   "show": "always",
+   "object": "founder_bust_l",
+   "pivot": [
+    -2.6,
+    1.3,
+    -0.75
+   ]
+  },
+  {
+   "name": "obj:founder_bust_r",
+   "first": 44394,
+   "count": 1776,
+   "casts": true,
+   "show": "always",
+   "object": "founder_bust_r",
+   "pivot": [
+    2.6,
+    1.3,
+    -0.75
+   ]
+  },
+  {
+   "name": "obj:stage_lift",
+   "first": 46170,
+   "count": 600,
+   "casts": true,
+   "show": "always",
+   "object": "stage_lift",
+   "pivot": [
+    0,
+    0.3,
+    -1.05
+   ]
+  },
+  {
+   "name": "boards",
+   "first": 46770,
+   "count": 15756,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "backdrop",
+   "first": 62526,
+   "count": 8559,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "fire",
+   "first": 71085,
+   "count": 5643,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "house",
+   "first": 76728,
+   "count": 8454,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "proscenium",
+   "first": 85182,
+   "count": 19530,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "life:fire_curtain",
+   "first": 104712,
+   "count": 1644,
+   "casts": false,
+   "show": "always",
+   "pivot": [
+    0,
+    5,
+    2.62
+   ]
+  },
+  {
+   "name": "life:chorus_run",
+   "first": 106356,
+   "count": 2166,
+   "casts": false,
+   "show": "always",
+   "pivot": [
+    0,
+    0,
+    -5.2
+   ]
+  },
+  {
+   "name": "hole",
+   "first": 108522,
+   "count": 3228,
+   "casts": true,
+   "show": "broken",
+   "side": 0
+  }
+ ],
+ "breakPieces": [
+  {
+   "box": [
+    -1.35,
+    -0.02,
+    0.45,
+    0.075,
+    0.022,
+    0.55
+   ],
+   "albedo": "#674c32",
+   "crack": 1,
+   "side": 0,
+   "seed": 100
+  },
+  {
+   "box": [
+    -1.05,
+    -0.02,
+    -0.45,
+    0.075,
+    0.022,
+    0.65
+   ],
+   "albedo": "#674c32",
+   "crack": 2,
+   "side": 0,
+   "seed": 101
+  },
+  {
+   "box": [
+    -0.75,
+    -0.02,
+    0.45,
+    0.075,
+    0.022,
+    0.75
+   ],
+   "albedo": "#674c32",
+   "crack": 3,
+   "side": 0,
+   "seed": 102
+  },
+  {
+   "box": [
+    -0.45,
+    -0.02,
+    -0.45,
+    0.075,
+    0.022,
+    0.55
+   ],
+   "albedo": "#674c32",
+   "crack": 4,
+   "side": 0,
+   "seed": 103
+  },
+  {
+   "box": [
+    -0.15,
+    -0.02,
+    0.45,
+    0.075,
+    0.022,
+    0.65
+   ],
+   "albedo": "#674c32",
+   "crack": 1,
+   "side": 0,
+   "seed": 104
+  },
+  {
+   "box": [
+    0.15,
+    -0.02,
+    -0.45,
+    0.075,
+    0.022,
+    0.75
+   ],
+   "albedo": "#674c32",
+   "crack": 2,
+   "side": 0,
+   "seed": 105
+  },
+  {
+   "box": [
+    0.45,
+    -0.02,
+    0.45,
+    0.075,
+    0.022,
+    0.55
+   ],
+   "albedo": "#674c32",
+   "crack": 3,
+   "side": 0,
+   "seed": 106
+  },
+  {
+   "box": [
+    0.75,
+    -0.02,
+    -0.45,
+    0.075,
+    0.022,
+    0.65
+   ],
+   "albedo": "#674c32",
+   "crack": 4,
+   "side": 0,
+   "seed": 107
+  },
+  {
+   "box": [
+    1.05,
+    -0.02,
+    0.45,
+    0.075,
+    0.022,
+    0.75
+   ],
+   "albedo": "#674c32",
+   "crack": 1,
+   "side": 0,
+   "seed": 108
+  },
+  {
+   "box": [
+    1.35,
+    -0.02,
+    -0.45,
+    0.075,
+    0.022,
+    0.55
+   ],
+   "albedo": "#674c32",
+   "crack": 2,
+   "side": 0,
+   "seed": 109
+  },
+  {
+   "box": [
+    -0.9,
+    -0.15,
+    0,
+    0.6,
+    0.06,
+    0.04
+   ],
+   "albedo": "#462f1e",
+   "crack": 2,
+   "side": 0,
+   "seed": 120
+  },
+  {
+   "box": [
+    -0.3,
+    -0.15,
+    0,
+    0.6,
+    0.06,
+    0.04
+   ],
+   "albedo": "#462f1e",
+   "crack": 3,
+   "side": 0,
+   "seed": 121
+  },
+  {
+   "box": [
+    0.3,
+    -0.15,
+    0,
+    0.6,
+    0.06,
+    0.04
+   ],
+   "albedo": "#462f1e",
+   "crack": 4,
+   "side": 0,
+   "seed": 122
+  },
+  {
+   "box": [
+    0.9,
+    -0.15,
+    0,
+    0.6,
+    0.06,
+    0.04
+   ],
+   "albedo": "#462f1e",
+   "crack": 2,
+   "side": 0,
+   "seed": 123
+  }
+ ],
+ "life": [
+  {
+   "id": "backdrop_burn",
+   "emitter": "lights",
+   "pos": [
+    0,
+    3.5,
+    -5.5
+   ],
+   "params": {
+    "range": "fire",
+    "flicker": 0.12
+   }
+  },
+  {
+   "id": "flats_flare",
+   "emitter": "jets",
+   "pos": [
+    -8.6,
+    3,
+    -4.8
+   ],
+   "params": {
+    "flame": true,
+    "every": [
+     6,
+     14
+    ]
+   }
+  },
+  {
+   "id": "embers",
+   "emitter": "motes",
+   "pos": [
+    0,
+    5.5,
+    -1
+   ],
+   "params": {
+    "count": 40,
+    "embers": true,
+    "spanX": 9
+   }
+  },
+  {
+   "id": "stagehand_hose",
+   "emitter": "spray",
+   "pos": [
+    7.52,
+    1.44,
+    -3.67
+   ],
+   "params": {
+    "dir": [
+     -0.6,
+     0.45,
+     -0.66
+    ],
+    "water": true
+   }
+  },
+  {
+   "id": "chorus_run",
+   "emitter": "path",
+   "pos": [
+    0,
+    0,
+    -5.2
+   ],
+   "params": {
+    "range": "life:chorus_run",
+    "axis": [
+     1,
+     0,
+     0
+    ],
+    "from": -14,
+    "to": 14,
+    "seconds": 4,
+    "period": 0
+   }
+  },
+  {
+   "id": "fire_curtain",
+   "emitter": "drop",
+   "pos": [
+    0,
+    5,
+    2.62
+   ],
+   "params": {
+    "range": "life:fire_curtain",
+    "on": "hit_heavy",
+    "dy": -0.1,
+    "max": 0.6
+   }
+  },
+  {
+   "id": "chandelier_jingle",
+   "emitter": "motes",
+   "pos": [
+    -3.4,
+    0.4,
+    -3.15
+   ],
+   "params": {
+    "glints": true,
+    "count": 12
+   }
+  },
+  {
+   "id": "curtain_sway",
+   "emitter": "flags",
+   "pos": [
+    0,
+    3.2,
+    2.3
+   ],
+   "params": {
+    "ranges": [
+     "proscenium"
+    ]
+   }
+  },
+  {
+   "id": "smoke_roll",
+   "emitter": "motes",
+   "pos": [
+    0,
+    6.2,
+    -2
+   ],
+   "params": {
+    "smoke": true,
+    "count": 16,
+    "spanX": 10
+   }
+  },
+  {
+   "id": "footlight_pop",
+   "emitter": "lights",
+   "pos": [
+    0,
+    0.12,
+    1.48
+   ],
+   "params": {
+    "pop": true,
+    "spacing": 0.45,
+    "from": -9
+   }
+  },
+  {
+   "id": "seam_glow",
+   "emitter": "debris",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "params": {
+    "pieces": "breakPieces",
+    "crack": true,
+    "glow": "#ff4a10"
+   }
+  },
+  {
+   "id": "strand",
+   "emitter": "strand",
+   "pos": [
+    0,
+    8.6,
+    -6.9
+   ],
+   "params": {
+    "color": "#b88aff"
+   }
+  },
+  {
+   "id": "fire_bell",
+   "emitter": "lights",
+   "pos": [
+    -7.9,
+    4,
+    2.6
+   ],
+   "params": {}
+  },
+  {
+   "id": "boards_fall",
+   "emitter": "debris",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "params": {
+    "pieces": "breakPieces",
+    "sparks": true
+   }
+  }
+ ],
+ "lights": [
+  {
+   "kind": "point",
+   "pos": [
+    0,
+    5.2,
+    -6.9
+   ],
+   "color": "#ff6a2a",
+   "use": "halo"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -8.4,
+    2.6,
+    -4.6
+   ],
+   "color": "#ff7a30",
+   "use": "halo"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -4.2,
+    2.9,
+    -4.4
+   ],
+   "color": "#ffc070",
+   "use": "halo"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    4.2,
+    2.9,
+    -4.4
+   ],
+   "color": "#ffc070",
+   "use": "halo"
+  }
+ ],
+ "built": {
+  "tool": "tools/stagebuild",
+  "samples": 8
+ }
+}

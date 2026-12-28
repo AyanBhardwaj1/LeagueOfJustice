@@ -31,6 +31,7 @@ if (fxShow) {
 // ?sim=1: a real match between two CPUs
 const simMode = qs.get('sim') === '1';
 const tagIds = qs.get('tag') ? qs.get('tag').split(',') : null;
+const tapT = qs.get('tapT') === '1';
 let SIM = null, partners = null;
 if (simMode) {
   const [simM, viewM, loadM, cpuM, rulesJ] = await Promise.all([import('../sim/sim.js'), import('../sim/view.js'), import('../data/load.js'), import('../ai/cpu.js'), getJson('../../data/rules.json')]);
@@ -73,7 +74,9 @@ function step() {
     // the real sim: the CPUs read the latest view, the sim steps, the older view object is refilled
     const t = prev; prev = now; now = t;
     const ev = match.m.events;
-    const b0 = match.cpus[0].think(prev, ev), b1 = match.cpus[1].think(prev, ev);
+    let b0 = match.cpus[0].think(prev, ev), b1 = match.cpus[1].think(prev, ev);
+    // &tapT=1: tap T for both now and then (the computer players rarely use their traits: doors, echo, Burr)
+    if (tapT) { const f = prev.frame | 0; for (let i = 0; i < 2; i++) { const q = (f + i * 150) % 300; if (q < 2) { if (i) b1 = q === 0 ? 8 : 0; else b0 = q === 0 ? 8 : 0; } } }
     SIM.simM.step(match.m, b0, b1);
     SIM.viewM.fillView(match.m, now);
     for (let i = 0; i < ev.count && frameEv.count < 256; i++) { frameEv.data.set(ev.data.subarray(i * 8, i * 8 + 8), frameEv.count * 8); frameEv.count++; }

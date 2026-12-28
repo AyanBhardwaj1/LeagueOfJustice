@@ -1,0 +1,322 @@
+{
+ "format": "loj-stage-1",
+ "stage": "opera_house",
+ "area": "trap_room",
+ "bin": "trap_room.bin",
+ "vertexCount": 24829,
+ "indexCount": 78144,
+ "triangles": 26048,
+ "bounds": [
+  [
+   -10.05,
+   -0.13,
+   -7.2
+  ],
+  [
+   10.05,
+   4.12,
+   3.6
+  ]
+ ],
+ "moon": {
+  "dir": [
+   0.15,
+   0.3,
+   0.94
+  ],
+  "size": 0,
+  "color": "#000000"
+ },
+ "detail": null,
+ "ranges": [
+  {
+   "name": "framing",
+   "first": 0,
+   "count": 6900,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "machinery",
+   "first": 6900,
+   "count": 12084,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "dressing",
+   "first": 18984,
+   "count": 10488,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "obj:stored_flat_l",
+   "first": 29472,
+   "count": 906,
+   "casts": true,
+   "show": "always",
+   "object": "stored_flat_l",
+   "pivot": [
+    -4.4,
+    0,
+    -0.55
+   ]
+  },
+  {
+   "name": "obj:stored_flat_r",
+   "first": 30378,
+   "count": 774,
+   "casts": true,
+   "show": "always",
+   "object": "stored_flat_r",
+   "pivot": [
+    4.4,
+    0,
+    -0.55
+   ]
+  },
+  {
+   "name": "obj:fire_bucket_l",
+   "first": 31152,
+   "count": 594,
+   "casts": true,
+   "show": "always",
+   "object": "fire_bucket_l",
+   "pivot": [
+    -2.2,
+    1.1,
+    -0.92
+   ]
+  },
+  {
+   "name": "obj:fire_bucket_r",
+   "first": 31746,
+   "count": 594,
+   "casts": true,
+   "show": "always",
+   "object": "fire_bucket_r",
+   "pivot": [
+    2.2,
+    1.1,
+    -0.92
+   ]
+  },
+  {
+   "name": "obj:grave_trap",
+   "first": 32340,
+   "count": 924,
+   "casts": true,
+   "show": "always",
+   "object": "grave_trap",
+   "pivot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "floor",
+   "first": 33264,
+   "count": 9798,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "ceiling",
+   "first": 43062,
+   "count": 22452,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "fire",
+   "first": 65514,
+   "count": 2652,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "back",
+   "first": 68166,
+   "count": 9978,
+   "casts": false,
+   "show": "always"
+  }
+ ],
+ "breakPieces": [],
+ "life": [
+  {
+   "id": "fire_shafts",
+   "emitter": "shafts",
+   "pos": [
+    0,
+    4,
+    -5
+   ],
+   "params": {
+    "at": [
+     [
+      -3.45,
+      -5.050000000000001
+     ],
+     [
+      2.85,
+      -5.9
+     ],
+     [
+      6.65,
+      -3.1500000000000004
+     ],
+     [
+      -7.55,
+      -6
+     ]
+    ],
+    "color": "#ff7a30"
+   }
+  },
+  {
+   "id": "embers_fall",
+   "emitter": "motes",
+   "pos": [
+    0,
+    3.8,
+    -3
+   ],
+   "params": {
+    "count": 30,
+    "embers": true,
+    "fall": true,
+    "spanX": 8
+   }
+  },
+  {
+   "id": "sprinkler",
+   "emitter": "drips",
+   "pos": [
+    1.35,
+    3.4,
+    -3.7
+   ],
+   "params": {
+    "count": 40,
+    "spanX": 0.8,
+    "curtain": true
+   }
+  },
+  {
+   "id": "winch_turn",
+   "emitter": "lights",
+   "pos": [
+    0,
+    1.05,
+    -5.1
+   ],
+   "params": {}
+  },
+  {
+   "id": "plank_fall",
+   "emitter": "debris",
+   "pos": [
+    -3.45,
+    4,
+    -5.05
+   ],
+   "params": {
+    "every": [
+     8,
+     16
+    ],
+    "plank": true,
+    "size": [
+     0.075,
+     0.025,
+     0.6
+    ]
+   }
+  },
+  {
+   "id": "emergency_lamps",
+   "emitter": "lights",
+   "pos": [
+    0,
+    2.75,
+    -1
+   ],
+   "params": {
+    "pulse": 0.15
+   }
+  },
+  {
+   "id": "boards_groan",
+   "emitter": "motes",
+   "pos": [
+    0,
+    4,
+    -1
+   ],
+   "params": {
+    "dust": true,
+    "count": 20,
+    "spanX": 6
+   }
+  },
+  {
+   "id": "fire_bell",
+   "emitter": "lights",
+   "pos": [
+    1.4,
+    3.1,
+    -7.1000000000000005
+   ],
+   "params": {}
+  }
+ ],
+ "lights": [
+  {
+   "kind": "point",
+   "pos": [
+    -3.45,
+    4,
+    -5.05
+   ],
+   "color": "#ff7a30",
+   "use": "halo"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    2.85,
+    4,
+    -5.9
+   ],
+   "color": "#ff7a30",
+   "use": "halo"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -2.2,
+    2.75,
+    -0.95
+   ],
+   "color": "#ff2a1a",
+   "use": "halo"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    2.2,
+    2.75,
+    -0.95
+   ],
+   "color": "#ff2a1a",
+   "use": "halo"
+  }
+ ],
+ "built": {
+  "tool": "tools/stagebuild",
+  "samples": 8
+ }
+}

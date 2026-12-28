@@ -32,13 +32,13 @@ const FIST = { f5M: 'f5M.f', c5H: 'c5H.f', '5HH': '5HH.f', f5H: 'f5H.f', '2H': '
 for (const mv of moves) mv.chain = [...new Set((mv.chain || []).flatMap((c) => (FIST[c] ? [c, FIST[c]] : [c])))];
 const c5Hclose = moves.find((x) => x.id === 'c5H').closeWithin;
 moves.push(
-  m('f5M.f', 'Slip and cross', 'normal', '5M', S, 5, 3, 12, [h(6, 3, [18, 100, 74, 22], 480, 'mid', 19, 15, { s: 1, push: [16, 18] })],
+  m('f5M.f', 'Slip and cross', 'normal', '5M', S, 5, 3, 15, [h(6, 3, [18, 100, 74, 22], 480, 'mid', 19, 15, { s: 1, push: [16, 18] })],
     { requires: OUT, cancel: CS, chain: ['5MM', 'f5H', 'f5H.f', '2H', '2H.f'], anim: 'slipCross', tags: ['poke', 'fists'] }),
-  m('c5H.f', 'Liver shot', 'normal', '5H', S, 6, 3, 16, [h(7, 3, [12, 70, 60, 50], 700, 'mid', 24, 18, { s: 2 })],
+  m('c5H.f', 'Liver shot', 'normal', '5H', S, 6, 3, 20, [h(7, 3, [12, 70, 60, 50], 700, 'mid', 24, 18, { s: 2 })],
     { closeWithin: c5Hclose, requires: OUT, cancel: CS, chain: ['5HH.f'], anim: 'liverShot', tags: ['combo', 'fists'] }),
   m('5HH.f', 'Hook to the head', 'normal', '5H', S, 9, 3, 18, [h(10, 3, [14, 110, 70, 40], 620, 'mid', 22, 14, { s: 2, knock: 'down', launch: [5, 5] })],
     { chainOnly: true, requires: OUT, cancel: SP, anim: 'bigHook', tags: ['combo', 'ender', 'fists'] }),
-  m('f5H.f', 'Overhand right', 'normal', '5H', S, 9, 3, 18, [h(10, 3, [20, 110, 80, 40], 780, 'mid', 24, 17, { s: 2, push: [22, 26] })],
+  m('f5H.f', 'Overhand right', 'normal', '5H', S, 9, 3, 21, [h(10, 3, [20, 110, 80, 40], 780, 'mid', 24, 17, { s: 2, push: [22, 26] })],
     { requires: OUT, cancel: SP, anim: 'overhandRight', tags: ['poke', 'fists'] }),
   m('2H.f', 'Crouching hook', 'normal', '2H', C, 7, 3, 20, [h(8, 3, [16, 40, 70, 50], 720, 'mid', 20, 15, { s: 2, knock: 'down', launch: [4, 5] })],
     { requires: OUT, cancel: SP, anim: 'crouchHook', tags: ['knockdown', 'fists'] }),
@@ -56,7 +56,7 @@ add(one('3L', 'Toe tap with the head', 'command', '3L', C, [6, 3, 12], [280, 'lo
   { requires: IN, cancel: CS, chain: ['3LL'], anim: 'maulToeTap', tags: ['low'] }));
 add(one('3LL', 'Tap and lift', 'command', '3L', C, [9, 3, 14], [320, 'mid', 16, 11], [14, 60, 64, 50], { s: 0 },
   { chainOnly: true, cancel: SP, anim: 'haftRise', tags: ['combo'] }));
-add(one('6M', 'Over the top', 'command', '6M', S, [18, 3, 15], [620, 'overhead', 18, 14], [14, 120, 70, 60], { s: 1 },
+add(one('6M', 'Over the top', 'command', '6M', S, [18, 3, 15], [620, 'overhead', 18, 14], [14, 50, 76, 110], { s: 1 },
   { motion: [[2, 10, 2, 0]], cancel: SP, anim: 'overTheTop', tags: ['overhead'], note: 'A looping overhand right that comes down over the guard: an overhead from her feet.' }));
 add(m('4M', 'One-two', 'command', '4M', S, 5, 9, 14,
   [h(6, 3, [16, 120, 64, 30], 300, 'high', 15, 12, { s: 0 }), h(11, 3, [16, 110, 74, 30], 360, 'mid', 18, 14, { s: 1 })],
@@ -150,7 +150,8 @@ const rush = (b) => {
     [h(st + 1, 4, [10, 60, 70, 90], { L: 750, M: 850, H: 950 }[b], 'mid', 22, 16, { s: 3, chip: 80, push: [26, 32], knock: b === 'H' ? 'down' : 'none', launch: b === 'H' ? [6, 5] : [0, 0] })],
     { invuln: [[1, st, 'projectile']], motion: [[2, st + 1, { L: 6, M: 7, H: 8 }[b], 0]], cancel: ['super'], anim: 'stormRush', tags: b === 'H' ? ['antizone', 'knockdown'] : ['antizone'] });
 };
-for (const [g, f] of [['toss', toss], ['clap', clap], ['upper', upper], ['roll', roll], ['dive', dive], ['rush', rush]]) add(...group(g, f));
+// rush first: the first ground special must work with or without the maul (qa cancels the fist normals into it)
+for (const [g, f] of [['rush', rush], ['clap', clap], ['upper', upper], ['toss', toss], ['roll', roll], ['dive', dive]]) add(...group(g, f));
 
 // ---------- supers ----------
 {

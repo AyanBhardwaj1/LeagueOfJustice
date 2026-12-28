@@ -63,7 +63,7 @@ def build(B, S, spec):
         for c, s_ in pk:                                                                    # bellows pocket: a raised box on the outside of the thigh
             q = p-c; box = np.maximum.reduce([np.abs(q[:, 1])-.085*sc, np.abs(q[:, 2])-.065*sc, -(q[:, 0]*s_)])
             u = np.minimum(u, np.maximum(tt-.010, box))
-        return u
+        return np.maximum(u, -(u+.0035))                                                     # a hollow shell: the flared hem is open
     trousers = Fn(trous_f)
     # ---------------------------------------------------------------- chunky white high-tops
     top = y['ankle']+.085

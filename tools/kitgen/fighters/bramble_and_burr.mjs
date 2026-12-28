@@ -37,7 +37,7 @@ const add = (...a) => moves.push(...a);
 const BOW = [40, 100];   // where her arrows leave the bow
 
 // ---------- specials (Bramble) ----------
-// 236 Bell arrow: a spoke arrow with a bicycle-bell cap. It rings on hit and leaves them stunned for a moment.
+// 236 Bell arrow: a spoke arrow with a bicycle-bell cap. It rings on hit and pops them off their feet (a float, 2 juggle points: no ground loop).
 const bell = (b) => b === 'O'
   ? m('236LM', 'Bell arrow, oath', 'oath', '236LM', S, 11, 2, 20, [], {
     projectile: { spawnAt: 12, speed: 15, life: 50, offset: BOW, count: 3, spread: [-1, 0, 1], box: [[-24, -6, 48, 12]], hp: 1, hitsMax: 1,
@@ -45,17 +45,17 @@ const bell = (b) => b === 'O'
     cancel: ['super'], anim: 'bowLoose', tags: ['projectile'] })
   : m('236' + b, 'Bell arrow', 'special', '236' + b, S, { L: 13, M: 14, H: 15 }[b], 2, 22, [], {
     projectile: { spawnAt: { L: 14, M: 15, H: 16 }[b], speed: { L: 12, M: 15, H: 18 }[b], life: 60, offset: BOW, box: [[-24, -6, 48, 12]], hp: 1, hitsMax: 1,
-      hit: h(1, 1, [-24, -6, 48, 12], 550, 'mid', 30, 16, { s: 3, chip: 60, meter: [80, 40] }) },
+      hit: h(1, 1, [-24, -6, 48, 12], 550, 'mid', 30, 16, { s: 3, chip: 60, meter: [80, 40], knock: 'launch', launch: [2, 6], juggle: 2 }) },
     cancel: ['super'], anim: 'bowLoose', tags: ['projectile'] });
-// 214 Sticky arrow: shot into the floor ahead, a blob of glue round the head. Whoever steps in it is stuck a moment. Low trap.
+// 214 Sticky arrow: shot into the floor ahead, a blob of glue round the head. Whoever steps in it is stuck and goes over (knockdown: no ground loop). Low trap.
 const sticky = (b) => b === 'O'
   ? m('214LM', 'Sticky arrow, oath', 'oath', '214LM', S, 12, 2, 20, [], {
     projectile: { spawnAt: 13, speed: 0, life: 300, offset: [150, 0], both: true, ground: true, box: [[-40, 0, 80, 20]], hp: 2, hitsMax: 1,
-      hit: h(1, 1, [-40, 0, 80, 20], 300, 'low', 44, 10, { s: 2, chip: 0, juggle: 1, meter: [0, 0] }) },
+      hit: h(1, 1, [-40, 0, 80, 20], 300, 'low', 44, 10, { s: 2, chip: 0, juggle: 1, meter: [0, 0], knock: 'down' }) },
     cancel: ['super'], anim: 'bowLooseDown', tags: ['projectile', 'trap', 'low'] })
   : m('214' + b, 'Sticky arrow', 'special', '214' + b, S, 15, 2, 20, [], {
     projectile: { spawnAt: 16, speed: 0, life: 240, offset: [{ L: 100, M: 170, H: 240 }[b], 0], ground: true, box: [[-36, 0, 72, 20]], hp: 1, hitsMax: 1,
-      hit: h(1, 1, [-36, 0, 72, 20], 300, 'low', 40, 10, { s: 2, chip: 0, meter: [60, 0] }) },
+      hit: h(1, 1, [-36, 0, 72, 20], 300, 'low', 40, 10, { s: 2, chip: 0, meter: [60, 0], knock: 'down' }) },
     cancel: ['super'], anim: 'bowLooseDown', tags: ['projectile', 'trap', 'low'] });
 // 623 Spoke burst: three spokes loosed steeply upward. Anti-air.
 const burst = (b) => b === 'O'
@@ -90,7 +90,7 @@ const ricochet = (b) => b === 'O'
     cancel: ['super'], anim: 'bowLooseDown', tags: ['projectile', 'overhead'] });
 // 63214 Chain whip: Burr's spare chain swung round her head. Her get-off-me.
 const chain = (b) => {
-  if (b === 'O') return m('63214LM', 'Chain whip, oath', 'oath', '63214LM', S, 6, 10, 24,
+  if (b === 'O') return m('63214LM', 'Chain whip, oath', 'oath', '63214LM', S, 6, 10, 27,
     [h(7, 4, [-40, 30, 160, 120], 450, 'mid', 22, 16, { s: 3, chip: 50, push: [6, 8] }),
      h(13, 4, [-40, 30, 170, 120], 550, 'mid', 30, 18, { s: 3, chip: 50, knock: 'down', launch: [7, 6] })],
     { invuln: [[1, 8, 'strike']], cancel: ['super'], anim: 'chainWhirl', tags: ['reversal', 'knockdown'] });
@@ -114,7 +114,7 @@ add(m('236236H', 'Ninth line', 'super', '236236H', S, 8, 38, 34, SUP,
 add(m('T', 'Fetch', 'trait', 'T', S, 5, 1, 10, [], {
   requires: { var: 'burr', min: 1 }, cancel: ['special'],
   projectile: { spawnAt: 6, speed: 9, vy: -3.5, life: 40, offset: BURR, box: [[-28, -12, 56, 24]], hp: 2, hitsMax: 1, origin: 'burr',
-    hit: h(1, 1, [-28, -12, 56, 24], 450, 'mid', 26, 16, { s: 2, chip: 40, meter: [40, 20] }) },
+    hit: h(1, 1, [-28, -12, 56, 24], 450, 'mid', 26, 16, { s: 2, chip: 40, meter: [40, 20], knock: 'launch', launch: [3, 6], juggle: 2 }) },
   anim: 'traitPointFetch', tags: ['trait', 'companion'],
   note: 'Burr dives at them from his hover spot (a stoop). She is free on frame 17; Burr is back at her shoulder trait.params.returnFrames after the dive ends.' }));
 add(m('6T', 'Snatch', 'trait', '6T', S, 6, 1, 12, [], {

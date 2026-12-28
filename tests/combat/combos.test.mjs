@@ -1,3 +1,4 @@
+// qa-timeout: 600
 // No infinite combos: the most damaging route the frame data allows stays <= 55% of the defender's health without
 // meter (brief section 11). The bound search (bound.mjs) is generous on purpose: counter-hit starts, walls and an
 // armed stage break always available, no spacing in the air. Also: the listed bread-and-butter combos really connect.
@@ -6,7 +7,12 @@ import { bestCombo, routeCombo } from './bound.mjs';
 
 const { test, check, done } = runner();
 const rules = loadRules();
-const ids = fighterIds();
+// Optional fighter ids after the file name check only those attackers (still against the whole roster's corner):
+//   node tests/combat/combos.test.mjs redline ossuary
+const only = process.argv.slice(2).filter((x) => !x.startsWith('-'));
+const all = fighterIds();
+const ids = all;
+const attackers = only.length ? all.filter((id) => only.includes(id)) : all;
 const fs = Object.fromEntries(ids.map((id) => [id, fighter(id)]));
 const half = (f) => Math.max(...f.hurt.stand.map((b) => Math.max(-b[0], b[0] + b[2])));
 const pushHalf = (f) => Math.max(-f.push.stand[0], f.push.stand[0] + f.push.stand[2]);
@@ -17,7 +23,7 @@ const pushHalf = (f) => Math.max(-f.push.stand[0], f.push.stand[0] + f.push.stan
 const widest = Math.max(...ids.map((id) => half(fs[id])));
 const lowest = Math.min(...ids.map((id) => fs[id].health));
 const nearestPush = Math.min(...ids.map((id) => pushHalf(fs[id])));
-for (const a of ids) {
+for (const a of attackers) {
   const A = fs[a];
   const opts = { defHalf: widest, startDist: pushHalf(A) + nearestPush };
   const t0 = Date.now();
@@ -51,7 +57,7 @@ const BNB = {
     ['c5M', 'c5H', '236M', '236236H'],
   ],
 };
-for (const id of ids) {
+for (const id of attackers) {
   for (const r of BNB[id] || []) {
     const f = fs[id];
     const res = routeCombo(f, rules, r, { defHalf: half(f), startDist: 2 * pushHalf(f) });

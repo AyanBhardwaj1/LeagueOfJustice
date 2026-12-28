@@ -593,7 +593,7 @@ export function compileMoveTable(moves, rules, extra, traitVars, hidden) {
       const off = p.offset || [0, 0];
       mv[o + MV_P_OX] = cm(off[0]);
       mv[o + MV_P_OY] = cm(off[1]);
-      mv[o + MV_P_ORIGIN] = p.origin === 'object' ? 1 : 0;
+      mv[o + MV_P_ORIGIN] = p.origin === 'object' ? 1 : (p.origin === 'companion' || p.origin === 'burr' ? 2 : 0);
       mv[o + MV_P_OWNERHIT] = p.hitsOwner ? 1 : 0;
       mv[o + MV_P_MAX] = Math.max(int(p.max, R.projMax), int(p.count, 1) * (p.both ? 2 : 1));
       mv[o + MV_P_GROUND] = p.ground ? 1 : 0;
@@ -674,6 +674,21 @@ export function compileMoveTable(moves, rules, extra, traitVars, hidden) {
 // ---------------------------------------------------------------- fighters
 // trait.moves (hidden moves, ids like "~burst") plus each named hit record in trait.hits (or the older
 // trait.rules.lineHit / burst) as a one-hit hidden move "~hit:<name>", so traitApi.hitIndex can find it
+// a companion entity (Bramble & Burr): trait.companion {hover, hurt, hp, followSpeed, returnFrames}, or the same
+// names in trait.params (hp may be params.burrHp). null when the fighter has none.
+function compileCompanion(trait) {
+  const t = trait || {}, c = t.companion || t.params || {};
+  if (!t.companion && !(Array.isArray(c.hover) && Array.isArray(c.hurt))) return null;
+  const hv = c.hover || [80, 120], hu = c.hurt || [-25, -15, 50, 30];
+  return {
+    hoverX: cm(num(hv[0], 80)), hoverY: cm(num(hv[1], 120)),
+    hurt: Int32Array.from([cm(hu[0]), cm(hu[1]), cm(hu[0]) + cm(hu[2]), cm(hu[1]) + cm(hu[3])]),
+    hp: int(c.hp !== undefined ? c.hp : c.burrHp, 600),
+    follow: Math.max(1, cm(num(c.followSpeed, 6))),
+    returnFrames: Math.max(1, int(c.returnFrames, 20)),
+  };
+}
+
 export function traitMoves(trait) {
   const t = trait || {};
   const out = Array.isArray(t.moves) ? t.moves.slice() : [];
@@ -751,6 +766,9 @@ export function compileFighter(json, rules) {
     moveNames: table.names,
     trait: { name: String(trait.name || ''), desc: String(trait.desc || ''), vars: traitVars, rules: trait.rules || {}, params: trait.params || {} },
     feintRecovery: Math.max(1, int((trait.params || {}).feintRecovery, 6)),
+    // move kinds this fighter can copy from its opponents (trait.rules.copyKinds): the match adds hidden copies
+    copyKinds: Array.isArray((trait.rules || {}).copyKinds) ? trait.rules.copyKinds.map(String) : [],
+    companion: compileCompanion(trait),
     // flight (traitApi.fly): speeds in cm per frame, heights in cm, from the trait's params
     flySpeed: cm(num((trait.params || {}).flySpeed, 4.5)),
     flyUp: cm(num((trait.params || {}).flyUpSpeed, 4)),

@@ -25,8 +25,9 @@
 // TRAIT events (a = code): 1 door out (b move index)  2 door turns home (b 2 home 3 dropped 4 called, c x cm)
 //   3 door caught  4 door hits (b 1 hit 2 blocked, c 1 return 2 recall)  5 credit (b new credit)
 //   6 guard cancel  7 paid in full: the super's last hit strikes with paidLast (b defender)
+//   8 door back in hand (a throw stopped in its startup, before the door left his hand)
 import {
-  P_X, P_Y, P_STATE, P_MOVE_T, P_MOVE_F0, P_KO, P_TRAIT, ST_BLOCK, ST_BLOCK_CROUCH, N_ENTS, E_ACTIVE, E_KIND,
+  P_X, P_Y, P_STATE, P_MOVE, P_MOVE_T, P_MOVE_F0, P_SPAWNED, P_KO, P_TRAIT, ST_ATTACK, ST_BLOCK, ST_BLOCK_CROUCH, N_ENTS, E_ACTIVE, E_KIND,
   E_OWNER, E_MOVE, E_X, E_Y, E_HP, E_DATA, E_HITS, E_HITMAX, pOff, eOff,
 } from '../layout.js';
 import { MV_SIZE, MV_STARTUP, MV_P_HIT, HT_SIZE, HT_STR } from '../../data/load.js';
@@ -38,7 +39,7 @@ const SHIELD = 0, CREDIT = 1, OUT_T = 2, DOOR = 3, DOOR_E = 4, DX = 5, DY = 6, L
 const IN_HAND = 0, OUT = 1, HOME = 2, DROPPED = 3, CALLED = 4;
 export const VARS = ['shield', 'credit', 'outT', 'door', 'doorEnt', 'doorX', 'doorY', 'lastHp', 'used', 'guardCancel',
   'unused', 'recallStamp', 'doorMove', 'prevT'];
-export const EVENTS = ['', 'doorOut', 'doorTurns', 'doorCaught', 'doorHits', 'credit', 'guardCancel', 'paidInFull'];
+export const EVENTS = ['', 'doorOut', 'doorTurns', 'doorCaught', 'doorHits', 'credit', 'guardCancel', 'paidInFull', 'doorBack'];
 const DOOR_HALF = 3400, CATCH = 3000;
 
 function isqrt(n) {
@@ -140,6 +141,11 @@ export default {
   },
   update(m, p) {
     const S = m.S, o = pOff(p), v = o + P_TRAIT, t = m.tc[p], mv = m.T[p].mv;
+    // a throw stopped before the door left his hand (hit in its startup) gives the door back
+    if (S[v + DOOR] === IN_HAND && S[v + SHIELD] === 0) {
+      const i = S[o + P_STATE] === ST_ATTACK ? S[o + P_MOVE] : -1;
+      if (!(i >= 0 && t.throwMv[i] === 1 && !S[o + P_SPAWNED])) { S[v + SHIELD] = 1; trait(m, p, 8, 0, 0, 0, 0); }
+    }
     // guard cancel: T pressed in blockstun (seen in inputFilter, which also runs during hit stop) comes out now
     if (S[v + GC]) {
       S[v + GC] = 0;

@@ -340,11 +340,39 @@ function compileCompanion(raw, vars, json) {
   });
 }
 
+/** fighter.fx.on: [{code, fx, x: 'b' | 'c'}]: an effect started on this fighter's TRAIT event a = code; x names the
+ *  event field that holds a world x in cm, where it lands (a storm bolt from the sky onto that spot). */
+function compileOn(raw) {
+  const list = Array.isArray(raw) ? raw : [raw];
+  const out = [];
+  for (const o of list) {
+    if (!o || o.code == null || !o.fx) continue;
+    const spec = compileSpec(o.fx, { startup: 0, active: (o.len || 12) | 0, recovery: 0 });
+    if (spec) out.push({ code: o.code | 0, spec, xf: o.x === 'b' ? 4 : o.x === 'c' ? 5 : o.x === 'd' ? 6 : -1 });
+  }
+  return out.length ? out : null;
+}
+/** fighter.fx.crackle: small arcs crawling at a body point, as many as the count var (up to max), while `while` > 0. */
+function compileCrackle(raw, vars, json) {
+  const o = raw;
+  return Object.assign(compileMarkColor(o, [1.1, 1.5, 3.6]), {
+    count: traitVar(o.count || 'storm', vars, json, -1), max: Math.max(1, Math.min(4, (o.max || 3) | 0)),
+    gate: o.while ? traitVar(o.while, vars, json, -1) : -1, from: FROM[o.from || 'hand'] | 0,
+  });
+}
+
 // Stopgap until the kits carry these in fighter.fx (data wins when it does): the trait-driven looks per fighter id.
 const DEFAULT_FIGHTER_FX = {
   ledger: { prop: { look: 'shield', state: 'door', x: 'doorX', y: 'doorY', show: [2, 3, 4], floor: [3] } },
   ninefold: { echo: true },
   the_regent: { orbit: { count: 'moons', max: 9 } },
+  caber: { grow: { var: 'tier', per: 0.1 } },
+  // Velvet Hammer (src/sim/traits/velvet_hammer.js): the maul flies home as trait state; storm crawls on her hand
+  velvet_hammer: {
+    prop: { look: 'hammer', state: 'flight', x: 'maulX', y: 'maulY', show: [2, 3, 4], floor: [3] },
+    crackle: { count: 'storm', max: 3, while: 'maul', color: '#c04a9a' },
+    on: [{ code: 7, fx: { name: 'lightningStrike', color: '#c04a9a' }, x: 'c' }],
+  },
   tremolo: { flash: [{ code: 1, color: '#d8ffc0', on: 'opponent' }] },
   bramble_and_burr: { companion: { x: 104, y: 138, hp: 'burrHp', hpMax: 600, up: 'burr', origin: 'burr', color: '#2f7a7a', lamp: '#f6c8f0' } },
   // Tangent (src/sim/traits/tangent.js): 0 doors (count), 1 doorA x cm, 2 doorB x cm, 3 aLife, 4 bLife
@@ -379,7 +407,8 @@ export function compileKit(K, slot, json, accent, vars) {
   const f = (json && json.fx) || {};
   const d = (json && DEFAULT_FIGHTER_FX[json.id]) || {};
   const doors = f.doors || d.doors, echo = f.echo || d.echo, prop = f.prop || d.prop;
-  const orbit = f.orbit || d.orbit, flash = f.flash || d.flash, companion = f.companion || d.companion;
+  const orbit = f.orbit || d.orbit, flash = f.flash || d.flash, companion = f.companion || d.companion, grow = f.grow || d.grow;
+  const on = f.on || d.on, crackle = f.crackle || d.crackle;
   if (doors && !f.doors && json.id === 'tangent' && !(vars && vars.indexOf('aLife') >= 0)) doors.life = [3, 4];
   K.fighter[slot] = {
     dash: f.dash ? compileSpec(f.dash, { startup: 0, active: 20, recovery: 0 }) : null,
@@ -391,11 +420,16 @@ export function compileKit(K, slot, json, accent, vars) {
     orbit: orbit ? compileOrbit(orbit, vars, json) : null,
     flash: flash ? compileFlash(flash) : null,
     companion: companion ? compileCompanion(companion, vars, json) : null,
+    // the body grows by `per` for each step of trait var `var` (read by the renderer: setAnimatorScale)
+    grow: grow ? { v: traitVar(grow.var || 'tier', vars, json, -1), per: +(grow.per != null ? grow.per : 0.1) } : null,
+    on: on ? compileOn(on) : null,
+    crackle: crackle ? compileCrackle(crackle, vars, json) : null,
   };
   const FF = K.fighter[slot];
   if (FF.dash) found.push(FF.dash.name); if (FF.air) found.push(FF.air.name); if (FF.run) found.push(FF.run.name);
   if (doors) found.push('doors'); if (echo) found.push('echo'); if (prop) found.push('prop:' + (prop.look || 'shield'));
   if (orbit) found.push('orbit'); if (flash) found.push('flash'); if (companion) found.push('companion');
+  if (FF.on) for (const e of FF.on) found.push('on:' + e.spec.name); if (FF.crackle) found.push('crackle');
   return found;
 }
 
@@ -594,6 +628,7 @@ export function updateKit(K, ctx) {
       if (F.echo) upEcho(K, i, F.echo, p, ctx, changed);
       if (F.prop) upProp(K, i, F.prop, p, ctx);
       if (F.orbit) upOrbit(K, i, F.orbit, p, ctx);
+      if (F.crackle) upCrackle(K, i, F.crackle, p);
     }
   }
   // dash events start the fighter's dash effect
@@ -610,6 +645,16 @@ export function updateKit(K, ctx) {
         // a shot or a step went through the doors: both flash
         if (FF.doors && code >= 0 && code < 31 && (FF.doors.flash >> code) & 1) { K.doorFlash[pi * 2] = 1; K.doorFlash[pi * 2 + 1] = 1; }
         if (FF.flash) for (let q = 0; q < FF.flash.length; q++) if (FF.flash[q].code === code) flashOn(K, pi, FF.flash[q], ctx);
+        if (FF.on) for (let q = 0; q < FF.on.length; q++) {
+          const E = FF.on[q];
+          if (E.code !== code) continue;
+          const sl = startSlot(K, pi, E.spec, '');
+          if (E.xf >= 0) {
+            // lands on the spot the event names (world x in cm), on the floor
+            K.si[sl * SI + I_FLAG] |= 4;
+            K.sf[sl * SF + F_TX] = ctx.ox + ev.data[o + E.xf] * 0.01; K.sf[sl * SF + F_TY] = K.floorY + 0.05; K.sf[sl * SF + F_TZ] = ctx.oz;
+          }
+        }
       } else if (type === 34 && (pi === 0 || pi === 1) && ev.data[o + 5] > 0 && vn.team && vn.team[pi] && vn.team[pi].partner) {
         // TAG_IN on a paid cancel (c 1) or duo super (c 2): the newcomer appears in range; a streak from behind the
         // fighter leaving to it sells the jump
@@ -832,7 +877,8 @@ function upArc(K, s, k, ctx) {
   jp(K, 1 - i, F_CHEST, 3);
   let ex = V3[3], ey = V3[4], ez = V3[5];
   const dx = (ex - V3[0]) * f;
-  if (from !== F_SKY && (K.si[s * SI + I_TO] !== T_TARGET || dx < 0.2 || dx > reach)) {
+  if (K.si[s * SI + I_FLAG] & 4) { ex = sf[b + F_TX]; ey = sf[b + F_TY]; ez = sf[b + F_TZ]; }
+  else if (from !== F_SKY && (K.si[s * SI + I_TO] !== T_TARGET || dx < 0.2 || dx > reach)) {
     const rr = reach * 0.55 < 2.6 ? reach * 0.55 : 2.6;
     ex = V3[0] + f * rr; ey = V3[1] - 0.1 + RS[seed & 1023] * 0.15; ez = V3[2];
   }
@@ -1355,6 +1401,28 @@ function upOrbit(K, i, O, p, ctx) {
     BQ[13] = r; BQ[14] = r; BQ[15] = r;
     BQ[16] = 2; BQ[17] = O.glow ? 0.4 : 0; BQ[18] = TMP[0]; BQ[19] = TMP[1]; BQ[20] = TMP[2]; BQ[21] = 0.65;
     blobQ(Bb);
+  }
+}
+
+/** Small arcs crawling at a body point (fighter.fx.crackle): one per step of the count var. */
+function upCrackle(K, i, Cr, p) {
+  const tr = p.trait;
+  if (tr === undefined || tr === null || Cr.count < 0) return;
+  if (Cr.gate >= 0 && !(tr[Cr.gate] > 0)) return;
+  let n = tr[Cr.count] | 0;
+  if (n > Cr.max) n = Cr.max;
+  if (n <= 0) return;
+  jp(K, i, Cr.from, 0);
+  markColor(K, Cr, i);
+  const seed = (((K.t * 18) | 0) * 131 + i * 977) & 0x3fffffff;
+  for (let q = 0; q < n; q++) {
+    const a0 = RT[(seed + q * 17) & 1023] * 6.283, a1 = a0 + 1.0 + RT[(seed + q * 29) & 1023] * 1.4;
+    const r0 = 0.08 + 0.03 * q, r1 = r0 + 0.07;
+    TMP[8] = V3[0] + Math.cos(a0) * r0; TMP[9] = V3[1] + Math.sin(a0) * r0; TMP[10] = V3[2] + 0.06;
+    TMP[11] = V3[0] + Math.cos(a1) * r1; TMP[12] = V3[1] + Math.sin(a1) * r1; TMP[13] = V3[2] + 0.06; TMP[14] = 0.05;
+    boltPoints(4, seed + q * 101);
+    TMP[5] = 0.75; TMP[6] = 0.03; TMP[7] = 0.008;
+    drawBolt(K.add, 4, seed + q);
   }
 }
 

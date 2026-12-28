@@ -55,7 +55,7 @@ function playMatch(ids, stageId, seed, maxFrames, poke) {
   let views = [createView(), createView()];
   const out = { frames: 0, ko: 0, hits: 0, projSpawn: 0, phases: new Set(), bad: '', maxAdd: 0, maxAlpha: 0, maxB: 0, maxSlots: 0, found,
     swaps: 0, wrongBody: 0, partnerFrames: 0, partnerStates: new Set(), projLooks: 0, projDefault: 0, end: '', propFrames: 0, propLying: 0,
-    echoFrames: 0, echoReplay: 0 };
+    echoFrames: 0, echoReplay: 0, doorFrames: 0, compFrames: 0, compRide: 0, orbitFrames: 0 };
   fillView(m, views[0]);
   for (let f = 0; f < maxFrames; f++) {
     const vp = views[0], vn = views[1];
@@ -89,6 +89,9 @@ function playMatch(ids, stageId, seed, maxFrames, poke) {
     updateKit(K, kctx);
     for (let i = 0; i < 2; i++) {
       if (K.propOn[i]) { out.propFrames++; const P = K.fighter[i] && K.fighter[i].prop; if (P && ((P.floor >> vn.p[i].trait[P.state]) & 1)) out.propLying++; }
+      if (K.doorK[i * 2] > 0.5 || K.doorK[i * 2 + 1] > 0.5) out.doorFrames++;
+      if (K.compOn[i]) { out.compFrames++; if (K.compRide[i]) out.compRide++; }
+      if (K.fighter[i] && K.fighter[i].orbit && vn.p[i].trait[K.fighter[i].orbit.count] > 0) out.orbitFrames++;
       if (K.echoK[i] > 0.5) { out.echoFrames++; for (let w = 0; w < 2; w++) if (vn.frame >= K.echoWin[i * 4 + w * 2] && vn.frame < K.echoWin[i * 4 + w * 2 + 1]) out.echoReplay++; }
     }
     updateFx(F, 1 / 60); updateDebris(F, 1 / 60, 0, Bb);
@@ -134,6 +137,23 @@ for (const [a, b, stg, seed] of VS) {
   check('ninefold: the echo stands (' + r.echoFrames + ' frames, ' + r.echoReplay + ' replaying a move)', r.echoFrames > 0);
   check('ledger vs ninefold: every instance and matrix finite', !r.bad, r.bad);
   check('ledger vs ninefold: pools under caps (add ' + r.maxAdd + ', alpha ' + r.maxAlpha + ', blobs ' + r.maxB + ')', r.maxAdd < 640 && r.maxAlpha < 320 && r.maxB < 640);
+}
+
+// ---------------------------------------------------------------- more trait looks: Tangent's doors, Burr, the Regent's moons
+{
+  // tap T for both now and then (the computer players rarely use it): doors for Tangent, Burr's dive for Bramble
+  const tapT = (f, side, b) => (f + side * 150) % 300 < 2 ? ((f + side * 150) % 300 === 0 ? 8 : 0) : b;
+  const r = playMatch(['tangent', 'bramble_and_burr'], 'greybox', 3, 24000, tapT);
+  check('tangent vs bramble_and_burr: match ends (' + r.frames + ' frames)', r.end === 'matchEnd');
+  check('tangent: standing doors drawn from the trait vars (' + r.doorFrames + ' frames)', r.doorFrames > 0);
+  check('bramble_and_burr: Burr flies by her and on her shots (' + r.compFrames + ' frames, ' + r.compRide + ' on a shot)', r.compFrames > 0 && r.compRide > 0);
+  check('tangent vs bramble_and_burr: every instance and matrix finite', !r.bad, r.bad);
+  const v = playMatch(['velvet_hammer', 'ninefold'], 'greybox', 8, 24000);
+  check('velvet_hammer: the maul flies home from the trait vars (' + v.propFrames + ' frames, ' + v.propLying + ' dropped)', v.propFrames > 0);
+  check('velvet_hammer vs ninefold: every instance and matrix finite', !v.bad, v.bad);
+  const q = playMatch(['the_regent', 'caber'], 'greybox', 5, 24000);
+  check('the_regent: iron moons orbit (' + q.orbitFrames + ' frames)', q.orbitFrames > 0);
+  check('the_regent vs caber: every instance and matrix finite, pools under caps (blobs ' + q.maxB + ')', !q.bad && q.maxB < 640, q.bad);
 }
 
 // ---------------------------------------------------------------- tag: four fighters, swaps and partners

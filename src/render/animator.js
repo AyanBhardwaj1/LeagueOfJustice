@@ -57,6 +57,7 @@ function blendFor(state, isAttack) {
     case 'thrown': case 'throwing': return 3;
     case 'win': case 'lose': return 8;
     case 'tagIn': case 'tagOut': case 'tagLeave': case 'assistIn': case 'assistOut': return 3;
+    case 'psych': return 3;
     default: return 5;
   }
 }
@@ -64,7 +65,7 @@ function blendFor(state, isAttack) {
 /** States where planted feet hold their spot on the floor (the rest drive the feet themselves or skid). */
 function plantState(state) {
   switch (state) {
-    case 'idle': case 'guard': case 'guardCrouch': case 'crouch': case 'attack': case 'land': case 'prejump':
+    case 'idle': case 'guard': case 'guardCrouch': case 'crouch': case 'attack': case 'land': case 'prejump': case 'psych':
     case 'throwing': case 'throwTech': case 'win': case 'lose': case 'intro': case 'vow': case 'parry': case 'pgWhiff':
     case 'breakaway': return true;
     default: return false;
@@ -137,12 +138,14 @@ function restyle(A, styleJson) {
 export function createAnimator(json, slot, styleJson) {
   const body = (json && json.body) || null;
   const P = createPuppet(body, slot);
+  P.scale = 1; // size factor (setAnimatorScale), set once here so the puppet's shape never changes mid-round
   const id = (json && json.id) || '';
   let sj = styleJson;
   if (sj === undefined && STYLE_CACHE.has(id)) sj = STYLE_CACHE.get(id);
   const style = compileStyle(json, sj || null);
   const jump = (json && json.jump) || {};
   const dash = (json && json.dash) || {};
+  const tp = (json && json.trait && json.trait.params) || {};
   const A = {
     P, moves: new Map(), slot, fallback: null, json, id, style,
     target: new Float32Array(POSE_N), disp: new Float32Array(POSE_N), from: new Float32Array(POSE_N), out: new Float32Array(POSE_N),
@@ -150,6 +153,7 @@ export function createAnimator(json, slot, styleJson) {
     blendStart: 0, blendDur: 1, clip: null, lastState: null, prevState: null, stateStart: 0, lastFrame: -1, act: 0, now: 0, rootX: 0,
     hitstunMax: 1, blockstunMax: 1, hitStrength: 1, hitY: 0.8, hitSpin: 0, hitCount: 0, hitFlags: 0, counter: 0, launch: 0,
     faceDown: 0, hardDown: 0, wake: 0, koFrom: 0, loseFrom: 0, jumpDir: 0, winCount: 0,
+    flyLean: 0, feintAt: -1, feintRec: tp.feintRecovery > 0 ? tp.feintRecovery : 6,
     walkPhase: 0, dashPhase: 0, lastX: 0, hasX: false, lastPivotFacing: 0,
     sv: new Float32Array(NS), sp: new Float32Array(NS), springInit: false,
     shakeAmp: 0, flash: 0, glow: 0, ev: new Float32Array(EV_MAX * 4), evN: 0,
@@ -192,10 +196,10 @@ function warmAnimator(json, style) {
   const seq = ['intro', 'idle', 'walkF', 'walkB', 'dashF', 'idle', 'dashB', 'prejump', 'jump', 'land', 'crouch', 'guard', 'guardCrouch',
     'block', 'blockCrouch', 'attack', 'idle', 'hitstun', 'hitHigh', 'hitLow', 'hitCrouch', 'hitAir', 'wallSplat', 'crumple', 'knockdown',
     'wakeup', 'knockdown', 'backRoll', 'wakeup', 'throwing', 'thrown', 'throwTech', 'breakaway', 'pgWhiff', 'parry', 'attack', 'ko', 'win',
-    'lose', 'vow', 'tagIn', 'tagLeave', 'assistIn', 'assistOut', 'partner', 'off', 'idle'];
+    'lose', 'vow', 'tagIn', 'tagLeave', 'assistIn', 'assistOut', 'partner', 'feint', 'fly', 'idle', 'feint', 'off', 'idle'];
   let frame = 1, x = 0;
   for (let si = 0; si < seq.length; si++) {
-    const st = seq[si];
+    const pseudo = seq[si], st = pseudo === 'feint' ? 'attack' : pseudo === 'fly' ? 'jump' : pseudo;
     const mv = st === 'attack' ? moves[(si * 7) % Math.max(moves.length, 1)] || '' : st === 'throwing' ? throwId : '';
     const M = mv ? A.moves.get(mv) : null;
     const len = M ? Math.min(M.total + 2, 40) : 10;
@@ -213,6 +217,8 @@ function warmAnimator(json, style) {
       nv.hitstun = st.startsWith('hit') ? 14 - f : 0; nv.blockstun = st.startsWith('block') ? 10 - f : 0;
       nv.hitstopSelf = f < 3 && (st === 'hitHigh' || st === 'block') ? 3 - f : 0;
       nv.wakeIn = st === 'knockdown' ? 50 - f : 0; nv.wakeOption = si % 4; nv.knockdown = st === 'knockdown';
+      nv.feinted = pseudo === 'feint' && f > 3; nv.flying = pseudo === 'fly';
+      if (nv.flying) { nv.vx = 0.07 * Math.sin(f * 0.4); nv.vy = 0.01 * ((f % 3) - 1); nv.y = 1.2; nv.airborne = true; }
       F[0] = (f % 4) * 0.25 + 0.125; F[1] = frame / 60; F[2] = 1 / 60 + (f & 1) * 0.002; F[3] = 0.25; F[4] = 0; F[5] = -0.5;
       updateAnimatorF(A, pv, nv, F, frame, f === 5 && si === 15);
       frame++;
@@ -343,8 +349,19 @@ export function updateAnimatorF(A, pv, nv, F, frame, globalStop) {
 
   // ---- clip: the move's animation while a move runs, otherwise the state pose
   const inMove = nv.move && (nv.movePhase || nv.moveFrame > 0) && state !== 'throwing' && state !== 'thrown';
-  const M = inMove ? (A.moves.get(nv.move) || A.fallback) : undefined;
-  if (!M && state === 'attack') state = 'idle';
+  // a feinted move stops showing its strike: the 'psych' pose takes over until the move's short recovery ends
+  const feint = inMove && nv.feinted === true;
+  if (!feint) A.feintAt = -1;
+  else if (A.feintAt < 0) A.feintAt = pv && pv.move === nv.move && pv.moveFrame < nv.moveFrame ? pv.moveFrame : nv.moveFrame;
+  const M = inMove && !feint ? (A.moves.get(nv.move) || A.fallback) : undefined;
+  if (feint) state = 'psych';
+  else if (!M && state === 'attack') state = 'idle';
+  // trait flight: the body leans into its travel (eased)
+  {
+    let lt = 0;
+    if (nv.flying === true) { lt = (nv.vx || 0) * facing * 20; lt = lt > 1 ? 1 : lt < -1 ? -1 : lt; }
+    A.flyLean += (lt - A.flyLean) * (1 - Math.exp(-(dt > 0.05 ? 0.05 : dt) * 6));
+  }
   const clip = M || state;
   if (clip !== A.clip) {
     copyPose(A.from, A.disp);
@@ -372,6 +389,7 @@ export function updateAnimatorF(A, pv, nv, F, frame, globalStop) {
     c.hitY = A.hitY; c.strength = A.hitStrength; c.spin = A.hitSpin; c.back = 0; c.dur = 0; c.prog = 0;
     c.counter = A.counter; c.launch = A.launch; c.alt = A.hitCount; c.faceDown = A.faceDown; c.hard = A.hardDown;
     c.wake = A.wake; c.from = 0; c.slam = 0; c.atFrac = 0.88; c.variant = state === 'win' && (A.winCount & 1) === 0 ? 1 : 0;
+    c.fly = nv.flying === true ? 1 : 0; c.lean = A.flyLean; c.air = nv.airborne ? 1 : 0;
     switch (state) {
       case 'jump': c.dur = A.jumpDur; c.walkDir = A.jumpDir; break;
       case 'dashF': c.dur = A.dashF; break;
@@ -400,6 +418,7 @@ export function updateAnimatorF(A, pv, nv, F, frame, globalStop) {
       case 'intro': c.dur = A.intro; break;
       case 'tagOut': case 'tagLeave': c.dur = 24; break;
       case 'assistOut': c.dur = 18; break;
+      case 'psych': { const q = (nv.moveFrame + (frozen ? 0 : alpha) - 1 - A.feintAt) / A.feintRec; c.prog = q < 0 ? 0 : q > 1 ? 1 : q; break; }
       default: break;
     }
     statePose(A.target, state, c);
@@ -500,6 +519,7 @@ export function updateAnimatorF(A, pv, nv, F, frame, globalStop) {
     const d = A.scaleTo - A.scale;
     A.scale = d < 0.0005 && d > -0.0005 ? A.scaleTo : A.scale + d * (1 - Math.exp(-(dt > 0.05 ? 0.05 : dt) * 9));
   }
+  A.P.scale = A.scale; // the skinned mesh reads it (P.J below is already scaled by it)
   if (A.scale !== 1) {
     const J = A.P.J, k = A.scale;
     for (let i = 0; i < J_N * 3; i++) J[i] *= k;

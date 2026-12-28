@@ -83,7 +83,8 @@ Each hit's damage × the percent for its place in the combo:
 - Once per combo each: a ground bounce, a wall splat, a spin. A second one becomes a plain knockdown.
 - No hitting a fighter on the floor (no off-the-ground hits).
 - Combo clock: after 180 frames of one combo, hitstun shrinks 1 frame every 30 frames; at 300 frames they recover at once.
-- **Rule from the brief: no combo above 55% without meter.** `tests/combat/combos.test.mjs` searches every chain, cancel, link and juggle in the data with generous assumptions (counter-hit start, wall and stage break always there). Current best meterless: Meridian 48% (4780, includes a stage break worth up to 1000), Gravel Saint 54% vs Meridian (5370, same). With meter: about 46–58%. The real-sim search (qa, `tools/combosearch.mjs`) checks the same.
+- **Rule from the brief: no combo above 55% without meter.** `tests/combat/combos.test.mjs` searches every chain, cancel, link and juggle in the data with generous assumptions (counter-hit start, wall and stage break always there). Current best meterless (of the lowest health, 9800; slots 17–24 measured on this tree): Ossuary 53.7%, Tremolo 53.3%, Tin Prophet 52.7%, the Regent 48.9%, Redline 46.9%, Mirrorjack 44.8%, Svalla 43.6%, Bramble & Burr 39.4%. Slots 1–16: 37–54%. Pass ids to check a few attackers only: `node tests/combat/combos.test.mjs redline ossuary`.
+- **No ground loops.** The juggle limit only counts airborne hits, so a ground special (or trait hit) that leaves the opponent standing must not be plus enough to link into that fighter's fastest normal (on hit ≤ its startup). Long-stun hits float or knock down instead (Bramble's Bell arrow floats, Sticky arrow trips; Redline's Nitrous L/M knock down). The real-sim search (qa, `tools/combosearch.mjs`) checks the same.
 
 ## 8. Cancels, strings, buffer
 
@@ -239,7 +240,7 @@ Long arms and bone claws, slower than most, and every hit is big; he trades. Dre
 Key normals: f5M/f5H long claw pokes; 2M low rake; 6M overhead; 1H hard knockdown; j.2H bounce.
 
 ### Redline (speedster, 166 cm, 9800 health)
-The fastest walk, dash and jump in the game, and the fastest lights; low damage, low health. Slipstream (236) rushes through with two punches (H splats); Drift (214) slides low into a kick; Apex (623) is a 4-frame rising knee; Nitrous (22) is a flipping overhead heel (H bounces); Lap (41236) is a 6–10 hit punch-flurry ender; Hot rubber (63214) runs a low burning streak along the floor. Stay hot (heat 500+) for speed and damage, and vent before the redline.
+The fastest walk, dash and jump in the game, and the fastest lights; low damage, low health. Slipstream (236) rushes through with two punches (H splats); Drift (214) slides low into a kick; Apex (623) is a 4-frame rising knee; Nitrous (22) is a flipping overhead heel (L/M knock down, H bounces); Lap (41236) is a 6–10 hit punch-flurry ender; Hot rubber (63214) runs a low burning streak along the floor. Stay hot (heat 500+) for speed and damage, and vent before the redline.
 Key normals: c5L/2L fast jabs; 3M long slide; dH dash shoulder; 1H hard knockdown; j.2H bounce.
 
 ### Tremolo (flying powerhouse, 177 cm, 10600 health)
@@ -259,7 +260,7 @@ Stretch strikes from far away, and your own moves turned on you. Long arm (236) 
 Key normals: f5M 140 cm stretch jab; f5H 150 cm sweep; 2M long low kick; 6M overhead; 1H hard knockdown; j.2H bounce.
 
 ### Bramble & Burr (pair zoner, 140 cm, 9800 health)
-Two characters at once: she shoots, he dives. Bell arrow (236) stuns for a long time on hit; Sticky arrow (214) is a floor trap that holds them 40 frames; Spoke burst (623) fans spokes upward (anti-air; H is a reversal); Dust (22) leaves a cloud that hits several times; Ricochet (41236) bounces off the floor and lands as an overhead; Chain whip (63214) is her get-off-me. Burr: Fetch (T) dives, Snatch (6T) pulls them in, Burr, here (4T) resets him, Mend (2T) heals him. Keep Burr alive.
+Two characters at once: she shoots, he dives. Bell arrow (236) pops them off their feet on hit (a float to juggle from); Sticky arrow (214) is a floor trap that sticks them and trips them (knockdown); Spoke burst (623) fans spokes upward (anti-air; H is a reversal); Dust (22) leaves a cloud that hits several times; Ricochet (41236) bounces off the floor and lands as an overhead; Chain whip (63214) is her get-off-me. Burr: Fetch (T) dives, Snatch (6T) pulls them in, Burr, here (4T) resets him, Mend (2T) heals him. Keep Burr alive.
 Key normals: short, weak and fast; 4L/4LL bell anti-air; 3M slide; 1H hard knockdown; j.2H bounce.
 
 ### The Regent (final boss, 230 cm, 12000 health)
@@ -452,7 +453,7 @@ Render draws one pose sequence per clip id. Clip length = the move's total frame
 | 63214L | 63214L | Chain whip | special | 9 | 5 | 24 | 37 | KD+43 | -13 | 700 | mid | down |
 | 63214M | 63214M | Chain whip | special | 10 | 5 | 26 | 40 | KD+41 | -15 | 750 | mid | down |
 | 63214H | 63214H | Chain whip | special | 11 | 5 | 28 | 43 | KD+39 | -17 | 800 | mid | strike invuln 1-10; down |
-| 63214LM | 63214LM | Chain whip, oath | oath | 7 | 10 | 24 | 40 | KD+47 | -9 | 450+550 | mid | 1 bar; strike invuln 1-8; down |
+| 63214LM | 63214LM | Chain whip, oath | oath | 7 | 10 | 27 | 43 | KD+44 | -12 | 450+550 | mid | 1 bar; strike invuln 1-8; down |
 | 236236H | 236236H | Ninth line | super | 9 | 38 | 34 | 80 | HKD+72 | -16 | 250+250+250+250+250+250+250+250+1500 | mid | 4 bars; all invuln 1-10; hard |
 | T | T | Fetch | trait | 6 | 1 | 10 | 16 | +16 | +6 | 450 | mid | needs burr >= 1; projectile; special-cancel |
 | 6T | 6T | Snatch | trait | 7 | 1 | 12 | 19 | LA+62 | +2 | 350 | mid | needs burr >= 1; projectile; special-cancel; launch |
@@ -1992,7 +1993,7 @@ Render draws one pose sequence per clip id. Clip length = the move's total frame
 | 214L | 214L | Orbit | special | 10 | 2 | 26 | 37 | -5 | -11 | 330 x2 | mid | projectile |
 | 214M | 214M | Orbit | special | 11 | 2 | 26 | 38 | -5 | -11 | 330 x2 | mid | projectile |
 | 214H | 214H | Orbit | special | 12 | 2 | 26 | 39 | -5 | -11 | 330 x2 | mid | projectile |
-| 214LM | 214LM | Orbit, oath | oath | 8 | 2 | 24 | 33 | -3 | -9 | 300 x3 | mid | 1 bar; strike invuln 1-9; projectile |
+| 214LM | 214LM | Orbit, oath | oath | 8 | 2 | 27 | 36 | -6 | -12 | 300 x3 | mid | 1 bar; strike invuln 1-9; projectile |
 | 623L | 623L | Eclipse | special | 8 | 9 | 30 | 46 | LA+47 | -20 | 1050 | mid | strike invuln 1-7; launch |
 | 623M | 623M | Eclipse | special | 9 | 9 | 33 | 50 | LA+48 | -23 | 1150 | mid | strike invuln 1-8; launch |
 | 623H | 623H | Eclipse | special | 10 | 9 | 36 | 54 | LA+48 | -26 | 1250 | mid | all invuln 1-9; launch |
@@ -2305,10 +2306,10 @@ Render draws one pose sequence per clip id. Clip length = the move's total frame
 | j.2M | j.2M | Knee off the top rope | air | 6 | 10 | 10 | 25 | +11 | +6 | 470 | overhead | chains to j.H |
 | j.4H | j.4H | Back elbow in the air | air | 9 | 5 | 14 | 27 | +16 | +10 | 750 | overhead |  |
 | j.6M | j.6M | Turning hook | air | 7 | 8 | 12 | 26 | +13 | +8 | 270+340 | overhead | special-cancel |
-| f5M.f | 5M | Slip and cross | normal | 6 | 3 | 12 | 20 | +5 | +1 | 480 | mid | needs maul <= 0; chains to 5MM, f5H, f5H.f, 2H, 2H.f; special-cancel |
-| c5H.f | 5H | Liver shot | normal | 7 | 3 | 16 | 25 | +6 | 0 | 700 | mid | close (<= 85 cm); needs maul <= 0; chains to 5HH.f; special-cancel |
+| f5M.f | 5M | Slip and cross | normal | 6 | 3 | 15 | 23 | +2 | -2 | 480 | mid | needs maul <= 0; chains to 5MM, f5H, f5H.f, 2H, 2H.f; special-cancel |
+| c5H.f | 5H | Liver shot | normal | 7 | 3 | 20 | 29 | +2 | -4 | 700 | mid | close (<= 85 cm); needs maul <= 0; chains to 5HH.f; special-cancel |
 | 5HH.f | 5H | Hook to the head | normal | 10 | 3 | 18 | 30 | KD+51 | -6 | 620 | mid | needs maul <= 0; string only; special-cancel; down |
-| f5H.f | 5H | Overhand right | normal | 10 | 3 | 18 | 30 | +4 | -3 | 780 | mid | needs maul <= 0; special-cancel |
+| f5H.f | 5H | Overhand right | normal | 10 | 3 | 21 | 33 | +1 | -6 | 780 | mid | needs maul <= 0; special-cancel |
 | 2H.f | 2H | Crouching hook | normal | 8 | 3 | 20 | 30 | KD+49 | -7 | 720 | mid | needs maul <= 0; special-cancel; down |
 | 6L | 6L | Stiff jab | command | 7 | 3 | 12 | 21 | +1 | -2 | 320 | high | chains to 6LL; special-cancel |
 | 6LL | 6L | Jab and cross | command | 9 | 3 | 13 | 24 | +3 | -3 | 360 | mid | string only; special-cancel |
@@ -2326,10 +2327,10 @@ Render draws one pose sequence per clip id. Clip length = the move's total frame
 | 1H | 1H | Low maul swing | command | 16 | 4 | 26 | 45 | HKD+55 | -15 | 880 | low | needs maul >= 1; hard |
 | j.2H | j.2H | Both fists down | air | 12 | 20 | 4 | 35 | GB+65 | +1 | 820 | overhead | bounce |
 | j.8H | j.8H | Upward hook | air | 9 | 5 | 15 | 28 | +13 | +8 | 720 | mid |  |
-| 236L | 236L | Squall throw | special | 13 | 2 | 21 | 35 | +2 | -4 | 650 | mid | needs maul >= 1, spends 1; projectile |
-| 236M | 236M | Squall throw | special | 14 | 2 | 22 | 37 | +1 | -5 | 650 | mid | needs maul >= 1, spends 1; projectile |
-| 236H | 236H | Squall throw | special | 15 | 2 | 23 | 39 | 0 | -6 | 650 | mid | needs maul >= 1, spends 1; projectile |
-| 236LM | 236LM | Squall throw, oath | oath | 12 | 2 | 22 | 35 | +3 | -5 | 380 x3 | mid | needs maul >= 1, spends 1; 1 bar; projectile |
+| 41236L | 41236L | Storm rush | special | 13 | 4 | 20 | 36 | -1 | -7 | 750 | mid | projectile invuln 1-12 |
+| 41236M | 41236M | Storm rush | special | 15 | 4 | 22 | 40 | -3 | -9 | 850 | mid | projectile invuln 1-14 |
+| 41236H | 41236H | Storm rush | special | 17 | 4 | 24 | 44 | KD+44 | -11 | 950 | mid | projectile invuln 1-16; down |
+| 41236LM | 41236LM | Storm rush, oath | oath | 13 | 10 | 20 | 42 | WS+40 | -6 | 450+650 | mid | 1 bar; projectile invuln 1-14; armour 1 hit 1-12; wallsplat |
 | 214L | 214L | Thunderclap | special | 18 | 4 | 20 | 41 | +1 | -7 | 600 | mid |  |
 | 214M | 214M | Thunderclap | special | 20 | 4 | 20 | 43 | +1 | -7 | 600 | mid |  |
 | 214H | 214H | Thunderclap | special | 22 | 4 | 20 | 45 | LA+59 | -7 | 600 | mid | launch |
@@ -2338,6 +2339,10 @@ Render draws one pose sequence per clip id. Clip length = the move's total frame
 | 623M | 623M | Storm uppercut | special | 6 | 5 | 32 | 42 | LA+53 | -18 | 850 | mid | all invuln 1-6; launch |
 | 623H | 623H | Storm uppercut | special | 7 | 5 | 36 | 47 | LA+52 | -22 | 950 | mid | all invuln 1-7; launch |
 | 623MH | 623MH | Storm uppercut, oath | oath | 5 | 12 | 32 | 48 | LA+59 | -25 | 500+700 | mid | 1 bar; all invuln 1-11; launch |
+| 236L | 236L | Squall throw | special | 13 | 2 | 21 | 35 | +2 | -4 | 650 | mid | needs maul >= 1, spends 1; projectile |
+| 236M | 236M | Squall throw | special | 14 | 2 | 22 | 37 | +1 | -5 | 650 | mid | needs maul >= 1, spends 1; projectile |
+| 236H | 236H | Squall throw | special | 15 | 2 | 23 | 39 | 0 | -6 | 650 | mid | needs maul >= 1, spends 1; projectile |
+| 236LM | 236LM | Squall throw, oath | oath | 12 | 2 | 22 | 35 | +3 | -5 | 380 x3 | mid | needs maul >= 1, spends 1; 1 bar; projectile |
 | 22L | 22L | Rolling thunder | special | 17 | 2 | 24 | 42 | -3 | -11 | 550 | low | needs maul >= 1; projectile |
 | 22M | 22M | Rolling thunder | special | 17 | 2 | 24 | 42 | -3 | -11 | 550 | low | needs maul >= 1; projectile |
 | 22H | 22H | Rolling thunder | special | 17 | 2 | 24 | 42 | KD+42 | -11 | 550 | low | needs maul >= 1; projectile; down |
@@ -2346,10 +2351,6 @@ Render draws one pose sequence per clip id. Clip length = the move's total frame
 | j.214M | j.214M | Thunder dive | special | 8 | 20 | 4 | 31 | +7 | +1 | 650 | overhead |  |
 | j.214H | j.214H | Thunder dive | special | 8 | 20 | 4 | 31 | GB+62 | 0 | 700 | overhead | bounce |
 | j.214LM | j.214LM | Thunder dive, oath | oath | 7 | 20 | 4 | 30 | GB+66 | +6 | 750 | overhead | 1 bar; projectile invuln 1-8; bounce |
-| 41236L | 41236L | Storm rush | special | 13 | 4 | 20 | 36 | -1 | -7 | 750 | mid | projectile invuln 1-12 |
-| 41236M | 41236M | Storm rush | special | 15 | 4 | 22 | 40 | -3 | -9 | 850 | mid | projectile invuln 1-14 |
-| 41236H | 41236H | Storm rush | special | 17 | 4 | 24 | 44 | KD+44 | -11 | 950 | mid | projectile invuln 1-16; down |
-| 41236LM | 41236LM | Storm rush, oath | oath | 13 | 10 | 20 | 42 | WS+40 | -6 | 450+650 | mid | 1 bar; projectile invuln 1-14; armour 1 hit 1-12; wallsplat |
 | 236236H | 236236H | Last round | super | 8 | 37 | 26 | 70 | HKD+81 | -36 | 450+150+190+230+270+310+350+1500 | mid/unblockable | 4 bars; all invuln 1-9; hard |
 | 214214H | 214214H | Ten count | super | 14 | 42 | 30 | 85 | HKD+76 | -13 | 260+260+260+260+260+260+260+260+260+1100 | mid | 4 bars; all invuln 1-16; hard |
 | T | T | Back to me | trait | 5 | 1 | 12 | 17 | - | - | - | - | needs maul <= 0; special-cancel |

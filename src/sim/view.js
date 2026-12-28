@@ -20,7 +20,7 @@ const {
   P_INVULN, P_ARMOR, P_GUARDING, P_LAST_STARTUP, P_LAST_ADV, P_LAST_MOVE, P_BITS, P_KO, P_WAKE_OPT, P_THROW_IMMUNE,
   P_SUPER_MOVE, P_BREAKS, P_TRAIT, P_SIZE_PCT, P_FLY, P_KD_T, P_CANCEL_OK, P_CONTACT,
   P_MEMBER, P_PRESENT, P_PT, P_OUT, P_ASSIST_CD, P_TAG_CD, G_TAG, G_TAGKO_T0, P_FEINTED, P_CTR_T,
-  E_ACTIVE, E_KIND, E_OWNER, E_DATA, E_MOVE, E_X, E_Y, E_VX, E_VY, E_FACING, E_FRAME, E_LIFE, N_ENTS,
+  E_ACTIVE, E_KIND, E_OWNER, E_DATA, E_MOVE, E_HP, E_FLAGS, E_X, E_Y, E_VX, E_VY, E_FACING, E_FRAME, E_LIFE, N_ENTS,
   O_STATE, O_T, O_USER, N_OBJS,
   PHASE_NAMES, STATE_NAMES, OBJ_STATE_NAMES,
   ST_ATTACK, ST_THROWING, ST_KNOCKDOWN, ST_WAKEUP, ST_BACK_ROLL, ST_KO, ST_WALL_SPLAT,
@@ -64,7 +64,7 @@ export function createView() {
   for (let i = 0; i < N_OBJS; i++) objects.push({ active: false, id: '', kind: '', kindIndex: -1, state: 'ready', x: 0, timer: 0, user: -1 });
   const ents = [];
   for (let i = 0; i < N_ENTS; i++) {
-    ents.push({ active: false, kind: 0, owner: -1, move: '', fake: false, x: 0, y: 0, vx: 0, vy: 0, facing: 1, frame: 0, life: 0,
+    ents.push({ active: false, kind: 0, owner: -1, move: '', fake: false, hp: 0, down: false, riding: false, x: 0, y: 0, vx: 0, vy: 0, facing: 1, frame: 0, life: 0,
       hit: new Float32Array(4 * 4), nHit: 0 });
   }
   return {
@@ -182,6 +182,15 @@ export function fillView(m, v) {
     if (!ev.active) { ev.nHit = 0; continue; }
     const owner = S[eo + E_OWNER], T = m.T[S[eo + E_DATA]], i = S[eo + E_MOVE];
     ev.kind = S[eo + E_KIND]; ev.owner = owner & 1;
+    ev.hp = S[eo + E_HP];
+    if (ev.kind === 4) {
+      // companion (Burr): hp, down, riding its projectile
+      ev.move = 'companion'; ev.fake = false; ev.down = (S[eo + E_FLAGS] & 32) !== 0; ev.riding = i > 0;
+      ev.x = S[eo + E_X] * U; ev.y = S[eo + E_Y] * U; ev.vx = 0; ev.vy = 0;
+      ev.facing = S[eo + E_FACING]; ev.frame = S[eo + E_FRAME]; ev.life = 0; ev.nHit = 0;
+      continue;
+    }
+    ev.down = false; ev.riding = false;
     // a fake projectile is drawn (and heard) as its looksLike move's projectile; ev.fake is for training displays
     ev.fake = ev.kind === 1 && T.mv[i * MV_SIZE + MV_P_FAKE] === 1;
     ev.move = T.ids[ev.kind === 1 ? T.mv[i * MV_SIZE + MV_P_LOOKS] : i];
