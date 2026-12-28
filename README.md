@@ -205,9 +205,9 @@ flowchart LR
 
 | # | Milestone | State |
 |:-:|:--|:--|
-| 0 | Studio office live, one-page design and technical plan | 🟡 in progress |
-| 1 | **Grey-box fight** — two simple figures, full rules, 60 Hz sim, training mode. Must already be fun. | ⚪ next |
-| 2 | **Speed build** for measurement on a real M1 Air | ⚪ |
+| 0 | Studio office live, one-page design and technical plan | ✅ done |
+| 1 | **Grey-box fight** — two simple figures, full rules, 60 Hz sim, training mode. Must already be fun. | 🟡 playable, rules being tested |
+| 2 | **Speed build** for measurement on a real M1 Air | 🟡 frame counter and speed report built, waiting on a real Mac |
 | 3 | **Meridian and Gravel Saint** finished completely on one finished stage | ⚪ |
 | 4 | 8 fighters · 4 stages · ladder · versus | ⚪ |
 | 5 | 16 fighters · 8 stages · first half of story | ⚪ |

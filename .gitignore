@@ -9,3 +9,4 @@ node_modules/
 /out/
 /tmp/
 .agentoffice/feed_state.json
+/.build/
