@@ -88,13 +88,15 @@ export const PARTNER_KO = 37;
 export const FEINT = 38;
 export const COUNTER = 39;
 export const COMPANION_HIT = 40;
+//   RULE        a match rule (decree) acted. player = the decree owner's side. a 1 'owed' reflect: b damage, c the side hit
+export const RULE = 41;
 
 export const EVENT_NAMES = [
   '', 'HIT', 'BLOCK', 'PERFECT_GUARD', 'WHIFF', 'MOVE_START', 'THROW', 'THROW_ESCAPE', 'BREAKAWAY', 'KO',
   'ROUND_START', 'ROUND_END', 'MATCH_END', 'TIMEOUT', 'WALL_SPLAT', 'WALL_BREAK', 'FLOOR_BREAK',
   'GROUND_BOUNCE', 'KNOCKDOWN', 'WAKEUP', 'SUPER_FLASH', 'SUPER_END', 'VOW_START', 'VOW_RESULT',
   'JUMP', 'LAND', 'DASH', 'TRAIT', 'INTERACT', 'PROJECTILE_SPAWN', 'PROJECTILE_HIT', 'STAGE_TRANSITION', 'ANNOUNCE',
-  'TAG_OUT', 'TAG_IN', 'ASSIST_IN', 'ASSIST_OUT', 'PARTNER_KO', 'FEINT', 'COUNTER', 'COMPANION_HIT',
+  'TAG_OUT', 'TAG_IN', 'ASSIST_IN', 'ASSIST_OUT', 'PARTNER_KO', 'FEINT', 'COUNTER', 'COMPANION_HIT', 'RULE',
 ];
 export const NAMES = EVENT_NAMES;
 

@@ -34,7 +34,7 @@ const MOVE_PHASES = ['', 'startup', 'active', 'recovery'];
 const BREAK_PARTS = ['', 'wall', 'floor'];
 
 function partnerView() {
-  return { id: '', name: '', member: 1, health: 0, healthMax: 0, red: 0, present: false, out: false, x: 0, y: 0,
+  return { id: '', name: '', member: 1, health: 0, healthMax: 0, red: 0, present: false, out: false, x: 0, y: 0, lift: 0,
     facing: 1, state: 'off', move: '', moveFrame: 0, action: '', assistCooldown: 0 };
 }
 
@@ -81,6 +81,8 @@ export function createView() {
     team: [{ point: 0, pointRed: 0, tagCooldown: 0, entering: false, koEnterIn: 0, partner: partnerView() },
       { point: 0, pointRed: 0, tagCooldown: 0, entering: false, koEnterIn: 0, partner: partnerView() }],
     ents,
+    // match rule (the Regent's decree): id '' when none, its name and line, the side that laid it down
+    decree: '', decreeName: '', decreeLine: '', decreeBy: -1, decreeIndex: 0,
   };
 }
 
@@ -98,6 +100,12 @@ export function fillView(m, v) {
   v.timerFrames = S[G_TIMER];
   v.timer = ((S[G_TIMER] + 59) / 60) | 0;
   v.wins[0] = S[G_WINS0]; v.wins[1] = S[G_WINS1];
+  {
+    const di = S[L.G_DECREE], db = S[L.G_DECREE_BY];
+    const D = di > 0 && db >= 0 ? m.F[db].decrees[di - 1] : null;
+    v.decreeIndex = di; v.decreeBy = D ? db & 1 : -1;
+    v.decree = D ? D.id : ''; v.decreeName = D ? D.name : ''; v.decreeLine = D ? D.line : '';
+  }
   v.hitstop = S[G_FREEZE];
   v.freezeKind = S[G_FREEZE_KIND];
   v.superBy = S[G_SUPER_BY];
@@ -296,5 +304,12 @@ function fillPlayer(m, p, pv) {
     const cx = px * U, cy = py * U, s = sz / 100;
     for (let k = 0; k < nh * 4; k += 2) { pv.hurt[k] = cx + (pv.hurt[k] - cx) * s; pv.hurt[k + 1] = cy + (pv.hurt[k + 1] - cy) * s; }
     for (let k = 0; k < 4; k += 2) { pv.push[k] = cx + (pv.push[k] - cx) * s; pv.push[k + 1] = cy + (pv.push[k + 1] - cy) * s; }
+  }
+  // decree 'above it all': the owner's hurt and push boxes lifted (hit boxes not)
+  const lift = S[L.G_RULE_LIFT] > 0 && S[L.G_DECREE_BY] === p ? S[L.G_RULE_LIFT] * U : 0;
+  pv.lift = lift;
+  if (lift) {
+    for (let k = 1; k < nh * 4; k += 2) pv.hurt[k] += lift;
+    pv.push[1] += lift; pv.push[3] += lift;
   }
 }

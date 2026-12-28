@@ -68,7 +68,9 @@ const {
 } = L;
 const {
   P_MEMBER, P_PRESENT, P_PT, P_PT_T, P_PT_HIT, P_OUT, P_ASSIST_CD, P_TAG_INV, P_TAG_CD, P_OFF_T, P_GUARD_HOLD, P_TAG_BUF, P_TAG_BUF_T, P_CTR_T, P_FEINTED, P_SIZE_PCT, P_FLY,
-  G_TAG, G_TAGKO_T0, ST_TAG_LEAVE, ST_OFF,
+  G_TAG, G_TAGKO_T0, ST_TAG_LEAVE, ST_OFF, G_DECREE, G_DECREE_BY, G_DECREE_LAST, G_RULE_FLAGS, G_RULE_KINDS,
+  G_RULE_TIMER, G_TIMER_ACC, G_RULE_GRAV, G_RULE_JUMPVY, G_RULE_REFLECT, G_RULE_LIFT, G_RULE_REPEAT, G_RULE_REPEAT_PCT,
+  G_RULE_SUPERLOCK, P_REPEAT_MOVE, P_REPEAT_N,
 } = L;
 const NOHOOKS = {};
 // the opponent point of block p (blocks 2/3 are tag partners of side 0/1)
@@ -111,6 +113,8 @@ export function createMatch(opts) {
     events: createEvents(),
     traits: F.map((f) => traitFor(f.id)),
     comp: F.some((f) => !!f.companion),
+    // decrees per round (story): a list indexed by round - 1 of ids, null (none) or 'random'; o.decree: one id
+    decrees: Array.isArray(o.decrees) ? o.decrees.slice() : (typeof o.decree === 'string' ? [o.decree] : null),
     tc: F.map(() => null),          // trait constants (per match, not state)
     mem: null,                      // tag: per side and member { F, T, trait, tc, entry, assist }
     forceRecovery: new Int32Array(2),
@@ -123,6 +127,7 @@ export function createMatch(opts) {
   const S = m.S;
   const seed = (o.seed | 0) || 1;
   S[G_RNG] = seed;
+  S[G_DECREE_BY] = -1;
   S[G_MODE] = m.mode === 'training' ? 1 : 0;
   if (tag) {
     S[G_TAG] = 1;
@@ -320,7 +325,7 @@ function resetFighter(m, p, x) {
   S[o + P_THROW_BY] = -1;
   S[o + P_THROW_MOVE] = -1;
   S[o + P_STARTER] = 100;
-  S[o + P_GRAV] = F.jumpG;
+  S[o + P_GRAV] = jumpG(m, p);
   for (let i = 0; i < 16; i++) S[o + P_TRAIT + i] = F.traitStart[i];
   S[o + P_MEMBER] = p >> 1;
   if (p < 2 && m.traits[p].init) m.traits[p].init(m, p);
@@ -352,9 +357,61 @@ function startRound(m) {
   for (let p = 0; p < 2; p++) S[pOff(p) + P_STATE] = training ? ST_IDLE : ST_INTRO;
   S[G_PHASE_T] = 0;
   emit(m, E.ROUND_START, -1, S[G_ROUND], S[G_AREA], 0, 0, 0);
+  S[G_TIMER_ACC] = 0;
+  roundDecree(m);
+  for (let p = 0; p < 2; p++) if (m.traits[p].onRoundStart) m.traits[p].onRoundStart(m, p, S[G_ROUND]);
   const final = (S[G_WINS0] === R.winsNeeded - 1 && S[G_WINS1] === R.winsNeeded - 1) || S[G_ROUND] === R.maxRounds;
   if (!training) emit(m, E.ANNOUNCE, -1, final ? E.ANN_FINAL_ROUND : E.ANN_ROUND, S[G_ROUND], 0, 0, 0);
   else emit(m, E.ANNOUNCE, -1, E.ANN_FIGHT, 0, 0, 0, 0);
+}
+
+// ---------------------------------------------------------------------------------------- decrees
+// the decree for this round: the match option decrees[round - 1] (an id, null for none, 'random'), else random
+// from the match seed and never last round's. Only a fighter with F.decrees (the Regent) lays them down.
+function roundDecree(m) {
+  const S = m.S;
+  let b = -1;
+  for (let k = 0; k < m.F.length; k++) if (m.F[k].decrees.length) { b = k; break; }
+  if (S[G_DECREE] > 0) S[G_DECREE_LAST] = S[G_DECREE];
+  if (b < 0) { setDecree(m, -1, -1); return; }
+  const D = m.F[b].decrees, list = m.decrees, r = S[G_ROUND];
+  let pick = 'random';
+  if (list && list.length) { let k = r - 1; if (k >= list.length) k = list.length - 1; if (k < 0) k = 0; pick = list[k]; }
+  let idx = -1;
+  if (pick === null) idx = -1;
+  else if (pick === 'random' || pick === undefined) idx = randomDecree(m, D.length, S[G_DECREE_LAST] - 1);
+  else { for (let k = 0; k < D.length; k++) if (D[k].id === pick) idx = k; if (idx < 0) idx = randomDecree(m, D.length, S[G_DECREE_LAST] - 1); }
+  setDecree(m, b, idx);
+}
+function randomDecree(m, n, not) {
+  if (n <= 1) return 0;
+  let k = rng(m) % (not >= 0 && not < n ? n - 1 : n);
+  if (k < 0) k = 0 - k;
+  if (not >= 0 && not < n && k >= not) k++;
+  return k;
+}
+// lay down decree idx of fighter b (-1: none): the rule switches, the TRAIT event (a = idx + 1), the trait var
+function setDecree(m, b, idx) {
+  const S = m.S;
+  S[G_RULE_FLAGS] = 0; S[G_RULE_KINDS] = 0; S[G_RULE_TIMER] = 0; S[G_RULE_GRAV] = 0; S[G_RULE_JUMPVY] = 0;
+  S[G_RULE_REFLECT] = 0; S[G_RULE_LIFT] = 0; S[G_RULE_REPEAT] = 0; S[G_RULE_REPEAT_PCT] = 0; S[G_RULE_SUPERLOCK] = 0;
+  if (b < 0 || idx < 0 || idx >= m.F[b].decrees.length) { S[G_DECREE] = 0; S[G_DECREE_BY] = b; return; }
+  const sw = m.F[b].decrees[idx].sw;
+  S[G_DECREE] = idx + 1; S[G_DECREE_BY] = b;
+  S[G_RULE_FLAGS] = sw[0]; S[G_RULE_KINDS] = sw[1]; S[G_RULE_TIMER] = sw[2]; S[G_RULE_GRAV] = sw[3]; S[G_RULE_JUMPVY] = sw[4];
+  S[G_RULE_REFLECT] = sw[5]; S[G_RULE_LIFT] = sw[6]; S[G_RULE_REPEAT] = sw[7]; S[G_RULE_REPEAT_PCT] = sw[8]; S[G_RULE_SUPERLOCK] = sw[9];
+  const vi = (m.F[b].trait.vars || {}).decree;
+  if (vi !== undefined && vi >= 0 && vi < 16) S[pOff(b) + P_TRAIT + vi] = idx + 1;
+  emit(m, E.TRAIT, b & 1, idx + 1, 0, 0, 0, 0);
+}
+/** traits: lay down decree idx for p now (-1: a random one, not the current); returns the index */
+function traitDecree(m, p, idx) {
+  const D = m.F[p].decrees;
+  if (!D.length) return -1;
+  const k = idx >= 0 && idx < D.length ? idx : randomDecree(m, D.length, m.S[G_DECREE] - 1);
+  if (m.S[G_DECREE] > 0) m.S[G_DECREE_LAST] = m.S[G_DECREE];
+  setDecree(m, p, k);
+  return k;
 }
 
 // ------------------------------------------------------------------------------------------- step
@@ -435,7 +492,7 @@ function inputState(m, p, live, frozen) {
   if (S[o + P_PG_T] < 999) S[o + P_PG_T]++;
   if (S[o + P_PG_PENDING] && S[o + P_PG_T] >= R.pgProjWindow) S[o + P_PG_PENDING] = 0;
   if (!frozen && S[o + P_PG_LOCK] > 0) S[o + P_PG_LOCK]--;
-  if ((press & B_G) && !(bits & B_X) && S[o + P_PG_LOCK] === 0 && canGuardState(m, p)) {
+  if ((press & B_G) && !(bits & B_X) && S[o + P_PG_LOCK] === 0 && !(S[G_RULE_FLAGS] & 3) && canGuardState(m, p)) {
     S[o + P_PG_PENDING] = 1;
     S[o + P_PG_T] = 0;
     S[o + P_PG_LOCK] = R.pgLockout;
@@ -517,7 +574,14 @@ function fightFrame(m, live) {
   for (let p = 0; p < 2; p++) postFrame(m, p);
   if (m.tag) tagFrame(m, live);
   if (live) {
-    if (S[G_MODE] === 0 && S[G_TIMER] > 0) S[G_TIMER]--;
+    if (S[G_MODE] === 0 && S[G_TIMER] > 0) {
+      const tp = S[G_RULE_TIMER];
+      if (tp <= 0 || tp === 100) S[G_TIMER]--;
+      else {
+        S[G_TIMER_ACC] += tp;
+        while (S[G_TIMER_ACC] >= 100 && S[G_TIMER] > 0) { S[G_TIMER]--; S[G_TIMER_ACC] -= 100; }
+      }
+    }
     S[G_FIGHT_T]++;
   }
   updateObjects(m);
@@ -717,7 +781,7 @@ function think(m, p, live) {
       return;
     case ST_BREAKAWAY:
       if (S[o + P_STATE_T] >= R.baTotal) {
-        if (S[o + P_AIR]) { setState(m, p, ST_JUMP); S[o + P_HELPLESS] = 0; S[o + P_GRAV] = m.F[p].jumpG; }
+        if (S[o + P_AIR]) { setState(m, p, ST_JUMP); S[o + P_HELPLESS] = 0; S[o + P_GRAV] = jumpG(m, p); }
         else { toNeutral(m, p); neutral(m, p, live); }
       }
       return;
@@ -786,7 +850,7 @@ function traitFly(m, p, on) {
     if (S[o + P_VY] < 0) S[o + P_VY] = 0;
   } else if (S[o + P_FLY]) {
     S[o + P_FLY] = 0;
-    S[o + P_GRAV] = m.F[p].jumpG;
+    S[o + P_GRAV] = jumpG(m, p);
   }
   return 1;
 }
@@ -804,7 +868,7 @@ function toNeutral(m, p) {
   S[o + P_HELPLESS] = 0;
   S[o + P_SUPER_ONLY] = 0;
   S[o + P_OBJ] = 0;
-  S[o + P_GRAV] = m.F[p].jumpG;
+  S[o + P_GRAV] = jumpG(m, p);
   S[o + P_KNOCK] = KN_NONE;
   if (wasStun && S[o + P_THROW_IMMUNE] < m.R.throwImmuneStun) S[o + P_THROW_IMMUNE] = m.R.throwImmuneStun;
   endCombo(m, p);
@@ -834,6 +898,7 @@ function endSuper(m, p) {
 // is the opponent attacking (before its last hit) or sending a projectile at p, within proximity range?
 function opponentThreat(m, p) {
   const S = m.S, o = pOff(p), q = pOff(opp(p)), R = m.R;
+  if (S[G_RULE_FLAGS] & 1) return false;   // decree: no guard, so no guard stance either
   const dx = S[q + P_X] - S[o + P_X];
   const adx = dx < 0 ? -dx : dx;
   if (S[q + P_STATE] === ST_ATTACK && adx <= R.proximityGuard + 10000) {
@@ -911,12 +976,12 @@ function startJump(m, p) {
   const fx = jd === 9 ? 1 : (jd === 7 ? -1 : 0);
   setState(m, p, ST_JUMP);
   S[o + P_AIR] = 1;
-  S[o + P_VY] = F.jumpVy;
+  S[o + P_VY] = S[G_RULE_JUMPVY] > 0 ? ((F.jumpVy * S[G_RULE_JUMPVY]) / 100) | 0 : F.jumpVy;
   S[o + P_VX] = fx > 0 ? F.jumpF * S[o + P_FACING] : (fx < 0 ? -F.jumpB * S[o + P_FACING] : 0);
   const jp = jumpPct(m, p);
   if (jp !== 100) S[o + P_VX] = ((S[o + P_VX] * jp) / 100) | 0;
   const tg = m.traits[p];
-  S[o + P_GRAV] = tg.gravityPercent ? ((F.jumpG * tg.gravityPercent(m, p, p)) / 100) | 0 : F.jumpG;
+  S[o + P_GRAV] = jumpG(m, p);
   S[o + P_HELPLESS] = 0;
   S[o + P_LAND_T] = 0;
   S[o + P_JUMP_DIR] = jd;
@@ -932,6 +997,13 @@ function walkPct(m, p) {
   return v;
 }
 
+// jump gravity: the fighter's own, its trait's gravityPercent, and a decree's gravity
+function jumpG(m, p) {
+  const F = m.F[p], tg = p < 2 ? m.traits[p] : NOHOOKS;
+  let g = tg.gravityPercent ? ((F.jumpG * tg.gravityPercent(m, p, p)) / 100) | 0 : F.jumpG;
+  if (m.S[G_RULE_GRAV] > 0) g = ((g * m.S[G_RULE_GRAV]) / 100) | 0;
+  return g;
+}
 // a jump's horizontal speed percent: both traits may change it (as walkPct)
 function jumpPct(m, p) {
   let v = 100;
@@ -1089,6 +1161,15 @@ function matches(mv, i, btn, mot, dir) {
 
 function conditions(m, p, i) {
   const S = m.S, o = pOff(p), mv = m.T[p].mv, io = i * MV_SIZE;
+  const kd = mv[io + MV_KIND];
+  if (S[G_RULE_KINDS] && ((S[G_RULE_KINDS] >>> kd) & 1)) return false;   // decree: these kinds can't start
+  if (kd === KIND_SUPER && S[G_RULE_SUPERLOCK] > 0) {
+    const b = S[G_DECREE_BY];
+    if (b >= 0 && (b & 1) !== (p & 1)) {
+      const ob = pOff(b);
+      if (S[ob + P_HEALTH] * 100 >= S[G_RULE_SUPERLOCK] * S[ob + P_HEALTH_MAX]) return false;
+    }
+  }
   const cost = mv[io + MV_COST];
   if (cost > 0 && !S[G_OPT_INF_METER] && S[o + P_METER] < cost) return false;
   const close = mv[io + MV_CLOSE];
@@ -1151,6 +1232,8 @@ function startMove(m, p, i, isCancel) {
   else if (S[o + P_FLY]) S[o + P_VY] = 0;
   S[o + P_LAST_STARTUP] = mv[io + MV_STARTUP];
   S[o + P_LAST_MOVE] = i;
+  if (S[o + P_REPEAT_MOVE] === i + 1) { if (S[o + P_REPEAT_N] < 1000) S[o + P_REPEAT_N]++; }
+  else { S[o + P_REPEAT_MOVE] = i + 1; S[o + P_REPEAT_N] = 1; }
   if (kind === KIND_SPECIAL || kind === KIND_OATH) gainMeter(m, p, R.whiffSpecialMeter);
   if (kind === KIND_INTERACT) startObjectAction(m, p, i);
   emit(m, E.MOVE_START, p, i, mv[io + MV_STR], kind, isCancel, cost > 0 ? 1 : 0);
@@ -1276,7 +1359,7 @@ function endMove(m, p, live) {
     if (S[o + P_Y] <= 0) S[o + P_Y] = 1;
     S[o + P_VX] = mv[io + MV_EXIT_VX] * S[o + P_FACING];
     S[o + P_VY] = mv[io + MV_EXIT_VY];
-    S[o + P_GRAV] = F.jumpG;
+    S[o + P_GRAV] = jumpG(m, p);
     S[o + P_AIRLOCK] = mv[io + MV_AIRLOCK];
     S[o + P_OBJ] = 0;
     S[o + P_HELPLESS] = 0;
@@ -1288,7 +1371,7 @@ function endMove(m, p, live) {
     S[o + P_MOVE] = -1;
     setState(m, p, ST_JUMP);
     S[o + P_HELPLESS] = S[o + P_FLY] ? 0 : 1;
-    S[o + P_GRAV] = S[o + P_FLY] ? 0 : F.jumpG;
+    S[o + P_GRAV] = S[o + P_FLY] ? 0 : jumpG(m, p);
     S[o + P_OBJ] = 0;
     return;
   }
@@ -1598,8 +1681,9 @@ function pushOverlap(m) {
   if (pushOff(m, 0) || pushOff(m, 1)) return 0;
   const P0 = m.F[0].push, P1 = m.F[1].push, z0 = S[o0 + P_SIZE_PCT], z1 = S[o1 + P_SIZE_PCT];
   const s0 = pushStance(m, 0), s1 = pushStance(m, 1);
-  const y00 = S[o0 + P_Y] + sized(P0[s0 + 1], z0), y01 = S[o0 + P_Y] + sized(P0[s0 + 3], z0);
-  const y10 = S[o1 + P_Y] + sized(P1[s1 + 1], z1), y11 = S[o1 + P_Y] + sized(P1[s1 + 3], z1);
+  const l0 = S[G_RULE_LIFT] > 0 && S[G_DECREE_BY] === 0 ? S[G_RULE_LIFT] : 0, l1 = S[G_RULE_LIFT] > 0 && S[G_DECREE_BY] === 1 ? S[G_RULE_LIFT] : 0;
+  const y00 = S[o0 + P_Y] + l0 + sized(P0[s0 + 1], z0), y01 = S[o0 + P_Y] + l0 + sized(P0[s0 + 3], z0);
+  const y10 = S[o1 + P_Y] + l1 + sized(P1[s1 + 1], z1), y11 = S[o1 + P_Y] + l1 + sized(P1[s1 + 3], z1);
   if (!(y00 < y11 && y10 < y01)) return 0;
   const need = sized((P0[s0 + 2] - P0[s0]) >> 1, z0) + sized((P1[s1 + 2] - P1[s1]) >> 1, z1);
   const dx = S[o1 + P_X] - S[o0 + P_X];
@@ -1863,7 +1947,8 @@ function hurtOverlap(m, d, c, k) {
   else if (isCrouching(m, d) || st === ST_KNOCKDOWN || st === ST_KO) B = F.hurtCrouch;
   else B = F.hurtStand;
   const n = B.length >> 2;
-  const px = S[o + P_X], py = S[o + P_Y], f = S[o + P_FACING], sz = S[o + P_SIZE_PCT];
+  const px = S[o + P_X], f = S[o + P_FACING], sz = S[o + P_SIZE_PCT];
+  const py = S[o + P_Y] + (S[G_RULE_LIFT] > 0 && d === S[G_DECREE_BY] ? S[G_RULE_LIFT] : 0);   // decree: lifted
   for (let j = 0; j < n; j++) {
     worldBox(px, py, f, B, j * 4, c, 4);
     sizeBox(c, 4, px, py, sz);
@@ -1909,6 +1994,7 @@ function strikeable(m, a, d, h, isProj, tb) {
 
 function throwable(m, d) {
   const S = m.S, od = pOff(d);
+  if ((S[G_RULE_FLAGS] & 4) && d === S[G_DECREE_BY]) return false;   // decree: he can't be thrown
   const st = S[od + P_STATE];
   if (S[od + P_KO] || S[od + P_AIR]) return false;
   if (st === ST_HIT_HIGH || st === ST_HIT_LOW || st === ST_HIT_CROUCH || st === ST_HIT_AIR || st === ST_CRUMPLE ||
@@ -2123,6 +2209,7 @@ function swapBlocks(m, s) {
     const f = SLOT_KEEP[j], v = S[a + f]; S[a + f] = S[b + f]; S[b + f] = v;
   }
   S[a + P_LAST_MOVE] = -1;
+  if (S[G_DECREE_BY] === s) S[G_DECREE_BY] = s + 2; else if (S[G_DECREE_BY] === s + 2) S[G_DECREE_BY] = s;
   let t;
   t = m.F[s]; m.F[s] = m.F[s + 2]; m.F[s + 2] = t;
   t = m.T[s]; m.T[s] = m.T[s + 2]; m.T[s + 2] = t;
@@ -2188,7 +2275,7 @@ function freshBody(m, b) {
   S[o + P_JUGGLE] = 0; S[o + P_JUGGLE_HITS] = 0; S[o + P_COMBO_FLAGS] = 0; S[o + P_PUSH_TOTAL] = 0; S[o + P_PUSH_K] = 0;
   S[o + P_PUSH_N] = 0; S[o + P_HELPLESS] = 0; S[o + P_LAND_T] = 0; S[o + P_SUPER_MOVE] = 0; S[o + P_CONTACT] = 0;
   S[o + P_HITMASK] = 0; S[o + P_PG_PENDING] = 0; S[o + P_PG_WHIFF] = 0; S[o + P_LOCK_T] = 0; S[o + P_SUPER_ONLY] = 0;
-  S[o + P_PT] = 0; S[o + P_PT_T] = 0; S[o + P_PT_HIT] = 0; S[o + P_GRAV] = m.F[b].jumpG; S[o + P_GUARDING] = 0;
+  S[o + P_PT] = 0; S[o + P_PT_T] = 0; S[o + P_PT_HIT] = 0; S[o + P_GRAV] = jumpG(m, b); S[o + P_GUARDING] = 0;
   S[o + P_THROW_T] = 0; S[o + P_THROW_BY] = -1; S[o + P_SPLAT_T] = 0; S[o + P_PUNISHABLE] = 0; S[o + P_ARMOR] = 0;
 }
 
@@ -2487,6 +2574,19 @@ function dealDamage(m, a, d, dmg) {
   }
 }
 
+// decree 'owed': part of the damage the decree's owner takes goes back to the attacker, no hit stun, can't KO
+function reflectDamage(m, d, a, r) {
+  const S = m.S, oa = pOff(a);
+  if (r <= 0 || S[oa + P_KO]) return;
+  let h = S[oa + P_HEALTH] - r;
+  if (h < 1) h = 1;
+  const dealt = S[oa + P_HEALTH] - h;
+  if (dealt <= 0) return;
+  S[oa + P_HEALTH] = h;
+  if (h + S[oa + P_RED] > S[oa + P_HEALTH_MAX]) S[oa + P_RED] = S[oa + P_HEALTH_MAX] - h;
+  emit(m, E.RULE, d & 1, 1, dealt, a & 1, 0, 0);
+}
+
 function addRed(m, d, v) {
   const S = m.S, od = pOff(d);
   if (S[od + P_KO]) return;
@@ -2529,6 +2629,7 @@ function gainMeter(m, p, v) {
 
 function canBlockNow(m, d) {
   const S = m.S, od = pOff(d);
+  if (S[G_RULE_FLAGS] & 1) return false;   // decree: no guard
   if (S[od + P_AIR] && !m.R.airBlock) return false;
   const st = S[od + P_STATE];
   return st === ST_IDLE || st === ST_WALK_F || st === ST_WALK_B || st === ST_CROUCH || st === ST_GUARD ||
@@ -2618,6 +2719,7 @@ function applyStrike(m, a, d, h, ent, cx, cy) {
       if (ghost || (isProj && (S[eo + E_FLAGS] & 4))) chip = ((chip * S[eo + E_PCT]) / 100) | 0;
       if (a > 1) chip = ((chip * R.tag.assistDamagePct) / 100) | 0;
       if (ta.chipOut) chip = ta.chipOut(m, a, d, chip, H[ho + HT_DMG]);
+      if (own && S[G_RULE_REPEAT] > 0 && S[oa + P_REPEAT_N] >= S[G_RULE_REPEAT] && S[oa + P_REPEAT_MOVE] === i + 1) chip = ((chip * S[G_RULE_REPEAT_PCT]) / 100) | 0;
       let chipKo = 0;
       if (chip > 0) {
         if (S[od + P_HEALTH] - chip <= 0 && !(kind === KIND_OATH || kind === KIND_SUPER)) chip = S[od + P_HEALTH] - 1;
@@ -2688,6 +2790,7 @@ function applyStrike(m, a, d, h, ent, cx, cy) {
   if (a > 1) dmg = ((dmg * R.tag.assistDamagePct) / 100) | 0;
   if (ta.damageOut) dmg = ta.damageOut(m, a, d, dmg, isProj);
   if (td.damageIn) dmg = td.damageIn(m, d, a, dmg);
+  if (own && S[G_RULE_REPEAT] > 0 && S[oa + P_REPEAT_N] >= S[G_RULE_REPEAT] && S[oa + P_REPEAT_MOVE] === i + 1) dmg = ((dmg * S[G_RULE_REPEAT_PCT]) / 100) | 0;
   if (S[od + P_SUPER_MOVE]) endSuper(m, d);
   const wasAir = S[od + P_AIR] === 1 || S[od + P_STATE] === ST_WALL_SPLAT;
   const wasHitAir = S[od + P_STATE] === ST_HIT_AIR || S[od + P_STATE] === ST_WALL_SPLAT;
@@ -2697,6 +2800,7 @@ function applyStrike(m, a, d, h, ent, cx, cy) {
   S[od + P_LAST_STR] = str;
   if (R.redCleanBurns) S[od + P_RED] = 0;
   dealDamage(m, a, d, dmg);
+  if (S[G_RULE_REFLECT] > 0 && d === S[G_DECREE_BY]) reflectDamage(m, d, a, ((dmg * S[G_RULE_REFLECT]) / 100) | 0);
   let stun = H[ho + HT_HITSTUN];
   if (counter) stun += R.counterStun[str];
   else if (punish) stun += R.punishStun;
@@ -2826,7 +2930,7 @@ function tryBreakaway(m, p) {
   setState(m, p, ST_BREAKAWAY);
   S[o + P_HITSTUN] = 0; S[o + P_MOVE] = -1;
   S[o + P_VX] = 0; S[o + P_VY] = 0;
-  S[o + P_GRAV] = m.F[p].jumpG;
+  S[o + P_GRAV] = jumpG(m, p);
   S[o + P_PUSH_N] = 0;
   endCombo(m, p);
   const a = opp(p);
@@ -3120,7 +3224,7 @@ function traitHitIndex(m, p, name) {
 }
 function traitStartMove(m, p, i, isCancel) { startMove(m, p, i, isCancel ? 1 : 0); }
 export const traitApi = { touches: traitTouches, hit: traitHit, hitIndex: traitHitIndex, ghost, startMove: traitStartMove, splat: traitSplat, reflect: traitReflect, fly: traitFly,
-  copyIndex: traitCopyIndex, companion: companionOf };
+  copyIndex: traitCopyIndex, companion: companionOf, decree: traitDecree };
 
 // strong strikes destroy enemy projectiles they touch
 function strikeProjectiles(m, a, h) {

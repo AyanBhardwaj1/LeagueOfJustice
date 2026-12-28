@@ -40,9 +40,10 @@ import ledger, { VARS as LEDGER_VARS, EVENTS as LEDGER_EVENTS } from './ledger.j
 import tangent, { VARS as TANGENT_VARS, EVENTS as TANGENT_EVENTS } from './tangent.js';
 import velvetHammer, { VARS as VELVET_VARS, EVENTS as VELVET_EVENTS } from './velvet_hammer.js';
 import caber, { VARS as CABER_VARS, EVENTS as CABER_EVENTS } from './caber.js';
+import glasswing, { VARS as GLASSWING_VARS, EVENTS as GLASSWING_EVENTS } from './glasswing.js';
 
 const NONE = {};
-export const TRAITS = { meridian, gravel_saint: gravelSaint, the_curfew: theCurfew, staccato, kiln, breaker_nine: breakerNine, understory, paper_tiger: paperTiger, ninefold, drydock, sable_choir: sableChoir, ledger, tangent, caber, velvet_hammer: velvetHammer };
+export const TRAITS = { meridian, gravel_saint: gravelSaint, the_curfew: theCurfew, staccato, kiln, breaker_nine: breakerNine, understory, paper_tiger: paperTiger, ninefold, drydock, sable_choir: sableChoir, ledger, tangent, caber, glasswing, velvet_hammer: velvetHammer };
 export function traitFor(id) { return TRAITS[id] || NONE; }
 
 export const TRAIT_VARS = {
@@ -60,6 +61,7 @@ export const TRAIT_VARS = {
   ledger: LEDGER_VARS,
   tangent: TANGENT_VARS,
   caber: CABER_VARS,
+  glasswing: GLASSWING_VARS,
   velvet_hammer: VELVET_VARS,
 };
 export const TRAIT_EVENTS = {
@@ -77,5 +79,6 @@ export const TRAIT_EVENTS = {
   ledger: LEDGER_EVENTS,
   tangent: TANGENT_EVENTS,
   caber: CABER_EVENTS,
+  glasswing: GLASSWING_EVENTS,
   velvet_hammer: VELVET_EVENTS,
 };

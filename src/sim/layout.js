@@ -59,6 +59,21 @@ export const G_PENDING_BREAK = g();// 1 + defender: a break waits for hitstop to
 export const G_TAG = g();          // 1 in tag mode (2v2)
 export const G_TAGKO_T0 = g();     // side 0: frames until the partner comes in after the point's KO
 export const G_TAGKO_T1 = g();
+// match rule switches (the Regent's decrees), read each frame; set at round start or by traitApi.decree
+export const G_DECREE = g();       // active decree: index + 1 into the decree owner's F.decrees, 0 none
+export const G_DECREE_BY = g();    // the fighter (block) whose decree it is, -1 none
+export const G_DECREE_LAST = g();  // last round's decree (index + 1), never picked twice in a row at random
+export const G_RULE_FLAGS = g();   // 1 blocking off, 2 Perfect Guard off, 4 the owner can't be thrown
+export const G_RULE_KINDS = g();   // bit (1 << kind): moves of these kinds can't start
+export const G_RULE_TIMER = g();   // round timer speed percent (0 = 100)
+export const G_TIMER_ACC = g();
+export const G_RULE_GRAV = g();    // jump gravity percent (0 = 100)
+export const G_RULE_JUMPVY = g();  // jump take-off speed percent (from the gravity and the jump height percent)
+export const G_RULE_REFLECT = g(); // percent of the damage the owner takes that goes back to the attacker (can't KO)
+export const G_RULE_LIFT = g();    // the owner's hurt and push boxes lifted by this (units)
+export const G_RULE_REPEAT = g();  // a move used this many times in a row deals G_RULE_REPEAT_PCT %
+export const G_RULE_REPEAT_PCT = g();
+export const G_RULE_SUPERLOCK = g(); // the owner's opponent can't super until the owner's health is below this %
 export const G_SIZE = o;
 
 // ---------- players ----------
@@ -179,6 +194,8 @@ export const P_CTR_T = g();      // counter: frames until the answer (after a ca
 export const P_FEINTED = g();    // 1 while a feinted move plays its short recovery
 export const P_OFF_T = g();      // partner: frames since it left the screen (red recovers after a delay)
 export const P_FLY = g();        // 1 in flight (traitApi.fly): no gravity, 8-way control between hover and ceiling
+export const P_REPEAT_MOVE = g(); // last move started (decree 'remember'), and how many times in a row
+export const P_REPEAT_N = g();
 export const P_SIZE_PCT = g();   // body size percent (100; a trait may write it): hurt and push boxes scale around the feet
 export const P_TRAIT = o; o += 16; // fighter-defined trait vars
 export const P_SIZE = o;

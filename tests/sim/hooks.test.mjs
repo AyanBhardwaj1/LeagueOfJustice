@@ -168,7 +168,7 @@ const hits = (m, n, b1) => { let c = 0; for (let f = 0; f < n; f++) { step(m, f 
   check(m.S[co + Lay.E_MOVE] === 0 && m.S[co + Lay.E_X] === m.S[o0 + Lay.P_X] + C.hoverX, 'after the shot it flies back to its spot');
   // the opponent's strikes hit it: hp goes down, onCompanionHit, COMPANION_HIT; at 0 it is down and falls
   m.S[co + Lay.E_HP] = 100;
-  m.S[o1 + Lay.P_X] = m.S[co + Lay.E_X] + 9000;
+  m.S[o1 + Lay.P_X] = m.S[co + Lay.E_X] + 6000;   // 4H (high box, 140-210 cm) reaches its spot
   for (let i = 0; i < 4; i++) step(m, 0, 0);
   const hits = [];
   for (let f = 0; f < 120 && !(m.S[co + Lay.E_FLAGS] & 32); f++) {
