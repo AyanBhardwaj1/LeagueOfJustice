@@ -6,13 +6,13 @@
  "box": {
   "lo": [
    -0.844451,
-   -0.0005,
-   -0.230484
+   0.00074,
+   -0.225089
   ],
   "hi": [
    0.753712,
    2.154582,
-   0.272837
+   0.2881
   ]
  },
  "bones": [
@@ -1145,11 +1145,11 @@
  "lods": [
   {
    "vertexOffset": 0,
-   "vertexCount": 38241,
-   "indexOffset": 1223712,
-   "indexCount": 134259,
+   "vertexCount": 38163,
+   "indexOffset": 1221216,
+   "indexCount": 134490,
    "indexType": "uint16",
-   "triangles": 44753,
+   "triangles": 44830,
    "submeshes": [
     {
      "material": 0,
@@ -1174,32 +1174,32 @@
     {
      "material": 7,
      "first": 95280,
-     "count": 17397
+     "count": 18936
     },
     {
      "material": 8,
-     "first": 112677,
+     "first": 114216,
      "count": 1590
     },
     {
      "material": 13,
-     "first": 114267,
-     "count": 15174
+     "first": 115806,
+     "count": 13386
     },
     {
      "material": 15,
-     "first": 129441,
-     "count": 4818
+     "first": 129192,
+     "count": 5298
     }
    ]
   },
   {
-   "vertexOffset": 1492232,
-   "vertexCount": 10911,
-   "indexOffset": 1841384,
-   "indexCount": 31095,
+   "vertexOffset": 1490196,
+   "vertexCount": 10770,
+   "indexOffset": 1834836,
+   "indexCount": 31098,
    "indexType": "uint16",
-   "triangles": 10365,
+   "triangles": 10366,
    "submeshes": [
     {
      "material": 0,
@@ -1219,21 +1219,21 @@
     {
      "material": 7,
      "first": 19308,
-     "count": 2697
+     "count": 2700
     },
     {
      "material": 8,
-     "first": 22005,
+     "first": 22008,
      "count": 1590
     },
     {
      "material": 13,
-     "first": 23595,
+     "first": 23598,
      "count": 4800
     },
     {
      "material": 15,
-     "first": 28395,
+     "first": 28398,
      "count": 2700
     }
    ]
@@ -2366,6 +2366,6 @@
  },
  "memory": {
   "textures_bytes": 33554602,
-  "buffers_bytes": 1903572
+  "buffers_bytes": 1897032
  }
 }

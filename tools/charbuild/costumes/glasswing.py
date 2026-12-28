@@ -30,6 +30,15 @@ class _Rev(Fn):
         wall = np.abs(rho-r)-s.w/2; ends = np.maximum(-h, h-s.L); return np.maximum(wall, ends)
     def __call__(s, p): return s.f(p)
 
+def hands_only(k, t0=1.97):
+    """Both hands past the wrist crease, kept near the arm's line (Kit.hands also reaches the legs below the hands)."""
+    def r(p):
+        out = np.full(len(p), 1.)
+        for s in (1, -1):
+            t, d = k.arm_t(p, s); out = np.minimum(out, np.where((p[:, 0]*s > .1) & (d < .13) & (t < 2.9), (t0-t)*.25, 1.))
+        return out
+    return r
+
 def build(B, S, spec):
     k = Kit(B, S, spec); f = k.f; J = k.J; Y = k.y
     parts = []; regions = {}
@@ -39,7 +48,7 @@ def build(B, S, spec):
     suit_reg = (lambda a, b: (lambda p: np.minimum(a(p), b(p))))(k.torso(bottom=Y['navel']-.05, neck_mm=-136., armhole=1.0), k.sleeves(0., 1.97))
     jack_reg = (lambda a, b: (lambda p: np.minimum(a(p), b(p))))(k.torso(bottom=yjhem, neck_mm=-152., armhole=1.03), k.sleeves(0., .84))
     trou_reg = k.legs(top=ytrou, bottom=yboot-.015)
-    glove_reg = (lambda a, b: (lambda p: np.minimum(a(p), b(p))))(k.hands(), k.sleeves(1.40, 1.985))
+    glove_reg = (lambda a, b: (lambda p: np.minimum(a(p), b(p))))(hands_only(k), k.sleeves(1.40, 1.985))
     boot_reg = k.feet(top=yboot)
     # ------------------------------------------------------------------ jacket: cropped canvas, sleeves shoved up and bunched, front placket, collar
     def jack_t(p):
@@ -88,7 +97,7 @@ def build(B, S, spec):
         t = np.minimum(k.arm_t(p, 1)[0], k.arm_t(p, -1)[0]); cuff = .0022*ss(1.52, 1.44, t)
         return T_GLOVE+cuff
     gloves = k.layer(glove_reg, glove_t)
-    parts.append(k.part('gloves', gloves, (-.75, Y['crotch']-.25, -.20), (.75, Y['shoulder'], .35), .0011, 1300, LEATHER, keep_out=False))
+    parts.append(k.part('gloves', gloves, (-.80, Y['crotch']-.40, -.25), (.80, Y['shoulder'], .38), .0011, 1300, LEATHER, keep_out=False))
     regions['gloves'] = glove_reg
     # ------------------------------------------------------------------ harness: waist belt, leg loops, shoulder straps, chest strap, belay ring
     trou_out = lambda p: f(p)-trou_t(p)-.0002
@@ -158,6 +167,11 @@ def build(B, S, spec):
     glo = k.from_head_mm(V(-110, -10, -60)); ghi = k.from_head_mm(V(110, 120, 140))
     parts.append(Part('goggles', Union(gg+[bridge, Fn(strap_f)], k=.0015), np.minimum(glo, ghi), np.maximum(glo, ghi), .0010, 400, METAL, rigid='head'))
     info = dict(ybelt=ybelt, yjhem=yjhem, ytrou=ytrou, yboot=yboot, straps=straps+[chest], kn=kn, gog=[k.from_head_mm(V(sx*33, 66, 86)) for sx in (1, -1)])
+    def hair_press(q):                                                                       # the strap presses the curls to 15 mm, back to full height 6 mm past its edges
+        yy = q[:, 1]-(64-.30*np.clip(-q[:, 2], 0, None))
+        band = ss(17., 11., np.abs(yy))*ss(-46., -40., q[:, 2])*ss(101., 95., np.abs(q[:, 0]))
+        return np.where(band > 0, 15.+(1-band)*40., np.inf)
+    info['hair_press'] = hair_press
     return parts, regions, info
 
 def painter(spec, info, body):

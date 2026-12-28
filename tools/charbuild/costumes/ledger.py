@@ -70,7 +70,7 @@ def build(B, S, spec):
     buttons = [Ellipsoid(c, (.0078, .0078, .0036), k.frame(grad(wc_solid, c))) for c in btn]
     pk = [project(wc_solid, np.array([[s*.088, Y['waist']+.012, k.front_z(s*.088, Y['waist']+.012)+.03]]), .0)[0] for s in (1, -1)]
     welts = [Fn((lambda c: lambda p: np.maximum.reduce([np.abs(wc_out(p)-.0012)-.0012, np.abs(p[:, 1]-c[1]+.12*(p[:, 0]-c[0]))-.0045, np.abs(p[:, 0]-c[0])-.045]))(c), c-.07, c+.07) for c in pk]
-    parts.append(k.part('waistcoat', Union([k.layer(wc_reg, wc_t, under=shirt_out)]+buttons+welts, k=.0015), (-.32, Y['waist']-.10, -.26), (.32, Y['neck']+.04, .26), .0019, 1900, FABRIC, keep_out=False))
+    parts.append(k.part('waistcoat', Union([k.layer(wc_reg, wc_t, under=shirt_out)]+buttons+welts, k=.0015), (-.32, Y['waist']-.10, -.26), (.32, Y['neck']+.14, .26), .0019, 1900, FABRIC, keep_out=False))
     regions['waistcoat'] = wc_reg
     info = dict(hides={'shirt': wc_reg})
     # ================================================================== cravat: a soft knot under the collar and a folded bib into the V
@@ -110,7 +110,7 @@ def build(B, S, spec):
         for i in range(4):
             zl = float(J['ankle'][2])+.030+i*.016; lace = np.minimum(lace, np.maximum.reduce([np.abs(b-.0052)-.0012, np.abs(q[:, 2]-zl)-.0016, np.abs(q[:, 0]-fx)-.012]))
         return np.minimum.reduce([shell, sole, lace])
-    parts.append(k.part('shoes', Fn(shoe_f), (-.25, -.005, -.14), (.25, yshoe+.03, .32), .0014, 900, LEATHER, keep_out=False))
+    parts.append(k.part('shoes', Fn(shoe_f), (-.25, -.005, -.14), (.25, yshoe+.07, .34), .0014, 900, LEATHER, keep_out=False))
     regions['shoes'] = shoe_reg
     # ================================================================== the Roe door, gripped by its back handle in the right hand
     fing, back, thumb = hand_frame_R(B); fing = nrm(fing); back = nrm(back-fing*(back@fing)); up = nrm(np.cross(fing, back)); up = up if up@thumb > 0 else -up

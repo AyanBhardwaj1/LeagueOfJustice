@@ -29,7 +29,7 @@ Scene files: `assets/stages/neon_freight_yard/container_row.json|.bin` and `nigh
 | Foreground | +1.5 to +2.2 | the yellow-black kerb at z 2.13 (bottom edge of the frame), flush crane rail at z +1.5. Nothing stands up in front of the fighters. |
 | Fight plane | −1.3 to +1.2 | end stacks at x ±6.2 (the walls): a lower 40 ft container whose door end is the breakable wall, a top container with its own door end, a third tier staggered behind. Pallet jacks at ±2.5, the junction box at 0 (z −1.05), spreader hooks hanging at ±5.2 (z −0.4) |
 | Near back | −1.5 to −7.6 | the sign pole with the cyan YARD 4 sign (z −1.46, y 2.74), crane legs outside the walls at ±9.4, the back row of containers (z −5.84 to −3.4, one high, with a 5.8 m gap in the middle), the yard track at z −6.58 with sleepers and rails |
-| Mid back | −10 to −48 | row B containers (z −13 to −10.6), a far block (z −24 to −21.6) carrying the HALOGEN (sodium) and LINE 9 (magenta) signs, a big gantry crane (beam y 12.4), warehouses (z −34) with sodium lamps, OHMSTEAD in violet at (30, 6.4, −29.9), the night market (z −40 to −48) with bulbs and its vertical MARKET sign, the boundary fence (z −37.5) |
+| Mid back | −10 to −48 | row B containers (z −13 to −10.6), a far block (z −24 to −21.6, its containers given rails, corner posts and door seams, washed by four sodium yard lamps on 8 m posts at z −19.2) carrying the HALOGEN (sodium) and LINE 9 (magenta) signs, a big gantry crane (beam y 12.4), warehouses (z −34) with sodium lamps, OHMSTEAD in violet at (30, 6.4, −29.9), the night market (z −40 to −48) with bulbs and its vertical MARKET sign, the boundary fence (z −37.5) |
 | Far | −110 to −220 | pylons and catenaries (z −110 to −124; the strand runs along them), the city of Halogen as blocks with window points (material 2) at z −196 to −220. These ranges are `far` (key mask). |
 | Sky | dome r 232 | material 3, the moon placed behind the camera so a rain night shows none |
 
@@ -38,7 +38,7 @@ Scene files: `assets/stages/neon_freight_yard/container_row.json|.bin` and `nigh
 | Layer | What |
 |---|---|
 | Fight plane | two box-wagon roofs (y 0, x ±0.42 to ±5.55): walkway band, ribs, curved shoulders, a steel plate across the coupling gap at x 0. The walls are double-stack well cars beyond ±5.55 with a bulkhead and yellow handrail at ±5.7. |
-| Close back (scrolls) | `life:scenery`, 96 m that wraps: the next track, a retaining wall (z −7.6) with coloured panels, catenary masts every 24 m with sodium lamps, contact wires at y 3.35, a signal gantry, cabinets, the NIGHT RAIL and AMPERLY billboards. Scroll speed −22 m/s. |
+| Close back (scrolls) | `life:scenery`, 96 m that wraps: the next track, a retaining wall (z −7.6) with coloured panels and a sodium bulkhead lamp every 8 m (baked pools), catenary masts every 24 m with sodium lamps, contact wires at y 3.35, a signal gantry, cabinets, the NIGHT RAIL and AMPERLY billboards. Scroll speed −22 m/s. |
 | Far (scrolls slowly) | `life:skyline`, 150 m that wraps: city blocks (z −140 to −180), pylons, the embankment, an elevated road with a river of headlights and tail lights (material 2). Scroll speed −2.2 m/s. |
 | Below | wagon sides down to y −3.35 (number band, ladders, red marker lamps, bogies), only seen in wide shots |
 
@@ -80,6 +80,6 @@ Scene files: `assets/stages/neon_freight_yard/container_row.json|.bin` and `nigh
 
 ## 8. Not done yet
 
-- Life emitters depend on render's loader: `path` and `scroll` are agreed, and the rest are cue names with positions.
+- Render now runs `path` (yard_train), `scroll` (scenery, skyline) and the smear lights, but they have not yet been seen moving in the browser. The rest are cue names with positions.
 - There are no lightmaps (vertex bake only) and no texture atlas.
 - Nothing has been measured on the founder's Mac.

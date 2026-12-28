@@ -195,7 +195,7 @@ def build(B, S, spec):
     def braid_w(v):
         a = ss(nape[1], nape[1]-.10, v[:, 1]); b = ss(nape[1]-.10, Y['shoulder']-.15, v[:, 1]); c = ss(Y['shoulder']-.15, Y['waist'], v[:, 1])
         return {'head': 1-a, 'neck': a*(1-b), 'spine3': b*(1-c), 'spine2': c*.6, 'spine1': c*.4}
-    parts.append(Part('braid', Union(strands, k=.003), BP.min(0)-.05, BP.max(0)+.05, .0016, 900, HAIRVOL, weights=braid_w))
+    parts.append(Part('braid', Union(strands, k=.003), BP.min(0)-.09, BP.max(0)+.06, .0016, 900, HAIRVOL, weights=braid_w))
     info = dict(k=k, BP=BP, SP=SP, ic=ic, iR=iR, grip=grip, up=up, hx=hx, head=head, ywaist=Y['waist'], yhem=yhem, xarm=xarm)
     return parts, regions, info
 

@@ -40,8 +40,16 @@ def build(B, S, spec):
         return o
     hull = Torso(_inc([(y['pelvis']-.02, .150*sc, .092*sc, -.10*sc, 2.3), (y['waist'], .150*sc, .090*sc, -.10*sc, 2.3), (y['chest']-.04, .160*sc, .104*sc, -.10*sc, 2.4),
                   (y['chest']+.03, .178*sc, .108*sc, -.10*sc, 2.6), (y_top+.03, .180*sc, .090*sc, -.10*sc, 2.6)]))
-    skirt = Torso(_inc([(hem, .262*sc, .150*sc, -.10*sc, 2.0), (.50*sc, .246*sc, .142*sc, -.10*sc, 2.05), (.70*sc, .228*sc, .132*sc, -.10*sc, 2.1),
-                   (y['crotch'], .214*sc, .122*sc, -.10*sc, 2.2), (y_hip+.04, .198*sc, .114*sc, -.10*sc, 2.25), (y['waist']-.035, .160*sc, .098*sc, -.10*sc, 2.3)]), y0=hem)
+    def _clear(L, gap_z=.030, gap_x=.034):                                                 # every level clear of the hips and thighs (front and sides)
+        out = []
+        for (yy, hw, zf, zb, n) in L:
+            xs = np.linspace(0, .24*sc, 13); zf_b = max(k.front_z(xx, yy) for xx in xs)
+            sx = np.linspace(.40, 0, 161); zz = np.linspace(-.16, .16, 17)
+            ins = [bool((f(np.c_[np.full(17, x_), np.full(17, yy), zz]) < 0).any()) for x_ in sx]; hw_b = float(sx[int(np.argmax(ins))]) if any(ins) else 0.
+            out.append((yy, max(hw, hw_b+gap_x), max(zf, zf_b+gap_z), zb, n))
+        return out
+    skirt = Torso(_clear(_inc([(hem, .262*sc, .150*sc, -.10*sc, 2.0), (.50*sc, .246*sc, .142*sc, -.10*sc, 2.05), (.70*sc, .228*sc, .132*sc, -.10*sc, 2.1),
+                   (y['crotch'], .214*sc, .122*sc, -.10*sc, 2.2), (y_hip+.04, .198*sc, .114*sc, -.10*sc, 2.25), (y['waist']-.035, .160*sc, .098*sc, -.10*sc, 2.3)])), y0=hem)
     ys_ = [hem, y_hip, y['waist'], y['chest'], y_top]
     def ap_reg(p):                                                                         # the front panel's outline
         yy = p[:, 1]; w = np.interp(yy, ys_, [.250*sc, .205*sc, .165*sc, .118*sc, .108*sc]); zcut = np.interp(yy, ys_, [-.035, -.025, -.012, .02, .03])
@@ -84,7 +92,7 @@ def build(B, S, spec):
         d, _ = _seg_dist(p, sl); return np.maximum(d-.014, np.abs(np.minimum(f(p), apron_solid(p))-.0145)-.0028)
     apron = Fn(lambda p: np.minimum.reduce([apron_f(p), straps(p), sling(p)]))
     def ap_w(v):
-        W = k.skirt_weights(v, .55); Wr, _ = rig.weights(S, B, v); a = ss(y['waist']-.02, y['crotch']+.02, v[:, 1])
+        W = k.skirt_weights(v, .72); Wr, _ = rig.weights(S, B, v); a = ss(y['waist']-.02, y['crotch']+.02, v[:, 1])
         return Wr*(1-a[:, None])+W*a[:, None]
     # ---------------------------------------------------------------- the jagged glass hem
     shards = []; shard_info = []

@@ -111,7 +111,7 @@ def build(B, S, spec):
         for i in range(6):
             yl = Y['ankle']-.010+i*.022; lace = np.minimum(lace, np.maximum.reduce([np.abs(b-.0062)-.0016, np.abs(q[:, 1]-yl-.36*np.abs(q[:, 0]-fx))-.0018, np.abs(q[:, 0]-fx)-.020, -z+float(J['ankle'][2])]))
         return np.minimum.reduce([shell, sole, lace])
-    parts.append(k.part('boots', Fn(boot_f), (-.25, -.005, -.14), (.25, yboot+.03, k.front_z(.25, yboot+.03)+.02), .0015, 1000, LEATHER, keep_out=False))
+    parts.append(k.part('boots', Fn(boot_f), (-.25, -.02, -.14), (.25, yboot+.03, .40), .0015, 1000, LEATHER, keep_out=False))
     regions['boots'] = boot_reg
     # ================================================================== the sounding hammer in the hammer loop on the right thigh
     h0, h1 = k.bone('thigh_R'), k.bone('calf_R'); ax_ = nrm(h1-h0); out = nrm(V(-1, 0, 0)-ax_*(ax_@V(-1, 0, 0)))
@@ -152,6 +152,8 @@ def build(B, S, spec):
     # ================================================================== the tuning fork, 210 cm, in his right hand
     fing, back, thumb = hand_frame_R(B); fing = nrm(fing); back = nrm(back-fing*(back@fing)); up = nrm(np.cross(fing, back)); up = up if up@thumb > 0 else -up
     grip = k.bone('hand_R')+fing*.050*sc-back*.022*sc; hx = nrm(fing-up*(fing@up)); vv = nrm(np.cross(hx, up))
+    up = nrm(up*np.cos(np.radians(16))+back*np.sin(np.radians(16)))                          # leaned out past the back of the hand: hanging at her side it clears her face
+    hx = nrm(fing-up*(fing@up)); vv = nrm(np.cross(hx, up))
     butt = grip-up*.45; yoke_c = butt+up*1.26; tip = butt+up*2.10; RY = .110
     handle = [k.cyl(butt+up*.01, yoke_c-up*RY+up*.01, .0165, .0150), k.cyl(butt-up*.012, butt+up*.030, .0215, .020),     # the forged handle and its butt knob
               k.cyl(grip-up*.15, grip+up*.15, .0205, .0205), k.cyl(grip-up*.162, grip-up*.146, .0235, .0235), k.cyl(grip+up*.146, grip+up*.162, .0235, .0235)]
@@ -160,7 +162,7 @@ def build(B, S, spec):
     LT = float((tip-yoke_c)@up); tines = [RBox(yoke_c+s*hx*RY+up*(LT/2), (.0195, LT/2, .0160), .006, Ry) for s in (1, -1)]
     collar = k.cyl(yoke_c-up*(RY+.03), yoke_c-up*(RY-.012), .0215, .0190)
     fb = np.array([butt, tip, yoke_c+hx*.15, yoke_c-hx*.15])
-    parts.append(Part('prop_fork', Union(handle+[yoke, collar]+tines, k=.004), fb.min(0)-.07, fb.max(0)+.07, .0018, 1300, METAL, rigid='hand_R'))
+    parts.append(Part('prop_fork', Union(handle+[yoke, collar]+tines, k=.004), fb.min(0)-.12, fb.max(0)+.12, .0018, 1300, METAL, rigid='hand_R'))
     info.update(butt=butt, up=up, hx=hx, vv=vv, grip=grip, yoke_c=yoke_c, RY=RY, LP=LP, bc=bc, bR=bR, nc=nc, nR=nR, tc0=tc0, tc1=tc1, cara=cara, coil_c=coil_c,
                 bag_c=bag_c, hA=hA, hB=hB, ax=ax_, fw=fw, cupc=cupc, yboot=yboot, yhem=yhem, ychest=Y['chest'], ywaist=Y['waist'], yshoulder=Y['shoulder'], k=k)
     return parts, regions, info

@@ -21,8 +21,17 @@ def build(B, S, spec):
         xs = np.linspace(0, .35, 180); v = f(np.c_[xs, np.full(180, yy), np.full(180, z)]); i = np.argmax(v > 0); return float(xs[max(i, 1)])
     def side_arm(p):
         tL, dL = k.arm_t(p, 1); tR, dR = k.arm_t(p, -1); L = p[:, 0] >= 0; return np.where(L, tL, tR), np.where(L, dL, dR)
+    def torso_r(bottom, neck_mm=-150., armhole=1.0, dmax=.080*sc):
+        # Kit.torso with the armhole cut held to a kid's arm: the stock 13 cm reach takes her upper chest away
+        tc = (armhole-1.)*.5
+        def r(p):
+            cut = np.full(len(p), -1.)
+            for s_ in (1, -1):
+                t, d = k.arm_t(p, s_); cut = np.maximum(cut, np.where((p[:, 0]*s_ > .03) & (d < dmax), (t-tc)*.25, -1.))
+            return np.maximum.reduce([bottom-p[:, 1], (k.head_mm(p)[:, 1]-neck_mm)*hs, cut])
+        return r
     # ---------------------------------------------------------------- the oversized raincoat: baggy body, dropped-shoulder sleeves rolled three times
-    ctor = k.torso(bottom=y['waist']-.04, neck_mm=-160., armhole=1.0)
+    ctor = torso_r(bottom=y['waist']-.04, neck_mm=-160., armhole=1.0)
     cth = lambda p: .013+.005*ss(y['chest'], y['shoulder'], p[:, 1])+.004*gs((p[:, 1]-y['waist'])/.05, 1)     # a little fuller where it rides over the belt
     body_c = Fn(lambda p: np.maximum(f(p)-cth(p), ctor(p)))
     sleeves_ = []
@@ -46,11 +55,11 @@ def build(B, S, spec):
     for i in (1, 0):
         a, b = list(lv[i]), lv[i+1]; a[1] = max(a[1], b[1]+.01); a[2] = max(a[2], b[2]+.008); a[3] = min(a[3], b[3]-.008); lv[i] = tuple(a)
     skirt = Torso(lv)
-    pk = [(s_*.105*sc, yh-.030*sc) for s_ in (1, -1)]
+    pk = [(s_*.138*sc, yh-.030*sc) for s_ in (1, -1)]                                          # on the coat's front panels, clear of the opening
     def skirt_f(p):
         u = skirt.f(p)
         for xc, yc in pk:                                                                         # big patch pockets
-            u = np.minimum(u, np.maximum(u-.0045, np.maximum.reduce([np.abs(p[:, 0]-xc)-.058*sc, np.abs(p[:, 1]-yc)-.062*sc, -p[:, 2]])))
+            u = np.minimum(u, np.maximum(u-.0045, np.maximum.reduce([np.abs(p[:, 0]-xc)-.044*sc, np.abs(p[:, 1]-yc)-.062*sc, -p[:, 2]])))
         u = np.maximum(u, -(u+.0055))                                                             # hollow, then cut: the hem is open
         return np.maximum.reduce([u, p[:, 1]-(yw+.030), (y_hem+.012*np.sin(p[:, 0]*37.))-p[:, 1], -og(p)])
     def collar_f(p):
@@ -61,7 +70,7 @@ def build(B, S, spec):
         W, _ = rig.weights(S, B, v); Wk = k.skirt_weights(v, .55); t, d = side_arm(v); arm = (d < .12) & (np.abs(v[:, 0]) > .10)
         a = (ss(yw+.03, yw-.03, v[:, 1])*~arm)[:, None]; return W*(1-a)+Wk*a
     # ---------------------------------------------------------------- striped jumper, short dungarees, the bike-chain belt on them; tools in the coat pockets
-    jtor = k.torso(bottom=yw-.03, neck_mm=-152., armhole=.9)
+    jtor = torso_r(bottom=yw-.03, neck_mm=-152., armhole=.9)
     jumper = k.layer(jtor, .0055)
     y_sh = y['crotch']-.105*sc
     bib = lambda p: np.maximum.reduce([np.abs(p[:, 0])-.078*sc, p[:, 1]-(y['chest']+.030*sc), (yw-.05)-p[:, 1], -.01-p[:, 2]])

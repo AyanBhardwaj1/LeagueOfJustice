@@ -52,7 +52,7 @@ def paint(F, P, k):
     # age: forehead lines, crow's feet, under-eye lines, neck rings
     wob = 1.6*noise(P*V(1, .2, 0), 14.)+.7*noise(P, 6.); fl = sum(gs((y-yy-wob*1.6-2.0*gs(x/30, 1))/.75, 1) for yy in (37, 46, 55))*gs(x/38, 1)*f; H -= fl*.26*max(age-.25, 0); mul(fl*max(age-.25, 0)*.5, (.86, .80, .80))
     A = np.arctan2(Y+1, X-9); rr = np.hypot(X-9, Y+1); cf = np.clip(np.cos(A*9+n2*1.2), 0, 1)**6*gs(A, .8)*ss(8, 12, rr)*ss(27, 16, rr)*f; H -= cf*.22*age; ul = sum(gs((Y+o+.013*X*X+wob*.3)/.6, 1) for o in (8.2, 11.2))*gs(X/12, 1)*f; H -= ul*.13*(.4+age); nr = sum(gs((y-yy+x*x*.004-wob)/1.0, 1) for yy in (-134, -158, -176)); H -= nr*.25*(.3+age); mul(nr*.4, (.90, .85, .84)); cr = gs((Y-lu-4.6)/.55, 1)*inx*f; H -= cr*.12; mul(cr*.6, (.80, .72, .72))
-    fr = gs((x-3.6-.4*wob)/.7, 1)*gs((y-20)/8, 1)*f; H -= fr*.16*age
+    fr = gs((x-3.6-.4*wob)/.7, 1)*gs((y-20)/8, 1)*f; H -= fr*(.16*age+.42*k.get('frown', 0)); mul(fr*k.get('frown', 0)*.55, (.84, .76, .76))   # the sheet's deep frown lines
     # freckles, spots, stubble, scalp
     q = k.get('freckle', 0)
     if q: s = np.clip(noise(P, 1.5, 3)*1.0+noise(P, 2.6, 5)*.8-.72+.35*(gs(np.hypot((x-26)/34, (y+22)/22), 1)), 0, .5)*2; mul(s*f*q*(.25+gs(np.hypot((x-22)/36, (y+18)/26), 1)), (.66, .50, .42))

@@ -48,18 +48,21 @@ def build(B, S, spec):
     jacket = Union([Fn(jacket_f)]+points, k=.004)
     # ---------------------------------------------------------------- coat-tail fan of stiff accordion pleats behind the hips (rigid to the pelvis)
     yf = y['waist']-.015; zf0 = k.back_z(0, yf)-.012; R_f = .300*sc; NP = 9
+    yb_ = np.linspace(yf-R_f*1.15, yf, 60); zb_ = np.array([min(k.back_z(xx, yy) for xx in np.linspace(-.15, .15, 7)*sc) for yy in yb_])
+    zb_ = np.array([zb_[max(0, i-6):i+7].min() for i in range(len(zb_))])                    # the seat's furthest point, a little either way
     def fan_f(p):
         dx, dy = p[:, 0], p[:, 1]-yf; r = np.hypot(dx, dy); th = np.arctan2(dx, -dy)
         tri = np.abs(((th/np.pi*NP*1.6) % 2.)-1.)                                                # 0 at a valley, 1 at a ridge
-        amp = .016*ss(.0, .10, r); zs = zf0-.012-.30*r-amp*tri
-        slope = np.hypot(.30, amp*NP*1.6*2/np.pi/np.maximum(r, .02))
+        amp = .016*ss(.0, .10, r); zs = np.minimum(zf0-.012-.30*r, np.interp(p[:, 1], yb_, zb_)-.028)-amp*tri   # fans out behind, clear of the seat
+        slope = np.sqrt(1.+.30**2+(amp*NP*1.6*2/np.pi/np.maximum(r, .02))**2)                     # |grad| of the height field, for a true distance
         d = np.abs(p[:, 2]-zs)/slope-.0022
         rim = R_f*(1.+.10*tri)                                                                   # sharp alternating points at the edge
-        return np.maximum.reduce([d, r-rim, np.abs(th)-1.42, -dy-.0])
+        return np.maximum.reduce([d, r-rim, np.abs(th)-1.42, dy])                                  # hangs below the waist seam
     fan = Fn(fan_f)
     # ---------------------------------------------------------------- black shirt (high band collar in the V)
     stor = k.torso(bottom=y['chest']-.10, neck_mm=-135., armhole=.9)
-    shirt = k.layer(stor, lambda p: .0026+.0018*gs((hy(p)+142.)/7., 1))
+    shirt_reg = lambda p: np.maximum(stor(p), np.minimum(vgap(p)-.025, (-158.-hy(p))*hs))       # only where it shows: the V and the band collar
+    shirt = k.layer(shirt_reg, lambda p: .0026+.0018*gs((hy(p)+142.)/7., 1))
     # ---------------------------------------------------------------- wide cropped trousers with a knife crease
     tubes = []; legc = []
     for s_, sd in ((1, 'L'), (-1, 'R')):
@@ -91,7 +94,7 @@ def build(B, S, spec):
         inner = np.minimum(b-4.5-3.*ss(30., 40., yy)*ss(20., 60., q[:, 2]), np.maximum(sup(q, 81., 101.)*85., yy-30.))
         hair = np.maximum(outer, -inner)
         cut = (-100.+6.*ss(-60., 40., q[:, 2]))-yy                                              # chin length, a touch longer in front
-        face = np.maximum(q[:, 2]-38., yy-36.)                                                  # the face opening below the fringe
+        face = np.maximum(38.-q[:, 2], yy-36.)                                                  # the face opening below the fringe (< 0 in front of z 38)
         hair = np.maximum(np.maximum(hair, cut), -face)
         return hair
     bob = Fn(lambda p: bob_mm(k.head_mm(p))*hs)
@@ -153,7 +156,7 @@ def build(B, S, spec):
     ]
     regions = dict(jacket=jreg, shirt=stor, legs=k.legs(top=y['waist'], bottom=y_cr+.050), shoes=k.feet(top=.030))
     info = dict(k=k, sc=sc, y_btn=y_btn, wv=wv, yf=yf, zf0=zf0, R_f=R_f, NP=NP, legc=legc, y_cr=y_cr, pk_c=pk_c, ear_q=ear_q,
-                acc=(a0, Ra, La, NF), c1=c1, hides={'shirt': jreg})
+                acc=(a0, Ra, La, NF), c1=c1, hides={'shirt': lambda p: np.maximum(jreg(p), -vgap(p)-.004)})   # keep the shirt that shows in the V
     return parts, regions, info
 
 
@@ -207,7 +210,7 @@ def painter(spec, info, body):
             elif nm == 'accordion':
                 a0, Ra, La, NF = info['acc']; lq = (p-a0)@Ra; t = lq[:, 0]
                 fr = (t/(La/NF)) % 1.; fold = np.exp(-np.minimum(np.abs(fr), np.abs(1-fr))*La/NF/.0016)+np.exp(-np.abs(fr-.5)*La/NF/.0016)
-                c = paper*(1+.04*g2[:, None])*(1+.07*np.sign(fr-.5)[:, None]*(t < La))
+                c = paper*(1+.04*g2[:, None])*(1+.07*(np.sign(fr-.5)*(t < La))[:, None])
                 seam = np.exp(-np.abs(fr-.5)*La/NF/.0012)*(t < La)
                 c = c*(1-seam[:, None])+ink*seam[:, None]
                 C[m] = c; H[m] = .25e-3*fold*(t < La); R[m] = .80

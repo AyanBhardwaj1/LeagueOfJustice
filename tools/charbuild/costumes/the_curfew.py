@@ -26,7 +26,7 @@ def build(B, S, spec):
         col = ss(-200., -125., hy(p))                                                     # collar stands off at the top
         cuff = ss(1.70, 1.78, ta)*(ta < 2.2)                                               # turned-back cuff
         return .0062+.0075*pad+.0070*col+.0030*cuff
-    top_line = lambda p: -104.-14.*ss(-40., 30., hz(p))                                    # collar top: under the jaw in front, lower at the nape
+    top_line = lambda p: -93.-14.*ss(-40., 30., hz(p))                                     # collar top: up to the jaw at the sides, a little lower at the nape
     tor = k.torso(bottom=y['pelvis']-.01, neck_mm=-60., armhole=1.0)
     def slv(p):                                                                             # long sleeves, wide enough to meet the torso cut
         o = np.full(len(p), 1.)
@@ -41,7 +41,7 @@ def build(B, S, spec):
     def collar_f(p, fb):
         q = k.head_mm(p); hq = q[:, 1]; tl = top_line(p)
         ci = .0105+.0055*ss(-160., -112., hq)                                               # inner face flares a little toward the top
-        sh_ = np.abs(fb-(ci+.0021))-.0021
+        sh_ = np.abs(fb-(ci+.0030))-.0030                                                   # 6 mm wall
         vert = np.maximum(col_base-hq, hq-tl)*hs
         w = 9.+13.*ss(-150., -108., hq); notch = np.maximum(np.abs(q[:, 0])-w, -q[:, 2])*hs  # front notch: the turtleneck shows
         return np.maximum.reduce([sh_, vert, -notch])
@@ -50,14 +50,17 @@ def build(B, S, spec):
                   (1.33*sc, .160*sc, .096*sc, -.104*sc, 2.6), (1.38*sc, .150*sc, .080*sc, -.098*sc, 2.4)])
     # skirt column: belt line to mid-shin, straight, hanging from the seat at the back
     hem = y['knee']-.52*(y['knee']-y['ankle'])
-    col_lv = [(1.045*sc, .150*sc, .092*sc, -.108*sc, 2.3), (.98*sc, .181*sc, .101*sc, -.132*sc, 2.3), (.91*sc, .198*sc, .113*sc, -.155*sc, 2.3),
-              (.85*sc, .205*sc, .120*sc, -.158*sc, 2.25), (.70*sc, .210*sc, .124*sc, -.157*sc, 2.2), (.50*sc, .213*sc, .127*sc, -.155*sc, 2.2), (hem, .216*sc, .130*sc, -.153*sc, 2.2)]
+    col_lv = [(1.045*sc, .150*sc, .092*sc, -.108*sc, 2.3), (.98*sc, .181*sc, .101*sc, -.134*sc, 2.3), (.91*sc, .200*sc, .114*sc, -.163*sc, 2.3),   # room behind the seat
+              (.85*sc, .208*sc, .122*sc, -.170*sc, 2.25), (.70*sc, .214*sc, .129*sc, -.172*sc, 2.2), (.50*sc, .218*sc, .133*sc, -.168*sc, 2.2), (hem, .222*sc, .136*sc, -.165*sc, 2.2)]
     column = Torso(col_lv[::-1], y0=hem, y1=1.045*sc)
     y_cut = y['crotch']+.005; t_sk = .0068
     y_slit, y_vent = y['crotch']-.01, y['crotch']-.07
-    def slit(p):                                                                            # the deep back vent (the front is closed)
+    y_fs = y['crotch']+.030
+    def slit(p):                                                                            # the deep back vent, and the front opening below the buttons (room to stride)
         yy = p[:, 1]; fz = p[:, 2]-(-.018*sc); wb = .0022+.0080*ss(y_vent, hem, yy)
-        return np.maximum.reduce([np.abs(p[:, 0])-wb, yy-y_vent, fz])
+        back = np.maximum.reduce([np.abs(p[:, 0])-wb, yy-y_vent, fz])
+        wf = .0025+.0075*ss(y_fs, hem, yy); front = np.maximum.reduce([np.abs(p[:, 0])-wf, yy-y_fs, .018*sc-p[:, 2]])
+        return np.minimum(back, front)
     # flap pockets on the hips and a chest welt (raised patches merged into the coat)
     pk = [(s*.112*sc, .862*sc, .050*sc, .046*sc) for s in (1, -1)]                    # patch pockets (x, y, half w, half h); flap on top
     def coat_solid(p, fb=None):
@@ -77,8 +80,15 @@ def build(B, S, spec):
         return smin(s, collar_f(p, fb), .005)
     coat = Fn(coat_full)
     cs_only = Fn(lambda p: coat_solid(p))
+    def skirt_w(v):                                                                         # each half of the skirt follows its thigh closely from the crotch down
+        W = np.zeros((len(v), len(S.names))); yy = v[:, 1]; ax_ = np.abs(v[:, 0])
+        t = np.clip((y_cut+.10-yy)/max(y_cut+.10-hem, .05), 0, 1); a = .90*ss(0., .6, t)
+        seam = (v[:, 2] < 0) & (yy > y_vent); a = np.where(seam, a*np.clip(ss(0., .05, ax_), .3, 1), a)     # the joined seat, above the vent
+        side = v[:, 0] > 0; W[np.arange(len(v)), np.where(side, S['thigh_L'], S['thigh_R'])] = a; W[:, S['pelvis']] += 1-a
+        sp = ss(.0, -.10, y['waist']-yy); W[:, S['spine1']] += sp*.5; W[:, S['pelvis']] -= sp*.5
+        return W
     def coat_w(v):
-        W = k.skirt_weights(v, .62); Wr, _ = __import__('rig').weights(S, B, v)
+        W = skirt_w(v); Wr, _ = __import__('rig').weights(S, B, v)
         a = ss(y['waist']-.03, y['crotch']-.02, v[:, 1])*(np.minimum(k.arm_t(v, 1)[1], k.arm_t(v, -1)[1]) > .09)   # 0 above the belt, 1 on the skirt
         return Wr*(1-a[:, None])+W*a[:, None]
     # ---------------------------------------------------------------- belt, bandolier strap, can loops, pencils (leather part)
@@ -180,18 +190,29 @@ def build(B, S, spec):
     boots = Fn(boot_f)
     # ---------------------------------------------------------------- spectacles (head millimetres), rigid to the head
     Fc = B['face']; ex = float(Fc.E[0])
+    # the spectacle cord: from each temple tip it drapes back and down to the collar behind the neck (head mm)
+    from costume import _poly
+    cord_mm = []
+    for s_ in (1, -1):
+        raw = np.array([[s_*68.6, -12., -40.], [s_*64., -42., -60.], [s_*48., -78., -90.], [s_*24., -100., -108.], [0., -106., -113.]])
+        Pw = k.from_head_mm(raw)                                                                   # kept clear of the collar
+        Pw = np.array([p_ if f(p_[None])[0] > .024 else k.on(p_[None], .024)[0] for p_ in Pw])
+        cord_mm.append(_poly(k.head_mm(Pw), 40))
     def spec_mm(q):
         out_ = np.full(len(q), 1e3)
         for s_ in (1, -1):
             c = V(s_*ex, 1.5, 84.5); a_ = nrm(V(-s_*.06, -.13, 1.)); qq = q-c; h_ = qq@a_; rr = length(qq-h_[:, None]*a_[None])
             out_ = np.minimum(out_, np.hypot(rr-19.8, h_)-1.25)
             # temple: from the outer rim back over the ear
-            P = np.array([[s_*(ex+19.3), 3.5, 82.], [s_*66., 4., 62.], [s_*72.5, 4.5, 25.], [s_*75.5, 3., -8.], [s_*73., -10., -22.], [s_*69., -20., -24.]])
+            P = np.array([[s_*(ex+19.3), 3.5, 82.], [s_*66., 6., 62.], [s_*71.5, 11., 25.], [s_*72.8, 18., 0.], [s_*74.5, 28., -20.],     # over the top of the ear
+                          [s_*72.2, 18., -38.], [s_*70.6, 2., -42.], [s_*68.6, -12., -40.]])                                          # ...and hooked down behind it
             d_, _ = __import__('costume')._seg_dist(q, P); out_ = np.minimum(out_, d_-1.05)
+            d_, _ = __import__('costume')._seg_dist(q, cord_mm[0 if s_ > 0 else 1]); out_ = np.minimum(out_, d_-.75)
         br = np.array([[ex-19., 5.5, 85.5], [8., 8.5, 90.5], [0, 9., 92.], [-8., 8.5, 90.5], [-(ex-19.), 5.5, 85.5]]); d_, _ = __import__('costume')._seg_dist(q, br)
         return np.minimum(out_, d_-1.1)
     glasses = Fn(lambda p: spec_mm(k.head_mm(p))*hs)
-    gl_lo = k.from_head_mm(V(-90, -35, -40)); gl_hi = k.from_head_mm(V(90, 25, 100))
+    gl_lo = np.minimum(k.from_head_mm(V(-90, -35, -50)), k.from_head_mm(np.concatenate(cord_mm)).min(0))-.004
+    gl_hi = np.maximum(k.from_head_mm(V(90, 35, 100)), k.from_head_mm(np.concatenate(cord_mm)).max(0))+.004
     # ---------------------------------------------------------------- belt buckle and key ring (brass and steel, rigid to the pelvis)
     bz = k.front_z(0, yb); bkc = k.on(np.array([[0., yb, bz]]), .0085, field=cs_only)[0]
     bkl = Fn(lambda p: np.maximum(RBox(bkc, (.030*sc, .027*sc, .0035), .0014)(p), -RBox(bkc, (.020*sc, .017*sc, .008), .001)(p)))
@@ -229,7 +250,7 @@ def build(B, S, spec):
     # ---------------------------------------------------------------- parts (12 max, 15k triangles)
     keep_out = lambda p: f(p) > -.002
     parts = [
-        Part('coat', coat, (-.62, hem-.01, -.27), (.62, k.from_head_mm(V(0, -95, 0))[1], .25), .0019, 5200, FABRIC, keep=keep_out, weights=coat_w),
+        Part('coat', coat, (-.62, hem-.01, -.27), (.62, k.from_head_mm(V(0, -72, 0))[1], .25), .0019, 5900, FABRIC, keep=keep_out, weights=coat_w),
         Part('leather', leather, lea_lo, lea_hi, .0011, 1450, LEATHER, keep=None),
         Part('cans', canpart, np.min([c for c, _, _ in cans], 0)-.08, np.max([c for c, _, _ in cans], 0)+.08, .0010, 1050, METAL, keep=None),
         Part('launcher', launcher, la_lo, la_hi, .0011, 1650, METAL, rigid='forearmTw_R', keep=None),
@@ -237,7 +258,7 @@ def build(B, S, spec):
         Part('gloves', gloves, (-.75, .70, -.20), (.75, 1.12, .30), .0010, 1100, LEATHER, keep=None),
         Part('trousers', trousers, (-.30, y['boot']-.04, -.20), (.30, y['crotch']+.08, .20), .0024, 650, FABRIC, keep=None),
         Part('boots', boots, (-.25, -.005, -.14), (.25, boot_top+.02, .32), .0018, 1100, LEATHER, keep=None),
-        Part('glasses', glasses, gl_lo, gl_hi, .00055, 460, METAL, rigid='head', keep=None),
+        Part('glasses', glasses, gl_lo, gl_hi, .00050, 950, METAL, rigid='head', keep=None),
         Part('hardware', hw, hw_lo, hw_hi, .0008, 420, METAL, rigid='pelvis', keep=None),
         Part('turtleneck', turtle, k.from_head_mm(V(-95, -215, -95))-V(0, .01, 0), k.from_head_mm(V(95, -90, 95)), .0012, 450, FABRIC, keep=None),
         Part('wisps', wisps, ws_lo, ws_hi, .0006, 250, HAIRVOL, rigid='head', keep=None),
@@ -245,7 +266,7 @@ def build(B, S, spec):
     # skin is hidden under the coat (torso, sleeves, collar), the gloves, the trousers and boots
     regions = dict(coat=up_reg, turtleneck=reg_t, gloves=glove_reg, legs=k.legs(top=y['waist'], bottom=y['boot']-.015), boots=k.feet(top=boot_top))
     info = dict(k=k, yb=yb, hem=hem, y_slit=y_slit, y_vent=y_vent, pk=pk, cans=cans, can_h=can_h, can_r=can_r, wc=wc, pen=[(c.a, c.b) for c in pen],
-                launcher=(el, fd, Lf, out, off, dr, muz_a, muz_b, boss_c), shieldf=(hc, hR), bkc=bkc, kc=kc, top_line=top_line, cs=cs_only,
+                launcher=(el, fd, Lf, out, off, dr, muz_a, muz_b, boss_c), cord_mm=cord_mm, shieldf=(hc, hR), bkc=bkc, kc=kc, top_line=top_line, cs=cs_only,
                 strap=Pall, buckle=(bc, bn, bR), boot_top=boot_top, sc=sc)
     return parts, regions, info
 
@@ -272,8 +293,8 @@ def painter(spec, info, body):
                 c, h, r = paint_material(FABRIC, coatc, p, nn, seed=3)
                 # oilskin: wax sheen, lighter wax bloom on edges and high points, darker in folds
                 wax = np.clip(.55+.9*fbm(q, 9.)+.4*g1, 0, 1); bloom = np.clip(.5+1.2*g3, 0, 1)*ss(.2, .9, nn[:, 1]*.5+.5)
-                c = c*(.92+.10*wax[:, None])+V(.035, .040, .038)*bloom[:, None]*.6
-                r = .46+.16*wax-.08*bloom
+                c = c*(.84+.08*wax[:, None])+V(.022, .025, .024)*bloom[:, None]*.6
+                r = .66+.14*wax-.06*bloom                                                  # low sheen
                 crease = gs(np.sin(q[:, 1]*.09+fbm(q, 60.)*3.)*1., .25)*ss(hem+.30, hem, yy)*.6   # soft hanging folds toward the hem
                 h = h-.12e-3*crease
                 # centre-front placket with dark horn buttons (above the belt and down the skirt)
@@ -302,7 +323,7 @@ def painter(spec, info, body):
                 dsb, _ = __import__('costume')._seg_dist(p, info['strap']); wsb = .029*info['sc']
                 shb = gs((dsb-(wsb+.002))/.0045, 1)*(dsb > wsb); c = c*(1-.40*shb[:, None]); AO[np.where(m)[0]] *= 1-.35*shb
                 # back vent and slit edges darker; hem dirt; wear on the shoulders
-                dirt = ss(hem+.16, hem, yy)*np.clip(.6+.8*g2, 0, 1); c = c*(1-.18*dirt[:, None])+lin('#4a4438')*.10*dirt[:, None]
+                dirt = ss(hem+.10, hem, yy)*np.clip(.5+.5*g2, 0, 1); c = c*(1-.08*dirt[:, None])+lin('#4a4438')*.05*dirt[:, None]
                 C[m] = c; H[m] = h; R[m] = r
             elif nm == 'leather':
                 c, h, r = paint_material(LEATHER, strapc, p, nn, wear=.35, seed=5)
@@ -366,7 +387,9 @@ def painter(spec, info, body):
             elif nm == 'wisps':
                 c, h, r = paint_material(HAIRVOL, lin(spec.get('hair', {}).get('color', '#8a8a88')), p, nn, wear=V(0, -1., 0)); C[m] = c; H[m] = h; R[m] = r
             elif nm == 'glasses':
-                C[m] = steel*(1.05+.05*g2[:, None]); H[m] = 0; R[m] = .16
+                qm = k.head_mm(p); dc = np.min(np.stack([__import__('costume')._seg_dist(qm, Cm)[0] for Cm in info['cord_mm']], 1), 1)
+                cord = (dc < 1.6) & (qm[:, 1] < -10.)
+                C[m] = np.where(cord[:, None], lin('#1a1a1c')*(1+.1*g2[:, None]), steel*(1.05+.05*g2[:, None])); H[m] = 0; R[m] = np.where(cord, .75, .16)
             elif nm == 'hardware':
                 kk = length(p-info['kc']) < .07; c = np.where(kk[:, None], keyc*(1+.12*g2[:, None]), brass*(1+.12*g2[:, None])); C[m] = c; R[m] = .27+.1*np.clip(g2, 0, 1)
             else:

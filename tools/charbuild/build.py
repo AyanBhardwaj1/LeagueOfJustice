@@ -20,7 +20,15 @@ T0 = time.time()
 def log(*a): print(f'[{time.time()-T0:6.1f}s]', *a, flush=True)
 
 def load_spec(fid):
-    md = open(os.path.join(ROOT, 'docs', 'art', 'fighters', fid+'.md')).read(); m = re.findall(r'```json\s*(\{.*?\})\s*```', md, re.S); return clean_spec(json.loads(m[-1]))
+    md = open(os.path.join(ROOT, 'docs', 'art', 'fighters', fid+'.md')).read(); m = re.findall(r'```json\s*(\{.*?\})\s*```', md, re.S)
+    spec = clean_spec(json.loads(m[-1])); spec['_id'] = fid; return spec
+
+def tune(spec, what):
+    """tools/charbuild/tune.json: chartech's per-fighter corrections from art's render reviews, on top of what the sheet
+    maps to ({"meridian": {"face": {"chin": 8}, "hair": {...}}}). Face values are added to face.py parameters; hair values replace."""
+    try: T = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tune.json')))
+    except (OSError, ValueError): return {}
+    return (T.get(spec.get('_id', ''), {}) or {}).get(what, {}) or {}
 
 def clean_spec(spec):
     """Sheets may say null or a word where the builder wants a block or a number (a featureless tin face, ears 'covered'):
@@ -62,6 +70,9 @@ def face_params(spec):
     if age > 40: p.update(bag=min((age-40)/20, 1.)*.8, fold=min((age-40)/20, 1.)*.8, soft=1.+min((age-40)/40, .5))
     bend = str(n.get('bend', '')).lower()
     if bend: p['_nosebend'] = 1. if 'left' in bend else -1.
+    if _num(n.get('bump'), 0.): p['hump'] = 4.*_num(n.get('bump'), 0.)       # a small dorsal hump, in mm
+    for k_, d_ in tune(spec, 'face').items():
+        if not k_.startswith('_'): p[k_] = p.get(k_, 0.)+float(d_)
     return p
 
 def _num(v, d=1.):
@@ -82,7 +93,8 @@ def paint_params(spec, F):
     lip_e = lp.get('color') or hx(ts*V(.69, .65, .89)); lip_c = lp.get('centre') or lp.get('center') or hx(ts*V(1.18, 1.12, 1.44))   # Meridian: #3e2220 edges, #6a3a34 wet centre
     return dict(tone=tuple(t), red=.45 if sk.get('undertone') == 'warm' else .3, age=sk.get('age_lines', .15), lip=tuple(lin(lip_e)), lipc=tuple(lin(lip_c)), lipa=.9,
                 brow=dict(th=4.2+3.0*br.get('thickness', .5), arch=1.0+6*br.get('arch', .4), y=.3, slope=.6, drop=2.0), liner=.45, gloss=.62 if sk.get('spec') == 'high' else .45,
-                moles=(), stubble=hair_look(spec)['stubble'], hair=tuple(lin(hair_look(spec)['facial_color'])))
+                moles=(), stubble=hair_look(spec)['stubble'], hair=tuple(lin(hair_look(spec)['facial_color'])),
+                frown=1. if any('frown' in str(m_.get('what', '') if isinstance(m_, dict) else m_).lower() for m_ in (sk.get('marks') or [])) else 0.)
 
 def hair_look(spec):
     """Sheet hair block -> how the cap is built. Coils (4C, afro) stand off the head; straight or wavy short hair lies down."""
@@ -94,15 +106,20 @@ def hair_look(spec):
                 stubble=.75 if 'stubble' in fst else 0., facial_color=(fac.get('color') if isinstance(fac, dict) else None) or h.get('color', '#140e0c'),
                 facial_len=10.*float(fac.get('length_cm', 1.5)) if isinstance(fac, dict) else 15.)
     look['bald'] = any(w in st for w in ('bald', 'shaved head', 'shaven head', 'clean-shaven head')) and 'balding' not in st
-    look['bun'] = 'bun' in st and 'top' not in st
+    look['bun'] = 'bun' in st and 'top' not in st; look['bun_low'] = look['bun'] and ('low' in st or 'nape' in st)
+    look['sleek'] = not coils and any(w in st for w in ('pulled back', 'pulled hard back', 'slicked', 'scraped', 'bun', 'ponytail'))   # flat to the skull, comb lines, clean hairline
     look['cap_color'] = h.get('roots') or look['color']           # a shaved head shows the roots, not the bleached knot
-    if coils: look.update(top=23., side=6.8, base=2.2)
+    look.update(ramp=(40., 74.), front_soft=24.)
+    if coils:                                                  # coils shrink to about 3/4 of their length; the sides take side_cm
+        sd = 10.*_num(h.get('side_cm'), .9); tp = min(max(L*.75, sd+4.), 32.)      # never fuller than the old 32 mm cap (bigger volumes are HAIRVOL parts)
+        look.update(top=tp-sd, side=sd-2.2, base=2.2, ramp=(12., 96.), front_soft=40.)
     elif any(w in st for w in ('shaved', 'shaven', 'buzz')): look.update(top=.3, side=.1, base=.7)
     elif look['bun'] or any(w in st for w in ('pulled back', 'pulled hard back', 'slicked', 'scraped', 'ponytail', 'plait', 'braid', 'bob', 'long', 'puff', 'knot', 'bandana', 'tied', 'cap', 'hat', 'beanie', 'hood')):
         look.update(top=2.4, side=.8, base=1.4)                 # a thin cap under the costume module's hair shapes (HAIRVOL parts) or headwear
     else:
         top = float(np.clip(L*.30, 2.5, 13.)); side = 2.2 if any(w in st for w in ('crop', 'fade', 'short', 'buzz', 'clipped')) else top*.7
         look.update(top=top-side, side=side-1.2, base=1.2)
+    look.update(tune(spec, 'hair'))
     return look
 
 def posture(spec):
@@ -185,23 +202,27 @@ def main(fid, fast=False):
         for u_ in (True, False):
             ql = HG.lashes(F, rng, u_, L=(6.8 if u_ else 3.4)); ql = {**ql, 'p': ql['p']*V(s_, 1, 1), 'up': ql['up']*V(s_, 1, 1), 'shade': ql['shade']*.02}; strands.append(('lashU' if u_ else 'lashL', s_, ql))
     # ------------------------------------------------------------ hair: a cap of tight coils, faded at the sides and back, fuzz at the hairline
-    sc6 = HG.scalp(hairc, **hairc['hairline'], soft=(-1., 8.)); deep6 = HG.scalp(hairc, **hairc['hairline'], soft=(1., 24.))
-    def hair_h(p):                                             # 3-4 cm on top, 1 cm at the sides and back over a 3 cm fade, flat-ish top
-        x, y, z = np.abs(p[..., 0]), p[..., 1], p[..., 2]; top = ss(40, 74, y+.15*z); side = ss(-12, 26, y+.10*z)
+    sc6 = HG.scalp(hairc, **hairc['hairline'], soft=(-1., 8.)); deep6 = HG.scalp(hairc, **hairc['hairline'], soft=(1., HL['front_soft']))
+    r0, r1 = HL['ramp']; press_ = info.get('hair_press')       # costume hook: head-mm points (n, 3) -> max hair thickness in mm (inf where free)
+    def hair_h(p):                                             # full on top, thin at the sides and back; the ramp between sets the shape (wide = follows the skull)
+        x, y, z = np.abs(p[..., 0]), p[..., 1], p[..., 2]; top = ss(r0, r1, y+.15*z); side = ss(-12, 26, y+.10*z)
         th = HL['base']+(HL['side']*side+HL['top']*top)*deep6(p); c = sc6(p)                 # thin at the hairline, full 2 cm in
-        bump = (.9*FP.noise(p, 2.6)+.6*FP.noise(p, 1.3, 2)) if HL['coils'] else (.35*FP.noise(p*V(1, 1, .35), 2.0)+.15*FP.noise(p, 1.0, 2))
+        bump = (.9*FP.noise(p, 2.6)+.6*FP.noise(p, 1.3, 2)) if HL['coils'] else (.35*FP.noise(p*V(1, 1, .35), 2.0)+.15*FP.noise(p, 1.0, 2))*(.35 if HL['sleek'] else 1.)
+        if press_ is not None:                                 # headwear pressing the hair flat (a goggle strap): at most press_(q) mm there
+            lim = press_(p.reshape(-1, 3)).reshape(th.shape); k_ = np.clip(lim/np.maximum(th, 1e-6), 0, 1); th = th*k_; bump = bump*k_
         return (th+bump*(.35+.65*top))*c-.9
     if HL['bun']:                                              # a tight low bun at the back of the head
         from sdf import Ellipsoid as _El
-        _bun = _El(V(0, 2, -98), (27., 23., 21.), np.eye(3)); capf = lambda p: np.minimum(F.base(p)-hair_h(p), _bun(p.reshape(-1, 3)).reshape(p.shape[:-1]))
+        _bun = _El(V(0, -45, -110), (42., 38., 32.), np.eye(3)) if HL['bun_low'] else _El(V(0, 2, -98), (27., 23., 21.), np.eye(3))   # low: an 8.5 cm knot at the nape; capf = lambda p: np.minimum(F.base(p)-hair_h(p), _bun(p.reshape(-1, 3)).reshape(p.shape[:-1]))
     else: capf = lambda p: F.base(p)-hair_h(p)
     if HL['bald']: capf = lambda p: F.base(p)+1.5                # nothing: the cap below comes out empty
     if HL['bald']: hair = None; log('hair cap: bald')
     else:
-        hv_, ht_ = band_mesh(Fn(capf), (-104, -96, -140), (104, 158, 112), 1.6 if fast else 1.3); keepc = F.base(hv_)[ht_].max(1) > -.6; ht_ = ht_[keepc]
+        hv_, ht_ = band_mesh(Fn(capf), (-104, -96, -150), (104, 158, 112), 1.6 if fast else 1.3); keepc = F.base(hv_)[ht_].max(1) > -.6; ht_ = ht_[keepc]
         hv_, ht_ = compact(hv_, ht_); hv_, ht_, _ = qem.simplify(hv_, ht_, 2600, klen=1e-3); hv_ = fit_to(capf, hv_, 1.); hairn = sgrad(capf, hv_, 1.2)
         edge = ss(-.1, .75, F.base(hv_)); hair = dict(q=hv_, t=ht_, n=hairn, edge=edge); log('hair cap', len(ht_))
-        fz = HG.fringe_fuzz(F, rng, line, 520, up=.6 if HL['coils'] else .25, L=(2.5, 5.) if HL['coils'] else (3., 7.)); strands.append(('fuzz', 0, fz))
+        if not HL['sleek']:                                    # sleek hair has a clean hairline: no fuzz
+            fz = HG.fringe_fuzz(F, rng, line, 520, up=.6 if HL['coils'] else .25, L=(2.5, 5.) if HL['coils'] else (3., 7.)); strands.append(('fuzz', 0, fz))
     if HL['moustache']:
         mo = HG.moustache(F, rng, 720 if HL['walrus'] else 420, L=(.75*HL['facial_len'], 1.05*HL['facial_len']) if HL['walrus'] else (6, 10), walrus=HL['walrus']); strands.append(('moustache', 0, mo))
     if HL['beard']:                                            # strands for the first 6 cm; a longer beard's bulk is a HAIRVOL costume part
@@ -310,7 +331,10 @@ def main(fid, fast=False):
             if HL['coils']: c1 = FP.noise(q, .95, 1); c2 = FP.noise(q, .5, 2); c3 = FP.fbm(q, 6.)
             else:                                                   # lying hair: streaks combed back on top, down at the sides
                 fl = q*V(1.0, 1.0, .22)*(q[:, 1:2] > 30)+q*V(.6, .25, 1.0)*(q[:, 1:2] <= 30); c1 = FP.noise(fl, .55, 1); c2 = FP.noise(fl, .30, 2); c3 = FP.fbm(q*V(1, 1, .3), 6.)
+            if HL['sleek']:                                         # pulled back: everything combed toward the back, with comb lines
+                fl = q*V(1.0, 1.0, .15); c1 = FP.noise(fl, .55, 1); c2 = FP.noise(fl, .30, 2); c3 = FP.fbm(q*V(1, 1, .2), 6.)
             coil = np.clip(.5+.5*c1+.35*c2, 0, 1)
+            if HL['sleek']: comb = .5+.5*np.sin(q[:, 0]*2*np.pi/2.4+3.*c2); coil = coil*.6+comb*.4
             col = hcol*(.75+.6*coil[:, None])*(1+.25*c3[:, None]); col = col*dep[:, None]+(1-dep[:, None])*col*.85
             if HL['grey'] > 0:                                      # grey hair is white hairs among the dark ones: the dark ones show as flecks
                 dk = ss(.45, .75, FP.noise(q, .22, 5))*(1-HL['grey']*.75); col = col*(1-dk[:, None])+lin('#2a2420')*dk[:, None]
@@ -373,6 +397,14 @@ def main(fid, fast=False):
         if k <= target: L1.parts.append(p_); continue
         v_, t_, mp = qem.simplify(p_['v'], p_['t'], target, klen=1e-3)
         L1.add(mt, v_, t_, nrm(p_['n'][mp]), p_['bi'][mp], p_['bw'][mp], p_['uv'][mp], p_['tan'][mp], p_['ts'][mp], p_['x'][mp])
+    for _ in range(3):                                         # qem stops short on open parts: take the excess from the biggest parts
+        over = L1.tris()-11950
+        if over <= 0: break
+        big = sorted(range(len(L1.parts)), key=lambda i: -len(L1.parts[i]['t']))[:6]; tb = sum(len(L1.parts[i]['t']) for i in big)
+        for i in big:
+            p_ = L1.parts[i]; k = len(p_['t']); tg = max(int(k-over*1.15*k/tb), 60)
+            v_, t_, mp = qem.simplify(p_['v'], p_['t'], tg, klen=1e-3)
+            L1.parts[i] = dict(p_, v=v_, t=t_, n=nrm(p_['n'][mp]), bi=p_['bi'][mp], bw=p_['bw'][mp], uv=p_['uv'][mp], tan=p_['tan'][mp], ts=p_['ts'][mp], x=p_['x'][mp])
     log('LOD1 triangles', L1.tris(), '(scale', round(s1, 3), ')')
     # ------------------------------------------------------------ textures -> webp and pack
     tex = {}

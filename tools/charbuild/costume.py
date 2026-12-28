@@ -206,7 +206,9 @@ def build_meridian(B, S, spec):
     bz = zf(0, yb)
     metal.append(('buckle', RBox(project(cloth, np.array([[0, yb, bz]]), .0085)[0], (.034, .030, .0040), .0015, np.eye(3))))
     # tank: valve up behind the right shoulder (-x), down across the back toward the left hip
-    top = np.array([-.115, ys+.045, 0.]); bot = np.array([.115, yp+.06, 0.]); top[2] = zb(top[0]*.7, top[1]-.04)-.092; bot[2] = zb(bot[0]*.7, bot[1]+.03)-.094
+    top = np.array([-.115, ys+.045, 0.]); bot = np.array([.115, yp+.06, 0.])
+    sl = nrm(top-bot)*.145; top, bot = top-sl, bot-sl          # art: slid 14.5 cm down its own axis, bottom cap on the left hip, wheel ~10 cm over the right shoulder
+    top[2] = zb(top[0]*.7, top[1]-.04)-.092; bot[2] = zb(bot[0]*.7, bot[1]+.03)-.094
     ax = nrm(top-bot); L = .55; mid = (top+bot)/2; a = mid-ax*(L/2-.075); b = mid+ax*(L/2-.075)
     tank = _Cyl(a, b, .084, .072)
     valve = Union([Capsule(b+ax*.06, b+ax*.105, .016, .016), Capsule(b+ax*.098-nrm(np.cross(ax, V(0, 0, 1)))*.03, b+ax*.098+nrm(np.cross(ax, V(0, 0, 1)))*.03, .011, .011),
@@ -336,13 +338,14 @@ def painter_meridian(spec, info, f):
                 C[m] = c; H[m] = h; R[m] = .7+.15*s_
             elif nm == 'harness':
                 wear = np.clip(.5+.8*k2+ .6*ss(-.3, .8, N[m, 1])*ss(info['y_plate']+.08, info['y_plate']+.20, p[:, 1]), 0, 1.4)
-                c = leather*.62*(1+.12*k1[:, None])*(1+.30*wear[:, None]*V(1.0, .80, .70)); c = c*.85+(c@V(.3, .6, .1))[:, None]*.15   # oxblood, sun-faded on top
+                c = leather*.55*(1+.12*k1[:, None])*(1+.18*wear[:, None]*V(1.0, .80, .70)); c = c*.85+(c@V(.3, .6, .1))[:, None]*.15   # oxblood, sun-faded on top
                 h = .02e-3*k3+.015e-3*noise(q, .9, 4)-gs(fbm(q, 4.)/.08, 1)*.01e-3
-                C[m] = c; H[m] = h; R[m] = .5-.12*wear+.06*k1
+                C[m] = c; H[m] = h; R[m] = .70-.08*wear+.06*k1                 # matte enough that the key light doesn't turn it salmon
             elif nm == 'plate':
                 pc, n0, Rp = info['plate']; behind = ss(-.0005, -.0025, (p-pc)@n0); grow = np.sin(length(q-pc*1000)*1.9+k2*2.5)
-                c = pearl*(.62+.10*k2[:, None]+.08*grow[:, None])+V(.03, -.015, .035)*k1[:, None]; c = c*(1-behind[:, None])+leather*.8*behind[:, None]
-                C[m] = c; H[m] = .010e-3*grow*(1-behind); R[m] = .16+.35*behind
+                c = pearl*(.62+.10*k2[:, None]+.08*grow[:, None]); c = np.minimum(c, lin('#c9bfb0'))+V(.035, -.018, .040)*(.5+.5*k1[:, None])   # clamped so it can't clip white; the pink-green is a thin tint
+                c = c*(1-behind[:, None])+leather*.8*behind[:, None]
+                C[m] = c; H[m] = .010e-3*grow*(1-behind); R[m] = .30+.35*behind
             elif nm in ('metal', 'bezel'):
                 C[m] = brass*(1+.12*k2[:, None]); H[m] = .006e-3*k3; R[m] = .30+.12*np.clip(k2, 0, 1)
             elif nm == 'tank':
@@ -373,6 +376,9 @@ class Kit:
         J = k.J; k.y = dict(pelvis=J['pelvis'][1], hip=J['hip'][1], waist=J['pelvis'][1]+.115, navel=J['pelvis'][1]+.085, chest=J['spine3'][1], shoulder=J['shoulder'][1],
                             neck=J['neck'][1], knee=J['knee'][1], ankle=J['ankle'][1], boot=J['ankle'][1]+.095, crotch=J['hip'][1]-.06)
         k.covers = {c.get('piece'): c for c in spec.get('costume', [])}; k.props = {c.get('piece'): c for c in spec.get('props', [])}
+        # how far from the arm axis torso, sleeves and hands claim the arm: one value so they meet with no gap (13 cm on
+        # adults from 1.8 m up; narrow builds less, Bramble ~9 cm)
+        k.sw = min(1., abs(float(S.P('upperarm_L')[0]))/.19); k.arm_reach = .13*k.sw
     # ---- where things are
     def bone(k, name): return k.S.P(name)                                  # bind position of a bone (rig.py names)
     def head_mm(k, p): return k.hd.to_head(p)                               # head mm: origin between the pupils, +y up, +z forward
@@ -398,10 +404,11 @@ class Kit:
         cut where the arms start: armhole 1 = at the shoulder joint, < 1 cut further in like a vest (.9 American armhole),
         > 1 a cap sleeve over the shoulder."""
         bottom = k.y['pelvis']-.02 if bottom is None else bottom; tc = (armhole-1.)*.5
+        sw, reach = k.sw, k.arm_reach
         def r(p):
             cut = np.full(len(p), -1.)
             for s in (1, -1):
-                t, d = k.arm_t(p, s); cut = np.maximum(cut, np.where((p[:, 0]*s > .03) & (d < .13), (t-tc)*.25, -1.))
+                t, d = k.arm_t(p, s); cut = np.maximum(cut, np.where((p[:, 0]*s > .03*sw) & (d < reach), (t-tc)*.25, -1.))
             top = (k.head_mm(p)[:, 1]-neck_mm)*k.hd.s/1000.
             return np.maximum.reduce([bottom-p[:, 1], top, cut])
         return r
@@ -411,8 +418,8 @@ class Kit:
         def r(p):
             out = np.full(len(p), 1.)
             for s in (1, -1):
-                t, d = k.arm_t(p, s); side = (p[:, 0]*s > .02)
-                out = np.minimum(out, np.where(side & (d < .11), np.maximum(t0-t, t-t1)*.25, 1.))
+                t, d = k.arm_t(p, s); side = (p[:, 0]*s > .02*k.sw)
+                out = np.minimum(out, np.where(side & (d < k.arm_reach), np.maximum(t0-t, t-t1)*.25, 1.))   # same reach as torso(): no armpit gap
             return out
         return r
     def legs(k, top=None, bottom=None):
@@ -427,7 +434,9 @@ class Kit:
         def r(p):
             out = np.full(len(p), 1.)
             for s in (1, -1):
-                t, d = k.arm_t(p, s); out = np.minimum(out, np.where(p[:, 0]*s > .1, (1.97-t)*.25, 1.))
+                sd = 'L' if s > 0 else 'R'; Lf = float(length((k.S.P('hand_'+sd)-k.S.P('forearm_'+sd))[None])[0])
+                t, d = k.arm_t(p, s); near = d < k.arm_reach+np.clip(t-2, 0, None)*Lf*1.05     # past the wrist d is to the wrist point: the reach grows with the fingers
+                out = np.minimum(out, np.where((p[:, 0]*s > .1*k.sw) & near & (t < 3.3), (1.97-t)*.25, 1.))   # near the hand only, not the legs under it
             return out
         return r
     # ---- shapes

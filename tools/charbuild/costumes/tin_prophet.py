@@ -149,7 +149,7 @@ def build(B, S, spec):
     def window(p):
         zf = zfr(p[:, 1]); return np.maximum(win2(p)-.004, np.abs(p[:, 2]-(zf-.014))-.0035)
     wc = V(0., (wv0+wv1)/2, float(zfr(np.array([(wv0+wv1)/2]))[0]))
-    parts.append(Part('window', Fn(window), wc-V(.09, .22, .05), wc+V(.09, .22, .05), .0014, 120, GLOW, rigid='spine3'))
+    parts.append(Part('window', Fn(window), wc-V(.10, .23, .09), wc+V(.10, .23, .09), .0014, 120, GLOW, rigid='spine3'))
     # ================================================================== two bellows on the back, nozzles down
     def zback(x, y):
         a, b, c, s = prof(y); return c-b*np.sqrt(np.clip(1-(x/a)**2, .05, 1))

@@ -205,21 +205,22 @@ def build(B, S, spec):
     F = B['face']; mm2m = k.hd.s/1000.; chin = k.from_head_mm(V(0, -132, 62)); ybeard = chin[1]-.215
     def jaw_f(p):
         q = k.head_mm(p); x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]
-        th = (12.+9.*ss(-40, -120, y)+3.*noise(q, 9., 11))*mm2m
-        top = y-(-84.+70.*ss(36, 66, x)); back = (-12.-33.*ss(-110, -150, y))-z
-        return np.maximum.reduce([f(p)-th, top*mm2m, back*mm2m])
+        ye = -84.+70.*ss(36, 66, x); ze = -12.-33.*ss(-110, -150, y)                         # the cheek line and the back edge under the ear
+        w = ss(ye, ye-16., y)*ss(ze, ze+14., z)*ss(-172., -150., y)                              # thin at the edges, so the beard grows out of the face
+        th = (1.4+(10.6+9.*ss(-40, -120, y)+2.*noise(q, 12., 11))*w)*mm2m
+        return np.maximum.reduce([f(p)-th, (y-ye-1.)*mm2m, (ze-1.-z)*mm2m, (-174.-y)*mm2m])     # jaw, chin and throat only: the blobs hang below
     blobs = []
     for i, (w_, d_) in enumerate(((.080, .042), (.098, .046), (.100, .044), (.092, .040), (.076, .032), (.052, .024))):
         y_ = chin[1]-.030-i*.036; z_ = k.front_z(0., y_)+d_*.45; blobs.append(Ellipsoid(V(0, y_, z_), (w_, .046, d_)))
     def beard_f(p):
-        d = Union([Fn(jaw_f, chin-.16, chin+.16)]+blobs, k=.030)(p); q = p*1000.
-        clump = .0035*noise(np.c_[q[:, 0]*1.6, q[:, 1]*.35, q[:, 2]*1.6], 6., 12)+.0015*noise(q, 3., 13)
+        d = Union([Fn(jaw_f, chin-V(.18, .18, .22), chin+.18)]+blobs, k=.030)(p); q = p*1000.
+        clump = (.0022*noise(np.c_[q[:, 0]*.8, q[:, 1]*.25, q[:, 2]*.8], 8., 12)+.0008*noise(q, 6., 13))*ss(-.004, -.012, d)   # soft clumps, none at the thin edges
         return d-clump
     def beard_w(v):
         q = k.head_mm(v); a = ss(chin[1]-.02, chin[1]-.20, v[:, 1]); cheek = ss(62, 40, np.abs(q[:, 0]))*ss(-40, -95, q[:, 1])
         return {'jaw': .5*(1-a)*cheek, 'head': (1-a)*(.3+.5*(1-cheek)), 'spine3': .2*(1-a)+a}
     blo = k.from_head_mm(V(-110, -60, -60)); bhi = k.from_head_mm(V(110, 30, 140))
-    lo_ = np.minimum(np.minimum(blo, bhi), V(-.13, ybeard-.04, -.05)); hi_ = np.maximum(np.maximum(blo, bhi), V(.13, chin[1], .30))
+    lo_ = np.minimum(np.minimum(blo, bhi), V(-.17, ybeard-.07, -.06)); hi_ = np.maximum(np.maximum(blo, bhi), V(.17, chin[1], .32))   # roomy: a box that clips the mass leaves a flat wall
     parts.append(Part('beard', Fn(beard_f), lo_, hi_, .0022, 1300, HAIRVOL, keep=lambda p: f(p) > -.002, weights=beard_w))
     # ================================================================== the braid from the beard's lower centre, ending in the iron plough ring
     ytip = Y['chest']-.150; y_b0 = chin[1]-.17
@@ -320,9 +321,10 @@ def painter(spec, info, body):
                     d, t = _seg_dist(p, info['bp']); i = np.clip((t*(len(info['bp'])-1)).astype(int), 0, len(info['bp'])-2); sd = nrm(info['bp'][i+1]-info['bp'][i])
                 else:
                     t = np.zeros(len(p)); sd = nrm(np.c_[x*1.2, -np.ones(len(p)), (z-info['chin'][2])*.4])
-                c, h, r = paint_material(HAIRVOL, C_['hair'], p, Nm, wear=sd)
-                streak = ss(.30, .60, noise(np.c_[q[:, 0]*.25, q[:, 1]*.03, q[:, 2]*.25], 1., 4))*.85+.15*ss(.4, .8, k2)
-                c = c*(1-streak[:, None])+C_['white']*(c/np.maximum(C_['hair'], 1e-3))*.9*streak[:, None]
+                fl = q-sd*(q*sd).sum(1, keepdims=True)                                          # across the strands only: long streaks, sized for the 2.7 mm texel
+                st = noise(fl, 6., 21)*.6+noise(fl, 14., 22)*.4; c = C_['hair']*(.80+.30*np.clip(.5+st, 0, 1))[:, None]
+                streak = ss(.15, .55, noise(fl, 11., 4))*.70
+                c = c*(1-streak[:, None])+C_['white']*.85*streak[:, None]; h = .05e-3*st; r = .55+.10*np.clip(st, -1, 1)
                 if nm == 'braid': c[t > .985] = C_['leather']*.7
                 C[m] = c; H[m] = h; R[m] = r
             else:

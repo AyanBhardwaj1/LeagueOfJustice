@@ -74,7 +74,7 @@ def build(B, S, spec):
         th, rr, Rk = skirt_geo(p); y = p[:, 1]; hem = y0+.010*np.sin(th*3+.5)
         opening = .05*ss(Y['hip']-.10, y0, y)-np.abs(th-(OV-.02))*rr*.6         # a narrow parting from mid-thigh to the hem
         return np.maximum.reduce([np.abs(rr-Rk-TS/2)-TS/2, hem-y, y-yw-.01, opening])
-    parts.append(k.part('skirt', Fn(skirt_f), (-.42, y0-.03, -.40), (.42, yw+.02, .40), .0023, 1600, CLOTH, keep_out=False, weights=lambda v: k.skirt_weights(v, stiff=.5)))
+    parts.append(k.part('skirt', Fn(skirt_f), (-.52, y0-.03, -.46), (.52, yw+.02, .46), .0023, 1600, CLOTH, keep_out=False, weights=lambda v: k.skirt_weights(v, stiff=.5)))
     regions['skirt'] = lambda p: np.maximum.reduce([p[:, 1]-yw, (y0+.16)-p[:, 1], np.abs(p[:, 0])-.40])
     # ================================================================== shawl collar: a thick satin roll along the V and round the back of the neck
     yv = yw+.02
@@ -90,7 +90,7 @@ def build(B, S, spec):
     # ================================================================== sash: satin, round the waist, knotted on her left hip, two ends hanging
     yb = yw-.012
     def sash_f(p):
-        th, rr, Rk = skirt_geo(np.c_[p[:, 0], np.maximum(p[:, 1], yw-.03), p[:, 2]]); b = np.minimum(rr-Rk-TS, f(p)-robe_t(p))
+        th, rr, Rk = skirt_geo(np.c_[p[:, 0], np.maximum(p[:, 1], yw-.03), p[:, 2]]); b = np.minimum(rr-Rk-TS, np.maximum(f(p)-robe_t(p), np.abs(p[:, 0])-.21))      # the waist only, never the hanging hands
         return np.maximum(np.abs(b-.0040)-.0036, np.abs(p[:, 1]-yb)-.026)
     kc = project(Fn(robe_out), np.array([[.13, yb, fz(.13, yb)]]), .016)[0]
     knot = Union([Sphere(kc, .021), Capsule(kc+V(-.030, .004, -.01), kc+V(.030, -.004, .004), .014, .012)], k=.008)
@@ -103,7 +103,7 @@ def build(B, S, spec):
             d, t = _seg_dist(p, P_); w = .024+.010*t; q = p-P_[np.clip((t*(len(P_)-1)).astype(int), 0, len(P_)-1)]
             out = np.minimum(out, np.maximum(np.abs(q[:, 2])-.0030, np.hypot(q[:, 0], q[:, 1])-w))
         return out
-    parts.append(Part('sash', Union([Fn(sash_f), knot, Fn(ends_f)], k=.004), (-.42, yb-.36, -.40), (.42, yb+.05, .40), .0017, 800, CLOTH, keep=lambda p: f(p) > -.002))
+    parts.append(Part('sash', Union([Fn(sash_f), knot, Fn(ends_f)], k=.004), (-.52, yb-.36, -.46), (.52, yb+.05, .46), .0017, 800, CLOTH, keep=lambda p: f(p) > -.002))
     # ================================================================== towel round the neck, ends hanging inside the collar
     TP = k.path([(.085, Y['chest']-.02, fz(.085, Y['chest']-.02)), (.095, ys-.02, fz(.095, ys-.02)), (.10, ys+.040, .0), (.06, Y['neck']+.02, bz(.06, Y['neck']+.02)),
                  (0, Y['neck']+.025, bz(0, Y['neck']+.025)), (-.06, Y['neck']+.02, bz(-.06, Y['neck']+.02)), (-.10, ys+.040, .0), (-.095, ys-.02, fz(-.095, ys-.02)),

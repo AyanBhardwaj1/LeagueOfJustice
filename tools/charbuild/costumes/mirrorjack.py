@@ -39,6 +39,15 @@ def coat_weights(k, S, B, yw, stiff=.5):
         a = ss(yw, yw-.10, v[:, 1])[:, None]; return (1-a)*rig.weights(S, B, v)[0]+a*k.skirt_weights(v, stiff=stiff)
     return w
 
+def hands_only(k, t0=1.97):
+    """Both hands past the wrist crease, kept near the arm's line (Kit.hands also reaches the legs below the hands)."""
+    def r(p):
+        out = np.full(len(p), 1.)
+        for s in (1, -1):
+            t, d = k.arm_t(p, s); out = np.minimum(out, np.where((p[:, 0]*s > .1) & (d < .13) & (t < 2.9), (t0-t)*.25, 1.))
+        return out
+    return r
+
 def build(B, S, spec):
     k = Kit(B, S, spec); f = k.f; J = k.J; Y = k.y; sc = k.H/1.82; hs = k.hd.s/1000.
     parts = []; regions = {}
@@ -57,7 +66,7 @@ def build(B, S, spec):
         x, y, z = p[:, 0], p[:, 1], p[:, 2]; vw = .012+.075*ss(yvt, Y['neck']-.02, y)
         pts = (Y['waist']-.030-(z > 0)*.040*gs((np.abs(x)-.045)/.045, 1))-y
         return np.maximum.reduce([wc_t(p), pts, np.where(z > 0, vw-np.abs(x), -1.), -z+.0])
-    parts.append(k.part('waistcoat', k.layer(wc_reg, .0050, under=shirt_out), (-.24, Y['waist']-.12, -.02), (.24, Y['neck']+.04, .26), .0018, 850, FABRIC, keep_out=False))
+    parts.append(k.part('waistcoat', k.layer(wc_reg, .0050, under=shirt_out), (-.24, Y['waist']-.12, -.02), (.24, Y['neck']+.14, .26), .0018, 850, FABRIC, keep_out=False))
     regions['waistcoat'] = wc_reg
     # ================================================================== the frock coat: fitted to the waist, open in front, tails to the knee, serrated edges
     def gap(y): return .070+.060*ss(Y['chest']-.05, Y['neck'], y)
@@ -82,7 +91,7 @@ def build(B, S, spec):
     CP = k.path([(gap(Y['neck']-.01)+.01, Y['neck']-.010, k.front_z(.07, Y['neck']-.01)), (.07, Y['neck']+.012, -.01), (0, Y['neck']+.022, k.back_z(0, Y['neck']+.022)),
                  (-.07, Y['neck']+.012, -.01), (-gap(Y['neck']-.01)-.01, Y['neck']-.010, k.front_z(-.07, Y['neck']-.01))], 60, .006, field=lambda p: f(p)-ct(p))
     collar = Fn(lambda p: np.maximum(np.abs(f(p)-ct(p)-.004)-.004, _seg_dist(p, CP)[0]-.030), CP.min(0)-.05, CP.max(0)+.05)
-    parts.append(k.part('coat', Union([upper, Fn(tails_f), collar], k=.003), (-.85, ytail-.05, -.34), (.85, Y['neck']+.08, .32), .0020, 3300, METAL, keep_out=False,
+    parts.append(k.part('coat', Union([upper, Fn(tails_f), collar], k=.003), (-.85, ytail-.05, -.34), (.85, Y['neck']+.16, .32), .0020, 3300, METAL, keep_out=False,
                         weights=coat_weights(k, S, B, yw, .45)))
     regions['coat'] = lambda p: np.maximum(np.minimum(ctor(p), cslv(p)), opening(p)+.02)
     info = dict(hides={'shirt': regions['coat'], 'waistcoat': regions['coat']})
@@ -110,10 +119,10 @@ def build(B, S, spec):
         shell = np.maximum(np.minimum(b, bb)-.0040-.004*point*ss(.05, .02, y), boot_reg(p))
         heel = ss(zh+.060, zh+.048, z); sole = np.maximum.reduce([f(np.c_[p[:, 0], np.maximum(y, .010+.022*heel), z])-.0045, y-.010-.022*heel, -y-.0004])
         return np.minimum(shell, sole)
-    parts.append(k.part('boots', Fn(boot_f), (-.25, -.005, -.14), (.25, yboot+.03, .36), .0014, 900, LEATHER, keep_out=False))
+    parts.append(k.part('boots', Fn(boot_f), (-.25, -.02, -.14), (.25, yboot+.03, .38), .0014, 900, LEATHER, keep_out=False))
     regions['boots'] = boot_reg
-    parts.append(k.part('gloves', k.layer(k.hands(), .0012), (-.80, Y['crotch']-.30, -.20), (.80, Y['chest'], .35), .0010, 1300, CLOTH, keep_out=False))
-    regions['gloves'] = k.hands()
+    parts.append(k.part('gloves', k.layer(hands_only(k), .0012), (-.80, Y['crotch']-.30, -.20), (.80, Y['chest'], .35), .0010, 1300, CLOTH, keep_out=False))
+    regions['gloves'] = hands_only(k)
     # ================================================================== the quiff (head millimetres): swept up off the hairline and back over the crown
     def quiff_mm(q):
         b = hbase(q); front = Ellipsoid(V(0., 106., 50.), (46., 34., 36.), (-.5, 0, 0))(q); mid = Ellipsoid(V(0., 112., 10.), (52., 34., 48.))(q)

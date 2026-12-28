@@ -298,13 +298,17 @@ async function playMode(page, h, first) {
   const ready = await page.$$eval('button.card.ready', (els) => els.map((e) => e.dataset.id));
   const want = tag ? [h.P1, ...ready.filter((x) => x !== h.P1 && x !== h.P2).slice(0, 1), h.P2, ...ready.filter((x) => x !== h.P1 && x !== h.P2).slice(1, 2)] : [h.P1, h.P2];
   if (!R.check(want.every((id) => ready.includes(id)), `${L}: select offers ${want.join(', ')}`, `ready cards: ${ready.join(', ')}`)) return null;
-  for (let k = 0; k < 10 && (await h.screen()) === 'select'; k++) {
-    const dot = page.locator(`.pn-level.show .lv-dots i:nth-child(${h.LEVEL})`);
-    if (await dot.count()) { await tap(dot.first(), 'a select level dot'); await page.waitForTimeout(150); await page.keyboard.press('Enter'); levelSet = true; }
-    else if (k < want.length) await tap(page.locator(`button.card[data-id="${want[k]}"]`), 'a select fighter card');
-    else await page.keyboard.press('Enter');
+  // pick the fighters; a level step on select is answered only if the setup did not already set the level
+  for (let k = 0; k < 10; k++) {
+    if ((await h.screen()) !== 'select') break;
+    const dot = page.locator(`.screen.active .pn-level.show .lv-dots i:nth-child(${h.LEVEL})`);
+    if (k < want.length) await tap(page.locator(`.screen.active button.card[data-id="${want[k]}"]`), 'a select fighter card');
+    else if (!levelSet && (await dot.count())) { await tap(dot.first(), 'a select level dot'); await page.waitForTimeout(150); await page.keyboard.press('Enter'); levelSet = true; }
+    else if (await dot.count()) await page.keyboard.press('Enter'); // confirm the level the setup chose
+    else break;
     await page.waitForTimeout(450);
   }
+  if (!(await h.waitScreen(['stage', 'vs', 'loading', 'fight'], 2500)) && (await h.screen()) === 'select') await page.keyboard.press('Enter');
   R.check(levelSet, `${L}: the computer's level was asked for`, 'no level control in setup or select');
   if (!R.check(await h.waitScreen('stage', 4000), `${L}: picking the fighters opens stage select`, `screen "${await h.screen()}"`)) return null;
   const stage = page.locator('button.stage-card.ready').first();

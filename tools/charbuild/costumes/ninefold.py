@@ -95,7 +95,7 @@ def build(B, S, spec):
     sh_reg = lambda p: np.minimum.reduce([collar_b(p), v_b(p), cuff_b(p)])
     def shirt_t(p): return .0020+.0022*ss(-160., -140., k.head_mm(p)[:, 1])
     shirt_out = lambda p: f(p)-shirt_t(p)
-    parts.append(k.part('shirt', k.layer(sh_reg, shirt_t), (-.85, yb1-.08, -.22), (.85, Y['neck']+.10, .24), .0018, 800, CLOTH, keep_out=False))
+    parts.append(k.part('shirt', k.layer(sh_reg, shirt_t), (-.90, Y['crotch']-.40, -.24), (.90, Y['neck']+.14, .26), .0018, 800, CLOTH, keep_out=False))
     regions['shirt'] = sh_reg
     # ================================================================== tie: knot under the collar, blade down the V
     kc = project(shirt_out, k.from_head_mm(V(0., -158., 60.))[None]+V(0, 0, .03), .008)[0]
@@ -140,7 +140,7 @@ def build(B, S, spec):
     bp = project(jsolid, np.array([[.100, Y['chest']-.005, k.front_z(.100, Y['chest']-.005)+.03]]), .0)[0]; bn = grad(jsolid, bp); bR = k.frame(bn)
     welt = k.plate(bp+bn*.0016, (.050, .0085, .0016), bR, .0012)
     jacket = Union([upper, Fn(skirt_f), Fn(lapel_f), Fn(collar_f, CP.min(0)-.05, CP.max(0)+.05)]+buttons+flaps+[welt], k=.0015)
-    parts.append(k.part('jacket', jacket, (-.85, yhem-.05, -.30), (.85, Y['neck']+.08, .32), .0020, 3100, FABRIC, keep_out=False, weights=coat_weights(k, S, B, Y['waist']-.01, .4)))
+    parts.append(k.part('jacket', jacket, (-.85, yhem-.05, -.30), (.85, Y['neck']+.16, .32), .0020, 3100, FABRIC, keep_out=False, weights=coat_weights(k, S, B, Y['waist']-.01, .4)))
     regions['jacket'] = lambda p: np.maximum(np.minimum(jtor(p), jslv(p)), opening(p)+.02)
     info = dict(hides={'shirt': regions['jacket']})
     pen_a = bp+bR[:, 1]*.004+bn*.006; pen_b = pen_a+bR[:, 1]*.034             # the fountain pen clipped in the breast pocket

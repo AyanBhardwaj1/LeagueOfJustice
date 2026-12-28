@@ -78,7 +78,11 @@ def build(B, S, spec):
     bz = k.front_z(0, y['waist']-.010)
     buckle = RBox(V(0, y['waist']-.010, bz+.014), (.042*s, .036*s, .0055), .002, np.eye(3))
     # apron: a flat leather sheet hanging from the belt in front of the thighs to the knee, split up the middle
-    ys_ = np.linspace(y['knee']+.02, y['waist'], 12); zfront = np.array([max(k.front_z(xx, yy) for xx in (-.11*s, -.07*s, 0., .07*s, .11*s)) for yy in ys_])+.012
+    ys_ = np.linspace(y['knee']+.02, y['waist'], 12); zfront = np.array([max(k.front_z(xx, yy) for xx in (-.11*s, -.07*s, 0., .07*s, .11*s)) for yy in ys_])+.018
+    def apron_w(v):                                            # each half rides its own thigh from a hand below the belt (a stiff leather flap, not a skirt):
+        S_ = k.S; W = np.zeros((len(v), len(S_.names))); t = np.clip((y['waist']-v[:, 1])/max(y['waist']-y['knee'], .05), 0, 1.3)
+        a = .92*ss(.02, .42, t); side = v[:, 0] > 0; W[np.arange(len(v)), np.where(side, S_['thigh_L'], S_['thigh_R'])] = a; W[:, S_['pelvis']] += 1-a
+        return W                                               # at .65 the thigh outran it in deep stances and the flap tore into a long shard
     def apron_f(p):
         zc = np.interp(p[:, 1], ys_, zfront)+.010*((np.abs(p[:, 0])/(.20*s))**2); sheet = np.abs(p[:, 2]-zc)-.0028
         hem = (y['knee']+.035)-p[:, 1]+.012*np.cos(p[:, 0]*40); return np.maximum.reduce([sheet, np.abs(p[:, 0])-.205*s, p[:, 1]-(y['waist']-.012), hem, .006-np.abs(p[:, 0])])
@@ -118,7 +122,7 @@ def build(B, S, spec):
         k.part('waistcoat', vest, (-.45, yb-.07, -.35), torso_hi, .0024, 2300, LEATHER),
         k.part('trousers', trousers, (-.45, y['boot']-.05, -.35), (.45, y['waist']+.03, .35), .0026, 2300, LEATHER),
         k.part('belt', Union([belt, buckle], k=.001), (-.5, y['waist']-.06, -.4), (.5, y['waist']+.04, .4), .0013, 900, LEATHER),
-        k.part('apron', apron, (-.3, y['knee']-.03, -.1), (.3, y['waist'], .45), .0020, 900, LEATHER, weights=lambda v: k.skirt_weights(v, .65), keep_out=False),
+        k.part('apron', apron, (-.3, y['knee']-.03, -.1), (.3, y['waist'], .45), .0020, 900, LEATHER, weights=apron_w, keep_out=False),
         k.part('boots', boots, (-.35, -.005, -.2), (.35, y['boot']+.07, .45), .0024, 1500, LEATHER),
         k.part('slateR', slateR, (-.95, y['pelvis']-.3, -.3), (.05, y['shoulder']+.18, .3), .0018, 1800, STONE),
         k.part('slateL', slateL, (.05, y['pelvis']-.3, -.3), (.95, y['shoulder']+.05, .3), .0018, 1100, STONE),

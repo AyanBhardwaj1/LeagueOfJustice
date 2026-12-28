@@ -129,6 +129,14 @@ examples. Read them.
 - **Meshes that reduce well**: open edges never collapse in the decimator. A part cut open by `keep()`, or one with
   hard `np.maximum` creases, stops far above its target. Prefer closed shapes (`keep_out=False`, plus a skin region
   under them) and soft edges.
+- **Thin shells**: after decimation each part is projected back onto its field with a fold guard (`snap_to_field`).
+  The log prints "<part>: N folded faces after projection, M after the guard". If M stays high, make the shell thicker
+  (8–10 mm) with rounded edges.
+- **LOD1** (far, 12k) is made for you: each material's far budget is shared across its parts, then everything is
+  scaled to 11.9k.
+- **Faceless heads** (a mask or shell over the whole head): set `info['faceless'] = True` and give `regions` an entry
+  that covers the inside of the shell. Head triangles more than 3 mm inside are dropped; no brows, lashes or hair.
+  Sheets that give ears as null or a word ("covered") get small ears tucked close to the head.
 - **Facial hair colour** comes from `hair.facial.color`, separate from the head hair. Lashes stay dark.
 - **Ear jewellery** is automatic: build adds gold or silver studs and hoops from the sheet's `face.jewellery` when
   `where` names an ear ("two gold studs" / "left earlobe", "small hoops" / "both ears, 3 each"). They become Parts
@@ -141,6 +149,7 @@ examples. Read them.
 flock /tmp/loj-build.lock nice -n 10 python3 tools/charbuild/build.py <id> --fast   # ~3 min; full: drop --fast (~5 min)
 flock /tmp/loj-browser.lock timeout 600 nice -n 10 node tools/charbuild/shoot.cjs $TMPDIR/<you>/<id> <id>
 # viewer shots: full three back face face34 profile hands triumph; or name:query, e.g. 'side:view=profile&pose=guard'
+# game shots wait for the models to stream in and log "models N" (1-2 is right; 0 means the puppets were shot)
 # in the game: 'g:game=1&stage=tidal_lock&frame=200&size=1280x720&a=<id>'
 ```
 

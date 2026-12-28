@@ -1,0 +1,28 @@
+{
+  "_note": "chartech's per-fighter corrections from art's render reviews, applied on top of the sheet (build.py tune()). face: added to face.py parameters (head mm). hair: replaces hair_look values.",
+  "meridian": {
+    "_why": "art review of m3 renders: chin recedes (forward ~1 cm), jaw squarer, lower face +3%, nose tip and alar rim up 2 mm",
+    "face": {
+      "chin": 9.0,
+      "jaw": 1.5,
+      "chindrop": 3.5,
+      "tip": 2.0,
+      "alar": 2.0
+    }
+  },
+  "the_curfew": {
+    "_why": "art review via modeler1: long narrow face, sharp high cheekbones, hollow cheeks, thin nose with a small tip and less nostril, small firm chin",
+    "face": {
+      "width": -0.03,
+      "full": -2.4,
+      "cheekout": 1.0,
+      "tipr": -0.15,
+      "tip": 1.5,
+      "alar": 1.5,
+      "nosew": -0.05,
+      "flare": -0.08,
+      "chin": 1.5,
+      "chinw": -1.0
+    }
+  }
+}

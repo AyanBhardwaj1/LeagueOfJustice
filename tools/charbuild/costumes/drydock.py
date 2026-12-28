@@ -104,13 +104,13 @@ def build(B, S, spec):
     yoke.append(RBox(V(0, ywb, zback-.018), (.070, .040, .014), .008))
     for P_ in YPs[:2]:
         yoke.append(Sphere(P_[len(P_)//2], .010))                                                  # a buckle on each front strap
-    parts.append(Part('yoke', Union(yoke, k=.004), V(-.30, ywb-.08, zback-.10), V(.30, Y['shoulder']+.10, k.front_z(.30, Y['shoulder']+.10)+.02), .0018, 900, LEATHER, keep=lambda p: f(p) > -.002))
+    parts.append(Part('yoke', Union(yoke, k=.004), V(-.30, ywb-.08, zback-.10), V(.30, Y['shoulder']+.10, .28), .0018, 900, LEATHER, keep=lambda p: f(p) > -.002))
     # ================================================================== the lattice mast on her back, the jib over her right shoulder, the sheave, the lamps
     mb = V(0., ymast0, zm); L_m = ymast1-ymast0
     mast = lattice(mb, V(0, 1, 0), V(1, 0, 0), V(0, 0, 1), L_m, [V(.052, .042), V(-.052, .042), V(-.052, -.042), V(.052, -.042)], 10, .0105, .0055)
     mast += [RBox(V(0, ymast1+.006, zm), (.068, .010, .058), .004), RBox(V(0, ymast0-.006, zm), (.068, .010, .058), .004)]   # end plates
     hk = V(.068, Y['shoulder']+.200, zm-.020); mast.append(Capsule(hk-V(.012, 0, 0), hk+V(.052, .010, 0), .0055, .0050))      # the hat hook, high on her left
-    parts.append(Part('mast', Union(mast, k=.003), mb-V(.10, .05, .10), V(.10, ymast1+.05, zm+.10), .0013, 1900, METAL, rigid='spine2'))
+    parts.append(Part('mast', Union(mast, k=.003), mb-V(.15, .06, .12), V(.15, ymast1+.06, zm+.12), .0013, 1900, METAL, rigid='spine2'))
     d = nrm(V(-.38, .45, .80)); sx = nrm(np.cross(d, V(0, 1, 0))); ux = np.cross(sx, d)
     root = V(0., ymast1-.045, zm+.030); L_j = 1.00
     jib = lattice(root, d, sx, ux, L_j, [V(.050, -.030), V(-.050, -.030), V(0., .050)], 9, .0090, .0048, taper=.45)
@@ -137,7 +137,7 @@ def build(B, S, spec):
         for i in range(6):
             yl = Y['ankle']-.010+i*.022; lace = np.minimum(lace, np.maximum.reduce([np.abs(b-.0066)-.0016, np.abs(q[:, 1]-yl-.36*np.abs(q[:, 0]-fx))-.0018, np.abs(q[:, 0]-fx)-.021, -z+float(J['ankle'][2])]))
         return np.minimum.reduce([shell, sole, lace])
-    parts.append(k.part('boots', Fn(boot_f), (-.27, -.005, -.15), (.27, yboot+.03, .32), .0015, 950, LEATHER, keep_out=False))
+    parts.append(k.part('boots', Fn(boot_f), (-.27, -.02, -.15), (.27, yboot+.03, .34), .0015, 950, LEATHER, keep_out=False))
     regions['boots'] = boot_reg
     # ================================================================== the cargo hook on a stub of chain in her right fist
     fing, back, thumb = hand_frame_R(B); fing = nrm(fing); back = nrm(back-fing*(back@fing)); up = nrm(np.cross(fing, back)); up = up if up@thumb > 0 else -up

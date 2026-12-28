@@ -6,12 +6,12 @@
  "box": {
   "lo": [
    -0.687714,
-   -0.002478,
-   -0.261339
+   -0.021602,
+   -0.297233
   ],
   "hi": [
    0.687824,
-   1.866606,
+   1.85595,
    0.250166
   ]
  },
@@ -1145,125 +1145,125 @@
  "lods": [
   {
    "vertexOffset": 0,
-   "vertexCount": 36065,
-   "indexOffset": 1154080,
-   "indexCount": 134364,
+   "vertexCount": 35989,
+   "indexOffset": 1151648,
+   "indexCount": 134268,
    "indexType": "uint16",
-   "triangles": 44788,
+   "triangles": 44756,
    "submeshes": [
     {
      "material": 0,
      "first": 0,
-     "count": 57171
+     "count": 57114
     },
     {
      "material": 1,
-     "first": 57171,
+     "first": 57114,
      "count": 5304
     },
     {
      "material": 2,
-     "first": 62475,
-     "count": 7164
+     "first": 62418,
+     "count": 6909
     },
     {
      "material": 3,
-     "first": 69639,
+     "first": 69327,
      "count": 7797
     },
     {
      "material": 4,
-     "first": 77436,
+     "first": 77124,
      "count": 13332
     },
     {
      "material": 6,
-     "first": 90768,
-     "count": 15624
+     "first": 90456,
+     "count": 15735
     },
     {
      "material": 7,
-     "first": 106392,
-     "count": 8196
+     "first": 106191,
+     "count": 8199
     },
     {
      "material": 8,
-     "first": 114588,
-     "count": 8514
+     "first": 114390,
+     "count": 8577
     },
     {
      "material": 9,
-     "first": 123102,
-     "count": 1152
+     "first": 122967,
+     "count": 1158
     },
     {
      "material": 10,
-     "first": 124254,
-     "count": 4350
+     "first": 124125,
+     "count": 4341
     },
     {
      "material": 11,
-     "first": 128604,
-     "count": 5760
+     "first": 128466,
+     "count": 5802
     }
    ]
   },
   {
-   "vertexOffset": 1422808,
-   "vertexCount": 13386,
-   "indexOffset": 1851160,
-   "indexCount": 35322,
+   "vertexOffset": 1420184,
+   "vertexCount": 13176,
+   "indexOffset": 1841816,
+   "indexCount": 34986,
    "indexType": "uint16",
-   "triangles": 11774,
+   "triangles": 11662,
    "submeshes": [
     {
      "material": 0,
      "first": 0,
-     "count": 15597
+     "count": 15600
     },
     {
      "material": 1,
-     "first": 15597,
+     "first": 15600,
      "count": 960
     },
     {
      "material": 2,
-     "first": 16557,
-     "count": 3408
+     "first": 16560,
+     "count": 3057
     },
     {
      "material": 3,
-     "first": 19965,
+     "first": 19617,
      "count": 2097
     },
     {
      "material": 6,
-     "first": 22062,
-     "count": 4800
+     "first": 21714,
+     "count": 4803
     },
     {
      "material": 7,
-     "first": 26862,
-     "count": 2700
+     "first": 26517,
+     "count": 2703
     },
     {
      "material": 8,
-     "first": 29562,
-     "count": 2700
+     "first": 29220,
+     "count": 2703
     },
     {
      "material": 9,
-     "first": 32262,
+     "first": 31923,
      "count": 360
     },
     {
      "material": 10,
-     "first": 32622,
-     "count": 1200
+     "first": 32283,
+     "count": 1203
     },
     {
      "material": 11,
-     "first": 33822,
+     "first": 33486,
      "count": 1500
     }
    ]
@@ -2396,6 +2396,6 @@
  },
  "memory": {
   "textures_bytes": 36350634,
-  "buffers_bytes": 1921804
+  "buffers_bytes": 1911788
  }
 }

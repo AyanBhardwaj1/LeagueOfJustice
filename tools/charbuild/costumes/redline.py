@@ -47,7 +47,7 @@ def build(B, S, spec):
     y_belt = y['waist']-.006
     breg = lambda p: np.maximum(np.abs(p[:, 1]-y_belt)-.019, np.abs(p[:, 0])-.30)
     belt_band = k.layer(breg, lambda p: lth(p)+.0040)
-    bk = k.on(V(0, y_belt, .2), .0040+.0058)[0]
+    bk = k.on(V(0, y_belt, k.front_z(0, y_belt)), .0040+.0058)[0]
     buckle = RBox(bk, (.028*sc, .021, .0032), .002, frame_from(gradf(bk), V(0, 1, 0)))
     # ---------------------------------------------------------------- the helmet on its strap at the left hip, visor up, never worn
     up_h = nrm(V(.30, -1., .05)); fw_h = nrm(V(.10, 0., 1.)); Rhm = frame_from(fw_h, up_h)              # hangs crown down by the chin strap
@@ -112,6 +112,8 @@ def build(B, S, spec):
     sliders = Union(pucks, k=0.)
     def slider_w(v):
         W = np.zeros((len(v), len(S.names))); W[:, S['calf_L']] = v[:, 0] >= 0; W[:, S['calf_R']] = v[:, 0] < 0; return W
+    def boots_w(v):                                                                               # boots on the rig, the knee pucks on the calves
+        W, _ = rig.weights(S, B, v); pk = (v[:, 1] > boot_top+.05)[:, None]; return np.where(pk, slider_w(v), W)
     # ---------------------------------------------------------------- fingerless driving gloves (carbon knuckles) and the gauge strap
     Rh = B['hand'][3]; wrL = k.bone('hand_L')
     def hand_q(p):
@@ -159,11 +161,12 @@ def build(B, S, spec):
         W = np.zeros((len(v), len(S.names))); W[:, S['head']] = a; W[:, S['neck2']] = (1-a)*.35; W[:, S['spine3']] = (1-a)*.65; return W
     # ---------------------------------------------------------------- St Christopher medal on a chain
     yc = k.from_head_mm(V(0, -158, 0))[1]; ym = y['shoulder']-.150*sc; zn = k.bone('neck')[2]
-    raw = np.array([[0, yc-.004, -.2], [.060, yc-.018, zn-.01], [.052, yc-.050, .2], [.022, ym+.040, .2], [0, ym+.018, .2]])
-    half = k.on(raw*np.array([1, 1, 1]), .0040+.0026)
+    raw = np.array([[0, yc-.004, k.back_z(0, yc-.004)], [.060, yc-.018, zn-.01], [.052, yc-.050, k.front_z(.052, yc-.050)], [.022, ym+.040, k.front_z(.022, ym+.040)],
+                    [0, ym+.018, k.front_z(0, ym+.018)]])                                     # start on the skin: k.on cannot climb in from outside the field's box
+    half = k.on(raw, .0040+.0026)
     chain_pts = np.r_[(half*V(-1, 1, 1))[::-1][:-1], half]; CH = _poly(chain_pts, 90)
     chain = Fn(lambda p: _seg_dist(p, CH)[0]-.0014, CH.min(0)-.02, CH.max(0)+.02)
-    mc = k.on(V(0, ym, .2), .0040+.0030)[0]; mn = gradf(mc)
+    mc = k.on(V(0, ym, k.front_z(0, ym)), .0040+.0030)[0]; mn = gradf(mc)
     medal = Union([chain, k.cyl(mc-mn*.0013, mc+mn*.0015, .0115, .0110), k.ring(mc+V(0, .0135, 0), V(1., 0, 0), .0032, .0010)], k=.0008)
     # ---------------------------------------------------------------- parts (12)
     parts = [
@@ -171,10 +174,9 @@ def build(B, S, spec):
         Part('hump', hump, np.minimum(c1, c2)-V(.13, .15, .12), np.maximum(c1, c2)+V(.13, .12, .03), .0016, 600, RUBBER, rigid='spine3', keep=None),
         Part('stacks', stacks, np.minimum(st_b*V(-1, 1, 1), st_t)-.06, np.maximum(st_b, st_t*V(-1, 1, 1))+.06, .0010, 1000, METAL, rigid='spine3', keep=None),
         Part('stackglow', glow, np.minimum(st_t*V(-1, 1, 1), st_t)-.08, np.maximum(st_t, st_t*V(-1, 1, 1))+.04, .0010, 90, GLOW, rigid='spine3', keep=None),
-        Part('sliders', sliders, (-.32, kn[1][1]-.12, -.10), (.32, kn[1][1]+.12, .20), .0012, 420, RUBBER, keep=None, weights=slider_w),
         Part('gloves', gloves, (-.80, .55, -.25), (.80, 1.30, .30), .0011, 1000, LEATHER, keep=None),
         Part('gauge', gauge, gc-.06, gc+.06, .0008, 360, METAL, rigid='forearmTw_L', keep=None),
-        Part('boots', boots, (-.26, -.005, -.14), (.26, boot_top+.03, .30), .0016, 1000, LEATHER, keep=None),
+        Part('boots', Union([boots, sliders], k=0.), (-.32, -.005, -.14), (.32, kn[1][1]+.12, .30), .0016, 1420, LEATHER, keep=None, weights=boots_w),   # knee pucks ride with the boots (12 parts)
         Part('ponytail', pony, PT.min(0)-.07, PT.max(0)+.07, .0018, 900, HAIRVOL, keep=None, weights=pony_w),
         Part('helmet', helm, ch-.18, ch+.18, .0016, 1100, STONE, rigid='pelvis', keep=None),
         Part('belt', belt, np.minimum(V(-.30, y_belt-.03, -.25), np.min(drs, 0)-.03), np.maximum(V(.42, y_belt+.03, .25), np.max(drs, 0)+.03), .0013, 650, LEATHER, rigid='pelvis', keep=None),
@@ -263,7 +265,10 @@ def painter(spec, info, body):
                 for sd in ('L', 'R'):
                     tb = k.bone('toe_'+sd); slid |= (length(p-tb-V(np.sign(tb[0])*.040, .010, .030)) < .035) & (np.sign(x) == np.sign(tb[0])) & (np.abs(x) > np.abs(tb[0])+.02)
                 c = np.where(slid[:, None], grey*(1+.1*g2[:, None]), c); sole = ss(.014, .008, yy); c = c*(1-.3*sole[:, None])
-                C[m] = c; H[m] = h; R[m] = np.where(slid, .45, r)
+                pk = yy > info['boot_top']+.05                                                         # the knee pucks: scuffed black rubber
+                c2, h2, _ = paint_material(RUBBER, blk, p, nn, seed=7); ground = np.clip(g2*2+.3, 0, 1)*.25
+                c = np.where(pk[:, None], c2*(1+ground[:, None]), c); h = np.where(pk, h2, h); r = np.where(pk, .55, np.where(slid, .45, r))
+                C[m] = c; H[m] = h; R[m] = r
             elif nm == 'ponytail':
                 PT = info['PT']; d, t = _seg_dist(p, PT); i_ = np.clip((t*(len(PT)-1)).astype(int), 0, len(PT)-2); tg = nrm(PT[i_+1]-PT[i_])
                 c, h, r = paint_material(HAIRVOL, hairc, p, nn, wear=tg)

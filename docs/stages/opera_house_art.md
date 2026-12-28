@@ -30,7 +30,7 @@ Scene files: `assets/stages/opera_house/stage.json|.bin` and `trap_room.json|.bi
 | Fight plane | −1.2 to +1.2 | oak boards (15 cm planks running up and downstage, butt joints staggered, worn pale in the middle, sooty toward the back); spike marks and glow tape. The walls at x ±6.2 are stacks of scenery flats leaning on the wing rails, backs to us: canvas, battens and toggles, with stencils (GARDEN, PALACE, ACT II, ACT III). Fly lines with sandbags at ±5.2 (z −0.45), busts on plinths at ±2.6 (z −0.75), the stage-lift lever at 0 (z −1.05). |
 | Near back | −1.2 to −5.5 | the fallen chandelier (x −3.4, z −3.15: brass rings, arms, 56 glass drops, its snapped chain still hanging), Odalie's crown and plywood spear, a fallen lighting batten burning on the right, the ground-row balustrade (z −4.85) with steps in the middle, two gas-lamp props at ±4.2 (lit), and black velour wing legs at z −2.25 and −4.25 (from x ±6.55 / ±6.95 out). In the wings: stage right, a lighting boom and a stagehand with a hose; stage left, a scenery flat on fire; both sides, a hanging WAY OUT sign in cold blue. |
 | Backdrop | −5.5 | the painted canvas, x ±12, burnt away above a ragged line (about y 3.0–4.0). The painting: a navy sky, pinhole stars (material 2), nine painted lanterns in an arc, a pale moon, and city silhouettes up to 2.05 m with pinhole windows. The Grand's own dome sits centre left. A glowing ember rim and small flames run along the burnt edge. |
-| Behind | −6 to −8.6 | two layers of flame tongues (material 5, swaying tips), a burning border, the glow on the smoke, the brick back wall of the fly tower in firelight, and the strand: a thread of violet light at y 8–9, z −6.9 |
+| Behind | −6 to −8.6 | two layers of flame tongues (material 5, swaying tips) in clusters where the fire has taken hold, a border burning in patches, dark smoke banks under the fly gallery, a patchy glow on the smoke, the brick back wall of the fly tower in firelight, and the strand: a thread of violet light at y 8–9, z −6.9 |
 
 ### The trap room (half width 520)
 
@@ -80,5 +80,5 @@ Scene files: `assets/stages/opera_house/stage.json|.bin` and `trap_room.json|.bi
 ## 8. Not done yet
 
 - Fire is static geometry with sway and flicker. Real flipbook fire and smoke cards are render FX work, if wanted.
-- Life emitters other than `path`, `scroll` and `drop` are cue names with positions, waiting on render.
+- Render now runs the `path`, `scroll` and `drop` emitters (chorus_run, fire_curtain), but they have not yet been seen moving in the browser. Other life entries are cue names with positions for render's FX layer.
 - Nothing has been measured on the founder's Mac.
