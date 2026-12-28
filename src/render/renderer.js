@@ -6,7 +6,7 @@
 
 import {
   createGL, useProgram, bindVAO, bindFBO, viewport, setBlend, setDepth, setCull, resetState,
-  drawElementsInstanced, drawElements, drawArrays, drawArraysInstanced, createProgram, createBuffer, attribs,
+  drawElementsInstanced, drawElements, drawArrays, drawArraysInstanced, createProgram, finishPrograms, createBuffer, attribs,
   createSceneTarget, createShadowTarget, BLEND_OFF, BLEND_ALPHA, BLEND_ADD,
 } from './gl.js';
 import { BLOB_VS, CAPS_VS, BODY_FS, DEPTH_FS, STAGE_VS, STAGE_FS, FX_VS, FX_FS, SEG_VS, SEG_FS, BOX_VS, BOX_FS, POST_VS, POST_FS } from './shaders.js';
@@ -66,17 +66,18 @@ export function createRenderer(canvas, opts) {
 
   // ------------------------------------------------------------ programs
   const P = {
-    blob: createProgram(S, 'blob', BLOB_VS(false), BODY_FS),
-    blobSh: createProgram(S, 'blobShadow', BLOB_VS(true), DEPTH_FS),
-    caps: createProgram(S, 'caps', CAPS_VS(false), BODY_FS),
-    capsSh: createProgram(S, 'capsShadow', CAPS_VS(true), DEPTH_FS),
-    stage: createProgram(S, 'stage', STAGE_VS(false), STAGE_FS),
-    stageSh: createProgram(S, 'stageShadow', STAGE_VS(true), DEPTH_FS),
-    fx: createProgram(S, 'fx', FX_VS, FX_FS),
-    seg: createProgram(S, 'seg', SEG_VS, SEG_FS),
-    box: createProgram(S, 'box', BOX_VS, BOX_FS),
-    post: createProgram(S, 'post', POST_VS, POST_FS),
+    blob: createProgram(S, 'blob', BLOB_VS(false), BODY_FS, null, true),
+    blobSh: createProgram(S, 'blobShadow', BLOB_VS(true), DEPTH_FS, null, true),
+    caps: createProgram(S, 'caps', CAPS_VS(false), BODY_FS, null, true),
+    capsSh: createProgram(S, 'capsShadow', CAPS_VS(true), DEPTH_FS, null, true),
+    stage: createProgram(S, 'stage', STAGE_VS(false), STAGE_FS, null, true),
+    stageSh: createProgram(S, 'stageShadow', STAGE_VS(true), DEPTH_FS, null, true),
+    fx: createProgram(S, 'fx', FX_VS, FX_FS, null, true),
+    seg: createProgram(S, 'seg', SEG_VS, SEG_FS, null, true),
+    box: createProgram(S, 'box', BOX_VS, BOX_FS, null, true),
+    post: createProgram(S, 'post', POST_VS, POST_FS, null, true),
   };
+  finishPrograms(S);   // all ten were sent first, so their compiles overlap (KHR_parallel_shader_compile)
   // samplers: shadow map on unit 0 (shared with chartech), scene on unit 1
   for (const k of ['blob', 'caps', 'stage']) { useProgram(S, P[k]); if (P[k].u.uShadowMap) gl.uniform1i(P[k].u.uShadowMap, 0); }
   useProgram(S, P.post); gl.uniform1i(P.post.u.uScene, 1);
@@ -267,6 +268,7 @@ export function createRenderer(canvas, opts) {
     stats.kit = [compileKit(kit, 0, fj[0] || null, accent[0], tv(fj[0])).length, compileKit(kit, 1, fj[1] || null, accent[1], tv(fj[1])).length];
     tagMode = !!pj;
     pointOf[0] = 0; pointOf[1] = 0; partnerOn[0] = 0; partnerOn[1] = 0;
+    sizeLast.fill(-1); growLast.fill(-1);
     if (pj) {
       // partners take animator slots 2, 3 (anim's throw-timing registry), but draw as their side (rim light per side)
       mem = [[anims[0], createAnimator(pj[0] || null, 2)], [anims[1], createAnimator(pj[1] || null, 3)]];
@@ -427,6 +429,7 @@ export function createRenderer(canvas, opts) {
   // the animator's per-frame doubles (alpha, t, dt, ox, oy, oz) travel in an array: no boxing at the call
   const AF = new Float64Array(6);
   const growLast = new Int32Array([-1, -1]);
+  const sizeLast = new Int32Array([-1, -1]);
   const updF = typeof ANIM.updateAnimatorF === 'function' ? ANIM.updateAnimatorF : null;
   function animate(A, pv, nv, simFrame, globalStop) {
     if (updF) updF(A, pv, nv, AF, simFrame, globalStop);
@@ -795,6 +798,7 @@ export function createRenderer(canvas, opts) {
       if (pt === pointOf[s]) continue;
       pointOf[s] = pt;
       anims[s] = mem[s][pt];
+      sizeLast[s] = -1; growLast[s] = -1;
       if (ANIM.setAnimatorSlot) { ANIM.setAnimatorSlot(mem[s][pt], s, true); ANIM.setAnimatorSlot(mem[s][1 - pt], s, false); }
       const out = charInst[s];
       charInst[s] = memChar[s][pt];
@@ -842,13 +846,13 @@ export function createRenderer(canvas, opts) {
     // ---- GPU timing: read the oldest finished query
     if (queries.length) {
       const ext = S.ext.timer;
-      const disjoint = gl.getParameter(ext.GPU_DISJOINT_EXT);
+      // (GPU_DISJOINT is a round trip to the GPU process: ask only when a result is there to use)
       for (let i = 0; i < queries.length; i++) {
         const qq = queries[i];
         if (!qq.busy) continue;
         if (gl.getQueryParameter(qq.q, gl.QUERY_RESULT_AVAILABLE)) {
           const ns = gl.getQueryParameter(qq.q, gl.QUERY_RESULT);
-          if (!disjoint) stats.gpuMs = Math.round(ns / 1e4) / 100;
+          if (!gl.getParameter(ext.GPU_DISJOINT_EXT)) stats.gpuMs = Math.round(ns / 1e4) / 100;
           qq.busy = false;
         }
       }
@@ -887,10 +891,12 @@ export function createRenderer(canvas, opts) {
       if (tagMode && vn.team) tagSwap(vn);
       for (let i = 0; i < 2; i++) {
         // a fighter that grows with a trait var (fighter.fx.grow: Caber's temper)
-        const gw = kit.fighter[i] && kit.fighter[i].grow, tr = vn.p[i].trait;
-        if (gw && ANIM.setAnimatorScale && tr && gw.v >= 0) {
+        // body size: view.p[].size (percent; the sim scales hurt and push boxes by it) wins over fighter.fx.grow
+        const gw = kit.fighter[i] && kit.fighter[i].grow, tr = vn.p[i].trait, pz = vn.p[i].size;
+        if (ANIM.setAnimatorScale && pz > 0 && pz !== sizeLast[i]) { sizeLast[i] = pz; ANIM.setAnimatorScale(anims[i], pz * 0.01); }
+        if (gw && tr && gw.v >= 0) {
           const gv = tr[gw.v] | 0;
-          if (gv !== growLast[i]) { growLast[i] = gv; ANIM.setAnimatorScale(anims[i], 1 + gw.per * gv); }
+          if (gv !== growLast[i]) { growLast[i] = gv; if (ANIM.setAnimatorScale && !(pz > 0)) ANIM.setAnimatorScale(anims[i], 1 + gw.per * gv); }
           // the skin flushes ruddy to brick red with the steps, veins from the first (chartech inst.look:
           // scale, tint rgb, vein; scale stays 1: the mesh follows the animator's scale)
           const L = charInst[i] && charInst[i].look;

@@ -6,7 +6,9 @@ export function createGL(canvas) {
   const gl = canvas.getContext('webgl2', {
     antialias: false, alpha: false, depth: false, stencil: false,
     premultipliedAlpha: false, preserveDrawingBuffer: false,
-    powerPreference: 'high-performance', desynchronized: true,
+    // (no `desynchronized`: it buys nothing on macOS, can tear, and where the compositor is not on the GPU
+    // Chrome reads the drawing buffer back every frame)
+    powerPreference: 'high-performance',
   });
   if (!gl) return null;
   const S = {
@@ -19,7 +21,10 @@ export function createGL(canvas) {
       timer: gl.getExtension('EXT_disjoint_timer_query_webgl2'),
       dbg: gl.getExtension('WEBGL_debug_renderer_info'),
       aniso: gl.getExtension('EXT_texture_filter_anisotropic'),
+      // lets the driver compile shaders on worker threads: createProgram sends all, finishPrograms checks them
+      parallel: gl.getExtension('KHR_parallel_shader_compile'),
     },
+    pending: [],
   };
   return S;
 }
@@ -93,33 +98,55 @@ export function drawArraysInstanced(S, mode, first, count, instances) {
 
 // ---- programs ----
 
-function compile(gl, type, src, name) {
+function compile(gl, type, src) {
   const sh = gl.createShader(type);
   gl.shaderSource(sh, src);
   gl.compileShader(sh);
-  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-    const log = gl.getShaderInfoLog(sh);
-    const lines = src.split('\n').map((l, i) => (i + 1) + ': ' + l).join('\n');
-    throw new Error('[render] shader ' + name + ' failed:\n' + log + '\n' + lines);
-  }
   return sh;
+}
+function shaderFail(gl, sh, src, name) {
+  if (gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return;
+  const log = gl.getShaderInfoLog(sh);
+  const lines = src.split('\n').map((l, i) => (i + 1) + ': ' + l).join('\n');
+  throw new Error('[render] shader ' + name + ' failed:\n' + log + '\n' + lines);
 }
 
 /**
  * Build a program. `attribs` maps attribute name -> location (bound before link so VAOs are shared).
  * Returns { prog, u: {name: location}, name }. Uniform blocks named "Frame" are bound to point 0.
  */
-export function createProgram(S, name, vs, fs, attribs) {
+export function createProgram(S, name, vs, fs, attribs, defer) {
   const gl = S.gl;
   const prog = gl.createProgram();
-  gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, vs, name + '.vs'));
-  gl.attachShader(prog, compile(gl, gl.FRAGMENT_SHADER, fs, name + '.fs'));
+  const vsh = compile(gl, gl.VERTEX_SHADER, vs), fsh = compile(gl, gl.FRAGMENT_SHADER, fs);
+  gl.attachShader(prog, vsh);
+  gl.attachShader(prog, fsh);
   if (attribs) for (const k in attribs) gl.bindAttribLocation(prog, attribs[k], k);
   gl.linkProgram(prog);
+  // no status query here: each one is a round trip that waits for that compile. With defer, the caller
+  // sends every program first and finishPrograms() checks them, so the compiles overlap.
+  const P = { prog, u: {}, name, vsh, fsh, vs, fs };
+  if (defer) { S.pending.push(P); return P; }
+  return finishProgram(gl, P);
+}
+
+/** Check and finish the programs createProgram(..., defer) sent (status, uniforms, the Frame block). */
+export function finishPrograms(S) {
+  const gl = S.gl;
+  for (let i = 0; i < S.pending.length; i++) finishProgram(gl, S.pending[i]);
+  S.pending.length = 0;
+}
+
+function finishProgram(gl, P) {
+  const prog = P.prog, name = P.name;
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    shaderFail(gl, P.vsh, P.vs, name + '.vs');
+    shaderFail(gl, P.fsh, P.fs, name + '.fs');
     throw new Error('[render] program ' + name + ' link failed: ' + gl.getProgramInfoLog(prog));
   }
-  const u = {};
+  gl.deleteShader(P.vsh); gl.deleteShader(P.fsh);
+  P.vsh = P.fsh = null; P.vs = P.fs = null;
+  const u = P.u;
   const n = gl.getProgramParameter(prog, gl.ACTIVE_UNIFORMS);
   for (let i = 0; i < n; i++) {
     const info = gl.getActiveUniform(prog, i);
@@ -129,7 +156,7 @@ export function createProgram(S, name, vs, fs, attribs) {
   }
   const bi = gl.getUniformBlockIndex(prog, 'Frame');
   if (bi !== gl.INVALID_INDEX) gl.uniformBlockBinding(prog, bi, 0);
-  return { prog, u, name };
+  return P;
 }
 
 // ---- buffers / VAOs ----

@@ -25,7 +25,7 @@
     "win": "skyRaise",
     "lose": "kneel",
     "winMotion": "breathe",
-    "win2": "meditate",
+    "win2": "decree",
     "winMotion2": "breathe"
   },
   "dash": {

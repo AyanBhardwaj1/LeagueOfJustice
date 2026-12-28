@@ -950,7 +950,7 @@ const STYLES = {
   liverShot: [LH, HOOK, 0.03, 0.9, F_DIP], bigHook: [LH, HOOK, 0.06, 1.3, 0], overhandRight: [RH, DOWN, 0.06, 1.2, F_STEP],
   crouchHook: [LH, HOOK, 0.02, 0.9, F_RISE], stiffJab: [LH, STRAIGHT, 0.1, 0.6, 0], leanBackJab: [LH, UPPER, 0, 0.6, 0],
   maulToeTap: [BH, DOWN, 0.02, 0.6, F_LOW], haftRise: [BH, LIFT, 0.02, 0.9, F_RISE], overTheTop: [RH, DOWN, 0.08, 1.2, F_STEP],
-  oneTwo: [LH, STRAIGHT, 0.04, 0.7, F_TWO], pistonDrive: [BH, CHARGE, 0.16, 1.3, F_STEP | F_GLOW], airDoubleFist: [BH, DOWN, 0, 1.1, 0],
+  oneTwo: [LH, STRAIGHT, 0.04, 0.7, F_TWO], pistonDrive: [BH, STRAIGHT, 0.16, 1.3, F_STEP | F_GLOW], airDoubleFist: [BH, DOWN, 0, 1.1, 0],
   airUpwardHook: [RH, UPPER, 0, 0.9, F_RISE], maulThrow: [BH, THROWP, 0.04, 1.4, F_SPIN], thunderclapPoint: [RH, AIM, 0, 0.9, F_GLOW],
   stormUppercut: [RH, UPPER, 0.04, 1.4, F_DIP | F_RISE | F_GLOW], maulSlam: [BH, DOWN, 0.04, 1.5, F_GLOW], thunderDive: [RH, STRAIGHT, 0, 1.3, F_GLOW],
   stormRush: [LH, HOOK, 0.24, 1.3, F_STEP | F_GLOW], superLastRound: [LH, STRAIGHT, 0.1, 1.5, F_TWO | F_GLOW], superTenCount: [RH, CAST, 0, 1.5, F_RISE | F_GLOW],
@@ -2005,8 +2005,8 @@ export function statePose(out, state, c) {
         out[P_HPITCH] = 0.06 + 0.5 * L - 0.06 * vu;
         out[P_CPITCH] = out[P_CPITCH] * 0.5 + 0.1 * L;
         out[P_NPITCH] -= 0.55 * L;
-        out[P_FLX] = 0.06 + 0.02 * s2; out[P_FLY] = 0.1 + 0.08 * sink; out[P_FLZ] = -0.09; out[P_FLP] = -0.8; out[P_FYL] = -0.2;
-        out[P_FRX] = -0.07 - 0.02 * s2; out[P_FRY] = 0.2 + 0.12 * sink; out[P_FRZ] = 0.1; out[P_FRP] = -0.95; out[P_FYR] = -0.5;
+        out[P_FLX] = 0.06 + 0.02 * s2; out[P_FLY] = 0.04 + 0.1 * sink; out[P_FLZ] = -0.09; out[P_FLP] = -0.8; out[P_FYL] = -0.2;
+        out[P_FRX] = -0.07 - 0.02 * s2; out[P_FRY] = 0.13 + 0.14 * sink; out[P_FRZ] = 0.1; out[P_FRP] = -0.95; out[P_FYR] = -0.5;
         out[P_KNL] = 0.12; out[P_KNR] = 0.2; out[P_FLOC] = 1;
         const ab = Math.sin(c.t * 2.1 - 0.9) * 0.02;
         out[P_HLY] += ab; out[P_HRY] += ab; out[P_HLX] += 0.04 * L; out[P_HRX] += 0.03 * L;

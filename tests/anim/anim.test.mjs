@@ -345,6 +345,7 @@ function footSlide(F, state, speed, frames, moveId, period) {
       for (let i = 0; i < 12; i++, f++) { nv.stateFrame = i; updateAnimator(A, pv, nv, 1, f, false, f / 60, 1 / 60, 0, 0, 0); }
       Object.assign(pv, nv);
       const at = M.at0 + 1, fz = mv.feint[0] + 1, hands = [];
+      let open = 9;
       for (let k = 1; k <= at; k++, f++) {
         Object.assign(pv, nv);
         nv.state = 'attack'; nv.stateFrame = k; nv.move = mv.id; nv.moveFrame = k; nv.movePhase = k < M.at0 ? 'startup' : 'active';
@@ -352,13 +353,14 @@ function footSlide(F, state, speed, frames, moveId, period) {
         updateAnimator(A, pv, nv, 1, f, false, f / 60, 1 / 60, 0, 0, 0);
         const J = A.P.J;
         hands.push([J[JOINTS.J_HANDL * 3] - J[0], J[JOINTS.J_HANDL * 3 + 1], J[JOINTS.J_HANDR * 3] - J[0], J[JOINTS.J_HANDR * 3 + 1]]);
+        if (k > fz) open = Math.min(open, A.disp[P_FISTL] + A.disp[P_FISTR]);
       }
-      return { hands, open: A.disp[P_FISTL] + A.disp[P_FISTR], fin: A.P.J.every(Number.isFinite) };
+      return { hands, open, fin: A.P.J.every(Number.isFinite) };
     };
     const a = run(false), b = run(true);
     const h0 = a.hands[a.hands.length - 1], h1 = b.hands[b.hands.length - 1];
     const d = Math.hypot(h0[0] - h1[0], h0[1] - h1[1], h0[2] - h1[2], h0[3] - h1[3]);
-    check(`feint (${F.id}:${mv.id}): the strike is pulled and the hands open (${(d * 100).toFixed(0)} cm from the strike)`, b.fin && d > 0.1 && b.open < a.open);
+    check(`feint (${F.id}:${mv.id}): the strike is pulled and the hands open (${(d * 100).toFixed(0)} cm from the strike)`, b.fin && d > 0.1 && b.open < a.open - 0.3, 'fists ' + b.open.toFixed(2) + ' vs ' + a.open.toFixed(2));
   }
 }
 
@@ -377,7 +379,7 @@ function footSlide(F, state, speed, frames, moveId, period) {
     if (!J.every(Number.isFinite)) ok = false;
     const hipY = J[JOINTS.J_PELVIS * 3 + 1], ankY = Math.max(J[JOINTS.J_ANL * 3 + 1], J[JOINTS.J_ANR * 3 + 1]);
     if (ankY > hipY - 0.45 * A.P.sc) ok = false; // legs hang, never tucked
-    if (f < 80 && f > 20) { minY = Math.min(minY, hipY); maxY = Math.max(maxY, hipY); }
+    if (f > 20) { minY = Math.min(minY, hipY); maxY = Math.max(maxY, hipY); }
     const lean = J[JOINTS.J_HEAD * 3] - J[JOINTS.J_PELVIS * 3];
     if (f === 155) leanFwd = lean; if (f === 235) leanBack = lean;
   }

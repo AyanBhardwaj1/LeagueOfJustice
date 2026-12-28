@@ -366,7 +366,8 @@ const DEFAULT_FIGHTER_FX = {
   ledger: { prop: { look: 'shield', state: 'door', x: 'doorX', y: 'doorY', show: [2, 3, 4], floor: [3] } },
   ninefold: { echo: true },
   the_regent: { orbit: { count: 'moons', max: 9 } },
-  caber: { grow: { var: 'tier', per: 0.1 } },
+  // Caber: grows with his temper (view.p.size); a hot flash on himself when a tier is gained
+  caber: { grow: { var: 'tier', per: 0.1 }, flash: [{ code: 1, color: '#ff6a3a', on: 'self', size: 1.3 }] },
   // Velvet Hammer (src/sim/traits/velvet_hammer.js): the maul flies home as trait state; storm crawls on her hand
   velvet_hammer: {
     prop: { look: 'hammer', state: 'flight', x: 'maulX', y: 'maulY', show: [2, 3, 4], floor: [3] },

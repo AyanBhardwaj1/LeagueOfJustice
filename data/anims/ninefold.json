@@ -27,7 +27,7 @@
     "win": "decree",
     "lose": "kneel",
     "winMotion": "float",
-    "win2": "meditate",
+    "win2": "hoverArms",
     "winMotion2": "float"
   },
   "dash": {
