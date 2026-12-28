@@ -1,0 +1,317 @@
+{
+  "schema": 1,
+  "id": "greybox",
+  "name": "Training room",
+  "subtitle": "grey box",
+  "city": null,
+  "home": [],
+  "status": "greybox",
+  "music": "training",
+  "ambience": "training_room",
+  "startArea": "room",
+  "_note": "Neutral test room. Exercises every stage rule once: a wall break (either end wall) into a lower second area, a throwable, a vault, a hazard and a springboard. Mirror-fair so the grey-box versus build is fair too.",
+  "areas": [
+    {
+      "id": "room",
+      "name": "Training room",
+      "halfWidth": 600,
+      "walls": {
+        "left": { "material": "panel", "splat": true },
+        "right": { "material": "panel", "splat": true }
+      },
+      "spawn": [-150, 150],
+      "layouts": {
+        "center": [-150, 150],
+        "left": [-560, -460],
+        "right": [460, 560]
+      },
+      "break": {
+        "id": "panel_wall",
+        "part": "wall",
+        "side": "both",
+        "zone": [0, 110],
+        "hp": 3,
+        "points": [0, 0, 1, 1, 3],
+        "countBlocked": false,
+        "breakOn": ["wallsplat", "hard", "launch"],
+        "superBreaks": true,
+        "persist": "match",
+        "transition": {
+          "to": "basement",
+          "frames": 120,
+          "damage": 800,
+          "canKO": false,
+          "meter": [100, 150],
+          "arrive": {
+            "attacker": { "x": -200, "state": "stand" },
+            "defender": { "x": 130, "state": "knockdown", "wakeup": 30 }
+          },
+          "cinematic": "greybox_wall_drop"
+        }
+      },
+      "objects": [
+        {
+          "id": "crate_l",
+          "kind": "crate",
+          "name": "Crate",
+          "x": -500,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 14, "active": 1, "recovery": 21,
+              "projectile": {
+                "spawnAt": 15, "origin": "user", "offset": [35, 115],
+                "speed": 9.0, "vy": 3.0, "gravity": 0.3, "life": 50,
+                "box": [[-25, -25, 50, 50]],
+                "hit": {
+                  "damage": 600, "chip": 40, "guard": "mid",
+                  "hitstun": 20, "blockstun": 14, "hitstop": 8,
+                  "push": [30, 40], "knock": "down", "launch": [0, 0],
+                  "juggle": 1, "meter": [60, 30], "strength": 2
+                },
+                "hp": 1, "hitsOwner": false
+              },
+              "consume": true, "respawn": 600, "cooldown": 0, "uses": 0,
+              "anim": "obj_throw_overhead"
+            },
+            "back": {
+              "type": "vault",
+              "startup": 6, "active": 24, "recovery": 10,
+              "air": [7, 30],
+              "crossOver": true,
+              "motion": [[7, 18, 9.0, 13.0], [19, 30, 9.0, -13.0]],
+              "invuln": [[7, 27, "strike"]],
+              "cooldown": 240, "uses": 0,
+              "anim": "obj_vault"
+            }
+          },
+          "z": -40, "model": "gb_crate", "anim": { "idle": "none", "used": "lift" }
+        },
+        {
+          "id": "crate_r",
+          "kind": "crate",
+          "name": "Crate",
+          "x": 500,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 14, "active": 1, "recovery": 21,
+              "projectile": {
+                "spawnAt": 15, "origin": "user", "offset": [35, 115],
+                "speed": 9.0, "vy": 3.0, "gravity": 0.3, "life": 50,
+                "box": [[-25, -25, 50, 50]],
+                "hit": {
+                  "damage": 600, "chip": 40, "guard": "mid",
+                  "hitstun": 20, "blockstun": 14, "hitstop": 8,
+                  "push": [30, 40], "knock": "down", "launch": [0, 0],
+                  "juggle": 1, "meter": [60, 30], "strength": 2
+                },
+                "hp": 1, "hitsOwner": false
+              },
+              "consume": true, "respawn": 600, "cooldown": 0, "uses": 0,
+              "anim": "obj_throw_overhead"
+            },
+            "back": {
+              "type": "vault",
+              "startup": 6, "active": 24, "recovery": 10,
+              "air": [7, 30],
+              "crossOver": true,
+              "motion": [[7, 18, 9.0, 13.0], [19, 30, 9.0, -13.0]],
+              "invuln": [[7, 27, "strike"]],
+              "cooldown": 240, "uses": 0,
+              "anim": "obj_vault"
+            }
+          },
+          "z": -40, "model": "gb_crate", "anim": { "idle": "none", "used": "lift" }
+        },
+        {
+          "id": "floor_vent",
+          "kind": "vent",
+          "name": "Air vent",
+          "x": 0,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "hazard",
+              "startup": 16, "active": 1, "recovery": 28,
+              "projectile": {
+                "spawnAt": 22, "origin": "object", "offset": [120, 0],
+                "speed": 0, "life": 14,
+                "box": [[-60, 0, 120, 190]],
+                "hit": {
+                  "damage": 700, "chip": 50, "guard": "mid",
+                  "hitstun": 30, "blockstun": 12, "hitstop": 9,
+                  "push": [10, 60], "knock": "launch", "launch": [1.5, 11.0],
+                  "juggle": 1, "meter": [50, 25], "strength": 2
+                },
+                "hp": 99, "hitsOwner": false
+              },
+              "cooldown": 600, "uses": 0,
+              "anim": "obj_stamp_pedal"
+            }
+          },
+          "z": 0, "model": "gb_vent", "anim": { "idle": "none", "used": "burst" }
+        }
+      ],
+      "pull": { "kind": "none", "strength": 0 },
+      "origin": [0, 0, 0],
+      "camera": {
+        "bounds": { "x": [-760, 760], "y": [-20, 460] },
+        "fov": 30,
+        "distance": [560, 820],
+        "height": 135, "lookY": 110,
+        "pitch": -3,
+        "superDistance": 300
+      },
+      "light": {
+        "key": { "dir": [-0.42, 0.78, 0.46], "color": "#f2efe8", "intensity": 1.0, "shadow": true },
+        "rim": { "dir": [0.55, 0.3, -0.78], "color": "#cfe0ff", "intensity": 1.0 },
+        "ambient": { "sky": "#8d939c", "ground": "#4a4c50", "intensity": 0.55 },
+        "fog": { "color": "#9aa0a8", "near": 2500, "far": 12000 },
+        "exposure": 0.0,
+        "bloom": 0.2
+      },
+      "scene": "procedural:greybox_room",
+      "surface": "rubber_deck",
+      "musicPart": "a",
+      "life": [
+        { "id": "grid_pulse", "where": "back", "on": "hit_heavy", "note": "the floor grid lines brighten under the hit point and fade" },
+        { "id": "panel_crack", "where": "mid", "on": "crack", "note": "both end wall panels show one more crack line per crack point" },
+        { "id": "timer_lamp", "where": "back", "on": "time_low", "note": "a strip lamp over the room turns amber" }
+      ]
+    },
+    {
+      "id": "basement",
+      "name": "Basement",
+      "halfWidth": 500,
+      "walls": {
+        "left": { "material": "concrete", "splat": true },
+        "right": { "material": "concrete", "splat": true }
+      },
+      "spawn": [-150, 150],
+      "layouts": {
+        "center": [-150, 150],
+        "left": [-460, -360],
+        "right": [360, 460]
+      },
+      "break": null,
+      "objects": [
+        {
+          "id": "crate_bl",
+          "kind": "crate_low",
+          "name": "Crate",
+          "x": -400,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 14, "active": 1, "recovery": 21,
+              "projectile": {
+                "spawnAt": 15, "origin": "user", "offset": [35, 115],
+                "speed": 9.0, "vy": 3.0, "gravity": 0.3, "life": 50,
+                "box": [[-25, -25, 50, 50]],
+                "hit": {
+                  "damage": 600, "chip": 40, "guard": "mid",
+                  "hitstun": 20, "blockstun": 14, "hitstop": 8,
+                  "push": [30, 40], "knock": "down", "launch": [0, 0],
+                  "juggle": 1, "meter": [60, 30], "strength": 2
+                },
+                "hp": 1, "hitsOwner": false
+              },
+              "consume": true, "respawn": 600, "cooldown": 0, "uses": 0,
+              "anim": "obj_throw_overhead"
+            }
+          },
+          "z": -40, "model": "gb_crate", "anim": { "idle": "none", "used": "lift" }
+        },
+        {
+          "id": "crate_br",
+          "kind": "crate_low",
+          "name": "Crate",
+          "x": 400,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 14, "active": 1, "recovery": 21,
+              "projectile": {
+                "spawnAt": 15, "origin": "user", "offset": [35, 115],
+                "speed": 9.0, "vy": 3.0, "gravity": 0.3, "life": 50,
+                "box": [[-25, -25, 50, 50]],
+                "hit": {
+                  "damage": 600, "chip": 40, "guard": "mid",
+                  "hitstun": 20, "blockstun": 14, "hitstop": 8,
+                  "push": [30, 40], "knock": "down", "launch": [0, 0],
+                  "juggle": 1, "meter": [60, 30], "strength": 2
+                },
+                "hp": 1, "hitsOwner": false
+              },
+              "consume": true, "respawn": 600, "cooldown": 0, "uses": 0,
+              "anim": "obj_throw_overhead"
+            }
+          },
+          "z": -40, "model": "gb_crate", "anim": { "idle": "none", "used": "lift" }
+        },
+        {
+          "id": "spring_plate",
+          "kind": "spring",
+          "name": "Spring plate",
+          "x": 0,
+          "reach": 70,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "launch",
+              "startup": 5, "active": 0, "recovery": 0,
+              "exit": "air",
+              "exitVelocity": [2.0, 11.0],
+              "airLock": 10,
+              "invuln": [[1, 5, "throw"]],
+              "cooldown": 300, "uses": 0,
+              "anim": "obj_spring_launch"
+            }
+          },
+          "z": 0, "model": "gb_spring", "anim": { "idle": "none", "used": "boing" }
+        }
+      ],
+      "pull": { "kind": "none", "strength": 0 },
+      "origin": [0, -900, 0],
+      "camera": {
+        "bounds": { "x": [-660, 660], "y": [-20, 420] },
+        "fov": 30,
+        "distance": [540, 780],
+        "height": 130, "lookY": 105,
+        "pitch": -2,
+        "superDistance": 300
+      },
+      "light": {
+        "key": { "dir": [-0.3, 0.85, 0.43], "color": "#e8e4da", "intensity": 0.9, "shadow": true },
+        "rim": { "dir": [0.6, 0.25, -0.76], "color": "#ffd6a0", "intensity": 1.1 },
+        "ambient": { "sky": "#6c7078", "ground": "#3a3b3e", "intensity": 0.5 },
+        "fog": { "color": "#6f747c", "near": 1800, "far": 8000 },
+        "exposure": -0.2,
+        "bloom": 0.2
+      },
+      "scene": "procedural:greybox_basement",
+      "surface": "stone",
+      "musicPart": "b",
+      "life": [
+        { "id": "dust_fall", "where": "front", "on": "hit_heavy", "note": "a little dust drops from the broken shaft above" },
+        { "id": "shaft_light", "where": "back", "on": "loop", "period": 0, "note": "light from the room above falls through the broken wall shaft" }
+      ]
+    }
+  ],
+  "budget": {
+    "triangles": 12000,
+    "drawCalls": 8,
+    "textureMB": 2,
+    "lightmaps": 0
+  }
+}

@@ -150,7 +150,7 @@ For `HIT`/`BLOCK`: `a` = damage, `b` = strength (0–4), `c` = flags (1 counter,
 | `data/roster.json`, `docs/story/*`, `data/story/*` | story |
 | `docs/art/*` | art (character art director) |
 | `tools/charbuild/*`, `assets/fighters/*`, `src/render/char/*` | chartech (faces and bodies) |
-| `docs/stages/*`, `data/stages/*.json` (schema in `docs/stages/schema.md`, agreed with sim) | stages |
+| `docs/stages/*`, `data/stages/*.json` (schema in `docs/stages/schema.md`, agreed with sim), `assets/stages/*` (scene files in render's vertex format), `tools/stagebuild/*`, `tools/stagecheck.mjs`, `tests/stages/*` | stages |
 | `.agentoffice/wishes.md` | pm |
 
 ## 10. Team and how to reach them

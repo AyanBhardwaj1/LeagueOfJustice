@@ -1,0 +1,799 @@
+{
+  "schema": 1,
+  "id": "tidal_lock",
+  "name": "Tidal lock",
+  "subtitle": "at night",
+  "city": "Saltmarrow",
+  "home": ["meridian", "drydock", "velvet_hammer"],
+  "status": "planned",
+  "music": "tidal_lock",
+  "ambience": "tidal_lock_night",
+  "startArea": "gate_walk",
+  "_note": "First finished stage (ships with Meridian and Gravel Saint). The fight starts on the timber walkway on top of the closed sea gate; the deck gives way at the mitre joint and drops both fighters seven metres into the drained lock chamber. Full brief: docs/stages/tidal_lock.md and docs/stages/tidal_lock_art.md.",
+  "areas": [
+    {
+      "id": "gate_walk",
+      "name": "Gate walk",
+      "halfWidth": 600,
+      "walls": {
+        "left": { "material": "steel_rail", "splat": true },
+        "right": { "material": "steel_rail", "splat": true }
+      },
+      "spawn": [-150, 150],
+      "layouts": { "center": [-150, 150], "left": [-560, -460], "right": [460, 560] },
+      "break": {
+        "id": "mitre_deck",
+        "part": "floor",
+        "zone": [-140, 140],
+        "hp": 4,
+        "points": [0, 0, 1, 1, 2],
+        "countBlocked": false,
+        "breakOn": ["hard", "bounce"],
+        "superBreaks": true,
+        "persist": "match",
+        "transition": {
+          "to": "chamber",
+          "frames": 168,
+          "damage": 1000,
+          "canKO": false,
+          "meter": [100, 150],
+          "arrive": {
+            "attacker": { "x": -230, "state": "stand" },
+            "defender": { "x": 110, "state": "knockdown", "wakeup": 36 }
+          },
+          "cinematic": "tidal_lock_deck_fall"
+        }
+      },
+      "objects": [
+        {
+          "id": "buoy_post_l",
+          "kind": "buoy_post",
+          "name": "Buoy post",
+          "x": -500,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 13,
+              "active": 1,
+              "recovery": 21,
+              "projectile": {
+                "spawnAt": 14,
+                "origin": "user",
+                "offset": [35, 120],
+                "speed": 10.0,
+                "vy": 1.5,
+                "gravity": 0.18,
+                "life": 48,
+                "box": [[-28, -28, 56, 56]],
+                "hit": {
+                  "damage": 550,
+                  "chip": 40,
+                  "guard": "mid",
+                  "hitstun": 22,
+                  "blockstun": 13,
+                  "hitstop": 7,
+                  "push": [25, 30],
+                  "knock": "none",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [50, 25],
+                  "strength": 1
+                },
+                "hp": 1,
+                "hitsOwner": false
+              },
+              "consume": true,
+              "respawn": 720,
+              "cooldown": 0,
+              "uses": 0,
+              "anim": "obj_throw_sidearm",
+              "_note": "Tear the cork ring buoy off its post and skim it low across the deck. A full-screen poke that comes back in 12 s."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 22,
+              "recovery": 10,
+              "air": [8, 29],
+              "crossOver": true,
+              "motion": [[8, 18, 9.5, 14.0], [19, 29, 9.5, -14.0]],
+              "invuln": [[8, 27, "strike"]],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_vault_post",
+              "_note": "Plant a hand on the post and vault over the opponent: the corner escape. Strike-invulnerable in the air, throwable when it lands."
+            }
+          },
+          "z": -55,
+          "model": "tl_buoy_post",
+          "anim": { "idle": "buoy_sway", "used": "buoy_tear" }
+        },
+        {
+          "id": "buoy_post_r",
+          "kind": "buoy_post",
+          "name": "Buoy post",
+          "x": 500,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 13,
+              "active": 1,
+              "recovery": 21,
+              "projectile": {
+                "spawnAt": 14,
+                "origin": "user",
+                "offset": [35, 120],
+                "speed": 10.0,
+                "vy": 1.5,
+                "gravity": 0.18,
+                "life": 48,
+                "box": [[-28, -28, 56, 56]],
+                "hit": {
+                  "damage": 550,
+                  "chip": 40,
+                  "guard": "mid",
+                  "hitstun": 22,
+                  "blockstun": 13,
+                  "hitstop": 7,
+                  "push": [25, 30],
+                  "knock": "none",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [50, 25],
+                  "strength": 1
+                },
+                "hp": 1,
+                "hitsOwner": false
+              },
+              "consume": true,
+              "respawn": 720,
+              "cooldown": 0,
+              "uses": 0,
+              "anim": "obj_throw_sidearm",
+              "_note": "Tear the cork ring buoy off its post and skim it low across the deck. A full-screen poke that comes back in 12 s."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 22,
+              "recovery": 10,
+              "air": [8, 29],
+              "crossOver": true,
+              "motion": [[8, 18, 9.5, 14.0], [19, 29, 9.5, -14.0]],
+              "invuln": [[8, 27, "strike"]],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_vault_post",
+              "_note": "Plant a hand on the post and vault over the opponent: the corner escape. Strike-invulnerable in the air, throwable when it lands."
+            }
+          },
+          "z": -55,
+          "model": "tl_buoy_post",
+          "anim": { "idle": "buoy_sway", "used": "buoy_tear" }
+        },
+        {
+          "id": "cargo_hook_l",
+          "kind": "cargo_hook",
+          "name": "Cargo hook",
+          "x": -250,
+          "reach": 70,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "swing",
+              "startup": 21,
+              "active": 5,
+              "recovery": 20,
+              "air": [9, 26],
+              "motion": [[9, 12, 8.0, 10.0], [13, 22, 8.0, 0], [23, 26, 8.0, -10.0]],
+              "invuln": [[9, 18, "throw"]],
+              "hits": [
+                {
+                  "at": 22,
+                  "len": 5,
+                  "box": [[10, 50, 75, 80]],
+                  "damage": 800,
+                  "chip": 60,
+                  "guard": "mid",
+                  "hitstun": 30,
+                  "blockstun": 14,
+                  "hitstop": 10,
+                  "push": [0, 55],
+                  "knock": "launch",
+                  "launch": [3.5, 10.0],
+                  "juggle": 1,
+                  "meter": [70, 35],
+                  "strength": 2
+                }
+              ],
+              "cooldown": 420,
+              "uses": 0,
+              "anim": "obj_hook_swing",
+              "_note": "Grab the gantry hook, ride it 1.4 m forward over low attacks and kick off it. Slow and readable, launches on hit, about -11 on block."
+            }
+          },
+          "z": -35,
+          "model": "tl_cargo_hook",
+          "anim": { "idle": "hook_drift", "used": "hook_swing" }
+        },
+        {
+          "id": "cargo_hook_r",
+          "kind": "cargo_hook",
+          "name": "Cargo hook",
+          "x": 250,
+          "reach": 70,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "swing",
+              "startup": 21,
+              "active": 5,
+              "recovery": 20,
+              "air": [9, 26],
+              "motion": [[9, 12, 8.0, 10.0], [13, 22, 8.0, 0], [23, 26, 8.0, -10.0]],
+              "invuln": [[9, 18, "throw"]],
+              "hits": [
+                {
+                  "at": 22,
+                  "len": 5,
+                  "box": [[10, 50, 75, 80]],
+                  "damage": 800,
+                  "chip": 60,
+                  "guard": "mid",
+                  "hitstun": 30,
+                  "blockstun": 14,
+                  "hitstop": 10,
+                  "push": [0, 55],
+                  "knock": "launch",
+                  "launch": [3.5, 10.0],
+                  "juggle": 1,
+                  "meter": [70, 35],
+                  "strength": 2
+                }
+              ],
+              "cooldown": 420,
+              "uses": 0,
+              "anim": "obj_hook_swing",
+              "_note": "Grab the gantry hook, ride it 1.4 m forward over low attacks and kick off it. Slow and readable, launches on hit, about -11 on block."
+            }
+          },
+          "z": -35,
+          "model": "tl_cargo_hook",
+          "anim": { "idle": "hook_drift", "used": "hook_swing" }
+        },
+        {
+          "id": "sluice_wheel",
+          "kind": "sluice_wheel",
+          "name": "Sluice wheel",
+          "x": 0,
+          "reach": 90,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "hazard",
+              "startup": 18,
+              "active": 1,
+              "recovery": 26,
+              "projectile": {
+                "spawnAt": 22,
+                "origin": "object",
+                "offset": [140, 0],
+                "speed": 0,
+                "life": 20,
+                "box": [[-90, 0, 180, 60]],
+                "hit": {
+                  "damage": 650,
+                  "chip": 50,
+                  "guard": "low",
+                  "hitstun": 26,
+                  "blockstun": 12,
+                  "hitstop": 8,
+                  "push": [30, 50],
+                  "knock": "down",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [50, 25],
+                  "strength": 2
+                },
+                "hp": 99,
+                "hitsOwner": false
+              },
+              "cooldown": 900,
+              "uses": 0,
+              "anim": "obj_wheel_haul",
+              "_note": "Haul the wheel a quarter turn: a sheet of sea water blasts from the spill under the deck and sweeps the boards in front of you. Low, knocks down, 15 s shared cooldown."
+            }
+          },
+          "z": -95,
+          "model": "tl_sluice_wheel",
+          "anim": { "idle": "none", "used": "wheel_turn" }
+        }
+      ],
+      "pull": { "kind": "tide", "strength": 2 },
+      "origin": [0, 0, 0],
+      "camera": {
+        "bounds": { "x": [-780, 780], "y": [-20, 520] },
+        "fov": 30,
+        "distance": [560, 820],
+        "height": 140,
+        "lookY": 110,
+        "pitch": -3,
+        "superDistance": 300
+      },
+      "light": {
+        "key": { "dir": [-0.45, 0.72, 0.53], "color": "#ffc27a", "intensity": 1.1, "shadow": true },
+        "rim": { "dir": [0.55, 0.35, -0.76], "color": "#7fa8ff", "intensity": 1.5 },
+        "ambient": { "sky": "#16223a", "ground": "#0b1312", "intensity": 0.4 },
+        "fog": { "color": "#0b1624", "near": 1600, "far": 11000 },
+        "exposure": 0.0,
+        "bloom": 0.6
+      },
+      "scene": "assets/stages/tidal_lock/gate_walk.json",
+      "surface": "timber",
+      "musicPart": "a",
+      "life": [
+        {
+          "id": "floodlights_on",
+          "where": "back",
+          "on": "round_start",
+          "note": "the gantry floodlights clunk on one after another, left to right"
+        },
+        {
+          "id": "tide_clock",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "the four-storey tide clock on the lock house, its brass meridian line catching the floodlight; the tide hand creeps"
+        },
+        {
+          "id": "tide_clock_bell",
+          "where": "back",
+          "on": "time_low",
+          "note": "the tide clock strikes once as the round runs out"
+        },
+        {
+          "id": "lighthouse_beam",
+          "where": "far",
+          "on": "loop",
+          "period": 540,
+          "note": "the harbour-mouth lighthouse sweeps its beam through the sea mist"
+        },
+        {
+          "id": "tug",
+          "where": "far",
+          "on": "loop",
+          "period": 3600,
+          "note": "a tug with a lit wheelhouse crosses the outer harbour, bow wave catching the moon"
+        },
+        {
+          "id": "gulls",
+          "where": "far",
+          "on": "loop",
+          "period": 900,
+          "note": "three or four gulls drift through the floodlight cones"
+        },
+        {
+          "id": "gulls_lift",
+          "where": "back",
+          "on": "hit_heavy",
+          "note": "gulls roosting on the gantry rail lift off together"
+        },
+        {
+          "id": "sea_spray",
+          "where": "back",
+          "on": "random",
+          "period": [600, 1400],
+          "note": "a wave slams the sea face of the gate and spray rises behind the fighters"
+        },
+        {
+          "id": "signal_flags",
+          "where": "mid",
+          "on": "loop",
+          "period": 0,
+          "note": "signal flags on the gantry stay snapping in the wind"
+        },
+        {
+          "id": "keeper_window",
+          "where": "back",
+          "on": "hit_heavy",
+          "note": "the lock keeper's silhouette steps back from the lit control-house window"
+        },
+        {
+          "id": "moths",
+          "where": "front",
+          "on": "loop",
+          "period": 0,
+          "note": "a handful of moths circle the nearest lamp, out of focus"
+        },
+        {
+          "id": "seam_spurt",
+          "where": "mid",
+          "on": "crack",
+          "note": "a deck plank at the mitre lifts, rivets pop, sea water spurts up through the seam"
+        },
+        {
+          "id": "beacon",
+          "where": "back",
+          "on": "time_low",
+          "note": "the amber gate beacon starts turning and sweeps the deck"
+        },
+        {
+          "id": "deck_fall",
+          "where": "mid",
+          "on": "break",
+          "note": "the mitre deck splits, planks and fighters drop into the chamber, moonlight pours in after them"
+        }
+      ]
+    },
+    {
+      "id": "chamber",
+      "name": "Lock chamber",
+      "halfWidth": 520,
+      "walls": {
+        "left": { "material": "stone_weed", "splat": true },
+        "right": { "material": "stone_weed", "splat": true }
+      },
+      "spawn": [-150, 150],
+      "layouts": { "center": [-150, 150], "left": [-480, -380], "right": [380, 480] },
+      "break": null,
+      "objects": [
+        {
+          "id": "rung_ladder_l",
+          "kind": "rung_ladder",
+          "name": "Iron rungs",
+          "x": -440,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "swing",
+              "startup": 23,
+              "active": 4,
+              "recovery": 16,
+              "air": [6, 27],
+              "motion": [[6, 14, 0, 9.0], [15, 27, 7.0, -6.2]],
+              "invuln": [[6, 18, "throw"]],
+              "hits": [
+                {
+                  "at": 24,
+                  "len": 4,
+                  "box": [[0, 0, 70, 90]],
+                  "damage": 750,
+                  "chip": 60,
+                  "guard": "overhead",
+                  "hitstun": 30,
+                  "blockstun": 15,
+                  "hitstop": 10,
+                  "push": [10, 40],
+                  "knock": "bounce",
+                  "launch": [1.0, 7.0],
+                  "juggle": 1,
+                  "meter": [60, 30],
+                  "strength": 2
+                }
+              ],
+              "cooldown": 300,
+              "uses": 0,
+              "anim": "obj_rung_drop",
+              "_note": "Climb two rungs and drop on the opponent feet first. Overhead, ground bounce on hit, about -4 on block."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [8, 31],
+              "crossOver": true,
+              "motion": [[8, 19, 9.0, 14.0], [20, 31, 9.0, -14.0]],
+              "invuln": [[8, 28, "strike"]],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_rung_flip",
+              "_note": "Run two steps up the rungs and flip over the opponent: the chamber's corner escape."
+            }
+          },
+          "z": -70,
+          "model": "tl_rungs",
+          "anim": { "idle": "none", "used": "rung_dust" }
+        },
+        {
+          "id": "rung_ladder_r",
+          "kind": "rung_ladder",
+          "name": "Iron rungs",
+          "x": 440,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "swing",
+              "startup": 23,
+              "active": 4,
+              "recovery": 16,
+              "air": [6, 27],
+              "motion": [[6, 14, 0, 9.0], [15, 27, 7.0, -6.2]],
+              "invuln": [[6, 18, "throw"]],
+              "hits": [
+                {
+                  "at": 24,
+                  "len": 4,
+                  "box": [[0, 0, 70, 90]],
+                  "damage": 750,
+                  "chip": 60,
+                  "guard": "overhead",
+                  "hitstun": 30,
+                  "blockstun": 15,
+                  "hitstop": 10,
+                  "push": [10, 40],
+                  "knock": "bounce",
+                  "launch": [1.0, 7.0],
+                  "juggle": 1,
+                  "meter": [60, 30],
+                  "strength": 2
+                }
+              ],
+              "cooldown": 300,
+              "uses": 0,
+              "anim": "obj_rung_drop",
+              "_note": "Climb two rungs and drop on the opponent feet first. Overhead, ground bounce on hit, about -4 on block."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [8, 31],
+              "crossOver": true,
+              "motion": [[8, 19, 9.0, 14.0], [20, 31, 9.0, -14.0]],
+              "invuln": [[8, 28, "strike"]],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_rung_flip",
+              "_note": "Run two steps up the rungs and flip over the opponent: the chamber's corner escape."
+            }
+          },
+          "z": -70,
+          "model": "tl_rungs",
+          "anim": { "idle": "none", "used": "rung_dust" }
+        },
+        {
+          "id": "fish_crate_l",
+          "kind": "fish_crate",
+          "name": "Fish crate",
+          "x": -240,
+          "reach": 70,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 16,
+              "active": 1,
+              "recovery": 22,
+              "projectile": {
+                "spawnAt": 17,
+                "origin": "user",
+                "offset": [30, 120],
+                "speed": 7.5,
+                "vy": 5.0,
+                "gravity": 0.35,
+                "life": 60,
+                "box": [[-30, -25, 60, 50]],
+                "hit": {
+                  "damage": 650,
+                  "chip": 45,
+                  "guard": "mid",
+                  "hitstun": 26,
+                  "blockstun": 14,
+                  "hitstop": 9,
+                  "push": [30, 45],
+                  "knock": "down",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [60, 30],
+                  "strength": 2
+                },
+                "hp": 1,
+                "hitsOwner": false
+              },
+              "consume": true,
+              "respawn": 900,
+              "cooldown": 0,
+              "uses": 0,
+              "anim": "obj_throw_overhead",
+              "_note": "Heave a crate of the night's catch in a high lob (lands about 3.3 m away). Ice and fish burst out on impact."
+            }
+          },
+          "z": -20,
+          "model": "tl_fish_crate",
+          "anim": { "idle": "none", "used": "crate_lift" }
+        },
+        {
+          "id": "fish_crate_r",
+          "kind": "fish_crate",
+          "name": "Fish crate",
+          "x": 240,
+          "reach": 70,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 16,
+              "active": 1,
+              "recovery": 22,
+              "projectile": {
+                "spawnAt": 17,
+                "origin": "user",
+                "offset": [30, 120],
+                "speed": 7.5,
+                "vy": 5.0,
+                "gravity": 0.35,
+                "life": 60,
+                "box": [[-30, -25, 60, 50]],
+                "hit": {
+                  "damage": 650,
+                  "chip": 45,
+                  "guard": "mid",
+                  "hitstun": 26,
+                  "blockstun": 14,
+                  "hitstop": 9,
+                  "push": [30, 45],
+                  "knock": "down",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [60, 30],
+                  "strength": 2
+                },
+                "hp": 1,
+                "hitsOwner": false
+              },
+              "consume": true,
+              "respawn": 900,
+              "cooldown": 0,
+              "uses": 0,
+              "anim": "obj_throw_overhead",
+              "_note": "Heave a crate of the night's catch in a high lob (lands about 3.3 m away). Ice and fish burst out on impact."
+            }
+          },
+          "z": -20,
+          "model": "tl_fish_crate",
+          "anim": { "idle": "none", "used": "crate_lift" }
+        },
+        {
+          "id": "tide_valve",
+          "kind": "tide_valve",
+          "name": "Culvert valve",
+          "x": 0,
+          "reach": 90,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "hazard",
+              "startup": 20,
+              "active": 1,
+              "recovery": 28,
+              "projectile": {
+                "spawnAt": 26,
+                "origin": "object",
+                "offset": [130, 0],
+                "speed": 0,
+                "life": 16,
+                "box": [[-55, 0, 110, 230]],
+                "hit": {
+                  "damage": 700,
+                  "chip": 50,
+                  "guard": "mid",
+                  "hitstun": 30,
+                  "blockstun": 13,
+                  "hitstop": 9,
+                  "push": [5, 55],
+                  "knock": "launch",
+                  "launch": [0.5, 12.0],
+                  "juggle": 1,
+                  "meter": [50, 25],
+                  "strength": 2
+                },
+                "hp": 99,
+                "hitsOwner": false
+              },
+              "cooldown": 900,
+              "uses": 0,
+              "anim": "obj_valve_kick",
+              "_note": "Kick the culvert valve open: a geyser of sea water erupts from the floor grate in front of you and launches. Mid, 15 s shared cooldown."
+            }
+          },
+          "z": -110,
+          "model": "tl_culvert_valve",
+          "anim": { "idle": "valve_drip", "used": "valve_spin" }
+        }
+      ],
+      "pull": { "kind": "tide", "strength": 3 },
+      "origin": [0, -700, 150],
+      "camera": {
+        "bounds": { "x": [-680, 680], "y": [-20, 760] },
+        "fov": 30,
+        "distance": [540, 780],
+        "height": 130,
+        "lookY": 105,
+        "pitch": -1,
+        "superDistance": 300
+      },
+      "light": {
+        "key": { "dir": [0.15, 0.9, 0.4], "color": "#9ab8ff", "intensity": 0.95, "shadow": true },
+        "rim": { "dir": [-0.6, 0.2, -0.77], "color": "#ff9a4a", "intensity": 1.2 },
+        "ambient": { "sky": "#102033", "ground": "#0a1610", "intensity": 0.42 },
+        "fog": { "color": "#0a1a22", "near": 900, "far": 5000 },
+        "exposure": -0.1,
+        "bloom": 0.5
+      },
+      "scene": "assets/stages/tidal_lock/chamber.json",
+      "surface": "water_shallow",
+      "musicPart": "b",
+      "life": [
+        {
+          "id": "strand",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "Saltmarrow's fallen strand: a thread of pale light lies coiled in the chamber water at the gate foot, pulsing slowly"
+        },
+        {
+          "id": "moon_shaft",
+          "where": "far",
+          "on": "loop",
+          "period": 0,
+          "note": "moonlight falls through the broken deck high above, dust and spray drifting in it"
+        },
+        {
+          "id": "leak_jets",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "thin jets of sea water hiss from the gate seams and fan into the chamber"
+        },
+        {
+          "id": "stranded_fish",
+          "where": "mid",
+          "on": "loop",
+          "period": 420,
+          "note": "a couple of stranded fish flap in the puddles by the walls"
+        },
+        {
+          "id": "crabs",
+          "where": "mid",
+          "on": "hit_heavy",
+          "note": "shore crabs scuttle into the weed at the foot of the walls"
+        },
+        {
+          "id": "drips",
+          "where": "front",
+          "on": "random",
+          "period": [120, 300],
+          "note": "drips fall from the broken planks above, catching the lamp light"
+        },
+        {
+          "id": "surge",
+          "where": "back",
+          "on": "random",
+          "period": [900, 1800],
+          "note": "the tide hits the gate: the leaks spurt harder and mist rolls over the top"
+        },
+        {
+          "id": "beacon",
+          "where": "far",
+          "on": "time_low",
+          "note": "the amber beacon on the gate above throws its turning light down the chamber"
+        },
+        {
+          "id": "seam_burst",
+          "where": "back",
+          "on": "ko",
+          "note": "a whole seam of the gate bursts and a sheet of water falls behind the winner"
+        }
+      ]
+    }
+  ],
+  "budget": { "triangles": 176000, "drawCalls": 24, "textureMB": 16, "lightmaps": 0 }
+}
