@@ -7,3 +7,4 @@ export {
 } from './bindings.js';
 export { stickBits, padStyleOf, padNameOf, padButtonLabel, padButtonPosition } from './gamepad.js';
 export * from '../core/input-bits.js';
+export { mixRumble, rumbleKindOf } from './rumble.js';

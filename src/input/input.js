@@ -24,6 +24,7 @@ import {
   stickBits, stickMenuBits, hatBits, buttonDown, padStyleOf, padNameOf, DEFAULT_DEADZONE, MENU_STICK,
 } from './gamepad.js';
 import { describeBinding, labelOf as labelOfCode } from './notation.js';
+import { mixRumble, clearRumble, rumbleKindOf } from './rumble.js';
 
 export const STORAGE_KEY = 'loj.input.v1';
 
@@ -102,6 +103,9 @@ export function createInput(opts = {}) {
   let deadzone = typeof opts.deadzone === 'number' ? opts.deadzone : DEFAULT_DEADZONE;
   let repeatDelay = typeof opts.repeatDelay === 'number' ? opts.repeatDelay : 360;
   let repeatRate = typeof opts.repeatRate === 'number' ? opts.repeatRate : 85;
+  // Rumble settings (cse keeps them in its settings as 'rumble' and 'rumbleStrength' and passes them in).
+  let rumbleOn = opts.rumble !== false;
+  let rumbleScale = typeof opts.rumbleStrength === 'number' && opts.rumbleStrength >= 0 ? (opts.rumbleStrength > 1 ? 1 : opts.rumbleStrength) : 0.8;
 
   // ---------- saved settings ----------
   let padPrefs = {};               // gamepad id -> player, only when the player chose it
@@ -151,6 +155,12 @@ export function createInput(opts = {}) {
   const padPrevMask = new Int32Array(MAX_PADS);
   const padIds = new Array(MAX_PADS).fill('');
   const padStyles = new Array(MAX_PADS).fill('generic');
+  const padRumble = new Array(MAX_PADS).fill('none');
+  // rumble: per-player pending [strong, weak, ms], per-pad running effect, one reused params object per pad
+  const rPend = new Float64Array(6);
+  const rEndAt = new Float64Array(MAX_PADS), rMag = new Float64Array(MAX_PADS), rTime = new Float64Array(1);
+  const rParams = [];
+  for (let i = 0; i < MAX_PADS; i++) rParams.push({ startDelay: 0, duration: 0, strongMagnitude: 0, weakMagnitude: 0 });
   const padFightMap = new Int32Array(2 * MAX_PAD_BUTTONS);
   const padMenuDirMap = new Int32Array(2 * MAX_PAD_BUTTONS);
   let padCount = 0;
@@ -274,8 +284,8 @@ export function createInput(opts = {}) {
     recomputeKeys();
   }
 
-  function onBlur() { clearKeys(); }
-  function onVisibility() { if (doc && doc.hidden) clearKeys(); }
+  function onBlur() { clearKeys(); stopRumble(); }
+  function onVisibility() { if (doc && doc.hidden) { clearKeys(); stopRumble(); } }
 
   // ---------- capture (remap screen) ----------
   function captureKey(e, code) {
@@ -323,6 +333,8 @@ export function createInput(opts = {}) {
     padConnected[i] = 1;
     padIds[i] = id;
     padStyles[i] = padStyleOf(id);
+    padRumble[i] = rumbleKindOf(gp);
+    rEndAt[i] = 0; rMag[i] = 0;
     padStandard[i] = gp.mapping === 'standard' ? 1 : 0;
     padPrevMask[i] = 0;
     padPlayer[i] = -1;
@@ -536,7 +548,7 @@ export function createInput(opts = {}) {
     const pads = [];
     for (let i = 0; i < MAX_PADS; i++) {
       if (!padConnected[i]) continue;
-      pads.push({ index: i, id: padIds[i], name: padNameOf(padIds[i]), player: padPlayer[i], style: padStyles[i], standard: padStandard[i] === 1, connected: true });
+      pads.push({ index: i, id: padIds[i], name: padNameOf(padIds[i]), player: padPlayer[i], style: padStyles[i], standard: padStandard[i] === 1, rumble: padRumble[i], connected: true });
     }
     let message = '';
     if (gamepads === 'blocked') message = 'Controllers are blocked on this page. The keyboard still works.';
@@ -544,6 +556,7 @@ export function createInput(opts = {}) {
     if (storage.state !== 'ok') message += (message ? ' ' : '') + "Key changes can't be saved on this page, so they last until you close it.";
     return {
       keyboard: true, storage: storage.state, gamepads, pads, message,
+      rumble: { on: rumbleOn, strength: rumbleScale },
       preset: bindings.preset, layout: layout ? 'local' : 'standard', lastDevice,
     };
   }
@@ -570,6 +583,91 @@ export function createInput(opts = {}) {
     if (typeof o.deadzone === 'number' && o.deadzone >= 0 && o.deadzone < 1) deadzone = o.deadzone;
     if (typeof o.repeatDelay === 'number' && o.repeatDelay > 0) repeatDelay = o.repeatDelay;
     if (typeof o.repeatRate === 'number' && o.repeatRate > 0) repeatRate = o.repeatRate;
+    if (typeof o.rumble === 'boolean') { rumbleOn = o.rumble; if (!rumbleOn) stopRumble(); }
+    if (typeof o.rumbleStrength === 'number' && o.rumbleStrength >= 0) {
+      rumbleScale = o.rumbleStrength > 1 ? 1 : o.rumbleStrength;
+      if (rumbleScale === 0) stopRumble();
+    }
+  }
+
+  // ---------- rumble (fight feedback from sim events) ----------
+  function swallow() { /* playEffect may reject (hidden page, preempted, refused): never an error for the game */ }
+
+  function findGamepad(list, i) {
+    if (i < list.length) { const g = list[i]; if (g && g.index === i) return g; }
+    for (let k = 0; k < list.length; k++) { const g = list[k]; if (g && g.index === i) return g; }
+    return null;
+  }
+
+  function playOn(gp, i, strong, weak, ms) {
+    try {
+      const va = gp.vibrationActuator;
+      if (va && typeof va.playEffect === 'function') {
+        const P = rParams[i];
+        P.duration = ms | 0; P.strongMagnitude = strong; P.weakMagnitude = weak;
+        const pr = va.playEffect('dual-rumble', P);
+        if (pr && typeof pr.then === 'function') pr.then(undefined, swallow);
+        return true;
+      }
+      const ha = gp.hapticActuators;
+      if (ha && ha.length && ha[0] && typeof ha[0].pulse === 'function') {
+        const pr = ha[0].pulse(strong > weak ? strong : weak, ms | 0);
+        if (pr && typeof pr.then === 'function') pr.then(undefined, swallow);
+        return true;
+      }
+    } catch (_) { padRumble[i] = 'none'; }
+    return false;
+  }
+
+  /**
+   * Feed one event ring ({ count, data }, contract 6). Call once per frame with the frame's events
+   * (or after each step). Each pad rumbles for the strongest event of its player in this batch; a weaker one
+   * does not cut a stronger one short. Returns the number of pads started. No allocation unless a pad starts.
+   */
+  function rumble(ring) {
+    if (!rumbleOn || !(rumbleScale > 0) || padCount === 0 || gamepads !== 'ok') return 0;
+    if (mixRumble(ring, rPend, rumbleScale) === 0) return 0;
+    rTime[0] = now();
+    let list = null, played = 0;
+    for (let i = 0; i < MAX_PADS; i++) {
+      if (!padConnected[i] || padRumble[i] === 'none') continue;
+      const p = padPlayer[i];
+      if (p !== 0 && p !== 1) continue;
+      const st = rPend[p * 3], wk = rPend[p * 3 + 1], ms = rPend[p * 3 + 2];
+      if (!(ms > 0) || (st <= 0 && wk <= 0)) continue;
+      const mag = st > wk ? st : wk;
+      if (rTime[0] < rEndAt[i] && mag < rMag[i] * 0.8) continue;   // a stronger effect is still running
+      if (list === null) { list = getPadList(); if (!list) break; }
+      const gp = findGamepad(list, i);
+      if (!gp) continue;
+      if (playOn(gp, i, st, wk, ms)) { rEndAt[i] = rTime[0] + ms; rMag[i] = mag; played++; }
+    }
+    clearRumble(rPend);
+    return played;
+  }
+
+  /** Stop every pad's motors now (pause, menus, round end, page hidden). */
+  function stopRumble() {
+    clearRumble(rPend);
+    if (padCount === 0 || gamepads !== 'ok') return;
+    rTime[0] = now();
+    let any = false;
+    for (let i = 0; i < MAX_PADS; i++) {
+      if (padConnected[i] && rEndAt[i] > rTime[0]) any = true;
+      else { rEndAt[i] = 0; rMag[i] = 0; }   // already finished on its own: nothing to stop
+    }
+    if (!any) return;   // cheap to call every frame: only touches the pads while a rumble is running
+    const list = getPadList();
+    for (let i = 0; i < MAX_PADS; i++) {
+      if (!padConnected[i] || !(rEndAt[i] > 0)) continue;
+      rEndAt[i] = 0; rMag[i] = 0;
+      const gp = list ? findGamepad(list, i) : null;
+      if (!gp) continue;
+      try {
+        const va = gp.vibrationActuator;
+        if (va && typeof va.reset === 'function') { const pr = va.reset(); if (pr && typeof pr.then === 'function') pr.then(undefined, swallow); }
+      } catch (_) { /* ignore */ }
+    }
   }
 
   // ---------- wire up ----------
@@ -602,6 +700,7 @@ export function createInput(opts = {}) {
     anyListeners.length = 0;
     captureCb = null;
     clearKeys();
+    stopRumble();
   }
 
   rebuild();
@@ -609,6 +708,7 @@ export function createInput(opts = {}) {
   return {
     poll, peek, menu, devices, setBinding, setBindings, resetBindings, applyPreset,
     capture, captureBinding, capturing, assignPad, labelOf, describe, onAnyKey, setOptions, destroy,
+    rumble, stopRumble,
     save,
     get bindings() { return bindings; },
   };
