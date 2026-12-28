@@ -211,7 +211,7 @@ export function createMusic(core) {
     sPan[i] = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain();
     sGain[i].connect(sPan[i]); sPan[i].connect(core.bus);
   }
-  const songs = {};      // id -> { c: compiled, bufs: [AudioBuffer per stem] }
+  const songs = {};      // id -> { c: compiled, bufs: [AudioBuffer per stem, or null until it is built] }
   let cur = null, playing = false, timer = 0, lastBar = -1, part = 0, koHold = 0, clock = 0;
   // Every changing number lives in this array (numbers kept in closures would be boxed on write).
   // 0 start time, 1 bar length (part a), 2 level, 3 target, 4 bump, 5 last tick time, 6 bar length (part b)
@@ -235,21 +235,38 @@ export function createMusic(core) {
     F[0] = t0; F[1] = s.c.barA; F[6] = s.c.barB; F[5] = ctx.currentTime;
     const st = s.c.stems;
     for (let i = 0; i < st.length && i < MAXS; i++) {
-      const src = ctx.createBufferSource();
-      src.buffer = s.bufs[i];
-      src.loop = true;
-      src.loopStart = 0; src.loopEnd = s.bufs[i].duration;
-      src.connect(sGain[i]);
-      if (sPan[i].pan !== undefined) sPan[i].pan.value = st[i].pan;
       const g = sGain[i].gain; g.cancelScheduledValues(ctx.currentTime); g.setValueAtTime(0, ctx.currentTime);
       sOn[i] = 0;
-      src.start(t0);
-      sSrc[i] = src;
+      if (s.bufs[i] !== null) startStem(i, s.bufs[i], st[i], t0, 0);
     }
     playing = true;
     updateStems(t0);
     if (!timer && typeof setInterval === 'function') timer = setInterval(tick, 50);
     return true;
+  }
+  // One looping source for stem i, started at `when`, `off` seconds into its loop.
+  function startStem(i, buf, st, when, off) {
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    src.loopStart = 0; src.loopEnd = buf.duration;
+    src.connect(sGain[i]);
+    if (sPan[i].pan !== undefined) sPan[i].pan.value = st.pan;
+    src.start(when, off);
+    sSrc[i] = src;
+  }
+  // A stem built after its song started (the song starts on its first slice: the stems that
+  // play from the first bar). It joins in time with the others, silent until a bar line wants it.
+  function setStem(id, k, buf) {
+    const s = songs[id];
+    if (!s || !s.bufs || k < 0 || k >= s.bufs.length) return;
+    s.bufs[k] = buf;
+    if (cur !== s || !playing || k >= MAXS || sSrc[k] !== null) return;
+    const len = buf.duration;
+    let when = ctx.currentTime + 0.05, off = 0;
+    if (when < F[0]) when = F[0];
+    else { off = (when - F[0]) % len; if (!(off >= 0)) off = 0; }
+    startStem(k, buf, s.c.stems[k], when, off);
   }
   function stopSources(fade) {
     const t = ctx.currentTime;
@@ -275,8 +292,12 @@ export function createMusic(core) {
     LQ[0] = F[2] * 1000;
     const lq = LQ[0];
     const hot = (lq >= cur.hotQ || part === 1) ? 1 : 0;
+    const bufs = cur.bufs;
     for (let i = 0; i < st.length && i < MAXS; i++) {
-      let want = wantStem(st[i], hot, lq);
+      // a stem not built yet stays off; a hot version not built yet leaves its plain twin playing
+      let h = hot;
+      if (h === 1 && st[i].pair >= 0 && bufs[st[i].hot ? i : st[i].pair] === null) h = 0;
+      let want = bufs[i] === null ? 0 : wantStem(st[i], h, lq);
       // a little hysteresis so a layer does not flicker on the threshold
       if (!want && sOn[i] && st[i].onQ > 0 && st[i].pair < 0 && !koHold && lq >= st[i].onQ - 60 && (st[i].when === 0 || st[i].when === part + 1) && !st[i].clock) want = 1;
       if (want !== sOn[i]) {
@@ -306,7 +327,7 @@ export function createMusic(core) {
   }
 
   return {
-    addSong, has, play, stop, tick,
+    addSong, has, play, stop, tick, setStem,
     get playing() { return playing; },
     get current() { return cur ? cur.c.title : ''; },
     get level() { return F[2]; },

@@ -275,7 +275,11 @@ export function createAudio(opts = {}) {
 
   // music
   let music = null, wantSong = '', pendingSong = '';
-  const songData = {}; // id -> { compiled, smp, stems, next, done }
+  const songData = {}; // id -> songEntry(): a song being built stem by stem, its first slice first
+  // In a round (fight, super, vow, an area change) nothing but the match's own sounds is built,
+  // so the round allocates nothing; the rest waits for the round to end (deferred).
+  const inRound = new Uint8Array(1);
+  let deferred = false;
   // stage: surfaces per area, ambience bed
   const areaFam = new Int8Array(4); let curArea = 0, stageKey = '', stageFile = '';
   let ambId = '', ambWant = '', ambBuild = null, ambBuildId = '', ambSrc = null, ambGain = null;
@@ -352,7 +356,7 @@ export function createAudio(opts = {}) {
     for (let i = 0; i < raw.length; i++) if (raw[i] !== null && abuf[i] === null) { abuf[i] = toBuffer1(raw[i]); raw[i] = null; }
     assignVoices();
     music = createMusic({ ctx, bus: musicBus, toBuffer, setRoom });
-    for (const id of Object.keys(songData)) if (songData[id].done) attachSong(id);
+    for (const id of Object.keys(songData)) if (songData[id].firstReady) attachSong(id);
     if (pendingSong) startSong(pendingSong);
     if (ambWant) startAmbience();
   }
@@ -426,9 +430,15 @@ export function createAudio(opts = {}) {
     }
     if (built < ORDER.length) { setTimeout(buildSlice, 0); return; }
     // Then the match's own sounds (its fighters', the stage's, the round stings), then the
-    // song asked for (a stage's theme), its ambience, every other sound, a prepared song and
-    // the default song (menus, training).
+    // song asked for (a stage's theme), its ambience, a prepared song, every other sound and
+    // the default song (menus, training). In a round only the first two (and a song's first
+    // slice) are built; the rest waits until the round is over.
     if (lateSlice(true, t0)) return;
+    if (inRound[0] === 1) {
+      if (wantSong && buildSongSlice(wantSong, t0, true)) return;
+      building = false; deferred = true;
+      return;
+    }
     if (wantSong && buildSongSlice(wantSong, t0)) return;
     if (ambBuild === null && prepAmb && ambBufs[prepAmb] === undefined) { ambBuild = ambienceBuilder(prepAmb); ambBuildId = prepAmb; if (ambBuild === null) ambBufs[prepAmb] = null; }
     prepAmb = '';
@@ -439,44 +449,87 @@ export function createAudio(opts = {}) {
       setTimeout(buildSlice, 0);
       return;
     }
-    if (lateSlice(false, t0)) return;
     if (prepSong && buildSongSlice(prepSong, t0)) return;
     prepSong = '';
+    if (lateSlice(false, t0)) return;
     if (opts.songs !== false && buildSongSlice('greybox', t0)) return;
     building = false;
   }
-  // A song builds in units: each instrument sample, then each stem (a looped mix of layers).
+  // A song builds in units: each instrument sample, then each stem (a looped mix of layers),
+  // stem by stem in the order they come in: first the stems that play from the first bar (the
+  // first slice: the song can start on those alone), then by when they join (intensity), the
+  // hot versions, part b, the clock. Each stem joins the playing song as it is finished.
+  function isFirstStem(st) { return !st.clock && st.when !== 2 && !(st.on > 0) && !st.hot; }
+  function stemRank(st) { return (st.clock ? 3000 : 0) + (st.when === 2 ? 1500 : 0) + Math.round((st.on || 0) * 1000) + (st.hot ? 400 : 0); }
   function songEntry(id) {
     let d = songData[id];
-    if (!d) d = songData[id] = { compiled: compileSong(SONGS[id]), smp: [], stems: [], next: 0, done: false };
+    if (d) return d;
+    const c = compileSong(SONGS[id]);
+    const need = c.stems.map((st) => {
+      const set = new Set();
+      for (const li of st.layers) {
+        const L = c.layers[li], p = L.pats[st.hot && L.hasHot ? 1 : 0];
+        for (let e = 0; e < p.count; e++) set.add(p.flat[e * 4 + 1]);
+      }
+      return [...set];
+    });
+    const order = c.stems.map((_, k) => k).sort((a, b) => stemRank(c.stems[a]) - stemRank(c.stems[b]) || a - b);
+    let first = 0;
+    while (first < order.length && isFirstStem(c.stems[order[first]])) first++;
+    if (first === 0 && order.length > 0) first = 1;
+    d = songData[id] = { compiled: c, need, order, first, pos: 0, sub: 0, smp: [], data: c.stems.map(() => null), attached: false, firstReady: false, done: false };
     return d;
   }
-  function songUnit(d) {
-    const c = d.compiled, ns = c.samples.length;
-    if (d.next < ns) d.smp[d.next] = c.samples[d.next].make();
-    else d.stems[d.next - ns] = renderStem(c, d.next - ns, d.smp);
-    d.next++;
-    if (d.next >= ns + c.stems.length) { d.done = true; d.smp = null; }
+  function songUnit(id, d) {
+    const c = d.compiled, k = d.order[d.pos], need = d.need[k];
+    while (d.sub < need.length && d.smp[need[d.sub]] !== undefined) d.sub++;
+    if (d.sub < need.length) { const i = need[d.sub++]; d.smp[i] = c.samples[i].make(); return; }
+    const data = renderStem(c, k, d.smp);
+    d.pos++; d.sub = 0;
+    if (d.attached && music !== null && music.has(id)) music.setStem(id, k, toBuffer(data));
+    else d.data[k] = data;
+    if (d.pos >= d.order.length) { d.done = true; d.smp = null; }
+    if (!d.firstReady && d.pos >= d.first) { d.firstReady = true; if (graph) attachSong(id); }
   }
-  function buildSongSlice(id, t0) {
+  // firstOnly: stop once the song can start (used in a round, when only that may be built).
+  function buildSongSlice(id, t0, firstOnly = false) {
     const d = songEntry(id);
-    if (d.done) return false;
-    while (!d.done) { songUnit(d); if ((nowSec() - t0) * 1000 > slice) break; }
-    if (d.done && graph) attachSong(id);
+    if (d.done || (firstOnly && d.firstReady)) return false;
+    while (!d.done && !(firstOnly && d.firstReady)) { songUnit(id, d); if ((nowSec() - t0) * 1000 > slice) break; }
     if (hasTimers) setTimeout(buildSlice, 0); else buildSlice();
     return true;
   }
-  function buildSongNow(id) {
+  function buildSongNow(id, firstOnly = false) {
     const d = songEntry(id);
-    while (!d.done) songUnit(d);
+    while (!d.done && !(firstOnly && d.firstReady)) songUnit(id, d);
     if (graph) attachSong(id);
   }
   function attachSong(id) {
     const d = songData[id];
-    if (!music || music.has(id) || !d || !d.done) return;
-    music.addSong(id, d.compiled, d.stems.map(toBuffer));
-    d.stems = null;
+    if (!music || !d || !d.firstReady || d.attached) return;
+    if (!music.has(id)) {
+      const bufs = new Array(d.data.length);
+      for (let k = 0; k < bufs.length; k++) { bufs[k] = d.data[k] !== null ? toBuffer(d.data[k]) : null; d.data[k] = null; }
+      music.addSong(id, d.compiled, bufs);
+    }
+    d.attached = true;
     if (pendingSong === id) startSong(id);
+  }
+  // What round 1 needs, built now (the end of loading: music(stage) is called just before the
+  // fight shows). On a slow or busy machine the sliced build may not have got this far, and in
+  // a round it would wait: the core sounds, the match's own sounds, the fighters' voices, and
+  // the song's first slice. Everything else keeps building in slices outside the rounds.
+  function buildRoundOne(id) {
+    while (built < ORDER.length) { const name = ORDER[built++]; const data = buildOne(name, 1); if (graph) abuf[IDX[name]] = toBuffer1(data); else raw[IDX[name]] = data; }
+    while (wantLate.length) { const i = wantLate.shift(); if (!isBuilt(i)) buildIdx(i); }
+    if (tableReady && voiceJobs.length) voiceSlice(true);
+    if (id) buildSongNow(id, true);
+  }
+  function kickBuild() {
+    if (building) return;
+    deferred = false;
+    building = true;
+    if (hasTimers) setTimeout(buildSlice, 0); else buildSlice();
   }
   function wantAmbience(id) {
     ambWant = id || '';
@@ -932,6 +985,11 @@ export function createAudio(opts = {}) {
       if (view.stage !== undefined && view.stage !== null) { curArea = view.stage.area > 0 && view.stage.area < 4 ? view.stage.area : 0; music.setPart(curArea > 0 ? 1 : 0); }
       music.setClock(view.phase === 'fight' && view.timer > 0 && view.timer <= 10);
     }
+    if (view.phase !== lastPhase) {
+      const ph = view.phase;
+      inRound[0] = ph === 'fight' || ph === 'super' || ph === 'vow' || ph === 'transition' ? 1 : 0;
+      if (inRound[0] === 0 && deferred) kickBuild(); // the round is over: carry on building
+    }
     lastPhase = view.phase;
     announcer.tick();
     if (!graph) return;
@@ -1140,7 +1198,8 @@ export function createAudio(opts = {}) {
       } else effortBuf[p] = null;
     }
   }
-  function voiceSlice() {
+  function voiceSlice(all) { // all: finish every job now (else one slice; a timer passes no argument)
+    const whole = all === true || !!opts.sync;
     voiceBusy = false;
     if (!tableReady) { voiceBusy = true; setTimeout(voiceSlice, 50); return; }
     const t0 = nowSec();
@@ -1151,10 +1210,10 @@ export function createAudio(opts = {}) {
         const k = Math.floor(ent.next / EFFORT_VARIANTS), v = ent.next % EFFORT_VARIANTS;
         ent.raw[ent.next] = renderEffort(EFFORTS[k], ent.params, v, ent.hseed);
         ent.next++;
-        if (!opts.sync && (nowSec() - t0) * 1000 > slice) break;
+        if (!whole && (nowSec() - t0) * 1000 > slice) break;
       }
       if (ent.next >= ent.total) { ent.done = true; voiceJobs.shift(); assignVoices(); }
-      if (!opts.sync && (nowSec() - t0) * 1000 > slice) break;
+      if (!whole && (nowSec() - t0) * 1000 > slice) break;
     }
     if (voiceJobs.length) { voiceBusy = true; setTimeout(voiceSlice, 0); }
   }
@@ -1312,6 +1371,7 @@ export function createAudio(opts = {}) {
     music(stageId) {
       if (stageId === null || stageId === undefined || stageId === '') {
         wantSong = ''; pendingSong = '';
+        inRound[0] = 0; if (deferred) kickBuild(); // back to the menus
         if (music) music.stop();
         if (graph) stopAmbience(); ambWant = '';
         return;
@@ -1321,19 +1381,16 @@ export function createAudio(opts = {}) {
       if (!ambWant || ambWant !== (STAGE_AMBIENCE[stageId] || ambWant)) wantAmbience(STAGE_AMBIENCE[stageId] || '');
       const id = STAGE_SONG[stageId] || (SONGS[stageId] ? stageId : 'greybox');
       wantSong = id;
+      if (opts.sync || !hasTimers) { pendingSong = id; buildSongNow(id); if (graph) startSong(id); return; }
+      buildRoundOne(id);
       const d = songData[id];
-      if (!d || !d.done) {
-        pendingSong = id;
-        if (opts.sync || !hasTimers) { buildSongNow(id); if (graph) startSong(id); return; }
-        if (!building) { building = true; setTimeout(buildSlice, 0); }
-        return;
-      }
       if (graph) { attachSong(id); startSong(id); } else pendingSong = id;
+      if (!d.done || ambBuild !== null || wantLate.length) kickBuild();
     },
     // Build a stage's song and ambience ahead (stage select, VS screen), so its music starts
     // at once when music(stageId) is called. Plays nothing.
     prepare(stageId) {
-      if (!stageId || !graph) return;
+      if (!stageId) return;
       const id = STAGE_SONG[stageId] || (SONGS[stageId] ? stageId : '');
       const am = STAGE_AMBIENCE[stageId] || '';
       if (opts.sync || !hasTimers) {
@@ -1343,7 +1400,7 @@ export function createAudio(opts = {}) {
       }
       if (id && !(songData[id] && songData[id].done)) prepSong = id;
       if (am && ambBufs[am] === undefined) prepAmb = am;
-      if (!building) { building = true; setTimeout(buildSlice, 0); }
+      if (inRound[0] === 0) kickBuild();
     },
     intensity(v) { autoIntensity = false; if (music) music.setIntensity(v); },
     intensityFromView,
@@ -1372,6 +1429,11 @@ export function createAudio(opts = {}) {
     // test hooks
     _sfxIndex: IDX,
     get _muffled() { return muffled; },
+    get _build() {
+      const d = wantSong ? songData[wantSong] : null;
+      return { built, total: ORDER.length, building, deferred, inRound: inRound[0], late: wantLate.length, voices: voiceJobs.length,
+        song: d ? { id: wantSong, pos: d.pos, stems: d.order.length, first: d.first, firstReady: d.firstReady, done: d.done } : null };
+    },
     _playIndex(i, gain = 1, pan = 0, delay = 0) { return playBuf(abuf[i], gain, Math.round(pan * 100), 1000, 7, BUS_SFX, delay); },
     _playEffort(p, kind, delay = 0) { const set = effortBuf[p]; if (set) playBuf(set[EFFORT_INDEX[kind] * EFFORT_VARIANTS], 1, 0, 1000, 7, BUS_VOICE, delay); },
     _buffers: abuf,

@@ -662,5 +662,44 @@ await test('fighter lines: from the story docs, subtitled with the speaker, neve
   assert(audio.sayLine(0, 'taunt'), 'taunt on request');
 });
 
+await test('a slow machine: the song starts at round 1 on its first slice; nothing else builds in a round', async () => {
+  const sleep = (ms) => new Promise(res => setTimeout(res, ms));
+  const J = (id) => JSON.parse(readFileSync(join(root, `data/fighters/${id}.json`), 'utf8'));
+  const ctx = createMockContext({ record: false });
+  // Sliced (not sync), as in a browser; the loading ends before the slices got anywhere.
+  const audio = createAudio({ context: ctx, noFetch: true, announcer: announcerData, voicesTable: voicesData.voices, seed: 5, sliceMs: 2 });
+  audio.prepare('glacier_station');
+  audio.setFighters([[J('redline'), J('svalla')], [J('mirrorjack'), J('the_regent')]]);
+  const b0 = audio._build;
+  assert(b0.built < b0.total, `the test needs an unfinished build: ${JSON.stringify(b0)}`);
+  const t0 = performance.now();
+  audio.music('glacier_station'); // the end of loading
+  const ms = performance.now() - t0;
+  const b1 = audio._build, m1 = audio.musicState;
+  console.log(`  info round one built in ${ms.toFixed(0)} ms (core ${b0.built}/${b0.total} before); song ${b1.song.pos}/${b1.song.stems} stems, ${m1.stemsOn} on`);
+  assert(b1.built === b1.total && b1.late === 0 && b1.voices === 0, `core, match sounds and voices ready: ${JSON.stringify(b1)}`);
+  assert(b1.song.firstReady && !b1.song.done && m1.playing && m1.title === 'Open Door' && m1.stemsOn >= 1, `music playing at once: ${JSON.stringify(m1)} ${JSON.stringify(b1)}`);
+  // the round: the builder waits
+  const v = fakeView(10000, 10000, 1, 90, 'intro'); v.stage = { area: 0 };
+  audio.update(v);
+  v.phase = 'fight'; audio.update(v);
+  await sleep(30);
+  const pos = audio._build.song.pos;
+  await sleep(250);
+  const b2 = audio._build;
+  assert(b2.inRound === 1 && b2.deferred && !b2.building && b2.song.pos === pos, `nothing builds in a round: ${JSON.stringify(b2)} (was ${pos})`);
+  // the round ends: the rest of the song builds and joins the playing song
+  v.phase = 'roundEnd'; audio.update(v);
+  for (let i = 0; i < 400 && !audio._build.song.done; i++) await sleep(25);
+  const b3 = audio._build;
+  assert(b3.song.done && !b3.deferred, `song finished after the round: ${JSON.stringify(b3)}`);
+  audio.intensity(1);
+  ctx.currentTime += 4; await sleep(120);
+  const m3 = audio.musicState;
+  console.log(`  info after the round: ${b3.song.stems} stems built, ${m3.stemsOn} on at full intensity`);
+  assert(m3.playing && m3.stemsOn > m1.stemsOn, `more stems join at full intensity: ${JSON.stringify(m3)}`);
+  audio.dispose();
+});
+
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
