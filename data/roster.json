@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Owner: story. Fighters are in character-select order. height is cm, age is years (null = ageless or unknown). city and stage are ids from the lists below. Re-cast 2026-12-28 to the play fantasies in docs/RECAST.md; ids unchanged.",
+  "note": "Owner: story. Fighters are in character-select order. height is cm, age is years (null = ageless or unknown). city and stage are ids from the lists below. Re-cast 2026-12-28 to the play fantasies in docs/RECAST.md; ids unchanged. aka (optional) lists other names a fighter is called in scenes and endings; it is never shown on screen, so it can hold a spoiler such as the Regent's real name.",
   "fighters": [
     {
       "id": "meridian",
@@ -282,6 +282,7 @@
       "id": "the_regent",
       "name": "The Regent",
       "realName": null,
+      "aka": ["Anselm"],
       "height": 230,
       "age": null,
       "role": "The ruler who broke the first oath, back to take the crown again",

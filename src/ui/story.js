@@ -133,6 +133,8 @@ export function speakerFighter(name, roster, cast, prefer) {
     if (String(f.name || '').toLowerCase().split(/\s*&\s*/).includes(n)) return f.id;
     const first = String(f.realName || '').split(/\s+/)[0].toLowerCase();
     if (first && first === n) return f.id;
+    // other names the story calls them by, never shown on screen ('Anselm' for the Regent)
+    if (Array.isArray(f.aka) && f.aka.some((a) => String(a).toLowerCase() === n)) return f.id;
   }
   return null;
 }

@@ -87,6 +87,7 @@ for (const id of playable) {
   const b = e ? e.beats : [];
   check('ending: all speaker forms parse, with the direction kept apart', e && e.title === 'Test' && b.length === 6 && b[0].speaker === 'Ilse' && b[1].speaker === 'Jun' && b[2].speaker === 'Dev' && b[2].how === 'hurriedly' && b[2].line === 'Three.'
     && b[3].speaker === 'Bea & Yara' && b[3].how === 'together' && b[3].line === 'Four.' && b[4].action === 'She waits.' && b[5].card === 'The end', JSON.stringify(e));
+  check('ending: a name the story calls a fighter by (aka) draws them', speakerFighter('Anselm', roster, null) === 'the_regent', speakerFighter('Anselm', roster, null));
   check('ending: a joint speaker draws the scene\'s own fighter when one of them is', speakerFighter('Bea & Yara', roster, null, 'glasswing') === 'glasswing' && speakerFighter('Bea & Yara', roster, null) === 'redline');
 }
 for (const id of playable) {
