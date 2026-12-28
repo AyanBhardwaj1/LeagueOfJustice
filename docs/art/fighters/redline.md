@@ -170,7 +170,8 @@ The famous speedsters: **no lightning bolt anywhere on her, no lightning in her 
    ],
    "material": "leather",
    "color": "#c41a24",
-   "notes": "one-piece, scorched, white panels #f2f2f0, perforations, black number 26 on hip, scuffed grey on left side"
+   "notes": "one-piece, scorched, white panels #f2f2f0, perforations, black number 26 on hip, scuffed grey on left side; white panels down the sides of the torso, the outer arms and outer legs (a racing livery split, never an all-red suit)",
+   "trim": "#f2f2f0"
   },
   {
    "piece": "aero hump",
