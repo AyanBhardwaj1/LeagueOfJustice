@@ -2,7 +2,7 @@
 // Everything here is integer math and allocates nothing when called inside a round.
 import { P_X, P_Y, P_AIR, P_STATE, P_MOVE, P_MOVE_T, P_FACING, P_KO, P_TRAIT, G_HALFW, pOff } from '../layout.js';
 import { MV_SIZE, MV_TOTAL, MV_STARTUP, MV_ACTIVE, MV_P_BOX0, MV_P_NBOX, MV_HIT0, MV_NHIT, HT_SIZE, HT_AT, HT_LEN,
-  HT_BOX0, HT_NBOX, HT_INDEX } from '../../data/load.js';
+  HT_BOX0, HT_NBOX, HT_INDEX, HT_STR } from '../../data/load.js';
 import { eOff, E_X, E_Y, E_FACING, E_MOVE, E_DATA } from '../layout.js';
 import { ST_ATTACK } from '../layout.js';
 import { emit } from '../emit.js';
@@ -93,6 +93,20 @@ export function liveHitTouching(m, p, ax0, ay0, ax1, ay1) {
   return -1;
 }
 
+/** Strength (0-4) of the first live hit of p's current move whose boxes overlap the world box; -1 if none. */
+export function liveHitStrength(m, p, ax0, ay0, ax1, ay1) {
+  const S = m.S, o = pOff(p);
+  if (S[o + P_STATE] !== ST_ATTACK || S[o + P_MOVE] < 0) return -1;
+  const T = m.T[p], H = T.hits, io = S[o + P_MOVE] * MV_SIZE, t = S[o + P_MOVE_T];
+  const n = T.mv[io + MV_NHIT], h0 = T.mv[io + MV_HIT0];
+  for (let k = 0; k < n; k++) {
+    const ho = (h0 + k) * HT_SIZE;
+    if (t < H[ho + HT_AT] || t >= H[ho + HT_AT] + H[ho + HT_LEN]) continue;
+    const nb = H[ho + HT_NBOX], b0 = H[ho + HT_BOX0];
+    for (let j = 0; j < nb; j++) if (boxHits(T.boxes, (b0 + j) * 4, S[o + P_X], S[o + P_Y], S[o + P_FACING], ax0, ay0, ax1, ay1)) return H[ho + HT_STR];
+  }
+  return -1;
+}
 /**
  * The index in a's move table of the move behind a hit (onHit / onBlockHit arguments h, ent), or -1 when it is not
  * one of a's own moves (a shot a reflected: its move data belongs to its maker).

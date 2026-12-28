@@ -36,9 +36,10 @@ import paperTiger, { VARS as PAPER_VARS, EVENTS as PAPER_EVENTS } from './paper_
 import ninefold, { VARS as NINEFOLD_VARS, EVENTS as NINEFOLD_EVENTS } from './ninefold.js';
 import sableChoir, { VARS as SABLE_VARS, EVENTS as SABLE_EVENTS } from './sable_choir.js';
 import drydock, { VARS as DRYDOCK_VARS, EVENTS as DRYDOCK_EVENTS } from './drydock.js';
+import ledger, { VARS as LEDGER_VARS, EVENTS as LEDGER_EVENTS } from './ledger.js';
 
 const NONE = {};
-export const TRAITS = { meridian, gravel_saint: gravelSaint, the_curfew: theCurfew, staccato, kiln, breaker_nine: breakerNine, understory, paper_tiger: paperTiger, ninefold, drydock, sable_choir: sableChoir };
+export const TRAITS = { meridian, gravel_saint: gravelSaint, the_curfew: theCurfew, staccato, kiln, breaker_nine: breakerNine, understory, paper_tiger: paperTiger, ninefold, drydock, sable_choir: sableChoir, ledger };
 export function traitFor(id) { return TRAITS[id] || NONE; }
 
 export const TRAIT_VARS = {
@@ -53,6 +54,7 @@ export const TRAIT_VARS = {
   ninefold: NINEFOLD_VARS,
   drydock: DRYDOCK_VARS,
   sable_choir: SABLE_VARS,
+  ledger: LEDGER_VARS,
 };
 export const TRAIT_EVENTS = {
   meridian: ['', '', '', 'ebb'],
@@ -66,4 +68,5 @@ export const TRAIT_EVENTS = {
   ninefold: NINEFOLD_EVENTS,
   drydock: DRYDOCK_EVENTS,
   sable_choir: SABLE_EVENTS,
+  ledger: LEDGER_EVENTS,
 };
