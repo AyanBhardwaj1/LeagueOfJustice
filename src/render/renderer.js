@@ -865,8 +865,9 @@ export function createRenderer(canvas, opts) {
     }
   }
   /** Per frame: the moving ranges' offsets (own function: its first-time paths must not deoptimize frame()). */
-  function stageLifeStep(A, t, events) {
+  function stageLifeStep(A, events) {
     if (A.lifeN === 0) return;
+    const t = FV.time;   // read here: a double passed in would be boxed on every call
     let round = 0, heavy = 0;
     if (events) for (let k = 0; k < events.count; k++) {
       const ty = events.data[k * 8];
@@ -1114,7 +1115,7 @@ export function createRenderer(canvas, opts) {
     }
     fx.dtIn = dt; fx.floorIn = A.floorY;
     updateFxQ(fx, Bb);   // particles + debris chunks
-    stageLifeStep(A, FV.time, events);
+    stageLifeStep(A, events);
     emitStageDynamic(A, vn);
 
     // ---- upload instances

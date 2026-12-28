@@ -220,13 +220,13 @@ def main(fid, fast=False):
         v, t = compact(v, t); v, t = keep_big(v, t, 60)
         tgt = max(int(P_.tris*cscale), 40)
         if len(t) > tgt: v, t, _ = qem.simplify(v, t, tgt, klen=1e-3)
-        g = BK.gradf(P_.field, v, 2e-4); v = v-g*P_.field(v)[:, None]; g = BK.gradf(P_.field, v, 2e-4)
+        v, t, g = snap_to_field(P_.field, v, t, P_.name)
         cmesh.append(dict(name=P_.name, v=v, t=t, n=g, mat=P_.mat, rigid=P_.rigid, field=P_.field, weights=getattr(P_, 'weights', None))); log(' ', P_.name, len(t), f'{time.time()-tt:.1f}s')
     tot = used+sum(len(c['t']) for c in cmesh)                 # qem can stop short of a target: trim the big parts to fit
     if tot > 44900:
         big = [c for c in cmesh if len(c['t']) > 600]; cut_ = (tot-44900)/max(sum(len(c['t']) for c in big), 1)
         for c in big:
-            v, t, _ = qem.simplify(c['v'], c['t'], int(len(c['t'])*(1-cut_*1.05)), klen=1e-3); g = BK.gradf(c['field'], v, 2e-4); c['v'] = v-g*c['field'](v)[:, None]; c['t'] = t; c['n'] = BK.gradf(c['field'], c['v'], 2e-4)
+            v, t, _ = qem.simplify(c['v'], c['t'], int(len(c['t'])*(1-cut_*1.05)), klen=1e-3); c['v'], c['t'], c['n'] = snap_to_field(c['field'], v, t, c['name'])
         tot = used+sum(len(c['t']) for c in cmesh); log('trimmed costume to', tot)
     if tot > 44900:                                            # parts that will not reduce further (open edges): take it from the hidden-most skin
         tb = max(len(bodyskin['t'])-(tot-44900)-60, 5000); bv = bodyskin['v']
@@ -398,6 +398,28 @@ def main(fid, fast=False):
     log('done', [l['triangles'] for l in js['lods']], 'tris; GPU textures', round(gpu/2**20, 1), 'MB; buffers', round(vb/2**20, 2), 'MB; disk', round(disk/2**20, 2), 'MB')
 
 def F_EYER(F): return HP_EYER
+def snap_to_field(field, v, t, name=''):
+    """Projects a simplified shell back onto its field without folding it. On thin shells a vertex that qem left nearer
+    the far face would snap onto it and flip its triangles (dark glossy shards): those vertices keep their unprojected
+    position, faces still flipped after that are dropped (few, and covered by their neighbours), and where the field
+    normal disagrees with the mesh's own normal the mesh normal is used. Returns v, t, n."""
+    v0 = v; g = BK.gradf(field, v0, 2e-4); v = v0-g*field(v0)[:, None]
+    def flipped(v):
+        fn = np.cross(v[t[:, 1]]-v[t[:, 0]], v[t[:, 2]]-v[t[:, 0]]); gc = BK.gradf(field, v[t].mean(1), 2e-4)
+        return (fn*gc).sum(1) < 0
+    fl = flipped(v); n0 = int(fl.sum())
+    for _ in range(3):
+        if not fl.any(): break
+        bv = np.unique(t[fl]); v[bv] = v0[bv]; fl = flipped(v)
+    n1 = int(fl.sum())
+    if n1 and n1 < .03*len(t): t = t[~fl]; v, t = compact(v, t)
+    n = BK.gradf(field, v, 2e-4)
+    fn = np.cross(v[t[:, 1]]-v[t[:, 0]], v[t[:, 2]]-v[t[:, 0]]); vn = np.zeros_like(v)
+    for k in range(3): np.add.at(vn, t[:, k], fn)
+    vn = vn/np.maximum(length(vn)[:, None], 1e-12); bad = (n*vn).sum(1) < .25; n[bad] = vn[bad]
+    if n0 or bad.any(): log(f'  {name}: {n0} folded faces after projection, {n1} after the guard'+(' (dropped)' if n1 and n1 < .03*len(t) else '')+f', {int(bad.sum())} normals from the mesh')
+    return v, t, n
+
 import face as _face
 HP_EYER = _face.EYER
 

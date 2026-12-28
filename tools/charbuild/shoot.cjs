@@ -36,6 +36,9 @@ server.listen(0, '127.0.0.1', async () => {
         await page.goto(`http://127.0.0.1:${port}/src/render/dev.html?hud=0&auto=0&${q}`);
         try {
           await page.waitForFunction(() => window.__dev && window.__dev.R, null, { timeout: 120000 });
+          // the fighters' models stream in after the stage: wait for them, or the shot shows the puppets
+          const st = await page.evaluate(async () => { const R = window.__dev.R; if (R.loadDone) await Promise.race([R.loadDone(), new Promise((r) => setTimeout(r, 150000))]); return { models: R.stats.models, error: R.stats.error || '' }; });
+          logs.push(`models ${st.models}${st.error ? ' error ' + st.error : ''}`);
           const fr = +((q.match(/frame=(\d+)/) || [0, 200])[1]);
           await page.evaluate((f) => { window.__dev.stop(); window.__dev.goto(f); window.__dev.render(3); }, fr); await page.waitForTimeout(500);
         } catch (e) { console.log(name, 'not ready', e.message, logs.join('\n').slice(0, 3000)); }
@@ -44,7 +47,7 @@ server.listen(0, '127.0.0.1', async () => {
         try { await page.waitForFunction(() => window.__ready === true, null, { timeout: 120000 }); } catch (e) { console.log(name, 'not ready', logs.join('\n').slice(0, 3000)); }
       }
       await page.screenshot({ path: path.join(out, name + '.png') });
-      console.log(name, ((Date.now() - t0) / 1000).toFixed(1) + 's', logs.filter((l) => /ERR|error|warn/i.test(l)).slice(0, 5).join(' | ').slice(0, 1500));
+      console.log(name, ((Date.now() - t0) / 1000).toFixed(1) + 's', logs.filter((l) => /ERR|error|warn|^models/i.test(l)).slice(0, 5).join(' | ').slice(0, 1500));
       await page.close();
     }
   } finally { await browser.close(); server.close(); }

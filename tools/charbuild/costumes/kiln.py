@@ -34,10 +34,14 @@ def build(B, S, spec):
     shirt = Fn(lambda p: np.minimum(np.maximum(f(p)-sth(p), sreg(p)), collar(p)))
     # ---------------------------------------------------------------- bib apron: body-following bib, stiff A-line skirt to the shins
     y_top = y['shoulder']-.090*sc; hem = y['knee']-.235*sc; y_hip = y['hip']
-    hull = Torso([(y['pelvis']-.02, .150*sc, .092*sc, -.10*sc, 2.3), (y['waist'], .150*sc, .090*sc, -.10*sc, 2.3), (y['chest']-.04, .160*sc, .104*sc, -.10*sc, 2.4),
-                  (y['chest']+.03, .178*sc, .108*sc, -.10*sc, 2.6), (y_top+.03, .180*sc, .090*sc, -.10*sc, 2.6)])
-    skirt = Torso([(hem, .262*sc, .150*sc, -.10*sc, 2.0), (.50*sc, .246*sc, .142*sc, -.10*sc, 2.05), (.70*sc, .228*sc, .132*sc, -.10*sc, 2.1),
-                   (y['crotch'], .214*sc, .122*sc, -.10*sc, 2.2), (y_hip+.04, .198*sc, .114*sc, -.10*sc, 2.25), (y['waist']-.035, .160*sc, .098*sc, -.10*sc, 2.3)], y0=hem, y1=y['waist']-.035)
+    def _inc(L):                                                                           # levels strictly rising whatever the proportions (min 1.5 cm apart)
+        L = sorted(L, key=lambda l: l[0]); o = [L[0]]
+        for l in L[1:]: o.append((max(l[0], o[-1][0]+.015),)+tuple(l[1:]))
+        return o
+    hull = Torso(_inc([(y['pelvis']-.02, .150*sc, .092*sc, -.10*sc, 2.3), (y['waist'], .150*sc, .090*sc, -.10*sc, 2.3), (y['chest']-.04, .160*sc, .104*sc, -.10*sc, 2.4),
+                  (y['chest']+.03, .178*sc, .108*sc, -.10*sc, 2.6), (y_top+.03, .180*sc, .090*sc, -.10*sc, 2.6)]))
+    skirt = Torso(_inc([(hem, .262*sc, .150*sc, -.10*sc, 2.0), (.50*sc, .246*sc, .142*sc, -.10*sc, 2.05), (.70*sc, .228*sc, .132*sc, -.10*sc, 2.1),
+                   (y['crotch'], .214*sc, .122*sc, -.10*sc, 2.2), (y_hip+.04, .198*sc, .114*sc, -.10*sc, 2.25), (y['waist']-.035, .160*sc, .098*sc, -.10*sc, 2.3)]), y0=hem)
     ys_ = [hem, y_hip, y['waist'], y['chest'], y_top]
     def ap_reg(p):                                                                         # the front panel's outline
         yy = p[:, 1]; w = np.interp(yy, ys_, [.250*sc, .205*sc, .165*sc, .118*sc, .108*sc]); zcut = np.interp(yy, ys_, [-.035, -.025, -.012, .02, .03])

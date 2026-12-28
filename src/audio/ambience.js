@@ -220,6 +220,37 @@ const BEDS = {
     }
     return finishBed(ch, LOOP, 0.45);
   },
+  // The glacier station in polar night: wind in gusts, masts rattling, snow hiss, the glacier
+  // groaning far below.
+  *glacier_station_night(seed) {
+    const r = makeRng(seed);
+    const LOOP = 12, n = Math.round((LOOP + 2) * SR);
+    const ch = [];
+    for (let c = 0; c < 2; c++) {
+      const b = new Float32Array(n);
+      const wind = noise(r, n); filter(wind, 'bp', 520 + c * 60, 520 + c * 60, 0.6, 0, SR); yield;
+      const hiss = noise(r, n); filter(hiss, 'hp', 4200, 4200, 0.7, 0, SR); yield;
+      for (let i = 0; i < n; i++) {
+        const t = i / SR;
+        // gusts: slow swells, three and two a loop (whole cycles, so it loops cleanly)
+        const g = 0.55 + 0.3 * Math.sin(2 * Math.PI * t / 4 + c * 0.8) + 0.15 * Math.sin(2 * Math.PI * t / 6 + 1.3);
+        b[i] = wind[i] * 0.5 * g + hiss[i] * 0.05 * (0.6 + 0.4 * g);
+      }
+      // the masts' guy lines rattling and a wind cup ticking, in bursts
+      for (const t0 of [1.2 + c * 0.3, 5.1, 8.6 - c * 0.4]) {
+        for (let k = 0; k < 9; k++) addNoise(b, { t: t0 + k * (0.05 + rnd(r) * 0.03), dur: 0.01, amp: 0.05 + rnd(r) * 0.05, d: 0.004, bp: 2600 + rnd(r) * 1400, q: 2 }, r, SR);
+      }
+      yield;
+      // the glacier groaning far below: slow low glides
+      for (const t of [2.5 + c * 0.5, 9.0 - c * 0.3]) {
+        addTone(b, { t, f0: 58, f1: 44, glide: 2.0, dur: 2.2, amp: 0.07, a: 0.6, d: 0.8, type: 'saw', vib: 0.04, vibRate: 11 }, SR);
+      }
+      ch.push(b);
+      yield;
+    }
+    const lp = ch.map(b => { filter(b, 'lp', 2600, 2600, 0.7, 0, SR); return b; });
+    return finishBed(lp, LOOP, 0.45);
+  },
 };
 
 function finishBed(ch, loopSec, level) {
@@ -234,7 +265,7 @@ export const AMBIENCE_IDS = Object.keys(BEDS);
 export const STAGE_AMBIENCE = {
   training: 'training_room', greybox: 'training_room', tidal_lock: 'tidal_lock_night',
   slate_quarry: 'slate_quarry_storm', forest_of_glass: 'forest_of_glass_twilight', neon_freight_yard: 'neon_freight_yard_rain',
-  opera_house: 'opera_house_fire',
+  opera_house: 'opera_house_fire', glacier_station: 'glacier_station_night',
 };
 // A builder you can run in slices: call step() until it returns the bed ({ sr, ch }).
 export function ambienceBuilder(id, seed = 3) {

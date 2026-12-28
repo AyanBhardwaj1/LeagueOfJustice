@@ -217,8 +217,13 @@ def build_meridian(B, S, spec):
     coil = []
     rng = np.random.default_rng(7)
     rs = V(rope_side, 1, 1)
-    for i in range(5): coil.append(_Torus(hipc+V(.006*(i % 2), 0, 0)*rs+rng.normal(0, .003, 3), nrm(V(rope_side, .10*rng.normal(), .25*rope_side)), .074+.005*(i-2)+.002*rng.normal(), .0085))
-    coil.append(Capsule(hipc+V(.012, -.070, .03)*rs, hipc+V(.016, -.16, .05)*rs, .0085, .0085)); coil.append(Capsule(hipc+V(.016, -.16, .05)*rs, hipc+V(.010, -.25, .035)*rs, .0085, .0080))
+    # the sheet: 22 cm across with a 6.4 cm hole, so the turns fill radii 4-10 cm in two layers; a 30 cm tail hangs off the bottom
+    cax = nrm(V(rope_side, .04, .25*rope_side))
+    for lay in (-1, 1):
+        for i, R_ in enumerate(np.linspace(.0405, .1015, 5)):
+            coil.append(_Torus(hipc+cax*(.0075*lay+.002*rng.normal())+rng.normal(0, .002, 3), nrm(cax+rng.normal(0, .03, 3)), R_+.002*rng.normal(), .0085))
+    t0 = hipc+V(.020, -.100, .035)*rs; t1 = hipc+V(.026, -.25, .055)*rs; t2 = hipc+V(.018, -.40, .040)*rs
+    coil.append(Capsule(t0, t1, .0085, .0085)); coil.append(Capsule(t1, t2, .0085, .0080))
     rope = Union(coil, k=.003)
     # bracer on the right forearm: a brass sleeve, a dive computer on the back of the wrist, a small line reel on the side
     el = S.P('forearm_R'); wr = S.P('hand_R'); fa = wr-el; Lf = length(fa[None])[0]; fd = fa/Lf
@@ -244,7 +249,7 @@ def build_meridian(B, S, spec):
         Part('bezel', bezel, pc-.08, pc+.08, .0008, 400, METAL, rigid='spine3'),
         Part('metal', Union([m for _, m in metal], k=.001), (-.30, yb-.08, -.25), (.30, ys+.06, .25), .0008, 450, METAL),
         Part('tank', Union([tank, valve], k=.006), np.minimum(a, b)-.15, np.maximum(a, b)+.20, .0030, 1200, METAL, rigid='spine2'),
-        Part('rope', rope, hipc-.16+V(0, -.20, 0), hipc+.16, .0016, 1200, ROPE, rigid='pelvis'),
+        Part('rope', rope, hipc-.16+V(0, -.26, 0), hipc+.16, .0016, 1700, ROPE, rigid='pelvis'),
         Part('bracer', bracer, np.minimum(el, wr)-.09, np.maximum(el, wr)+.09, .0013, 1100, METAL, rigid='forearmTw_R'),
         Part('knife', knife, kc0-.19, kc0+.19, .0012, 650, RUBBER, rigid='thigh_'+kn_s),
     ]
@@ -298,8 +303,8 @@ def _dive_knife(cloth, hip, knee, y, side):
 
 def _paint_knife(p, c0, Rk, sheath_c):
     """Albedo, height, roughness for _dive_knife: black rubber sheath, ribbed grip, steel guard and butt cap."""
-    t = (p-c0)@Rk[:, 0]; grip = t < -.0755; steel = (np.abs(t+.079) < .0040) | (t < -.176)
-    c = np.tile(sheath_c, (len(p), 1)); c[grip] = sheath_c*1.45; c[steel] = lin('#8a9096')
+    t = (p-c0)@Rk[:, 0]; grip = t < -.0755; steel = (np.abs(t+.079) < .0045) | (t < -.176)
+    c = np.tile(sheath_c, (len(p), 1)); c[grip] = sheath_c*1.45; c[steel] = lin('#5d6266')
     rib = (np.sin(t*2*np.pi/.0095) > .2)*grip*(~steel)
     h = .12e-3*rib-.03e-3*ss(.004, .0, np.abs(t-.115))                            # grip ribs, a worn tip
     r = np.where(steel, .30, np.where(grip, .62, .55))

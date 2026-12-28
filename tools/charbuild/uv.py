@@ -48,13 +48,17 @@ def unwrap(v, t, chart_of_tri, charts, size=(2048, 1024), pad=6):
     def pack(s):
         order = np.argsort(-boxes[:, 1]); x = y = rowh = 0; pos = np.zeros((len(boxes), 2))
         for i in order:
-            w, h = boxes[i]*s+2*pad
+            w, h = boxes[i]*s+2*pad_
             if x+w > W: x = 0; y += rowh; rowh = 0
             if w > W: return None
-            pos[i] = (x+pad, y+pad); x += w; rowh = max(rowh, h)
+            pos[i] = (x+pad_, y+pad_); x += w; rowh = max(rowh, h)
         return pos if y+rowh <= H else None
-    lo, hi = 1., 1e5
-    for _ in range(40):
+    pad_ = pad
+    while pack(1e-3) is None and pad_ > 1: pad_ -= 1                      # very many small charts: the gutters alone overflow, so thin them
+    if pad_ < pad: print(f'  uv: {len(boxes)} charts do not fit {W}x{H} with pad {pad}; packed with pad {pad_}', flush=True)
+    if pack(1e-3) is None: raise RuntimeError(f'uv: {len(boxes)} charts cannot fit in {W}x{H} even with 1 px gutters')
+    lo, hi = 1e-3, 1e5
+    for _ in range(50):
         mid = np.sqrt(lo*hi); (lo, hi) = (mid, hi) if pack(mid) is not None else (lo, mid)
     s = lo; pos = pack(s); uv = loc*s+pos[ch]; uv = uv/np.array([W, H])
     return src, uv, nt, s, ch

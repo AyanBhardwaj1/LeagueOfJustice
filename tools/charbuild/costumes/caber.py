@@ -66,15 +66,15 @@ def build(B, S, spec):
         return T[i0, j0]*(1-a)*(1-b)+T[i1, j0]*a*(1-b)+T[i0, j0+1]*(1-a)*b+T[i1, j0+1]*a*b
     TH0 = .95; EDGE = -.62                                    # pleats behind |theta| > TH0; the apron's free edge on his right front
     def pleat(th, y, Rk):
-        back = ss(TH0, TH0+.25, np.abs(th)); deep = .0165*ss(yseat+.04, yseat-.12, y); ph = th*Rk/.046
-        s = ph-np.floor(ph); prof = np.where(s < .82, s/.82, (1-s)/.18)
+        back = ss(TH0, TH0+.25, np.abs(th)); deep = .0150*ss(yseat+.04, yseat-.12, y); ph = th*Rk/.058
+        s = ph-np.floor(ph); prof = .5-.5*np.cos(2*np.pi*(s+.25*np.sin(2*np.pi*s)/np.pi))     # rounded knife pleats: no hard creases for the decimator
         return back*deep*prof
     def hem_y(th):
         c = np.stack([np.cos(th)*80, np.sin(th)*80, np.zeros_like(th)], -1)
         rag = .007*noise(c, 9., 3)+.004*noise(c+V(0, 0, 20), 3., 5)
         tear = .040*gs((th-2.35)/.05, 1)+.026*gs((th+2.05)/.04, 1)+.018*gs((th-.42)/.03, 1)
         return yhem+rag+tear
-    TK = .0062
+    TK = .0100                                                 # heavy wool, and thick enough that the two faces never cross when decimated
     def kilt_geo(p):
         x, y, z = p[:, 0], p[:, 1], p[:, 2]-zc; th = np.arctan2(x, z); rr = np.hypot(x, z); Rk = tab(R, th, y)
         apron = .0035*ss(EDGE-.03, EDGE+.03, th)*ss(1.05, .95, th)
@@ -110,7 +110,8 @@ def build(B, S, spec):
     SP = k.path(pts, 160, .003, field=base); SL = np.r_[0, np.cumsum(length(np.diff(SP, axis=0)))]
     def sash_f(p):
         d, t = _seg_dist(p, SP); w = .050+.016*ss(.40, .25, np.abs(t-.47))      # gathered narrow over the shoulder, spread on the chest and back
-        b = base(p); return np.maximum(np.abs(b-.0034)-.0026, d-w)
+        b = base(p); qa = np.abs(b-.0048)-.0040+.003; qb = d-w+.003
+        return length(np.c_[np.maximum(qa, 0), np.maximum(qb, 0)])+np.minimum(np.maximum(qa, qb), 0)-.003   # rounded edges: no hard creases
     parts.append(Part('sash', Fn(sash_f), SP.min(0)-.09, SP.max(0)+.09, .0020, 900, FABRIC, keep=lambda p: f(p) > -.002))
     # the end hanging over the kilt at the right hip, finished in a long fringe
     e0 = V(xh+.006, yh+.035, .00); e1 = V(xh-.010, yhem+.17, .025); efr = yhem+.17

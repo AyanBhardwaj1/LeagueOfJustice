@@ -179,7 +179,7 @@ function fitBuild(A) {
 export function createAnimator(json, slot, styleJson) {
   const body = (json && json.body) || null;
   const P = createPuppet(body, slot);
-  P.scale = 1; // size factor (setAnimatorScale), set once here so the puppet's shape never changes mid-round
+  P.scale = 1.5; P.scale = 1; // size factor (setAnimatorScale); seeded with a fraction so the field holds a double, set here so the puppet's shape never changes mid-round
   const id = (json && json.id) || '';
   let sj = styleJson;
   if (sj === undefined && STYLE_CACHE.has(id)) sj = STYLE_CACHE.get(id);

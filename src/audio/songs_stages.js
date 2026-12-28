@@ -1,5 +1,5 @@
 // League of Justice: stage themes, part two (the slate quarry, the forest of glass, the
-// neon freight yard, the opera house). Same format as src/audio/songs.js, plus a grid per song:
+// neon freight yard, the opera house, the glacier station). Same format as src/audio/songs.js, plus a grid per song:
 //   spb = steps per bar, stepsPerBeat (6/8 felt in two: spb 12, 6 a beat; 5/4: spb 20),
 //   partB = { bpm, spb, stepsPerBeat, bars, chords } for a second area at its own tempo.
 // Every theme carries the oath motif (root, up a fifth, a half step higher, down to the
@@ -282,7 +282,72 @@ const opera_house = {
   ],
 };
 
-export const STAGE_SONGS = { slate_quarry, forest_of_glass, neon_freight_yard, opera_house };
+// ---------------------------------------------------------------------------------------
+// "Open Door": the glacier station in polar night, home of the Curfew and Svalla. E minor,
+// slow (70): a bowed saw, a low hummed drone, the glacier itself as percussion (creaks, ice
+// cracking), a sparse piano. The oath motif on the piano: E, B, C, A.
+// Grows: a frame drum, a second drone a fifth up, the piano doubled an octave up.
+// Part b, the blue crevasse inside the ice (92): crystalline bells, a sub-bass, glass, a long
+// echo, the saw far off with the motif.
+const IC = [
+  [40, 52, 55, 59], // Em
+  [36, 52, 55, 60], // C
+  [33, 52, 57, 60], // Am
+  [35, 51, 54, 59], // B
+  [40, 52, 55, 59], // Em
+  [36, 52, 55, 60], // C
+  [38, 50, 54, 57], // D
+  [35, 51, 54, 57], // B7
+];
+const IB = [IC[0], IC[0], IC[1], IC[3], IC[0], IC[2], IC[6], IC[3]];
+const IB_ROOT = [28, 28, 24, 23, 28, 21, 26, 23]; // e1 e1 c1 b0 e1 a0 d1 b0
+const subBar = (r) => [nn(r), '-', '-', '-', '-', '-', '-', '-', nn(r), '-', '-', '-', nn(r + 7), '-', '-', '-'];
+const I_PIANO =
+  'e4 - - - - - b4 - c5 - a4 - - - - - | . . . . e5 - - - . . . . g4 - - - | a4 - - - - - - - c5 - - - e5 - - - | d#5 - - - - - - - . . . . b4 - - - |' +
+  'e4 - - - - - b4 - c5 - a4 - - - - - | . . . . g5 - - - . . . . e5 - - - | f#5 - - - - - - - d5 - - - a4 - - - | b4 - - - - - - - - - - - . . . .';
+const glacier_station = {
+  title: 'Open Door',
+  bpm: 70,
+  bars: 8,
+  hot: 0.78,
+  room: 0.34, roomB: 0.3,
+  chords: IC,
+  partB: { bpm: 92, spb: 16, stepsPerBeat: 4, bars: 8, chords: IB },
+  layers: [
+    { id: 'drone', stem: 'bed', kind: 'pad', inst: 'choir', vowel: 'm', on: 0.0, gain: 0.5, cutoff: 900, attack: 0.8, when: 'a' },
+    { id: 'saw', stem: 'saw', kind: 'mono', inst: 'musical_saw', on: 0.12, gain: 0.23, pan: -0.1, when: 'a',
+      notes: 'b4 - - - - - - - - - - - - - - - | c5 - - - - - - - g4 - - - - - - - | a4 - - - - - - - - - - - e4 - - - | f#4 - - - - - - - - - - - - - - - |' +
+             'g4 - - - - - - - b4 - - - - - - - | e5 - - - - - - - - - - - c5 - - - | d5 - - - - - - - a4 - - - - - - - | b4 - - - - - - - - - - - . . . .' },
+    { id: 'ice', stem: 'ice', kind: 'drum', on: 0.2, gain: 0.5, when: 'a',
+      rows: { 84: 'x...............|................|........x.......|................', 85: '................|..........x.....|................|...x............' },
+      hot: { 85: '......x.........|..........x.....|..x.............|...x........x...' } },
+    { id: 'piano', stem: 'piano', kind: 'mono', inst: 'piano', on: 0.3, gain: 0.32, pan: 0.12, when: 'a', notes: I_PIANO },
+    { id: 'frame', stem: 'frame', kind: 'drum', on: 0.42, gain: 0.32, when: 'a',
+      rows: { 86: 'x.......x.....x.|x.......x.......' },
+      hot: { 86: 'x.....x.x.....x.|x.....x.x...x.x.' } },
+    { id: 'drone5', stem: 'drone5', kind: 'pad', inst: 'choir', vowel: 'a', transpose: 7, on: 0.5, gain: 0.34, cutoff: 1400, attack: 0.9, when: 'a' },
+    { id: 'piano8', stem: 'piano8', kind: 'mono', inst: 'piano', transpose: 12, on: 0.62, gain: 0.16, pan: 0.2, when: 'a', notes: I_PIANO },
+    { id: 'boom', stem: 'power', kind: 'drum', on: 0.86, gain: 0.4, when: 'a',
+      rows: { 33: 'x...............|................|................|........x.......', 85: '........x.......|................' } },
+    { id: 'clock', kind: 'mono', inst: 'bell', on: 0, clock: true, gain: 0.2, when: 'a',
+      notes: 'e6 - - - . . . . b5 - - - . . . .' },
+    // part b: inside the ice
+    { id: 'bells', stem: 'bells', kind: 'arp', inst: 'bell', on: 0.0, gain: 0.26, every: 2, order: [3, 2, 1, 2, 3, 5, 4, 2], octave: 24, pan: 0.15, when: 'b' },
+    { id: 'sub', stem: 'sub', kind: 'mono', inst: 'bass', on: 0.0, gain: 0.38, when: 'b', notes: bars(IB_ROOT, 16, subBar) },
+    { id: 'glass', stem: 'bed_b', kind: 'pad', inst: 'glass', on: 0.0, gain: 0.3, cutoff: 2400, attack: 0.6, when: 'b' },
+    { id: 'ice_b', stem: 'ice_b', kind: 'drum', on: 0.3, gain: 0.3, when: 'b',
+      rows: { 86: 'x.......x.x.....', 85: '....x.......x...|................' },
+      hot: { 86: 'x.....x.x.x...x.', 85: '....x.......x...|..x.........x...' } },
+    { id: 'saw_b', stem: 'saw_b', kind: 'mono', inst: 'musical_saw', on: 0.5, gain: 0.2, pan: -0.15, when: 'b',
+      notes: 'e5 - - - - - b5 - c6 - a5 - - - - - | - - - - - - - - - - - - - - - - | . . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . .' },
+    { id: 'creak_b', stem: 'power_b', kind: 'drum', on: 0.86, gain: 0.36, when: 'b',
+      rows: { 84: 'x...............|................', 33: 'x...............|........x.......' } },
+    { id: 'clock_b', kind: 'mono', inst: 'bell', on: 0, clock: true, gain: 0.18, when: 'b',
+      notes: 'e6 - - - . . . . b5 - - - . . . .' },
+  ],
+};
+
+export const STAGE_SONGS = { slate_quarry, forest_of_glass, neon_freight_yard, opera_house, glacier_station };
 
 // The grove is played softly (glass, tines, cello): lift it to sit level with the other themes.
 const FOREST_LIFT = 1.45;

@@ -21,6 +21,8 @@ export const DRUM = {
   KICK_IND: 28, CLANK: 57, RAIL: 58, CLACK: 59, SPARK: 72,
   // opera house
   TIMPANI: 47, TIMPANI_LO: 43, WINCH: 83,
+  // glacier station
+  CREAK: 84, ICE_CRACK: 85, FRAME: 86,
 };
 
 export function drum(id, seed = 3) {
@@ -189,6 +191,25 @@ export function drum(id, seed = 3) {
       for (let k = 0; k < 4; k++) { addTone(b, { t: k * 0.045, f0: 1700 - k * 90, dur: 0.01, amp: 0.5, d: 0.003 }, sr); addNoise(b, { t: k * 0.045, dur: 0.015, amp: 0.4, d: 0.004, bp: 2200, q: 2 }, r, sr); }
       addTone(b, { t: 0.18, f0: 320, f1: 260, glide: 0.2, dur: 0.25, amp: 0.15, d: 0.08, type: 'saw', vib: 0.04, vibRate: 31 }, sr);
       break;
+    }
+    case DRUM.CREAK: { // the glacier creaking: a slow, rough, low glide
+      b = buf(1.2, LOW); sr = LOW;
+      addTone(b, { f0: 70, f1: 52, glide: 1.0, dur: 1.1, amp: 0.5, a: 0.15, d: 0.4, type: 'saw', vib: 0.06, vibRate: 17 }, sr);
+      filter(b, 'lp', 600, 400, 0.9, 0, sr);
+      b = room(b, { size: 0.8, mix: 0.3, tail: 0.8 }, sr); break;
+    }
+    case DRUM.ICE_CRACK: { // ice cracking: a sharp snap and a few glassy splinters
+      b = buf(0.8, sr);
+      addNoise(b, { dur: 0.03, amp: 1, d: 0.006, bp: 1600, q: 0.9 }, r, sr);
+      for (let k = 0; k < 5; k++) addPartials(b, { t: 0.01 + rnd(r) * 0.2, f: 2000 + rnd(r) * 3000, dur: 0.2, amp: 0.12, d: 0.05, partials: [[1, 1], [2.76, 0.3]] }, sr);
+      addTone(b, { f0: 90, f1: 50, glide: 0.1, dur: 0.3, amp: 0.4, d: 0.08 }, sr);
+      b = room(b, { size: 0.8, mix: 0.3, tail: 0.8 }, sr); break;
+    }
+    case DRUM.FRAME: { // a frame drum: a soft low skin and a dry slap
+      b = buf(0.8, sr);
+      addTone(b, { f0: 95, f1: 78, glide: 0.06, dur: 0.6, amp: 0.9, a: 0.002, d: 0.15 }, sr);
+      addNoise(b, { dur: 0.06, amp: 0.3, d: 0.015, bp: 900, q: 0.8 }, r, sr);
+      b = room(b, { size: 0.6, mix: 0.2, tail: 0.5 }, sr); break;
     }
     default: b = buf(0.05, sr);
   }
@@ -479,6 +500,27 @@ export function soprano(midi, { len = 2.8, fray = 0.35, seed = 41 } = {}) {
   for (let i = 0; i < out.length; i++) out[i] += src[i] * 0.08; // the body under the formants
   dcBlock(out, sr); normalize(out, 0.7);
   return mono(out, sr);
+}
+
+// A musical saw, bowed: a near-pure tone with a wide, slow singer's vibrato and a soft swell.
+export function musicalSaw(midi, { len = 3.0 } = {}) {
+  const sr = LO, f = mtof(midi);
+  const b = buf(len, sr);
+  addTone(b, { f0: f, dur: len, amp: 0.5, a: 0.4, hold: true, r: 0.6, vib: 0.018, vibRate: 5.2 }, sr);
+  addTone(b, { f0: f * 2, dur: len, amp: 0.05, a: 0.5, hold: true, r: 0.6, vib: 0.018, vibRate: 5.2 }, sr);
+  dcBlock(b, sr); normalize(b, 0.7);
+  return mono(b, sr);
+}
+// A piano note: struck partials (slightly stretched) with a felt hammer, ringing out.
+export function piano(midi, { len = 3.0 } = {}) {
+  const sr = LO, f = mtof(midi), r = makeRng(61 + midi);
+  const b = buf(len, sr);
+  const parts = [];
+  for (let k = 1; k <= 8; k++) if (f * k * (1 + 0.0004 * k * k) < sr * 0.45) parts.push([k * (1 + 0.0004 * k * k), 1 / (k * k * 0.6 + 0.4), 1 / Math.sqrt(k)]);
+  addPartials(b, { f, dur: len, amp: 0.45, a: 0.002, d: len * 0.3, partials: parts }, sr);
+  addNoise(b, { dur: 0.03, amp: 0.08, d: 0.008, bp: Math.min(sr * 0.4, f * 4), q: 1 }, r, sr);
+  dcBlock(b, sr); normalize(b, 0.7);
+  return mono(trim(b, 0.0006, sr), sr);
 }
 
 export function glassChord(midis, { len = 3.0 } = {}) {

@@ -101,7 +101,7 @@ const db = (x) => (x > 0 ? (20 * Math.log10(x)).toFixed(1) : '-inf');
       const res = {};
       const pv = (area) => ({ phase: 'fight', round: 1, timer: 60, wins: [0, 0], stage: { area },
         p: [0, 1].map(i => ({ x: i ? 1 : -1, health: 9000, healthMax: 10000, combo: 0, meter: 0, airborne: false, hitstun: 0, blockstun: 0, knockdown: 0, move: '' })) });
-      for (const stage of ['training', 'tidal_lock', 'slate_quarry', 'forest_of_glass', 'neon_freight_yard', 'opera_house']) {
+      for (const stage of ['training', 'tidal_lock', 'slate_quarry', 'forest_of_glass', 'neon_freight_yard', 'opera_house', 'glacier_station']) {
         for (const lvl of [0.1, 1, 'b', 'amb']) {
           if (lvl === 'b' && stage === 'training') continue;
           const oac = new OfflineAudioContext(2, SEC * SR, SR);
@@ -122,7 +122,7 @@ const db = (x) => (x > 0 ? (20 * Math.log10(x)).toFixed(1) : '-inf');
       return res;
     });
     for (const [k, v] of Object.entries(music)) console.log(`  music ${k.padEnd(22)} "${v.title}"${v.part ? ' part b' : ''} peak ${db(v.pk)} dBFS, rms ${db(v.rms)} dBFS`);
-    for (const st of ['training', 'tidal_lock', 'slate_quarry', 'forest_of_glass', 'neon_freight_yard', 'opera_house']) {
+    for (const st of ['training', 'tidal_lock', 'slate_quarry', 'forest_of_glass', 'neon_freight_yard', 'opera_house', 'glacier_station']) {
       const q = music[st + '@0.1'], l = music[st + '@1'], b = music[st + '@b'], am = music[st + '@amb'];
       if (am && am.rms > 1e-4) (am.rms < l.rms) ? ok(`${st} ambience sits under the music`) : fail(`${st} ambience sits under the music`, `ambience ${db(am.rms)} vs music ${db(l.rms)}`);
       (q.rms > 0.003 && l.rms > q.rms * 1.6) ? ok(`${st} music is audible and grows with intensity`) : fail(`${st} music is audible and grows with intensity`, `${db(q.rms)} -> ${db(l.rms)}`);

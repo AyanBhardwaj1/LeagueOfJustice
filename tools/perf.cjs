@@ -127,11 +127,21 @@ function instrument(cfg) {
     bump('texImage2D');
     if (level === 0) {
       let w = 0, h = 0;
-      if (typeof a === 'number') { w = a; h = b; } else if (d && d.width !== undefined) { w = d.width; h = d.height; } else if (a && a.width !== undefined) { w = a.width; h = a.height; }
+      // texImage2D(target, level, ifmt, format, type, source) has 6 arguments; the sized form
+      // (target, level, ifmt, width, height, border, format, type, pixels) has 9 or more
+      const src = arguments.length === 6 ? arguments[5] : null;
+      if (src) { w = src.naturalWidth || src.videoWidth || src.displayWidth || src.width || 0; h = src.naturalHeight || src.videoHeight || src.displayHeight || src.height || 0; }
+      else if (typeof a === 'number') { w = a; h = b; }
       const faces = t >= 0x8515 && t <= 0x851A ? 6 : 1;
       if (faces === 1 || t === 0x8515) setBytes(boundTex[texKey(t)], w * h * 4 * faces);
     }
     return oTI2.apply(this, arguments);
+  };
+  const mipped = new WeakSet();
+  const oGM = P.generateMipmap; P.generateMipmap = function (t) {
+    const tex = boundTex[texKey(t)];
+    if (tex && !mipped.has(tex)) { mipped.add(tex); setBytes(tex, (size.get(tex) || 0) * 4 / 3); }
+    return oGM.call(this, t);
   };
   const oRbs = P.renderbufferStorage; P.renderbufferStorage = function (t, fmt, w, h) {
     bump('renderbufferStorage'); setBytes(boundRb, w * h * 4); return oRbs.call(this, t, fmt, w, h);

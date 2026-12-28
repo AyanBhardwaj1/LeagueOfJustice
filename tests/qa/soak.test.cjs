@@ -93,7 +93,8 @@ if (process.env.QA_BROWSER !== '1' || process.env.QA_SOAK !== '1') {
       check(b.anon - a.anon < 128, `the renderer's own memory stays flat from minute 2 (${(b.anon - a.anon).toFixed(0)} MB)`, `${a.anon.toFixed(0)} MB -> ${b.anon.toFixed(0)} MB`);
     } else console.log(`  (renderer memory not judged: ${ms.length} samples after minute 2; /proc not readable?)`);
     const gm = r.game || {};
-    check((gm.matches | 0) >= 2, `matches keep finishing (${gm.matches | 0} in ${(secs / 60).toFixed(0)} minutes)`, `matches ${gm.matches}`);
+    // software GL plays about a third of real time here, so one best of 3 can take the whole 10 minutes
+    check((gm.matches | 0) >= 1, `matches keep finishing (${gm.matches | 0} in ${(secs / 60).toFixed(0)} minutes, ${SOFT})`, `matches ${gm.matches}`);
     console.log(`  (${SOFT}) fps ${r.frameMs.fps.toFixed(1)}, worst frame ${r.frameMs.worst.toFixed(1)} ms; report ${r.files && r.files[0]}`);
     console.log(`${p} passed, ${f} failed`);
     process.exitCode = f ? 1 : 0;

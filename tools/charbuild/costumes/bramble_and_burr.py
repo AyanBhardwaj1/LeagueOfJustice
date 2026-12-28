@@ -23,20 +23,24 @@ def build(B, S, spec):
         tL, dL = k.arm_t(p, 1); tR, dR = k.arm_t(p, -1); L = p[:, 0] >= 0; return np.where(L, tL, tR), np.where(L, dL, dR)
     # ---------------------------------------------------------------- the oversized raincoat: baggy body, dropped-shoulder sleeves rolled three times
     ctor = k.torso(bottom=y['waist']-.04, neck_mm=-160., armhole=1.0)
-    cth = lambda p: .013+.005*ss(y['chest'], y['shoulder'], p[:, 1])
+    cth = lambda p: .013+.005*ss(y['chest'], y['shoulder'], p[:, 1])+.004*gs((p[:, 1]-y['waist'])/.05, 1)     # a little fuller where it rides over the belt
     body_c = Fn(lambda p: np.maximum(f(p)-cth(p), ctor(p)))
     sleeves_ = []
     for s_, sd in ((1, 'L'), (-1, 'R')):
         sh, el, wr = k.bone('upperarm_'+sd), k.bone('forearm_'+sd), k.bone('hand_'+sd)
         sleeves_.append(Limb([sh+V(s_*.010, -.020*sc, 0), el, wr], V(0, 0, 1), [(0, .064*sc, .068*sc), (.5, .058*sc, .060*sc), (1, .052*sc, .054*sc)], cap0='flat', cap1='flat'))
     t_roll = 1.50
+    # worn OPEN: a front opening from the collar to the hem, widening downward; jumper, bib, shorts and belt show in it
+    zc0 = k.bone('pelvis')[2]; y_hem = y['knee']-.060*sc; yw = y['waist']; yh = y['pelvis']-.04*sc
+    w_o = lambda yy: np.interp(yy, [y_hem, yh, yw, y['chest'], y['shoulder']+.05], [.118*sc, .088*sc, .072*sc, .060*sc, .036*sc])
+    def og(p): return np.maximum(np.abs(p[:, 0])-w_o(p[:, 1]), -.02-p[:, 2])            # < 0 inside the opening (front only)
     def coat_top_f(p):
         u = smin(body_c(p), np.minimum(sleeves_[0](p), sleeves_[1](p)), .022)
         t, d = side_arm(p); arm = (d < .13) & (np.abs(p[:, 0]) > .10)
         roll = (.008+.004*np.abs(np.sin((t-(t_roll-.15))/.15*3*np.pi)))*ss(t_roll-.17, t_roll-.14, t)        # three fat rolls at the cuff
         u = np.where(arm, u-roll, u)
+        u = np.maximum(u, np.minimum(-og(p), f(p)+.0005))                                    # carved only down to the skin: the layers under it show
         return np.maximum(u, np.where(arm, (t-t_roll)*.22, -1.))
-    zc0 = k.bone('pelvis')[2]; y_hem = y['knee']-.060*sc; yw = y['waist']; yh = y['pelvis']-.04*sc
     lv = [(y_hem, .255*sc, zc0+.175*sc, zc0-.195*sc, 2.0), (yh, half_w(yh)+.032, k.front_z(0, yh)+.036, k.back_z(0, yh)-.030, 2.2),
           (yw, half_w(yw)+.020, k.front_z(0, yw)+.020, k.back_z(0, yw)-.018, 2.2)]
     for i in (1, 0):
@@ -48,16 +52,26 @@ def build(B, S, spec):
         for xc, yc in pk:                                                                         # big patch pockets
             u = np.minimum(u, np.maximum(u-.0045, np.maximum.reduce([np.abs(p[:, 0]-xc)-.058*sc, np.abs(p[:, 1]-yc)-.062*sc, -p[:, 2]])))
         u = np.maximum(u, -(u+.0055))                                                             # hollow, then cut: the hem is open
-        return np.maximum.reduce([u, p[:, 1]-(yw+.030), (y_hem+.012*np.sin(p[:, 0]*37.))-p[:, 1]])
+        return np.maximum.reduce([u, p[:, 1]-(yw+.030), (y_hem+.012*np.sin(p[:, 0]*37.))-p[:, 1], -og(p)])
     def collar_f(p):
-        fb = f(p); hyy = hy(p); return np.maximum.reduce([np.abs(fb-.024)-.0065, hyy+147., -186.-hyy])
+        fb = f(p); hyy = hy(p); return np.maximum.reduce([np.abs(fb-.024)-.0065, hyy+147., -186.-hyy, -og(p)])
     coat = Fn(lambda p: np.minimum(smin(coat_top_f(p), skirt_f(p), .012), collar_f(p)))
     coat_out = Fn(lambda p: smin(np.maximum(f(p)-cth(p), ctor(p)), skirt.f(p), .012))           # the coat's outside, for things laid over it
     def coat_w(v):                                                                                # the skirt swings with the thighs; the sleeves stay on the arms
         W, _ = rig.weights(S, B, v); Wk = k.skirt_weights(v, .55); t, d = side_arm(v); arm = (d < .12) & (np.abs(v[:, 0]) > .10)
         a = (ss(yw+.03, yw-.03, v[:, 1])*~arm)[:, None]; return W*(1-a)+Wk*a
-    # ---------------------------------------------------------------- bike-chain belt and the tools in her pockets
-    chain = k.band(yw-.004, .0085, t0=.0005, t1=.0065, under=coat_out)
+    # ---------------------------------------------------------------- striped jumper, short dungarees, the bike-chain belt on them; tools in the coat pockets
+    jtor = k.torso(bottom=yw-.03, neck_mm=-152., armhole=.9)
+    jumper = k.layer(jtor, .0055)
+    y_sh = y['crotch']-.105*sc
+    bib = lambda p: np.maximum.reduce([np.abs(p[:, 0])-.078*sc, p[:, 1]-(y['chest']+.030*sc), (yw-.05)-p[:, 1], -.01-p[:, 2]])
+    shorts_reg = k.legs(top=yw+.012, bottom=y_sh)
+    dung_reg = lambda p: np.minimum(bib(p), shorts_reg(p))
+    dth = lambda p: .0080+.0030*gs((p[:, 1]-(y_sh+.012))/.010, 1)                                # a turned-up hem on the shorts
+    dung = k.layer(dung_reg, dth)
+    dung_out = Fn(lambda p: k.f(p)-.0080)
+    _ch = k.band(yw-.004, .0085, t0=.0005, t1=.0042, under=dung_out)
+    chain = Fn(lambda p: np.maximum(_ch(p), np.maximum(np.abs(p[:, 0])-.115*sc, -.005-p[:, 2])))
     tools = []
     for (xc, yc), s_ in zip(pk, (1, -1)):
         top = k.on(V(xc, yc+.062*sc, .25)[None], .012, coat_out)[0]
@@ -67,8 +81,6 @@ def build(B, S, spec):
             tools += [k.cyl(top+V(.008, -.04, -.004), top+V(.014, .055, .002), .0110, .0095), Capsule(top+V(-.016, -.03, -.004), top+V(-.026, .040, .004), .0045, .0040)]
     belt = Union([chain]+tools, k=.002)
     # ---------------------------------------------------------------- striped jumper at the neck, mismatched socks over the boot rims
-    jtor = k.torso(bottom=y['chest']-.02, neck_mm=-152., armhole=.9)
-    jumper = k.layer(jtor, .0055)
     boot_top = y['ankle']+.205*sc
     socks = k.shell(lambda p: np.maximum(np.maximum(boot_top-.020-p[:, 1], p[:, 1]-(boot_top+.032)), np.abs(p[:, 0])-.30), .0005, .0048)
     knit = Union([jumper, socks], k=0.)
@@ -100,7 +112,7 @@ def build(B, S, spec):
     puffs = Fn(lambda p: puffs_mm(k.head_mm(p))*hs, k.from_head_mm(V(-130, 55, -90)), k.from_head_mm(V(130, 185, 50)))
     # ---------------------------------------------------------------- rucksack with a bedroll, the pump quiver of spoke arrows, the giant wrench
     yp = y['chest']-.030*sc; zb = k.back_z(0, yp)-cth(np.array([[0, yp, 0.]]))[0]
-    hp = np.array([.150, .190, .080])*sc; cp = V(0, yp, zb-hp[2]-.004)
+    hp = np.array([.160, .200, .090])*sc; cp = V(0, yp, zb-hp[2]-.004)
     sack = RBox(cp, tuple(hp), .034*sc)
     flap = RBox(cp+V(0, hp[1]-.035*sc, -.006), (hp[0]+.004, .045*sc, hp[2]+.006), .016*sc)
     fpk = RBox(cp+V(0, -.050*sc, -hp[2]-.010*sc), (.100*sc, .080*sc, .022*sc), .014*sc)
@@ -124,11 +136,13 @@ def build(B, S, spec):
         elif kind == 1: heads.append(Ellipsoid(a1+dirn*.004, (.016, .016, .011), frame_from(dirn)))           # a bell cap
         elif kind == 2: heads.append(RBox(a1+dirn*.009, (.012, .006, .014), .002, frame_from(dirn)))          # a magnet
         else: heads.append(k.cyl(a1-dirn*.002, a1+dirn*.022, .0045, .0040))                                    # a tyre valve
-    wb = V(.170*sc, cp[1]-.170*sc, cp[2]+.004); wt = V(.185*sc, k.from_head_mm(V(0, 30, 0))[1], cp[2]-.030); wa = nrm(wt-wb); Lw = float(length((wt-wb)[None])[0])
+    wb = V(.118*sc, cp[1]-.020*sc, cp[2]-hp[2]-.012); wt = V(.096*sc, k.H+.066*sc, cp[2]-hp[2]+.010); wa = nrm(wt-wb); Lw = float(length((wt-wb)[None])[0])
     Rw = frame_from(V(0, 0, 1.), wa)
     wrench = [RBox((wb+wt)/2-wa*.03, (.016*sc, Lw/2-.03, .0062), .003, Rw),
               Fn(lambda p: np.maximum(RBox(wt, (.047*sc, .036*sc, .0085), .006, Rw)(p), -RBox(wt+wa*.030*sc, (.017*sc, .030*sc, .02), .002, Rw)(p)), wt-.08, wt+.08),
               k.cyl(wt-wa*.040*sc-Rw[:, 0]*.022*sc, wt-wa*.040*sc+Rw[:, 0]*.022*sc, .009*sc, .009*sc)]
+    wrench += [Fn(lambda p, c_=wb+wa*Lw*f_: np.maximum(np.abs(length(p-c_-np.outer((p-c_)@wa, wa))-.019*sc)-.0022, np.abs((p-c_)@wa)-.011), wb+wa*Lw*f_-.05, wb+wa*Lw*f_+.05)
+               for f_ in (.18, .52)]                                                               # two webbing straps hold it to the pack
     gear = Union(quiver+arrows+heads+wrench, k=.0015)
     # ---------------------------------------------------------------- the bicycle compound bow in her left hand
     X, Y, Z = Rh[:, 0], Rh[:, 1], Rh[:, 2]
@@ -154,8 +168,9 @@ def build(B, S, spec):
     sreg = lambda p: np.where((side_arm(p)[1] < .10) & (np.abs(p[:, 0]) > .10), (side_arm(p)[0]-(t_roll-.03))*.22, 1.)
     parts = [
         Part('coat', coat, (-.62, y_hem-.04, -.30), (.62, k.from_head_mm(V(0, -140, 0))[1], .30), .0020, 3900, RUBBER, keep=None, weights=coat_w),
-        Part('belt', belt, (-.30, yh-.12, -.25), (.30, yw+.04, .30), .0010, 650, METAL, keep=None, weights=lambda v: k.skirt_weights(v, .55)),
-        Part('knit', knit, (-.30, .10, -.22), (.30, k.from_head_mm(V(0, -140, 0))[1], .22), .0016, 700, FABRIC, keep=None),
+        Part('belt', belt, (-.30, yh-.12, -.25), (.30, yw+.04, .30), .0010, 520, METAL, keep=None, weights=lambda v: k.skirt_weights(v, .55)),
+        Part('knit', knit, (-.30, .10, -.22), (.30, k.from_head_mm(V(0, -140, 0))[1], .22), .0016, 900, FABRIC, keep=None),
+        Part('dungarees', dung, (-.30, y_sh-.02, -.22), (.30, y['chest']+.06, .24), .0016, 800, FABRIC, keep=None),
         Part('boots', boots, (-.28, -.005, -.16), (.28, boot_top+.02, .30), .0018, 1200, RUBBER, keep=None),
         Part('gloves', gloves, (-.70, .40, -.25), (.70, 1.05, .30), .0010, 700, FABRIC, keep=None),
         Part('puffs', puffs, k.from_head_mm(V(-130, 55, -90)), k.from_head_mm(V(130, 185, 50)), .0016, 800, HAIRVOL, rigid='head', keep=None),
@@ -163,9 +178,10 @@ def build(B, S, spec):
         Part('gear', gear, np.minimum(qb, wb)-V(.08, .08, .10), np.maximum(qt+qa*.25, wt)+V(.09, .09, .06), .0010, 1100, METAL, rigid='spine2', keep=None),
         Part('prop_bow', bow, bow_lo, bow_hi, .0012, 1200, METAL, rigid='hand_L', keep=None),
     ]
-    regions = dict(coat=lambda p: np.minimum(ctor(p), sreg(p)), gloves=glove_reg, boots=k.feet(top=boot_top-.01), knit=jtor)
+    regions = dict(coat=lambda p: np.minimum(ctor(p), sreg(p)), gloves=glove_reg, boots=k.feet(top=boot_top-.01), knit=jtor, dungarees=dung_reg)
     info = dict(k=k, sc=sc, pk=pk, yw=yw, y_hem=y_hem, boot_top=boot_top, pc=pc, cp=cp, hp=hp, cbr=cbr, qb=qb, qt=qt, wb=wb, wt=wt,
-                bow=(g, ax, D, Nn), hand_q=hand_q, jtor=jtor, hides={'knit': lambda p: np.maximum(jtor(p), (hy(p)+175.)*hs)})
+                bow=(g, ax, D, Nn), hand_q=hand_q, jtor=jtor, w_o=w_o, y_sh=y_sh, bib=bib,
+                hides={'knit': lambda p: np.maximum.reduce([jtor(p), (hy(p)+175.)*hs, -og(p)-.012])})      # only the jumper under the coat goes
     return parts, regions, info
 
 
@@ -189,7 +205,9 @@ def painter(spec, info, body):
                 pcol = np.array(patches)[np.clip((hsh*7).astype(int) % 4, 0, 3)]
                 c = np.where(inpatch[:, None], pcol*(1+.06*g1[:, None]), c)
                 seam = inpatch & (np.max(np.abs(fr-.5), 1) > .41); c = c*(1-.35*seam[:, None]); h = h+.12e-3*seam
-                btn = (gs(x/.006, 1) > .5)*(np.abs(((yy-info['y_hem'])/.11) % 1.-.5) < .07)*(z > 0)*(yy > info['y_hem']+.06); c = np.where(btn[:, None], lin('#2a2a2a'), c)
+                bx_ = np.abs(x-(info['w_o'](yy)+.020*sc)); btn = (bx_ < .007)*(np.abs(((yy-info['y_hem'])/.11) % 1.-.5) < .07)*(z > 0)*(yy > info['y_hem']+.06)*(x > 0)
+                c = np.where(btn[:, None], lin('#2a2a2a'), c)
+                hole = (np.abs(-x-(info['w_o'](yy)+.020*sc)) < .007)*(np.abs(((yy-info['y_hem'])/.11) % 1.-.5) < .02)*(z > 0)*(x < 0); c = c*(1-.5*hole[:, None])
                 grime = ss(info['y_hem']+.25, info['y_hem'], yy)*np.clip(fbm(q, 6.)+.4, 0, 1)*.4; c = c*(1-grime[:, None])
                 C[m] = c; H[m] = h; R[m] = .42
             elif nm == 'belt':
@@ -204,6 +222,17 @@ def painter(spec, info, body):
                 sock = ~jump; sk = np.where((x > 0)[:, None], lin('#a8382a'), lin('#4f7a3a')); skst = (np.sin(yy*2*np.pi/.012) > .3)&(x > 0)
                 c = np.where(sock[:, None], np.where(skst[:, None], lin('#e8e0d0'), sk), c)
                 C[m] = c; H[m] = h+.08e-3*np.sin(x*2*np.pi/.004); R[m] = .9
+            elif nm == 'dungarees':
+                denim = lin(cov.get('short dungarees', {}).get('color', '#3a4a6a')); c, h, r = paint_material(FABRIC, denim, p, nn, seed=13)
+                twill = np.sin((x*.7+yy)*2*np.pi/.0016); c = c*(1+.05*twill[:, None]); h = h+.03e-3*twill
+                st = lambda d: gs(np.abs(d)/.0007, 1)*(np.abs(((x+yy+z)/.004) % 1.-.5) < .3)                    # tan topstitching
+                bibm = info['bib'](p) < .002; e = np.maximum(np.abs(x)-.078*sc, yy-(y['chest']+.030*sc))
+                s_ = st(e+.004)*bibm+st(yy-(info['y_sh']+.016))+st(np.abs(x)-.040*sc)*bibm*(yy > y['chest']-.06)*(yy < y['chest']+.025)
+                c = c*(1-.8*np.clip(s_, 0, 1)[:, None])+lin('#c89a4a')*.8*np.clip(s_, 0, 1)[:, None]
+                bt = np.zeros(len(p))
+                for s2 in (1, -1): bt = np.maximum(bt, ss(.0075, .0055, length(p-V(s2*.058*sc, y['chest']+.016*sc, k.front_z(s2*.058*sc, y['chest']+.016*sc)+.008))))
+                c = c*(1-bt[:, None])+lin('#b8bcc0')*bt[:, None]; c = c*(1-.25*ss(info['y_sh']+.03, info['y_sh'], yy)[:, None]*np.clip(g2+.5, 0, 1)[:, None])   # worn hem
+                C[m] = c; H[m] = h+.10e-3*s_+.25e-3*bt; R[m] = np.where(bt > .5, .3, .85)
             elif nm == 'boots':
                 c, h, r = paint_material(RUBBER, rub, p, nn, seed=7); mud = ss(.06, .0, yy)*np.clip(fbm(q, 5.)+.5, 0, 1); c = c*(1-mud[:, None])+lin('#4a3a28')*mud[:, None]
                 C[m] = c; H[m] = h; R[m] = .35+.4*mud

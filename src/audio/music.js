@@ -6,9 +6,9 @@
 // intensity moves. Nothing is created per note, so the music makes no garbage in a round.
 
 import { noteToMidi } from './dsp.js';
-import { drum, bass, pluck, ping, padChord, lead, horn, stab, bowed, bell, drip, choir, glass, glassChord, tine, synbass, hum, trainHorn, soprano } from './instruments.js';
+import { drum, bass, pluck, ping, padChord, lead, horn, stab, bowed, bell, drip, choir, glass, glassChord, tine, synbass, hum, trainHorn, soprano, musicalSaw, piano } from './instruments.js';
 
-const HELD = { bass: true, lead: true, horn: true, pad: true, bowed: true, fiddle: true, low_horn: true, glass: true, glass_bow: true, cello: true, hum: true, filt_lead: true, train_horn: true, synbass: true, synbass_hot: true, soprano: true, soprano_top: true, cello_low: true };
+const HELD = { bass: true, lead: true, horn: true, pad: true, bowed: true, fiddle: true, low_horn: true, glass: true, glass_bow: true, cello: true, hum: true, filt_lead: true, train_horn: true, synbass: true, synbass_hot: true, soprano: true, soprano_top: true, cello_low: true, musical_saw: true };
 const STEM_SR = 16000, BRIGHT_SR = 24000;
 
 function tokens(str) { return str.replace(/\|/g, ' ').split(/\s+/).filter(Boolean); }
@@ -152,6 +152,8 @@ const INST = {
   // opera house
   soprano: (m) => soprano(m, { len: 2.0 }), soprano_top: (m) => soprano(m, { len: 2.8, fray: 0.8 }),
   cello_low: (m) => bowed(m, { len: 0.9, bright: 1.3, noise: 0.08 }),
+  // glacier station
+  musical_saw: (m) => musicalSaw(m, { len: 3.6 }), piano: (m) => piano(m, { len: 3.0 }),
 };
 const PADS = { pad: padChord, choir, glass: glassChord };
 
