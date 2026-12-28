@@ -90,7 +90,7 @@ He catches the opponent in a bear hug and lifts them. The stage starts to collap
 **FERGUS (from the side, appalled):** He's made of rock! That's cheating!
 **PILAR:** You toss a tree, Fergus.
 
-*Bramble runs out across the field with Burr, both of them muddy, and Burr fetches the stone back, dragging it in his bicycle-chain jaws. Tomás picks Bramble up and sets her on his shoulder, slate and all.*
+*Bramble runs out across the field with Burr, both of them muddy, and Burr fetches the stone back, dragging it in his brake-lever jaw. Tomás picks Bramble up and sets her on his shoulder, slate and all.*
 
 **BRAMBLE:** Can I have a go?
 **TOMÁS:** Next year, mija. I'll teach you to lift properly.

@@ -1,0 +1,662 @@
+{
+  "schema": 1,
+  "id": "slate_quarry",
+  "name": "Slate quarry",
+  "subtitle": "in a storm",
+  "city": "Cairnmoor",
+  "home": ["gravel_saint", "bramble_and_burr"],
+  "status": "planned",
+  "music": "slate_quarry",
+  "ambience": "slate_quarry_storm",
+  "startArea": "terrace",
+  "_note": "Arrieta's Terrace, the deepest working bench of the Cairnmoor quarry, at dusk in a highland storm. The undercut floor collapses into the old miners' gallery 5 m below. Design: docs/stages/slate_quarry.md.",
+  "areas": [
+    {
+      "id": "terrace",
+      "name": "Arrieta's Terrace",
+      "halfWidth": 600,
+      "walls": {
+        "left": { "material": "dry_stone", "splat": true },
+        "right": { "material": "dry_stone", "splat": true }
+      },
+      "spawn": [-150, 150],
+      "layouts": { "center": [-150, 150], "left": [-560, -460], "right": [460, 560] },
+      "break": {
+        "id": "undercut_floor",
+        "part": "floor",
+        "zone": [-150, 150],
+        "hp": 4,
+        "points": [0, 0, 1, 1, 2],
+        "countBlocked": false,
+        "breakOn": ["hard", "bounce"],
+        "superBreaks": true,
+        "persist": "match",
+        "transition": {
+          "to": "gallery",
+          "frames": 160,
+          "damage": 1000,
+          "meter": [100, 150],
+          "arrive": {
+            "attacker": { "x": -230, "state": "stand" },
+            "defender": { "x": 110, "state": "knockdown", "wakeup": 36 }
+          },
+          "cinematic": "slate_quarry_floor_drop"
+        }
+      },
+      "objects": [
+        {
+          "id": "haul_cable_l",
+          "kind": "haul_cable",
+          "name": "Haul cable",
+          "x": -490,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "swing",
+              "startup": 20,
+              "active": 5,
+              "recovery": 20,
+              "air": [9, 25],
+              "motion": [[9, 13, 11.0, 9.0], [14, 21, 11.0, 0], [22, 25, 11.0, -9.0]],
+              "invuln": [[9, 17, "throw"]],
+              "hits": [
+                {
+                  "at": 21,
+                  "len": 5,
+                  "box": [[10, 40, 80, 90]],
+                  "damage": 750,
+                  "chip": 60,
+                  "guard": "mid",
+                  "hitstun": 30,
+                  "blockstun": 15,
+                  "hitstop": 10,
+                  "push": [20, 45],
+                  "knock": "spin",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [70, 35],
+                  "strength": 2
+                }
+              ],
+              "cooldown": 420,
+              "uses": 0,
+              "anim": "obj_cable_swing",
+              "_note": "Grab the ropeway's dangling hook block, swing about 2 m forward and kick off it. Mid, spinning knockdown, about -9 on block: a committal long-range swing."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [8, 31],
+              "crossOver": true,
+              "motion": [[8, 19, 9.0, 15.0], [20, 31, 9.0, -15.0]],
+              "invuln": [[8, 28, "strike"]],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_cable_vault",
+              "_note": "Swing up on the cable and back over the opponent: the terrace's corner escape. Strike-invulnerable in the air, throwable when it lands."
+            }
+          },
+          "z": -60,
+          "model": "sq_haul_cable",
+          "anim": { "idle": "cable_sway", "used": "cable_swing" }
+        },
+        {
+          "id": "haul_cable_r",
+          "kind": "haul_cable",
+          "name": "Haul cable",
+          "x": 490,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "swing",
+              "startup": 20,
+              "active": 5,
+              "recovery": 20,
+              "air": [9, 25],
+              "motion": [[9, 13, 11.0, 9.0], [14, 21, 11.0, 0], [22, 25, 11.0, -9.0]],
+              "invuln": [[9, 17, "throw"]],
+              "hits": [
+                {
+                  "at": 21,
+                  "len": 5,
+                  "box": [[10, 40, 80, 90]],
+                  "damage": 750,
+                  "chip": 60,
+                  "guard": "mid",
+                  "hitstun": 30,
+                  "blockstun": 15,
+                  "hitstop": 10,
+                  "push": [20, 45],
+                  "knock": "spin",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [70, 35],
+                  "strength": 2
+                }
+              ],
+              "cooldown": 420,
+              "uses": 0,
+              "anim": "obj_cable_swing",
+              "_note": "Grab the ropeway's dangling hook block, swing about 2 m forward and kick off it. Mid, spinning knockdown, about -9 on block: a committal long-range swing."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [8, 31],
+              "crossOver": true,
+              "motion": [[8, 19, 9.0, 15.0], [20, 31, 9.0, -15.0]],
+              "invuln": [[8, 28, "strike"]],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_cable_vault",
+              "_note": "Swing up on the cable and back over the opponent: the terrace's corner escape. Strike-invulnerable in the air, throwable when it lands."
+            }
+          },
+          "z": -60,
+          "model": "sq_haul_cable",
+          "anim": { "idle": "cable_sway", "used": "cable_swing" }
+        },
+        {
+          "id": "slate_stack_l",
+          "kind": "slate_stack",
+          "name": "Slate stack",
+          "x": -240,
+          "reach": 70,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 12,
+              "active": 1,
+              "recovery": 20,
+              "projectile": {
+                "spawnAt": 13,
+                "origin": "user",
+                "offset": [35, 135],
+                "speed": 14.0,
+                "vy": 0,
+                "gravity": 0,
+                "life": 40,
+                "box": [[-30, -8, 60, 16]],
+                "hit": {
+                  "damage": 500,
+                  "chip": 35,
+                  "guard": "high",
+                  "hitstun": 22,
+                  "blockstun": 12,
+                  "hitstop": 7,
+                  "push": [25, 30],
+                  "knock": "none",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [50, 25],
+                  "strength": 1
+                },
+                "hp": 1,
+                "hitsOwner": false
+              },
+              "consume": true,
+              "respawn": 600,
+              "cooldown": 0,
+              "uses": 0,
+              "anim": "obj_throw_skim",
+              "_note": "Pull a roofing slate off the pallet and fling it flat like a blade. The fastest throwable in the game, but high: crouching beats it. Back in 10 s."
+            }
+          },
+          "z": -30,
+          "model": "sq_slate_stack",
+          "anim": { "idle": "none", "used": "slate_pull" }
+        },
+        {
+          "id": "slate_stack_r",
+          "kind": "slate_stack",
+          "name": "Slate stack",
+          "x": 240,
+          "reach": 70,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 12,
+              "active": 1,
+              "recovery": 20,
+              "projectile": {
+                "spawnAt": 13,
+                "origin": "user",
+                "offset": [35, 135],
+                "speed": 14.0,
+                "vy": 0,
+                "gravity": 0,
+                "life": 40,
+                "box": [[-30, -8, 60, 16]],
+                "hit": {
+                  "damage": 500,
+                  "chip": 35,
+                  "guard": "high",
+                  "hitstun": 22,
+                  "blockstun": 12,
+                  "hitstop": 7,
+                  "push": [25, 30],
+                  "knock": "none",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [50, 25],
+                  "strength": 1
+                },
+                "hp": 1,
+                "hitsOwner": false
+              },
+              "consume": true,
+              "respawn": 600,
+              "cooldown": 0,
+              "uses": 0,
+              "anim": "obj_throw_skim",
+              "_note": "Pull a roofing slate off the pallet and fling it flat like a blade. The fastest throwable in the game, but high: crouching beats it. Back in 10 s."
+            }
+          },
+          "z": -30,
+          "model": "sq_slate_stack",
+          "anim": { "idle": "none", "used": "slate_pull" }
+        },
+        {
+          "id": "spoil_chute",
+          "kind": "spoil_chute",
+          "name": "Spoil chute",
+          "x": 0,
+          "reach": 90,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "hazard",
+              "startup": 20,
+              "active": 1,
+              "recovery": 26,
+              "projectile": {
+                "spawnAt": 24,
+                "origin": "object",
+                "offset": [130, 0],
+                "speed": 0,
+                "life": 18,
+                "box": [[-65, 0, 130, 220]],
+                "hit": {
+                  "damage": 700,
+                  "chip": 50,
+                  "guard": "overhead",
+                  "hitstun": 30,
+                  "blockstun": 14,
+                  "hitstop": 9,
+                  "push": [10, 40],
+                  "knock": "bounce",
+                  "launch": [0.5, 6.5],
+                  "juggle": 1,
+                  "meter": [50, 25],
+                  "strength": 2
+                },
+                "hp": 99,
+                "hitsOwner": false
+              },
+              "cooldown": 900,
+              "uses": 0,
+              "anim": "obj_chute_knock",
+              "_note": "Knock the chute gate out: wet scree pours down 1.3 m in front of you. Overhead, ground bounce, beats crouching. 15 s shared cooldown."
+            }
+          },
+          "z": -110,
+          "model": "sq_spoil_chute",
+          "anim": { "idle": "chute_drip", "used": "chute_pour" }
+        }
+      ],
+      "pull": { "kind": "wind", "strength": 2 },
+      "origin": [0, 0, 0],
+      "camera": {
+        "bounds": { "x": [-780, 780], "y": [-20, 520] },
+        "fov": 30,
+        "distance": [560, 820],
+        "height": 140,
+        "lookY": 110,
+        "pitch": -3,
+        "superDistance": 300
+      },
+      "light": {
+        "key": { "dir": [0.5, 0.7, 0.51], "color": "#ffcf8a", "intensity": 1.0, "shadow": true },
+        "rim": { "dir": [-0.55, 0.4, -0.73], "color": "#8fa3c4", "intensity": 1.2 },
+        "ambient": { "sky": "#2a3242", "ground": "#15181c", "intensity": 0.4 },
+        "fog": { "color": "#20262f", "near": 1200, "far": 7000 },
+        "exposure": 0.0,
+        "bloom": 0.45
+      },
+      "scene": "assets/stages/slate_quarry/terrace.json",
+      "surface": "stone_wet",
+      "musicPart": "a",
+      "life": [
+        {
+          "id": "rain",
+          "where": "front",
+          "on": "loop",
+          "period": 0,
+          "note": "driving rain from the left, thin and dim below 2 m so the fighters read"
+        },
+        {
+          "id": "crane_swing",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "the haul crane's jib swings on its slew, the hook block clanking against the slate face"
+        },
+        {
+          "id": "runoff",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "white threads of runoff pour down the slate face"
+        },
+        {
+          "id": "lightning",
+          "where": "far",
+          "on": "random",
+          "period": [480, 1200],
+          "note": "lightning over the ridge: key and rim spike twice; never during a super flash or a round's last hit"
+        },
+        {
+          "id": "town_lights",
+          "where": "far",
+          "on": "loop",
+          "period": 2400,
+          "note": "Cairnmoor's roofs in the valley; a car's headlights climb the switchback road"
+        },
+        {
+          "id": "rain_splash",
+          "where": "mid",
+          "on": "loop",
+          "period": 0,
+          "note": "rain splashes on the bench; puddles shiver on heavy hits"
+        },
+        {
+          "id": "slate_slide",
+          "where": "back",
+          "on": "hit_heavy",
+          "note": "a loose slate slides from the face and shatters on the bench edge"
+        },
+        {
+          "id": "strand",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "Cairnmoor's strand glows in a seam of the slate face"
+        },
+        {
+          "id": "floor_drain",
+          "where": "mid",
+          "on": "crack",
+          "note": "slates in the floor tilt and rainwater drains away into the gaps"
+        },
+        {
+          "id": "gust",
+          "where": "front",
+          "on": "random",
+          "period": [900, 1800],
+          "note": "a gust drives a sheet of rain across the camera"
+        },
+        {
+          "id": "floor_drop",
+          "where": "mid",
+          "on": "break",
+          "note": "the undercut floor drops away in a slide of rock and rain"
+        }
+      ]
+    },
+    {
+      "id": "gallery",
+      "name": "The old gallery",
+      "halfWidth": 500,
+      "walls": {
+        "left": { "material": "slate_rock", "splat": true },
+        "right": { "material": "slate_rock", "splat": true }
+      },
+      "spawn": [-150, 150],
+      "layouts": { "center": [-150, 150], "left": [-460, -360], "right": [360, 460] },
+      "break": null,
+      "objects": [
+        {
+          "id": "pit_prop_l",
+          "kind": "pit_prop",
+          "name": "Pit prop",
+          "x": -420,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "hazard",
+              "startup": 18,
+              "active": 1,
+              "recovery": 24,
+              "projectile": {
+                "spawnAt": 22,
+                "origin": "object",
+                "offset": [120, 0],
+                "speed": 0,
+                "life": 16,
+                "box": [[-60, 0, 120, 220]],
+                "hit": {
+                  "damage": 600,
+                  "chip": 45,
+                  "guard": "overhead",
+                  "hitstun": 28,
+                  "blockstun": 13,
+                  "hitstop": 9,
+                  "push": [10, 40],
+                  "knock": "down",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [50, 25],
+                  "strength": 2
+                },
+                "hp": 99,
+                "hitsOwner": false
+              },
+              "cooldown": 600,
+              "uses": 0,
+              "anim": "obj_prop_kick",
+              "_note": "Kick the wedge out of the prop: a shower of roof slates falls 1.2 m in front of you. Overhead, knockdown, 10 s cooldown."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [8, 31],
+              "crossOver": true,
+              "motion": [[8, 19, 9.0, 14.0], [20, 31, 9.0, -14.0]],
+              "invuln": [[8, 28, "strike"]],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_prop_flip",
+              "_note": "Kick off the prop and flip over the opponent: the gallery's corner escape."
+            }
+          },
+          "z": -70,
+          "model": "sq_pit_prop",
+          "anim": { "idle": "prop_creak", "used": "prop_kick" }
+        },
+        {
+          "id": "pit_prop_r",
+          "kind": "pit_prop",
+          "name": "Pit prop",
+          "x": 420,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "hazard",
+              "startup": 18,
+              "active": 1,
+              "recovery": 24,
+              "projectile": {
+                "spawnAt": 22,
+                "origin": "object",
+                "offset": [120, 0],
+                "speed": 0,
+                "life": 16,
+                "box": [[-60, 0, 120, 220]],
+                "hit": {
+                  "damage": 600,
+                  "chip": 45,
+                  "guard": "overhead",
+                  "hitstun": 28,
+                  "blockstun": 13,
+                  "hitstop": 9,
+                  "push": [10, 40],
+                  "knock": "down",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [50, 25],
+                  "strength": 2
+                },
+                "hp": 99,
+                "hitsOwner": false
+              },
+              "cooldown": 600,
+              "uses": 0,
+              "anim": "obj_prop_kick",
+              "_note": "Kick the wedge out of the prop: a shower of roof slates falls 1.2 m in front of you. Overhead, knockdown, 10 s cooldown."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [8, 31],
+              "crossOver": true,
+              "motion": [[8, 19, 9.0, 14.0], [20, 31, 9.0, -14.0]],
+              "invuln": [[8, 28, "strike"]],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_prop_flip",
+              "_note": "Kick off the prop and flip over the opponent: the gallery's corner escape."
+            }
+          },
+          "z": -70,
+          "model": "sq_pit_prop",
+          "anim": { "idle": "prop_creak", "used": "prop_kick" }
+        },
+        {
+          "id": "ore_cart",
+          "kind": "ore_cart",
+          "name": "Ore cart",
+          "x": 0,
+          "reach": 90,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 16,
+              "active": 1,
+              "recovery": 22,
+              "projectile": {
+                "spawnAt": 18,
+                "origin": "object",
+                "offset": [60, 0],
+                "speed": 7.0,
+                "vy": 0,
+                "gravity": 0,
+                "life": 110,
+                "box": [[-50, 0, 100, 90]],
+                "hit": {
+                  "damage": 700,
+                  "chip": 50,
+                  "guard": "mid",
+                  "hitstun": 30,
+                  "blockstun": 16,
+                  "hitstop": 9,
+                  "push": [30, 40],
+                  "knock": "hard",
+                  "launch": [0, 0],
+                  "juggle": 1,
+                  "meter": [60, 30],
+                  "strength": 2
+                },
+                "hp": 2,
+                "hitsOwner": false
+              },
+              "consume": true,
+              "respawn": 900,
+              "cooldown": 0,
+              "uses": 0,
+              "anim": "obj_cart_shove",
+              "_note": "Shove the ore cart: it rolls along the rails the way you face. Mid, hard knockdown, and it eats one projectile on the way. Back in 15 s."
+            }
+          },
+          "z": -40,
+          "model": "sq_ore_cart",
+          "anim": { "idle": "none", "used": "cart_roll" }
+        }
+      ],
+      "pull": { "kind": "draught", "strength": 1 },
+      "origin": [0, -520, 0],
+      "camera": {
+        "bounds": { "x": [-660, 660], "y": [-20, 420] },
+        "fov": 30,
+        "distance": [540, 780],
+        "height": 130,
+        "lookY": 105,
+        "pitch": -1,
+        "superDistance": 300
+      },
+      "light": {
+        "key": { "dir": [0.12, 0.92, 0.37], "color": "#a8b4c8", "intensity": 0.85, "shadow": true },
+        "rim": { "dir": [0.6, 0.25, -0.76], "color": "#ffb060", "intensity": 1.1 },
+        "ambient": { "sky": "#1a1e26", "ground": "#100e0c", "intensity": 0.42 },
+        "fog": { "color": "#15171a", "near": 800, "far": 4500 },
+        "exposure": -0.1,
+        "bloom": 0.5
+      },
+      "scene": "assets/stages/slate_quarry/gallery.json",
+      "surface": "stone",
+      "musicPart": "b",
+      "life": [
+        {
+          "id": "rain_column",
+          "where": "mid",
+          "on": "loop",
+          "period": 0,
+          "note": "a column of rain and grey storm light pours through the hole in the middle of the gallery"
+        },
+        {
+          "id": "carbide_lamps",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "the miners' carbide lamps on their hooks still burn, flickering in the draught"
+        },
+        {
+          "id": "passage_glint",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "the flooded side passage glimmers behind the props"
+        },
+        { "id": "roof_dust", "where": "front", "on": "hit_heavy", "note": "slate dust sifts from the roof" },
+        {
+          "id": "drips",
+          "where": "front",
+          "on": "random",
+          "period": [120, 300],
+          "note": "drips fall from the broken floor above"
+        },
+        {
+          "id": "prop_groan",
+          "where": "back",
+          "on": "time_low",
+          "note": "the pit props groan and dust streams from the roof"
+        }
+      ]
+    }
+  ],
+  "budget": { "triangles": 170000, "drawCalls": 26, "textureMB": 16, "lightmaps": 0 }
+}

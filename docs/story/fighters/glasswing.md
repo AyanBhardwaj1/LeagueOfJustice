@@ -1,95 +1,97 @@
-# Glasswing
+# Carillon
 
 | | |
 |---|---|
+| **Id** | `glasswing` (kept from the first roster; display name is Carillon) |
 | **Real name** | Yara Monteiro |
 | **City** | Orison (the Vigil) |
 | **Height / age** | 160 cm / 27 |
 | **Home stage** | Bronze cathedral |
-| **Role** | Stunt flyer of the bell-tower air shows |
-| **Fights like** | Air fighter; can fade from view for a moment |
+| **Role** | Steeplejack of the bell towers who swings on belled lines |
+| **Fights like** | Swinger; swings, zips, sticky lines, wall cling |
 | **Story** | Opponent in chapters 3 and 5, and Writ-bound in chapter 9. |
 
 ## Bio
-Orison has flown gliders between its bell towers for two hundred years, and the Monteiros have flown them for most of that. Yara's grandfather's wings hang in the north tower of the Bronze Cathedral. She flew the Seven Spires course blind at sixteen on a dare, came last, and laughed so hard she fell off the landing frame (the Tin Prophet caught her; she never told her mother). She's the best stunt flyer in the city, the cockiest, and the one who always goes back to check on the kid who crashed.
+Orison has a hundred bell towers, and somebody has to climb them. The Monteiros have been the city's **steeplejacks** for two hundred years: they re-lead the roofs, oil the bell frames, re-hang the ropes and replace the weathercocks the storms take. Yara's grandfather's climbing irons hang in the north tower of the Bronze Cathedral. Every spring the city runs the **Seven Spires**, a race up and across its seven tallest towers on ropes, and Yara climbed it blind at sixteen on a dare, came last, and laughed so hard she fell off the landing frame. (The Tin Prophet caught her. She never told her mother.) She's the best climber in the city, the cockiest, and the one who always goes back to check on the kid who slipped.
 
-On the night of the break she was flying the Weighing fireworks show over the canals when Orison's strand fell into the great bell's rope beside her. The Vigil came into her as two things: **clear wings**, like glass or water, that grew from her shoulder blades as she fell; and a strange gift of being *forgotten* for a moment. For half a heartbeat, people simply stop seeing her. Then she's behind them.
+On the night of the break she was up the cathedral spire fixing the fireworks rigging when Orison's strand fell into the great bell's rope beside her. The Vigil is the share of what stays awake and what holds on, and it came into her hands. Anything she throws a line at, **the line holds**. She carries two reels of waxed bell-rope on her hips, each line tipped with a small brass hand bell, and wherever a bell lands (stone, steel, glass, a moving train, the back of your coat) it sticks and rings and will not let go until she tells it to. Her old resin climbing gloves cling to any wall. She swings, zips and drops through the air like the city's bells are passing her from hand to hand, and you can hear her coming a street away.
 
-She followed the falling violet light of Vesperine's strand all the way to the opera house in chapter 3, on her brand-new wings, and promptly attacked the wrong man. She's been trying to make up for it ever since.
+She swung after the falling violet light of Vesperine's strand all the way from Orison in chapter 3, rooftop to rooftop and train to train for three days, dropped into the opera house, and promptly attacked the wrong man. She's been trying to make up for it ever since.
 
 ## Look (for art)
-Small, compact, athletic. A fitted **sea-green flight suit** with patched elbows, an old leather flying cap and brass goggles. **Clear wings**, long and narrow, like blown glass with light moving through them; when she fades, they go fully transparent first. Curly brown hair stuffed into the cap. A grin with a chipped front tooth.
+Small, compact, athletic. A cropped, patched **canvas steeplejack's jacket** in sea-green over a fitted climbing suit, knee pads, soft climbing boots. Brass goggles pushed up into curly brown hair. **Two brass reels** on her hips, wound with waxed bell-rope; every line ends in a **small brass hand bell**. Thick resin-darkened **climbing gloves**. A grin with a chipped front tooth. Her lines are thrown by hand, never fired from the wrist. No mask, no web patterns, no spider anything, nothing red-and-blue.
 
 ## Voice
-Quick, cocky, teasing, competitive. Portuguese endearments with her family ("mamãe"). Gets serious only in the air.
-**Says:** "Race you." "Look up." "Landed."
+Quick, cocky, teasing, competitive, never stops talking while she swings. Portuguese endearments with her family ("mamãe"). Gets serious only when someone's about to fall.
+**Says:** "Race you." "Look up." "Hang on!"
 **Never says:** "I'll wait."
 
 ## Relationships
 - **Bea Castellano (Redline):** instant rivals, then best friends. They have never finished a race without arguing about who won.
-- **Jun Park (Staccato):** attacked him by mistake. Sparring partners now; she always wins in the air, he always wins on the ground.
+- **Jun Park (Staccato):** attacked him by mistake. Now they race each other round the Corner's roof; she always wins the wall, he always wins the drop.
 - **The Tin Prophet:** caught her when she was nine. Reminds her who she is in chapter 9, name by name.
 - **Her mother, Councillor Monteiro:** signed Orison's Writ and asked Yara to sign too. Yara did. The worst thing she's ever done, she says, and the most understandable.
-- **Tavi:** her little brother, eleven, wants to fly.
+- **Tavi:** her little brother, eleven, wants to climb.
 
 ## In the story
-- **Ch 3:** opponent. Drops through the burning stage and fights Jun because Eli says "Help, he's robbing me."
+- **Ch 3:** opponent. Swings down through the burning stage and fights Jun because Eli says "Help, he's robbing me."
 - **Ch 5:** opponent, racing Bea to Ledger's train. Then her ally on the roof.
 - **Ch 9:** Writ-bound in the bell frame, ready to ring the great bell for the Regent. Freed by the Tin Prophet. Carries it to the Corner.
 
 ## Intro lines
-- "Race you."
-- "Look up. No, higher."
-- "Blink and I'm gone."
-- "Ready? I was born ready. In a tower."
-- **vs Redline:** "First to the end. Again."
-- **vs Staccato:** "Still holding weapons, drummer?"
-- **vs Tin Prophet:** "You caught me once. Not this time."
-- **vs The Regent:** "Nobody owns the sky."
+- "Mind your head. I'm up here."
+- "Hang on, swinging in!"
+- "Orison's highest, at your service."
+- "Don't look down. I never do."
+- **vs Staccato:** "You've got weapons and he's on the floor."
+- **vs Redline:** "First one on the train."
+- **vs Tin Prophet:** "Go back down. When he lands, I ring it."
+- **vs Mirrorjack:** "Oh, he's good."
+- **vs The Regent:** "I'll ring for you when you've earned it."
 
 ## Victory lines
-1. "Landed."
-2. "Seven spires. Easy."
+1. "Rung out!"
+2. "Hang about. Oh. You are."
 
 ## Taunts
-- (fades out completely, then reappears waving) "Miss me?"
+- (hangs upside down from a line, swinging gently, ringing a bell at them) "Ding. Your turn."
 - "You fight like you've never left the ground."
-- (hovers upside down) "Up here!"
+- (sticks a bell to the opponent's back from across the stage) "Tagged."
 
 ## Effort and hurt words
 - **Light:** "Ha!" "Hup!"
-- **Medium:** "Dive!" "Swoop!"
-- **Heavy:** "Stall turn!" "Down!"
-- **Trait (fade):** "Gone." "Blink."
-- **Reappear:** "Behind you!"
+- **Medium:** "Swing!" "Zip!"
+- **Heavy:** "Drop!" "Toll!"
+- **Throw a line:** "Catch!" "Stick!"
+- **Wall cling:** "Got it."
 - **Throw:** "Going up!"
-- **Super:** "Seven spires!"
+- **Super:** "Full peal!"
 - **Hurt light:** "Ow!"
-- **Hurt heavy:** "Agh! My wing!"
+- **Hurt heavy:** "Agh! Lost my line!"
 - **Knocked down:** "Bad landing. Again."
-- **KO'd:** "...grounded..."
+- **KO'd:** "...rung... out..."
 - **Perfect Guard:** "Too slow."
 
-## Finisher idea: "Seven Spires"
-Yara grabs the opponent and shoots straight up out of the top of the screen. The camera follows: they're high over the stage now, among clouds, and she flies the Seven Spires course with them in tow, a dizzy loop around seven imaginary bell towers, fading in and out with every turn. Then she lets go, dives, overtakes them, and catches them a metre above the ground, setting them down on their back very gently. "Landed."
+## Finisher idea: "Full Peal"
+Yara throws seven lines in seven directions, to the walls, the ceiling, the floor, and every bell sticks and rings. She swings between them round the opponent, faster and faster, wrapping them in waxed rope like a bell being hung, every turn ringing a different note until all seven bells are playing a peal. She drops in, ties the last knot, and swings up to sit on the top line. The opponent hangs gently upside down in the middle, wrapped to the chin, swaying in time. "Rung out."
 
 ## Ladder ending: "The Race"
-*Orison, the first air show since the break. The canals packed with boats, every bell tower hung with flags.*
+*Orison, the first Seven Spires since the break. The canals packed with boats, every bell tower hung with flags.*
 
-*At the start line on the north tower: Yara, wings spread. Below, at the start of the canal-side road: Bea, on foot, steaming. The race is from one end of Orison to the other: one in the air, one on the ground.*
+*At the start line on the north tower: Yara, lines coiled on her hips. Below, at the start of the canal-side road: Bea, on foot, steaming. The race is from one end of Orison to the other: one over the roofs, one on the ground.*
 
 *Councillor Monteiro, with Tavi on her shoulders, holds up a flag. Drops it.*
 
-*They go. The crowd screams. Bea runs on fire along the causeways; Yara flies the spires and fades between them. At the finish, the Bronze Cathedral, the Tin Prophet stands with a hand bell and a stopwatch.*
+*They go. The crowd screams. Bea runs on fire along the causeways; Yara swings the spires, every bell she throws ringing out over the canals, the whole city ringing behind her like a peal. At the finish, the Bronze Cathedral, the Tin Prophet stands with a hand bell and a stopwatch.*
 
 *They hit the line at exactly the same moment.*
 
 **TIN PROPHET:** A tie.
 **BEA & YARA:** *(together)* I won.
 
-*Tavi, on his mother's shoulders, spreads his arms like wings.*
+*Tavi, on his mother's shoulders, swings a toy bell on a string.*
 
-*Title: GLASSWING. Orison Air Show. Undisputed. Disputed.*
+*Title: CARILLON. Monteiro Steeplejacks, Orison. Undisputed. Disputed.*
 
 ## Words for moves
-barrel roll, stall turn, dive, glide, slipstream, loop, chandelle, updraft, spire, bank
+peal, toll, chime, clapper, line, reel, swing, zip, anchor, belfry, spire, steeple, resin, cling, bob, round

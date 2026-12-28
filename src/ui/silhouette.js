@@ -25,6 +25,33 @@ function n(v) { return Math.round(v * 10) / 10; }
 function poly(pts) { return 'M' + pts.map(([x, y]) => n(x) + ' ' + n(y)).join(' L') + ' Z'; }
 function dot(x, y, r) { return ` M${n(x - r)} ${n(y)} a${n(r)} ${n(r)} 0 1 0 ${n(2 * r)} 0 a${n(r)} ${n(r)} 0 1 0 ${n(-2 * r)} 0 Z`; }
 
+/** A thin filled band of width w along a polyline (a line, a vine, a chain, a streak). */
+function ribbon(pts, w) {
+  const L = [], R = [];
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[Math.max(0, i - 1)], q = pts[Math.min(pts.length - 1, i + 1)];
+    const dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy) || 1;
+    const nx = (-dy / len) * w * 0.5, ny = (dx / len) * w * 0.5;
+    L.push([pts[i][0] + nx, pts[i][1] + ny]); R.push([pts[i][0] - nx, pts[i][1] - ny]);
+  }
+  return ' ' + poly(L.concat(R.reverse()));
+}
+/** A ring (circle with a hole): outer arcs one way, inner arcs the other. */
+function ring(x, y, r, t) {
+  const q = r - t;
+  return ` M${n(x - r)} ${n(y)} a${n(r)} ${n(r)} 0 1 0 ${n(2 * r)} 0 a${n(r)} ${n(r)} 0 1 0 ${n(-2 * r)} 0 Z`
+    + ` M${n(x - q)} ${n(y)} a${n(q)} ${n(q)} 0 1 1 ${n(2 * q)} 0 a${n(q)} ${n(q)} 0 1 1 ${n(-2 * q)} 0 Z`;
+}
+/** Points along a quadratic curve from p0 to p2 bending towards p1. */
+function curve(p0, p1, p2, k = 10) {
+  const out = [];
+  for (let i = 0; i <= k; i++) {
+    const t = i / k, u = 1 - t;
+    out.push([u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]]);
+  }
+  return out;
+}
+
 /** Body outline for height H (cm), build b, centre offset ox, arm length scale per side. */
 function body(H, b, ox = 0, armR = 1, armL = 1) {
   const y0 = FLOOR - H;
@@ -59,7 +86,7 @@ export function silhouette(f, o = {}) {
   const extra = look.extra || '';
   const ox = extra === 'hound' ? -22 : extra === 'puppet' ? -18 : 0;
   const B = body(H, b, ox, extra === 'arms' ? 1.9 : 1, 1);
-  let main = B.d, fx = '', back = '';
+  let main = B.d, fx = '', back = '', lift = 0;
   const y0 = B.y0, Y = (k) => y0 + k * H, sw = B.sw, hw = B.hw, a = B.a, cx = CX + ox;
 
   switch (extra) {
@@ -177,8 +204,156 @@ export function silhouette(f, o = {}) {
       }
       main += ' ' + poly([[cx - sw * 1.05, Y(0.17)], [cx + sw * 1.05, Y(0.17)], [cx + hw * 2.2, Y(1.0)], [cx - hw * 2.2, Y(1.0)]]);
       break;
+    // ---- re-cast types (docs/RECAST.md). Shapes are generic to the type, never a known design.
+    case 'halo': {
+      // golden hero with a dark half: light rays on the front side, dark wisps on the back
+      for (let k = 0; k < 6; k++) {
+        const t = -1.25 + k * 0.42, r0 = B.r * 1.5, r1 = B.r * (k % 2 ? 2.4 : 3.1);
+        const x0 = cx + Math.cos(t) * r0, y0r = B.hy + Math.sin(t) * r0, x1 = cx + Math.cos(t) * r1, y1 = B.hy + Math.sin(t) * r1;
+        const px = -Math.sin(t) * 2.2, py = Math.cos(t) * 2.2;
+        fx += ' ' + poly([[x0 + px, y0r + py], [x1, y1], [x0 - px, y0r - py]]);
+      }
+      for (let k = 0; k < 3; k++) {
+        const y = Y(0.16 + k * 0.1);
+        back += ribbon(curve([cx - sw * 0.6, y + 8], [cx - sw * 1.6 - k * 6, y - 4], [cx - sw * 1.9 - k * 8, y - 22 - k * 4], 8), 5 - k);
+      }
+      break;
+    }
+    case 'vines': {
+      // plant controller: vines curling from both hands to the floor, leaves and spores
+      for (const s of [1, -1]) {
+        const hx = cx + s * (sw + a), hy = Y(0.53);
+        const pts = [];
+        for (let i = 0; i <= 14; i++) { const t = i / 14; pts.push([hx + s * (Math.sin(t * 7) * 7 + t * 18), hy + t * (FLOOR - hy)]); }
+        main += ribbon(pts, 3.2);
+        for (const t of [0.3, 0.6, 0.85]) { const q = pts[Math.round(t * 14)]; main += ' ' + poly([[q[0], q[1]], [q[0] + s * 9, q[1] - 5], [q[0] + s * 12, q[1] + 1], [q[0] + s * 4, q[1] + 3]]); }
+      }
+      main += ' ' + poly([[cx - B.r * 0.4, Y(0.0)], [cx - B.r * 1.4, Y(-0.04)], [cx - B.r * 1.0, Y(0.04)]]);
+      main += ' ' + poly([[cx + B.r * 0.3, Y(0.0)], [cx + B.r * 1.5, Y(-0.05)], [cx + B.r * 1.1, Y(0.05)]]);
+      for (let k = 0; k < 7; k++) fx += dot(cx + Math.cos(k * 2.1) * (sw + 26), Y(0.12 + (k % 4) * 0.08), 1.8 + (k % 3) * 0.6);
+      break;
+    }
+    case 'orbit':
+      // psychic: rocks and scrap held in the air around the upper body
+      for (let k = 0; k < 7; k++) {
+        const t = k * 0.9 + 0.3, x = cx + Math.cos(t) * (sw + 30), y = Y(0.24) + Math.sin(t) * H * 0.12, r = 3 + (k % 3) * 1.6;
+        main += ' ' + poly([[x - r, y - r * 0.4], [x - r * 0.2, y - r], [x + r, y - r * 0.5], [x + r * 0.7, y + r * 0.8], [x - r * 0.6, y + r * 0.7]]);
+      }
+      fx += ring(cx, Y(0.24), sw + 30, 1.1);
+      break;
+    case 'chain': {
+      // hellfire rider: a heavy chain hanging from the fist in a long loop, fire at the feet
+      const p0 = [cx + sw + a, Y(0.54)], pts = curve(p0, [cx + sw + a + 46, Y(0.98)], [cx + sw + a + 30, Y(0.62)], 16);
+      for (const q of pts) main += dot(q[0], q[1], 2.6);
+      for (const s of [1, -1]) for (let k = 0; k < 3; k++) {
+        const fxX = cx + s * (hw * 0.62 + H * 0.04 + k * 7);
+        fx += ' ' + poly([[fxX - 4, FLOOR], [fxX + s * 3, FLOOR - 16 - k * 6], [fxX + 4, FLOOR]]);
+      }
+      main += ' ' + poly([[cx - sw * 1.1, Y(0.19)], [cx + sw * 1.1, Y(0.19)], [cx + hw * 1.2, Y(0.47)], [cx - hw * 1.2, Y(0.47)]]);
+      break;
+    }
+    case 'spear': {
+      // warrior princess: a long spear with a leaf blade, bracers on both forearms
+      const sx = cx + sw + a - 1;
+      main += ` M${n(sx - 1.6)} ${n(Y(-0.08))} h3.2 v${n(H * 1.06)} h-3.2 Z`;
+      main += ' ' + poly([[sx, Y(-0.2)], [sx + 5, Y(-0.12)], [sx, Y(-0.07)], [sx - 5, Y(-0.12)]]);
+      for (const s of [1, -1]) main += ' ' + poly([[cx + s * (sw + a * 0.7 - 9), Y(0.40)], [cx + s * (sw + a + 3), Y(0.40)], [cx + s * (sw + a + 3), Y(0.48)], [cx + s * (sw + a * 0.75 - 8), Y(0.48)]]);
+      main += ' ' + poly([[cx - hw * 1.0, Y(0.47)], [cx + hw * 1.0, Y(0.47)], [cx + hw * 1.25, Y(0.62)], [cx + hw * 0.4, Y(0.6)], [cx, Y(0.63)], [cx - hw * 0.4, Y(0.6)], [cx - hw * 1.25, Y(0.62)]]);
+      break;
+    }
+    case 'shield': {
+      // super-soldier: a tall six-sided shield on the forearm (not round), broad shoulders
+      const x = cx + sw + a + 4, y = Y(0.42), w = H * 0.085, hh = H * 0.13;
+      main += ' ' + poly([[x - w, y - hh * 0.6], [x, y - hh], [x + w, y - hh * 0.6], [x + w, y + hh * 0.5], [x, y + hh], [x - w, y + hh * 0.5]]);
+      for (const s of [1, -1]) main += ' ' + poly([[cx + s * sw * 0.5, Y(0.155)], [cx + s * sw * 1.15, Y(0.165)], [cx + s * sw * 1.12, Y(0.23)], [cx + s * sw * 0.8, Y(0.22)]]);
+      break;
+    }
+    case 'portal':
+      // sorcerer: an open portal beside the hand, shards of light, a long tabard
+      fx += ring(cx + sw + a + 30, Y(0.36), 22, 2.4);
+      for (let k = 0; k < 5; k++) { const t = k * 1.26, x = cx + sw + a + 30 + Math.cos(t) * 30, y = Y(0.36) + Math.sin(t) * 30; fx += ' ' + poly([[x, y - 4], [x + 2, y], [x, y + 4], [x - 2, y]]); }
+      main += ' ' + poly([[cx - hw * 0.55, Y(0.42)], [cx + hw * 0.55, Y(0.42)], [cx + hw * 0.7, Y(0.86)], [cx - hw * 0.7, Y(0.86)]]);
+      break;
+    case 'rage':
+      // rage giant: a hunched neck of muscle, huge fists, torn hems
+      main += ' ' + poly([[cx - B.r * 0.6, Y(0.11)], [cx - sw * 0.95, Y(0.19)], [cx + sw * 0.95, Y(0.19)], [cx + B.r * 0.6, Y(0.11)]]);
+      for (const s of [1, -1]) main += dot(cx + s * (sw + a - H * 0.02), Y(0.54), H * 0.04);
+      for (const s of [1, -1]) {
+        const x = cx + s * (hw * 0.7 + H * 0.04);
+        main += ' ' + poly([[x - 12, Y(0.80)], [x + 12, Y(0.80)], [x + 10, Y(0.86)], [x + 4, Y(0.83)], [x, Y(0.88)], [x - 5, Y(0.83)], [x - 11, Y(0.86)]]);
+      }
+      break;
+    case 'line':
+      // wall-crawler: a line from the wrist up out of frame, a second anchored behind
+      main += ribbon([[cx + sw + a - 4, Y(0.52)], [cx + sw + a + 6, Y(0.2)], [cx + sw + a + 22, 0]], 1.8);
+      main += ribbon([[cx - sw - a + 4, Y(0.52)], [cx - sw - a - 14, Y(0.3)], [cx - sw - a - 40, Y(0.12)]], 1.4);
+      fx += dot(cx - sw - a - 40, Y(0.12), 3.4);
+      main += ' ' + poly([[cx + sw + a - 6, Y(0.50)], [cx + sw + a + 4, Y(0.48)], [cx + sw + a + 3, Y(0.555)], [cx + sw + a - 6, Y(0.56)]]);
+      break;
+    case 'hammer': {
+      // thunder god: a long two-hand war hammer, a wedge head and a spike; lightning around it
+      const hx = cx + sw + a;
+      main += ` M${n(hx - 1.8)} ${n(Y(0.10))} h3.6 v${n(H * 0.5)} h-3.6 Z`;
+      main += ' ' + poly([[hx - 16, Y(0.04)], [hx + 4, Y(0.03)], [hx + 4, Y(0.14)], [hx - 16, Y(0.13)], [hx - 20, Y(0.085)]]);
+      main += ' ' + poly([[hx + 4, Y(0.06)], [hx + 18, Y(0.085)], [hx + 4, Y(0.11)]]);
+      fx += ' ' + poly([[hx + 20, Y(-0.02)], [hx + 12, Y(0.05)], [hx + 18, Y(0.05)], [hx + 9, Y(0.13)], [hx + 22, Y(0.04)], [hx + 16, Y(0.04)]]);
+      fx += ' ' + poly([[hx - 26, Y(0.0)], [hx - 30, Y(0.06)], [hx - 26, Y(0.06)], [hx - 33, Y(0.12)], [hx - 22, Y(0.05)], [hx - 26, Y(0.05)]]);
+      break;
+    }
+    case 'flight':
+      // flying powerhouse: off the ground, trails of air under the feet
+      lift = H * 0.08;
+      for (const s of [1, -1]) for (let k = 0; k < 3; k++) {
+        const x = cx + s * (hw * 0.5 + H * 0.03 + k * 5);
+        fx += ` M${n(x - 1.2)} ${n(FLOOR + 2)} h2.4 v${n(lift * (0.9 - k * 0.2))} h-2.4 Z`;
+      }
+      break;
+    case 'ice':
+      // frost elemental: ice shards growing out of the shoulders and one forearm
+      for (const s of [1, -1]) {
+        main += ' ' + poly([[cx + s * sw * 0.6, Y(0.17)], [cx + s * sw * 1.3, Y(0.05)], [cx + s * sw * 1.05, Y(0.19)]]);
+        main += ' ' + poly([[cx + s * sw * 0.85, Y(0.19)], [cx + s * sw * 1.55, Y(0.12)], [cx + s * sw * 1.15, Y(0.23)]]);
+      }
+      main += ' ' + poly([[cx + sw + a - 6, Y(0.42)], [cx + sw + a + 18, Y(0.36)], [cx + sw + a + 2, Y(0.47)]]);
+      for (let k = 0; k < 5; k++) fx += ' ' + poly([[cx - sw - 20 + k * 9, Y(0.08 + (k % 2) * 0.06) - 3], [cx - sw - 18 + k * 9, Y(0.08 + (k % 2) * 0.06)], [cx - sw - 20 + k * 9, Y(0.08 + (k % 2) * 0.06) + 3], [cx - sw - 22 + k * 9, Y(0.08 + (k % 2) * 0.06)]]);
+      break;
+    case 'pods':
+      // armoured genius: a square-topped helm, a weapon pod on one shoulder, a glowing palm
+      main += ' ' + poly([[cx - B.r * 1.05, B.hy - B.r * 0.2], [cx - B.r * 0.9, B.hy - B.r * 1.25], [cx + B.r * 0.9, B.hy - B.r * 1.25], [cx + B.r * 1.05, B.hy - B.r * 0.2]]);
+      main += ' ' + poly([[cx - sw * 1.15, Y(0.12)], [cx - sw * 0.55, Y(0.12)], [cx - sw * 0.55, Y(0.19)], [cx - sw * 1.15, Y(0.19)]]);
+      main += ` M${n(cx - sw * 1.1)} ${n(Y(0.13))} h-14 v4 h14 Z M${n(cx - sw * 1.1)} ${n(Y(0.165))} h-14 v4 h14 Z`;
+      fx += dot(cx + sw + a - 1, Y(0.56), 4.5);
+      break;
+    case 'claws':
+      // clawed berserker: curved bone hooks from the fingertips, a shaggy mane
+      for (const s of [1, -1]) for (let k = 0; k < 4; k++) {
+        const x = cx + s * (sw + a - 9 + k * 3.4), y = Y(0.552);
+        main += ' ' + poly([[x - 1.3, y - 1], [x + 1.3, y - 1], [x + s * 4, y + 10], [x + s * 7 + s * k, y + 14]]);
+      }
+      main += ' ' + poly([[cx - B.r * 1.1, B.hy - B.r * 0.4], [cx - B.r * 1.5, B.hy + B.r * 0.9], [cx - B.r * 0.9, B.hy + B.r * 0.8], [cx - B.r * 1.1, B.hy + B.r * 1.6], [cx - B.r * 0.2, B.hy + B.r * 1.1], [cx + B.r * 0.4, B.hy + B.r * 1.4], [cx + B.r * 0.8, B.hy + B.r * 0.4]]);
+      break;
+    case 'streak':
+      // speedster: long trails behind at several heights
+      for (let k = 0; k < 6; k++) {
+        const y = Y(0.12 + k * 0.15), len = 40 + ((k * 37) % 30);
+        back += ` M${n(cx - sw - 6)} ${n(y)} h${n(-len)} v2.4 h${n(len)} Z`;
+      }
+      break;
+    case 'bow': {
+      // trick archer and a hunting bird: a long bow in the front hand, arrows over the shoulder,
+      // the bird hovering above
+      const bx = cx + sw + a + 2;
+      main += ribbon(curve([bx - 2, Y(0.22)], [bx + 22, Y(0.53)], [bx - 2, Y(0.84)], 14), 3);
+      main += ribbon([[bx - 2, Y(0.22)], [bx - 4, Y(0.84)]], 0.8);
+      for (let k = 0; k < 3; k++) main += ribbon([[cx - sw * 0.6 + k * 3, Y(0.34)], [cx - sw * 1.1 + k * 4, Y(0.04)]], 1.6);
+      const ox2 = cx - sw - 30, oy = Y(-0.02);
+      main += ' ' + poly([[ox2 - 18, oy - 4], [ox2 - 6, oy - 2], [ox2, oy - 6], [ox2 + 6, oy - 2], [ox2 + 18, oy - 6], [ox2 + 8, oy + 4], [ox2 + 2, oy + 4], [ox2 + 5, oy + 10], [ox2 - 4, oy + 4], [ox2 - 8, oy + 4]]);
+      break;
+    }
     default: break;
   }
-  const vb = o.crop ? '35 30 130 220' : '0 0 200 250';
-  return `<svg class="sil ${o.cls || ''}" viewBox="${vb}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${back ? `<path class="sil-back" d="${back}"/>` : ''}<path class="sil-body" d="${main}"/>${fx ? `<path class="sil-fx" d="${fx}"/>` : ''}</svg>`;
+  // portrait: head and shoulders, whatever the height
+  const vb = o.portrait ? `${n(CX + ox - 48)} ${n(FLOOR - H - 12)} 96 96` : o.crop ? '35 30 130 220' : '0 0 200 250';
+  const g = lift ? `<g transform="translate(0 ${n(-lift)})">` : '', ge = lift ? '</g>' : '';
+  return `<svg class="sil ${o.cls || ''}" viewBox="${vb}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${g}${back ? `<path class="sil-back" d="${back}"/>` : ''}<path class="sil-body" d="${main}"/>${fx ? `<path class="sil-fx" d="${fx}"/>` : ''}${ge}</svg>`;
 }

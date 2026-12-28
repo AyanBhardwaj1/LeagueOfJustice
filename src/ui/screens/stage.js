@@ -60,7 +60,7 @@ export function createStageSelect(ui) {
     if (!s.selectable) { ui.sound('deny'); ui.toast(s.name + ' is coming in a later build.'); return; }
     if (busy) return;
     busy = true;
-    ui.sound('ok');
+    ui.sound('start');
     const req = { mode: args.mode || 'versus', fighters: args.fighters, cpu: args.cpu || [0, 0], stage: s.id };
     ui.lastStart = req;      // pause and results go back to select with the same mode
     let promise = null;
@@ -80,7 +80,8 @@ export function createStageSelect(ui) {
       if (!a.keepStack || a.fighters) args = a;
       const first = stages.findIndex((s) => s.selectable);
       if (!a.keepStack) cur = first >= 0 ? first : 0;
-      matchup.textContent = args.fighters ? args.fighters.map((id) => ui.nameById.get(id) || id).join('  vs  ') : '';
+      const nm = (x) => (Array.isArray(x) ? x.map(nm).join(' & ') : ui.nameById.get(x) || x);
+      matchup.textContent = args.fighters ? args.fighters.map(nm).join('  vs  ') : '';
       refresh();
     },
     leave() {},

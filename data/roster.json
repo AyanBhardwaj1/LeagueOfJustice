@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Owner: story. Fighters are in character-select order. height is cm, age is years (null = ageless or unknown). city and stage are ids from the lists below.",
+  "note": "Owner: story. Fighters are in character-select order. height is cm, age is years (null = ageless or unknown). city and stage are ids from the lists below. Re-cast 2026-12-28 to the play fantasies in docs/RECAST.md; ids unchanged.",
   "fighters": [
     {
       "id": "meridian",
@@ -32,8 +32,8 @@
       "realName": "Ilse Brandt",
       "height": 176,
       "age": 47,
-      "role": "Engineer who designed her city's storm lockdown, and now runs it",
-      "style": "Stage control; folding steel shutters close off parts of the floor",
+      "role": "Night detective of the polar winter, with no powers at all",
+      "style": "Gadget fighter; grapple line, smoke, caltrops, shutter traps and counters",
       "city": "rimeholt",
       "stage": "glacier_station",
       "status": "planned"
@@ -44,8 +44,8 @@
       "realName": "Jun Park",
       "height": 171,
       "age": 24,
-      "role": "Session drummer who hits so precisely the world keeps his time",
-      "style": "Rushdown; hits landed on the beat gain speed and damage",
+      "role": "Drummer and rooftop acrobat, the Curfew's former partner",
+      "style": "Two-stick rushdown; flips, wall bounces, hits that land on the beat",
       "city": "vesperine",
       "stage": "opera_house",
       "status": "planned"
@@ -56,8 +56,8 @@
       "realName": "Marisol Vega",
       "height": 165,
       "age": 39,
-      "role": "Glass artist with furnace heat in her hands",
-      "style": "Two stances: molten (long reach) and cooled (shatters on contact)",
+      "role": "Glass artist who burns gold, and fears the black glass inside her",
+      "style": "Two stances: radiant (flight and light) and void (pull and dread)",
       "city": "hollowglass",
       "stage": "forest_of_glass",
       "status": "planned"
@@ -68,8 +68,8 @@
       "realName": "Dev Raman",
       "height": 188,
       "age": 36,
-      "role": "High-voltage lineman who became part of the grid he fixes",
-      "style": "Zoner; stores charge in pylons and fires between them",
+      "role": "Lineman who pulls the city's steel to him like iron filings",
+      "style": "Zoner; pulls and throws metal, magnetic fields, levitation",
       "city": "halogen",
       "stage": "neon_freight_yard",
       "status": "planned"
@@ -80,8 +80,8 @@
       "realName": "Ngaire Cole",
       "height": 174,
       "age": 44,
-      "role": "Forest ranger who speaks for the glass forest's living floor",
-      "style": "Traps; plants spores and moves between them",
+      "role": "Forest ranger who commands the glass forest's living floor",
+      "style": "Traps; vines, spores, and pollen that charms",
       "city": "hollowglass",
       "stage": "forest_of_glass",
       "status": "planned"
@@ -92,8 +92,8 @@
       "realName": "Wen Liu",
       "height": 168,
       "age": 31,
-      "role": "Forger and escape artist who can fold herself out of anything",
-      "style": "Trickster; folded doubles, feints and false projectiles",
+      "role": "Gleeful forger and prankster who thinks the whole world is a con",
+      "style": "Chaos trickster; gag weapons, paper decoys, clouds of laughing dust",
       "city": "vellum",
       "stage": "paper_city",
       "status": "planned"
@@ -104,8 +104,8 @@
       "realName": "Ravi Sethi",
       "height": 185,
       "age": 45,
-      "role": "Physicist knocked nine beats out of step with time",
-      "style": "Setup; an echo repeats what he did nine beats ago",
+      "role": "Physicist whose mind now moves things nine beats ahead of him",
+      "style": "Setup; telekinetic throws, a mind echo, a burning overload super",
       "city": "spindle",
       "stage": "orbital_elevator",
       "status": "planned"
@@ -116,8 +116,8 @@
       "realName": "Hanne Solberg",
       "height": 196,
       "age": 42,
-      "role": "Shipyard crane operator wearing her crane",
-      "style": "Heavy; hook and chain drag the opponent into range",
+      "role": "Shipyard rigger whose hook and chain burn with green harbour fire",
+      "style": "Heavy; burning chain pulls, fire trails, a motorbike charge",
       "city": "saltmarrow",
       "stage": "tidal_lock",
       "status": "planned"
@@ -128,8 +128,8 @@
       "realName": "Imani Frost",
       "height": 180,
       "age": 37,
-      "role": "Opera singer whose voice now carries weight",
-      "style": "Stacks notes into chords, each chord with its own effect",
+      "role": "Opera star whose stage armour turned real, with a war cry to match",
+      "style": "Warrior; spear reach, bracer deflects, leaping slams, war cry",
       "city": "vesperine",
       "stage": "opera_house",
       "status": "planned"
@@ -140,8 +140,8 @@
       "realName": "Cassius Roe",
       "height": 190,
       "age": 55,
-      "role": "Broker of impossible debts, and always collects",
-      "style": "Gambler; lends the opponent meter and collects with interest",
+      "role": "Broker whose family debt made him the Crown's soldier",
+      "style": "Shield fighter; thrown vault-door shield that rebounds, block counters",
       "city": "vellum",
       "stage": "paper_city",
       "status": "planned"
@@ -152,8 +152,8 @@
       "realName": "Noor Haddad",
       "height": 170,
       "age": 33,
-      "role": "Architect who draws doorways in the air",
-      "style": "Mix-up; opens doors in the air and attacks from strange angles",
+      "role": "Architect whose geometry works as sorcery",
+      "style": "Sorcerer; doorways, binding lines, mirror shards",
       "city": "spindle",
       "stage": "orbital_elevator",
       "status": "planned"
@@ -164,20 +164,20 @@
       "realName": "Fergus Muir",
       "height": 215,
       "age": 48,
-      "role": "Strongman and storyteller of the high glens",
-      "style": "Power; throws parts of the stage and breaks walls early",
+      "role": "Storyteller of the high glens with a temper he keeps locked up",
+      "style": "Rage giant; the more he is hit, the bigger and harder he hits",
       "city": "cairnmoor",
       "stage": "highland_bridge",
       "status": "planned"
     },
     {
       "id": "glasswing",
-      "name": "Glasswing",
+      "name": "Carillon",
       "realName": "Yara Monteiro",
       "height": 160,
       "age": 27,
-      "role": "Stunt flyer of the bell-tower air shows",
-      "style": "Air fighter; can fade from view for a moment",
+      "role": "Steeplejack of the bell towers who swings on belled lines",
+      "style": "Swinger; swings, zips, sticky lines, wall cling",
       "city": "orison",
       "stage": "bronze_cathedral",
       "status": "planned"
@@ -188,8 +188,8 @@
       "realName": "Dolores Quinn",
       "height": 172,
       "age": 58,
-      "role": "Retired boxing champion who came out of retirement for one more round",
-      "style": "Counter puncher; reads are worth more than combos",
+      "role": "Retired boxing champion who came back carrying the storm",
+      "style": "Thunder fighter; lightning, maul throw and recall, flight",
       "city": "saltmarrow",
       "stage": "tidal_lock",
       "status": "planned"
@@ -200,8 +200,8 @@
       "realName": "Kaito Mori",
       "height": 177,
       "age": 29,
-      "role": "Bridge inspector who can hear a structure's breaking note",
-      "style": "Every heavy hit lands a second time, a moment later",
+      "role": "Bridge inspector who flies on the note that holds things up",
+      "style": "Flying powerhouse; flight, heat note, frost note, huge throws",
       "city": "cairnmoor",
       "stage": "highland_bridge",
       "status": "planned"
@@ -213,7 +213,7 @@
       "height": 169,
       "age": 35,
       "role": "Glacier scientist with the ice listening to her",
-      "style": "Ice grows on the floor; slides and slippery footing",
+      "style": "Frost elemental; ice floors, slides, ice armour",
       "city": "rimeholt",
       "stage": "glacier_station",
       "status": "planned"
@@ -224,8 +224,8 @@
       "realName": "Eli Strand",
       "height": 183,
       "age": 30,
-      "role": "Con man in a suit of polished steel scales",
-      "style": "Copycat; borrows one special from the opponent each round",
+      "role": "Con man in a coat of steel scales that can become anyone",
+      "style": "Shape-shifter; copies moves and looks, stretch strikes",
       "city": "vesperine",
       "stage": "drowned_crypt",
       "status": "planned"
@@ -236,8 +236,8 @@
       "realName": null,
       "height": 222,
       "age": 212,
-      "role": "Church automaton that woke up the night the oath broke",
-      "style": "Arm swapper; changes arms mid-fight, each with its own moves",
+      "role": "Bell-tower automaton that woke up a genius the night the oath broke",
+      "style": "Armoured; palm blasts, flight, swappable arm modules",
       "city": "orison",
       "stage": "bronze_cathedral",
       "status": "planned"
@@ -245,11 +245,11 @@
     {
       "id": "ossuary",
       "name": "Ossuary",
-      "realName": "Mother Calla",
-      "height": 163,
-      "age": 71,
-      "role": "Keeper of the drowned crypt beneath Orison",
-      "style": "Puppeteer; controls a bone puppet at the same time as herself",
+      "realName": "Rui Ferreira",
+      "height": 186,
+      "age": 44,
+      "role": "Canal diver who drowned in the crypt and came back unable to stay hurt",
+      "style": "Berserker; bone claw flurries, healing that makes him reckless",
       "city": "orison",
       "stage": "drowned_crypt",
       "status": "planned"
@@ -260,8 +260,8 @@
       "realName": "Bea Castellano",
       "height": 166,
       "age": 26,
-      "role": "Street racer who runs hotter than her engine",
-      "style": "Very fast; the hotter she runs, the more she risks",
+      "role": "Street racer who outran her own car, then time",
+      "style": "Speedster; the fastest in the game, afterimages, lightning dash",
       "city": "halogen",
       "stage": "neon_freight_yard",
       "status": "planned"
@@ -272,8 +272,8 @@
       "realName": null,
       "height": 140,
       "age": 14,
-      "role": "A runaway girl and the hound she built from bicycle parts",
-      "style": "Pair; either one can act while the other recovers",
+      "role": "A runaway girl with a bicycle bow and the hawk she built",
+      "style": "Pair; trick arrows while the hawk dives and harries",
       "city": "spindle",
       "stage": "slate_quarry",
       "status": "planned"
@@ -292,28 +292,124 @@
     }
   ],
   "cities": [
-    { "id": "saltmarrow", "name": "Saltmarrow", "line": "Harbour city of sea walls, shipyards and tidal locks" },
-    { "id": "cairnmoor", "name": "Cairnmoor", "line": "Highland city of slate quarries and long stone bridges" },
-    { "id": "vesperine", "name": "Vesperine", "line": "Night city of theatres, opera and late music" },
-    { "id": "vellum", "name": "Vellum", "line": "Paper city of printers, banks and contracts" },
-    { "id": "hollowglass", "name": "Hollowglass", "line": "Valley city of glass furnaces beside a forest of glass" },
-    { "id": "halogen", "name": "Halogen", "line": "Power city of pylons, rail yards and neon" },
-    { "id": "rimeholt", "name": "Rimeholt", "line": "Northern city on the glacier's edge, built to shut out storms" },
-    { "id": "orison", "name": "Orison", "line": "City of bells on a drowned delta, its old quarter under water" },
-    { "id": "spindle", "name": "Spindle", "line": "Young tower city wound around the Tether, the elevator to the sky" }
+    {
+      "id": "saltmarrow",
+      "name": "Saltmarrow",
+      "line": "Harbour city of sea walls, shipyards and tidal locks"
+    },
+    {
+      "id": "cairnmoor",
+      "name": "Cairnmoor",
+      "line": "Highland city of slate quarries and long stone bridges"
+    },
+    {
+      "id": "vesperine",
+      "name": "Vesperine",
+      "line": "Night city of theatres, opera and late music"
+    },
+    {
+      "id": "vellum",
+      "name": "Vellum",
+      "line": "Paper city of printers, banks and contracts"
+    },
+    {
+      "id": "hollowglass",
+      "name": "Hollowglass",
+      "line": "Valley city of glass furnaces beside a forest of glass"
+    },
+    {
+      "id": "halogen",
+      "name": "Halogen",
+      "line": "Power city of pylons, rail yards and neon"
+    },
+    {
+      "id": "rimeholt",
+      "name": "Rimeholt",
+      "line": "Northern city on the glacier's edge, built to shut out storms"
+    },
+    {
+      "id": "orison",
+      "name": "Orison",
+      "line": "City of bells on a drowned delta, its old quarter under water"
+    },
+    {
+      "id": "spindle",
+      "name": "Spindle",
+      "line": "Young tower city wound around the Tether, the elevator to the sky"
+    }
   ],
   "stages": [
-    { "id": "tidal_lock", "name": "Tidal lock", "city": "saltmarrow", "mood": "at night" },
-    { "id": "slate_quarry", "name": "Slate quarry", "city": "cairnmoor", "mood": "in a storm" },
-    { "id": "opera_house", "name": "Opera house", "city": "vesperine", "mood": "on fire" },
-    { "id": "forest_of_glass", "name": "Forest of glass", "city": "hollowglass", "mood": "" },
-    { "id": "orbital_elevator", "name": "Orbital elevator", "city": "spindle", "mood": "" },
-    { "id": "drowned_crypt", "name": "Drowned crypt", "city": "orison", "mood": "" },
-    { "id": "neon_freight_yard", "name": "Neon freight yard", "city": "halogen", "mood": "" },
-    { "id": "glacier_station", "name": "Glacier station", "city": "rimeholt", "mood": "" },
-    { "id": "paper_city", "name": "Paper city", "city": "vellum", "mood": "" },
-    { "id": "bronze_cathedral", "name": "Bronze cathedral", "city": "orison", "mood": "" },
-    { "id": "highland_bridge", "name": "Highland bridge", "city": "cairnmoor", "mood": "" },
-    { "id": "regents_court", "name": "The Regent's court", "city": null, "mood": "above the world" }
+    {
+      "id": "tidal_lock",
+      "name": "Tidal lock",
+      "city": "saltmarrow",
+      "mood": "at night"
+    },
+    {
+      "id": "slate_quarry",
+      "name": "Slate quarry",
+      "city": "cairnmoor",
+      "mood": "in a storm"
+    },
+    {
+      "id": "opera_house",
+      "name": "Opera house",
+      "city": "vesperine",
+      "mood": "on fire"
+    },
+    {
+      "id": "forest_of_glass",
+      "name": "Forest of glass",
+      "city": "hollowglass",
+      "mood": ""
+    },
+    {
+      "id": "orbital_elevator",
+      "name": "Orbital elevator",
+      "city": "spindle",
+      "mood": ""
+    },
+    {
+      "id": "drowned_crypt",
+      "name": "Drowned crypt",
+      "city": "orison",
+      "mood": ""
+    },
+    {
+      "id": "neon_freight_yard",
+      "name": "Neon freight yard",
+      "city": "halogen",
+      "mood": ""
+    },
+    {
+      "id": "glacier_station",
+      "name": "Glacier station",
+      "city": "rimeholt",
+      "mood": ""
+    },
+    {
+      "id": "paper_city",
+      "name": "Paper city",
+      "city": "vellum",
+      "mood": ""
+    },
+    {
+      "id": "bronze_cathedral",
+      "name": "Bronze cathedral",
+      "city": "orison",
+      "mood": ""
+    },
+    {
+      "id": "highland_bridge",
+      "name": "Highland bridge",
+      "city": "cairnmoor",
+      "mood": ""
+    },
+    {
+      "id": "regents_court",
+      "name": "The Regent's court",
+      "city": null,
+      "mood": "above the world"
+    }
   ]
 }

@@ -1,0 +1,748 @@
+{
+  "format": "loj-story",
+  "version": 1,
+  "chapter": 8,
+  "id": "chapter08",
+  "title": "Fine Print",
+  "playAs": "paper_tiger",
+  "city": "vellum",
+  "minutes": 15,
+  "summary": "A forger finds her own watermark on the lie that broke the world, and goes to find out who paid for it.",
+  "cast": {
+    "wen": {
+      "name": "Wen",
+      "fighter": "paper_tiger"
+    },
+    "eli": {
+      "name": "Mirrorjack",
+      "fighter": "mirrorjack"
+    },
+    "imani": {
+      "name": "Imani",
+      "fighter": "sable_choir",
+      "writBound": true
+    },
+    "cassius": {
+      "name": "Ledger",
+      "fighter": "ledger"
+    },
+    "regent": {
+      "name": "The Regent",
+      "fighter": "the_regent"
+    },
+    "ravi": {
+      "name": "Ravi",
+      "fighter": "ninefold"
+    },
+    "dolores": {
+      "name": "Dolores",
+      "fighter": "velvet_hammer"
+    }
+  },
+  "sequence": [
+    {
+      "type": "scene",
+      "id": "8.1",
+      "title": "The Bird",
+      "stage": "paper_city",
+      "area": 1,
+      "view": "wens_room",
+      "setting": "INT. WEN'S ROOM, VELLUM · NIGHT, THEN EXT. LEDGER STREET, THE PAPER ROOFS",
+      "sky": [
+        0.15,
+        1,
+        1,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        1
+      ],
+      "beats": [
+        {
+          "action": "A tiny attic room filled floor to ceiling with folded paper animals. Lantern light through a paper window.",
+          "camera": "wide push-in slow",
+          "music": "start:vellum_night",
+          "duration": 3.0
+        },
+        {
+          "action": "A newspaper on the table. Headline: WHO FAKED THE FALL? Crown Watch plates were forged, say Saltmarrow volunteers. A photo of the plate sleeve and its folded paper bird.",
+          "camera": "insert:plates",
+          "duration": 3.5
+        },
+        {
+          "action": "Wen Liu, ivory suit covered in fold lines, staring at it.",
+          "camera": "close:wen",
+          "place": {
+            "wen": [
+              0,
+              1
+            ]
+          },
+          "expression": "afraid",
+          "duration": 2.0
+        },
+        {
+          "id": "8.1.01",
+          "speaker": "wen",
+          "line": "Oh no. Oh, no no no.",
+          "voice": "whisper",
+          "expression": "terrified",
+          "camera": "close:wen"
+        },
+        {
+          "action": "Three years earlier, colours washed out. A dead-drop envelope under a lantern-canal bridge. Inside: a fat stack of notes and a sample plate.",
+          "camera": "insert:note",
+          "fx": "flashback",
+          "duration": 3.0
+        },
+        {
+          "id": "8.1.02",
+          "speaker": "wen",
+          "line": "Scare people off the Tether land, buy it cheap. Nobody gets hurt. Lovely.",
+          "expression": "grinning",
+          "camera": "med:wen",
+          "fx": "flashback"
+        },
+        {
+          "action": "Back in the attic, Wen stands up. She presses her palms together and folds, flat as a letter, and slides out under her own door.",
+          "camera": "med:wen",
+          "fx": "fold_flat",
+          "sfx": "paper_fold",
+          "duration": 3.0
+        },
+        {
+          "action": "Ledger Street: streets roofed in drying paper sheets, lanterns below glowing through them. Wen unfolds on a rooftop, runs, leaps.",
+          "camera": "track:wen",
+          "cut": {
+            "view": "paper_roofs"
+          },
+          "place": {
+            "wen": [
+              -300,
+              1
+            ]
+          },
+          "sfx": "paper_rustle",
+          "duration": 3.0
+        },
+        {
+          "action": "On the ridge of the Counting House of Roe, a figure in polished steel scales is sitting, waiting.",
+          "camera": "wide:eli",
+          "place": {
+            "eli": [
+              150,
+              -1
+            ]
+          },
+          "anim": {
+            "eli": "sit"
+          },
+          "duration": 2.5
+        },
+        {
+          "id": "8.1.03",
+          "speaker": "eli",
+          "line": "Wen. Go home.",
+          "expression": "sad",
+          "camera": "med:eli"
+        },
+        {
+          "id": "8.1.04",
+          "speaker": "wen",
+          "line": "Eli. Did you know? Did you know what it was for?",
+          "expression": "angry",
+          "camera": "close:wen",
+          "place": {
+            "wen": [
+              -150,
+              1
+            ]
+          },
+          "walk": true
+        },
+        {
+          "id": "8.1.05",
+          "speaker": "eli",
+          "line": "I never know what anything's for. That's the whole trick. You taught me that.",
+          "expression": "tired",
+          "camera": "close:eli"
+        },
+        {
+          "id": "8.1.06",
+          "speaker": "wen",
+          "line": "Then move.",
+          "expression": "determined",
+          "camera": "close:wen"
+        },
+        {
+          "id": "8.1.07",
+          "speaker": "eli",
+          "line": "The Fold and the Mirror. One more time, then.",
+          "expression": "sad",
+          "camera": "2shot:wen,eli",
+          "anim": {
+            "eli": "getup"
+          }
+        },
+        {
+          "action": "Paper cranes lift out of Wen's pocket. Eli's scales ripple, already copying them.",
+          "camera": "fight",
+          "place": {
+            "wen": [
+              -150,
+              1
+            ],
+            "eli": [
+              150,
+              -1
+            ]
+          },
+          "music": "start:fight_vellum"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "8.1",
+      "p1": "paper_tiger",
+      "p2": "mirrorjack",
+      "stage": "paper_city",
+      "area": 1,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": "Fold a paper double. Is it you? Make them guess.",
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "8.2",
+      "title": "The Witness",
+      "stage": "paper_city",
+      "area": 1,
+      "view": "paper_roofs",
+      "setting": "EXT. LEDGER STREET, THE GREAT PRESS · NIGHT",
+      "sky": [
+        0.15,
+        1,
+        1,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        1
+      ],
+      "beats": [
+        {
+          "action": "Eli flat on the paper roof, which is sagging. Wen kneels on his chest.",
+          "camera": "med:eli",
+          "anim": {
+            "eli": "knockdown",
+            "wen": "kneel"
+          },
+          "sfx": "paper_creak"
+        },
+        {
+          "id": "8.2.01",
+          "speaker": "eli",
+          "line": "Vault's under the Great Press. He sits down there at night with the strands like a man with a stamp collection.",
+          "expression": "pained",
+          "camera": "close:eli"
+        },
+        {
+          "id": "8.2.02",
+          "speaker": "eli",
+          "line": "Don't go, Wen. He'll have a contract for you before you open your mouth.",
+          "expression": "afraid"
+        },
+        {
+          "id": "8.2.03",
+          "speaker": "wen",
+          "line": "I've forged better contracts than his.",
+          "expression": "determined",
+          "camera": "close:wen"
+        },
+        {
+          "action": "She drops through the paper roof into the street below.",
+          "camera": "track:wen tilt-down",
+          "sfx": "paper_tear",
+          "duration": 2.0
+        },
+        {
+          "action": "The Great Press thunders in an open hall, printing Writ after Writ. Each sheet floats out and hangs in the air in front of Imani Frost, gold-eyed, singing one long note. Each Writ she sings to glows, seals, and flies away towards the sky.",
+          "camera": "wide",
+          "cut": {
+            "view": "great_press"
+          },
+          "place": {
+            "wen": [
+              -150,
+              1
+            ],
+            "imani": [
+              150,
+              -1
+            ]
+          },
+          "sfx": "press_thunder",
+          "fx": "writ_seal",
+          "duration": 4.5
+        },
+        {
+          "id": "8.2.04",
+          "speaker": "wen",
+          "line": "She's witnessing them. Her voice is the seal.",
+          "voice": "whisper",
+          "expression": "terrified",
+          "camera": "close:wen"
+        },
+        {
+          "action": "Imani's song stops. She turns.",
+          "camera": "close:imani",
+          "expression": "empty",
+          "sfx": "silence"
+        },
+        {
+          "id": "8.2.05",
+          "speaker": "imani",
+          "line": "No one passes the press tonight.",
+          "expression": "empty",
+          "camera": "close:imani"
+        },
+        {
+          "action": "The metal ribs of her gown begin to ring.",
+          "camera": "fight",
+          "place": {
+            "wen": [
+              -150,
+              1
+            ],
+            "imani": [
+              150,
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "8.2",
+      "p1": "paper_tiger",
+      "p2": "sable_choir",
+      "stage": "paper_city",
+      "area": 1,
+      "writBound": true,
+      "mirror": false,
+      "rules": null,
+      "hint": null,
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "8.3",
+      "title": "The Door",
+      "stage": "paper_city",
+      "area": 1,
+      "view": "great_press",
+      "setting": "EXT. THE GREAT PRESS, THEN INT. THE ROE VAULT · NIGHT",
+      "sky": [
+        0.15,
+        1,
+        1,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        1
+      ],
+      "beats": [
+        {
+          "action": "Imani on her knees, breath gone. Wen goes past her, sorry, and slips through the crack under the vault door.",
+          "camera": "med:imani",
+          "anim": {
+            "imani": "kneel"
+          },
+          "fx": "fold_flat",
+          "duration": 2.5
+        },
+        {
+          "action": "The Roe vault: paper stacked to a ceiling lost in shadow. A lamp, a desk, a pot of tea. On the desk, three slim cases, each glowing: slate-grey, violet, and the deep brown of old ink.",
+          "camera": "wide crane-down slow",
+          "cut": {
+            "area": 2,
+            "view": "roe_vault"
+          },
+          "place": {
+            "wen": [
+              -150,
+              1
+            ],
+            "cassius": [
+              150,
+              -1
+            ]
+          },
+          "fx": "strand_glow",
+          "music": "start:ledger_theme",
+          "duration": 4.0
+        },
+        {
+          "action": "Behind the desk, sleeves rolled up: Ledger. The ink on his forearms moves slowly, like handwriting being written from underneath.",
+          "camera": "med:cassius",
+          "anim": {
+            "cassius": "sit"
+          },
+          "fx": "ink_crawl",
+          "duration": 2.5
+        },
+        {
+          "id": "8.3.01",
+          "speaker": "cassius",
+          "line": "Miss Liu. You found me faster than I'd estimated. Tea?",
+          "expression": "calm",
+          "camera": "med:cassius"
+        },
+        {
+          "id": "8.3.02",
+          "speaker": "wen",
+          "line": "You hired me.",
+          "expression": "angry",
+          "camera": "close:wen"
+        },
+        {
+          "id": "8.3.03",
+          "speaker": "cassius",
+          "line": "Through four intermediaries. You do lovely work.",
+          "expression": "fond",
+          "camera": "close:cassius"
+        },
+        {
+          "id": "8.3.04",
+          "speaker": "wen",
+          "line": "You used my work to break the world.",
+          "expression": "furious",
+          "camera": "close:wen"
+        },
+        {
+          "id": "8.3.05",
+          "speaker": "cassius",
+          "line": "I paid you very well for it.",
+          "expression": "calm",
+          "camera": "close:cassius"
+        },
+        {
+          "action": "He turns his arm to the light.",
+          "camera": "insert:cassius",
+          "fx": "ink_crawl",
+          "duration": 1.8
+        },
+        {
+          "id": "8.3.06",
+          "speaker": "cassius",
+          "line": "Do you know what this is? A debt. Three hundred years old. My ancestor signed it to save his family.",
+          "expression": "grim",
+          "camera": "med:cassius"
+        },
+        {
+          "id": "8.3.07",
+          "speaker": "cassius",
+          "line": "One door, owed to the Crown. Every eldest Roe has carried it since. It grows.",
+          "expression": "tired"
+        },
+        {
+          "action": "He takes a small photograph from the desk: a girl of nine with his eyes, holding up her wrist. A single dark mark on it.",
+          "camera": "insert:hand",
+          "duration": 3.0
+        },
+        {
+          "id": "8.3.08",
+          "speaker": "cassius",
+          "line": "It started on my daughter's birthday.",
+          "expression": "sad",
+          "camera": "close:cassius"
+        },
+        {
+          "id": "8.3.09",
+          "speaker": "wen",
+          "line": "So you opened the door.",
+          "voice": "whisper",
+          "expression": "sad",
+          "camera": "close:wen"
+        },
+        {
+          "id": "8.3.10",
+          "speaker": "cassius",
+          "line": "I paid what we owed. I'm not asking you to forgive me, Miss Liu. I'm asking you to go home.",
+          "expression": "tender",
+          "camera": "2shot:wen,cassius"
+        },
+        {
+          "id": "8.3.11",
+          "speaker": "wen",
+          "line": "I don't have one. I fold up small.",
+          "expression": "determined",
+          "camera": "close:wen",
+          "fx": "paper_blades"
+        },
+        {
+          "id": "8.3.12",
+          "speaker": "cassius",
+          "line": "Then I'll lend you the first move.",
+          "expression": "tired",
+          "camera": "med:cassius",
+          "anim": {
+            "cassius": "getup"
+          }
+        },
+        {
+          "action": "He stands, sighing, and rolls his sleeves a little higher.",
+          "camera": "fight",
+          "place": {
+            "wen": [
+              -150,
+              1
+            ],
+            "cassius": [
+              150,
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "8.3",
+      "p1": "paper_tiger",
+      "p2": "ledger",
+      "stage": "paper_city",
+      "area": 2,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": "He lends you meter. He collects it with interest.",
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "8.4",
+      "title": "For Old Times",
+      "stage": "paper_city",
+      "area": 2,
+      "view": "roe_vault",
+      "setting": "INT. THE ROE VAULT, THEN INT. THE CORNER · DAWN",
+      "sky": [
+        0.15,
+        1,
+        1,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        1
+      ],
+      "beats": [
+        {
+          "action": "Ledger against a toppling stack of paper, coughing. Wen reaches for the cases.",
+          "camera": "med:cassius",
+          "anim": {
+            "cassius": "knockdown"
+          }
+        },
+        {
+          "action": "The ink on Ledger's arms suddenly writes very fast. A voice comes out of it: calm, old, fond.",
+          "camera": "insert:cassius",
+          "fx": "ink_crawl",
+          "sfx": "whisper_choir",
+          "duration": 2.5
+        },
+        {
+          "id": "8.4.01",
+          "speaker": "regent",
+          "line": "Come home, Cassius.",
+          "voice": "echo",
+          "expression": "fond"
+        },
+        {
+          "id": "8.4.02",
+          "speaker": "cassius",
+          "line": "Yes.",
+          "voice": "whisper",
+          "expression": "empty",
+          "camera": "close:cassius"
+        },
+        {
+          "action": "The ink pulls him up, off his feet, towards the vault's skylight. He grabs two cases as he rises: slate-grey and ink-brown.",
+          "camera": "low:cassius tilt-up",
+          "place": {
+            "cassius": [
+              150,
+              1
+            ]
+          },
+          "fx": "ink_lift",
+          "duration": 3.0
+        },
+        {
+          "id": "8.4.03",
+          "speaker": "wen",
+          "line": "No!",
+          "voice": "shout",
+          "expression": "furious",
+          "camera": "close:wen"
+        },
+        {
+          "action": "Wen lunges and catches the violet case.",
+          "camera": "insert:strand",
+          "fx": "strand_glow",
+          "duration": 1.8
+        },
+        {
+          "action": "The skylight shatters. Ledger is gone into the night sky. The stacks start to fall: a landslide of paper.",
+          "camera": "wide handheld",
+          "place": {
+            "cassius": [
+              0,
+              1
+            ]
+          },
+          "sfx": "glass_shatter",
+          "fx": "paper_avalanche",
+          "music": "stop",
+          "duration": 3.0
+        },
+        {
+          "action": "At the broken skylight, a silver hand reaches down.",
+          "camera": "low:eli tilt-up",
+          "place": {
+            "eli": [
+              100,
+              -1
+            ]
+          },
+          "duration": 2.0
+        },
+        {
+          "id": "8.4.04",
+          "speaker": "eli",
+          "line": "For old times.",
+          "expression": "tender",
+          "camera": "close:eli"
+        },
+        {
+          "action": "Wen looks at the hand. Takes it. He hauls her out as the vault fills to the ceiling.",
+          "camera": "2shot:wen,eli",
+          "sfx": "paper_roar",
+          "duration": 3.0
+        },
+        {
+          "action": "The Corner at dawn. The whole room looks up as the door opens. Wen in the doorway, dust and paper in her hair, the violet case under her arm. Eli behind her, trying to look like he isn't there.",
+          "camera": "wide",
+          "cut": {
+            "stage": "tidal_lock",
+            "area": 1,
+            "view": "the_corner"
+          },
+          "sky": [
+            0.15,
+            1,
+            0.5,
+            1,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            1
+          ],
+          "place": {
+            "wen": [
+              -300,
+              1
+            ],
+            "eli": [
+              -380,
+              1
+            ],
+            "ravi": [
+              120,
+              -1
+            ],
+            "dolores": [
+              220,
+              -1
+            ]
+          },
+          "music": "start:kettle_theme",
+          "duration": 4.0
+        },
+        {
+          "id": "8.4.05",
+          "speaker": "wen",
+          "line": "I'm the one who forged the plates.",
+          "expression": "sad",
+          "camera": "med:wen"
+        },
+        {
+          "action": "Silence. Ravi stands up slowly from a bench.",
+          "camera": "med:ravi",
+          "anim": {
+            "ravi": "getup"
+          },
+          "duration": 2.2
+        },
+        {
+          "id": "8.4.06",
+          "speaker": "ravi",
+          "line": "I'm the one who believed them.",
+          "expression": "sad",
+          "camera": "close:ravi"
+        },
+        {
+          "action": "A long beat. Dolores puts two mugs down on the ring apron.",
+          "camera": "2shot:wen,ravi",
+          "duration": 2.5
+        },
+        {
+          "id": "8.4.07",
+          "speaker": "dolores",
+          "line": "Sit down, both of you. Tea's going cold.",
+          "expression": "fond",
+          "camera": "med:dolores"
+        },
+        {
+          "id": "8.4.08",
+          "speaker": "eli",
+          "line": "...Is there tea for thieves?",
+          "expression": "sheepish",
+          "camera": "close:eli"
+        },
+        {
+          "id": "8.4.09",
+          "speaker": "dolores",
+          "line": "There's tea for anyone who comes through that door. Wipe your feet.",
+          "expression": "grim",
+          "camera": "close:dolores"
+        },
+        {
+          "action": "Dolores takes a green cap and presses it onto Vesperine on the map, on top of the red one, half covering it. Its strand is home. Its Writ isn't broken yet.",
+          "camera": "insert:dolores",
+          "duration": 3.0
+        },
+        {
+          "card": "CHAPTER 8 COMPLETE. The truth is out.",
+          "duration": 3.0
+        }
+      ]
+    }
+  ],
+  "complete": "The truth is out."
+}

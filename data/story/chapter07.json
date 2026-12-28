@@ -1,0 +1,838 @@
+{
+  "format": "loj-story",
+  "version": 1,
+  "chapter": 7,
+  "id": "chapter07",
+  "title": "Nine Beats Late",
+  "playAs": "ninefold",
+  "city": "spindle",
+  "minutes": 16,
+  "summary": "The man who cut the oath has been hiding nine beats out of step with time. His reason was forged.",
+  "cast": {
+    "ravi": {
+      "name": "Ravi",
+      "fighter": "ninefold"
+    },
+    "echo": {
+      "name": "Ravi, the echo",
+      "fighter": "ninefold",
+      "costume": "echo"
+    },
+    "noor": {
+      "name": "Noor",
+      "fighter": "tangent"
+    },
+    "adaeze": {
+      "name": "Adaeze",
+      "fighter": "meridian"
+    },
+    "tomas": {
+      "name": "Tomás",
+      "fighter": "gravel_saint"
+    },
+    "bramble": {
+      "name": "Bramble",
+      "fighter": "bramble_and_burr"
+    },
+    "dolores": {
+      "name": "Dolores",
+      "fighter": "velvet_hammer"
+    },
+    "clerk": {
+      "name": "League clerk",
+      "fighter": null,
+      "extra": "voice"
+    },
+    "radio": {
+      "name": "Radio",
+      "fighter": null,
+      "extra": "voice"
+    }
+  },
+  "sequence": [
+    {
+      "type": "scene",
+      "id": "7.1",
+      "title": "The Ninth Cup of Tea",
+      "stage": "orbital_elevator",
+      "area": 2,
+      "view": "maintenance_level",
+      "setting": "INT. HALFWAY STATION, MAINTENANCE LEVEL, THE TETHER · NIGHT",
+      "sky": [
+        0.15,
+        1,
+        1,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "A cluttered service deck high on the Tether, the city's lights far below through the lattice. Nine cups of tea on a workbench, each half-drunk. A heavy cutting tool under a blanket.",
+          "camera": "wide push-in slow",
+          "music": "start:spindle_night",
+          "duration": 4.0
+        },
+        {
+          "action": "Ravi Sethi: grey tailored suit, charcoal dastar, neat beard, nine watch faces down one sleeve, all ticking at different speeds. He reaches for a cup. A beat later, a faint copy of him reaches for the same cup, nine beats behind.",
+          "camera": "med:ravi",
+          "place": {
+            "ravi": [
+              -60,
+              1
+            ],
+            "echo": [
+              -120,
+              1
+            ]
+          },
+          "fx": "echo_trail",
+          "sfx": "watches_ticking",
+          "duration": 4.0
+        },
+        {
+          "id": "7.1.01",
+          "speaker": "ravi",
+          "line": "Yes. I know. I already did that.",
+          "expression": "tired",
+          "camera": "med:ravi"
+        },
+        {
+          "action": "A thin line of light draws itself in the air: a perfect rectangle, a door. It opens. Noor Haddad steps through: white geometric coat, structured white hijab, a set square floating at her shoulder.",
+          "camera": "wide:noor",
+          "place": {
+            "noor": [
+              200,
+              -1
+            ]
+          },
+          "fx": "door_draw",
+          "sfx": "door_open",
+          "duration": 3.5
+        },
+        {
+          "id": "7.1.02",
+          "speaker": "noor",
+          "line": "You haven't answered your phone in fourteen days.",
+          "expression": "angry",
+          "camera": "med:noor"
+        },
+        {
+          "id": "7.1.03",
+          "speaker": "ravi",
+          "line": "I answered it. Nine beats late. You'd hung up.",
+          "expression": "sheepish",
+          "camera": "close:ravi"
+        },
+        {
+          "action": "She sees the blanket. She lifts it. The cutter.",
+          "camera": "insert:cutter",
+          "duration": 2.2
+        },
+        {
+          "id": "7.1.04",
+          "speaker": "noor",
+          "line": "Ravi. Tell me it wasn't you.",
+          "voice": "whisper",
+          "expression": "afraid",
+          "camera": "close:noor"
+        },
+        {
+          "action": "He doesn't. His echo, nine beats behind, opens its mouth to say something and doesn't either.",
+          "camera": "2shot:ravi,echo",
+          "duration": 2.5
+        },
+        {
+          "action": "Ravi bolts for the open elevator car and slams the gate. It drops. Noor draws a door in the air and steps through it into the falling car beside him.",
+          "camera": "track:ravi snap",
+          "cut": {
+            "area": 1,
+            "view": "car"
+          },
+          "place": {
+            "ravi": [
+              -150,
+              1
+            ],
+            "noor": [
+              150,
+              -1
+            ]
+          },
+          "sfx": "lift_drop",
+          "fx": "door_draw",
+          "duration": 3.0
+        },
+        {
+          "id": "7.1.05",
+          "speaker": "noor",
+          "line": "Don't you dare run from me.",
+          "expression": "furious",
+          "camera": "close:noor"
+        },
+        {
+          "action": "The set square swings round to point at him. His nine watches tick out of step.",
+          "camera": "fight",
+          "place": {
+            "ravi": [
+              -150,
+              1
+            ],
+            "noor": [
+              150,
+              -1
+            ]
+          },
+          "music": "start:fight_tether"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "7.1",
+      "p1": "ninefold",
+      "p2": "tangent",
+      "stage": "orbital_elevator",
+      "area": 1,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": "Your echo repeats what you did nine beats ago. Set it up.",
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "7.2",
+      "title": "The Man With the Watches",
+      "stage": "orbital_elevator",
+      "area": 1,
+      "view": "car",
+      "setting": "INT. THE ELEVATOR CAR, HALFWAY STATION · NIGHT",
+      "sky": [
+        0.15,
+        1,
+        1,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "The car has stopped back at Halfway. Ravi sits against the gate, Noor's set square at his throat. He talks without looking at her.",
+          "camera": "med:ravi",
+          "anim": {
+            "ravi": "sit"
+          }
+        },
+        {
+          "id": "7.2.01",
+          "speaker": "ravi",
+          "line": "Three years of plates, Noor. The court was falling. Faster every year.",
+          "expression": "tired",
+          "camera": "med:ravi"
+        },
+        {
+          "id": "7.2.02",
+          "speaker": "ravi",
+          "line": "I took it to the Council. They made a subcommittee.",
+          "expression": "grim"
+        },
+        {
+          "id": "7.2.03",
+          "speaker": "noor",
+          "line": "So you cut the sky open.",
+          "expression": "angry",
+          "camera": "close:noor"
+        },
+        {
+          "id": "7.2.04",
+          "speaker": "ravi",
+          "line": "Two million people live under it.",
+          "expression": "sad",
+          "camera": "close:ravi"
+        },
+        {
+          "action": "A bell. Down the shaft, a second car rises into view.",
+          "camera": "wide tilt-down",
+          "sfx": "lift_bell",
+          "duration": 2.0
+        },
+        {
+          "action": "In the second car: Adaeze, water hanging around her shoulders; Tomás; Bramble, holding Burr by the scruff of his chain.",
+          "camera": "ots:ravi,adaeze",
+          "place": {
+            "adaeze": [
+              380,
+              -1
+            ],
+            "tomas": [
+              450,
+              -1
+            ],
+            "bramble": [
+              510,
+              -1
+            ]
+          },
+          "duration": 3.0
+        },
+        {
+          "id": "7.2.05",
+          "speaker": "bramble",
+          "line": "That's him. That's the man on the lift.",
+          "expression": "afraid",
+          "camera": "close:bramble",
+          "anim": {
+            "bramble": "point"
+          }
+        },
+        {
+          "id": "7.2.06",
+          "speaker": "bramble",
+          "line": "I was sleeping under the Base Station and he went up with watches all down his arm.",
+          "expression": "afraid"
+        },
+        {
+          "action": "Ravi's sleeve. Nine watch faces.",
+          "camera": "insert:sleeve",
+          "sfx": "watches_ticking",
+          "duration": 2.0
+        },
+        {
+          "action": "Adaeze. Two weeks with no sleep. Half a harbour still in her gym.",
+          "camera": "close:adaeze push-in",
+          "expression": "tired",
+          "duration": 2.5
+        },
+        {
+          "id": "7.2.07",
+          "speaker": "adaeze",
+          "line": "You did this?",
+          "voice": "whisper",
+          "expression": "furious",
+          "camera": "close:adaeze"
+        },
+        {
+          "id": "7.2.08",
+          "speaker": "ravi",
+          "line": "I did.",
+          "expression": "grim",
+          "camera": "close:ravi",
+          "anim": {
+            "ravi": "getup"
+          }
+        },
+        {
+          "id": "7.2.09",
+          "speaker": "tomas",
+          "line": "Daze.",
+          "expression": "calm",
+          "camera": "2shot:tomas,adaeze"
+        },
+        {
+          "action": "She shakes him off and steps across the gap into Ravi's car. The water comes with her.",
+          "camera": "track:adaeze",
+          "place": {
+            "adaeze": [
+              150,
+              -1
+            ]
+          },
+          "walk": true,
+          "fx": "water_rise",
+          "duration": 2.5
+        },
+        {
+          "id": "7.2.10",
+          "speaker": "adaeze",
+          "line": "Do you know how many people I've pulled out since that night?",
+          "expression": "furious",
+          "camera": "close:adaeze"
+        },
+        {
+          "action": "Rings of sea water hang around her shoulders. Ravi raises his hands.",
+          "camera": "fight",
+          "place": {
+            "ravi": [
+              -150,
+              1
+            ],
+            "adaeze": [
+              150,
+              -1
+            ],
+            "noor": [
+              -430,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "7.2",
+      "p1": "ninefold",
+      "p2": "meridian",
+      "stage": "orbital_elevator",
+      "area": 1,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": null,
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "7.3",
+      "title": "Let Me Show You",
+      "stage": "orbital_elevator",
+      "area": 1,
+      "view": "car",
+      "setting": "INT. THE ELEVATOR CAR, THEN THE TOP OF THE TETHER ON WEIGHING NIGHT (MEMORY)",
+      "sky": [
+        0.15,
+        1,
+        1,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "Adaeze has Ravi pinned against the car's end gate. The gate is cracking.",
+          "camera": "med:adaeze",
+          "sfx": "metal_creak"
+        },
+        {
+          "id": "7.3.01",
+          "speaker": "adaeze",
+          "line": "Why?",
+          "expression": "furious",
+          "camera": "close:adaeze"
+        },
+        {
+          "id": "7.3.02",
+          "speaker": "ravi",
+          "line": "Let me show you. Don't let go of me. Nobody let go.",
+          "expression": "pained",
+          "camera": "close:ravi"
+        },
+        {
+          "action": "He stops fighting the nine beats. His echo walks up behind him and steps into him. Every watch on his sleeve stops.",
+          "camera": "insert:sleeve slow",
+          "sfx": "watches_stop",
+          "fx": "echo_merge",
+          "music": "stop",
+          "duration": 3.0
+        },
+        {
+          "action": "The gate bursts outward and the world turns: everyone tumbles out onto a platform. Wind. Night. Fireworks far below. The rope, whole, humming, inside the lattice.",
+          "camera": "wide snap",
+          "cut": {
+            "area": 2,
+            "view": "weighing_night"
+          },
+          "sky": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "place": {
+            "ravi": [
+              -300,
+              1
+            ],
+            "adaeze": [
+              -380,
+              1
+            ],
+            "noor": [
+              -440,
+              1
+            ],
+            "tomas": [
+              -500,
+              1
+            ],
+            "bramble": [
+              -540,
+              1
+            ]
+          },
+          "sfx": "fireworks",
+          "fx": "memory",
+          "duration": 3.5
+        },
+        {
+          "id": "7.3.03",
+          "speaker": "noor",
+          "line": "This is the Top. This is Weighing Night.",
+          "expression": "surprised",
+          "camera": "med:noor"
+        },
+        {
+          "action": "A figure in a long coat crouches over the cutter by the rope: Ravi, two weeks younger. The Ravi who is with them walks towards him.",
+          "camera": "wide:echo",
+          "place": {
+            "echo": [
+              150,
+              -1
+            ],
+            "ravi": [
+              -150,
+              1
+            ]
+          },
+          "walk": true,
+          "duration": 3.0
+        },
+        {
+          "id": "7.3.04",
+          "speaker": "ravi",
+          "line": "Don't. Ravi. Don't.",
+          "expression": "afraid",
+          "camera": "close:ravi"
+        },
+        {
+          "id": "7.3.05",
+          "speaker": "echo",
+          "line": "Two million people.",
+          "voice": "echo",
+          "expression": "grim",
+          "camera": "close:echo"
+        },
+        {
+          "id": "7.3.06",
+          "speaker": "ravi",
+          "line": "I know. I know. Put it down.",
+          "expression": "crying",
+          "camera": "close:ravi"
+        },
+        {
+          "action": "The echo stands, and turns, and they are the same man, nine beats apart.",
+          "camera": "fight",
+          "place": {
+            "ravi": [
+              -150,
+              1
+            ],
+            "echo": [
+              150,
+              -1
+            ]
+          },
+          "music": "start:weighing_band"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "7.3",
+      "p1": "ninefold",
+      "p2": "ninefold",
+      "stage": "orbital_elevator",
+      "area": 2,
+      "writBound": false,
+      "mirror": true,
+      "rules": null,
+      "hint": null,
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "7.4",
+      "title": "Folded Bird",
+      "stage": "orbital_elevator",
+      "area": 2,
+      "view": "weighing_night",
+      "setting": "THE TOP OF THE TETHER (MEMORY), THEN HALFWAY STATION · PRESENT, THEN INT. THE CORNER",
+      "sky": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "beats": [
+        {
+          "action": "The echo is on its knees. Ravi stands over it.",
+          "camera": "med:echo",
+          "anim": {
+            "echo": "kneel"
+          }
+        },
+        {
+          "id": "7.4.01",
+          "speaker": "clerk",
+          "line": "...And when we... forget...",
+          "voice": "offscreen",
+          "expression": "afraid"
+        },
+        {
+          "action": "The echo smiles sadly, lifts the cutter, and makes the cut anyway. The past doesn't change. Nine lights tear away into the sky.",
+          "camera": "ecu:rope",
+          "sfx": "rope_cut",
+          "fx": "lights_fall",
+          "duration": 3.5
+        },
+        {
+          "action": "Halfway Station, the present. Everyone on the platform, shaken. Ravi spreads a stack of glass survey plates on the floor.",
+          "camera": "wide",
+          "cut": {
+            "view": "halfway_platform"
+          },
+          "sky": [
+            0.15,
+            1,
+            1,
+            1,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15
+          ],
+          "place": {
+            "ravi": [
+              0,
+              1
+            ],
+            "noor": [
+              -120,
+              1
+            ],
+            "adaeze": [
+              140,
+              -1
+            ],
+            "tomas": [
+              220,
+              -1
+            ],
+            "bramble": [
+              280,
+              -1
+            ],
+            "echo": [
+              -900,
+              1
+            ]
+          },
+          "fx": "memory_end",
+          "music": "start:spindle_night",
+          "duration": 3.0
+        },
+        {
+          "id": "7.4.02",
+          "speaker": "ravi",
+          "line": "Three years. Look at the drift. It was falling.",
+          "expression": "tired",
+          "camera": "insert:plates"
+        },
+        {
+          "action": "Noor kneels. Looks. Picks one up. Holds it to the light.",
+          "camera": "close:noor",
+          "anim": {
+            "noor": "kneel"
+          },
+          "duration": 2.5
+        },
+        {
+          "id": "7.4.03",
+          "speaker": "noor",
+          "line": "Ravi. These aren't ours.",
+          "expression": "surprised",
+          "camera": "close:noor"
+        },
+        {
+          "id": "7.4.04",
+          "speaker": "ravi",
+          "line": "They're Crown Watch plates, they've got our stamp—",
+          "expression": "confused",
+          "camera": "close:ravi"
+        },
+        {
+          "id": "7.4.05",
+          "speaker": "noor",
+          "line": "The grain's wrong. The stamp's too clean. Somebody made these. Somebody very good.",
+          "expression": "grim",
+          "camera": "close:noor"
+        },
+        {
+          "action": "In the corner of a plate's paper sleeve, a tiny watermark: a folded paper bird.",
+          "camera": "insert:plates push-in",
+          "duration": 2.5
+        },
+        {
+          "id": "7.4.06",
+          "speaker": "tomas",
+          "line": "This paper takes a fold like cloth. That's Vellum paper.",
+          "expression": "calm",
+          "camera": "med:tomas"
+        },
+        {
+          "action": "A radio crackles on the bench.",
+          "camera": "wide",
+          "sfx": "radio_crackle",
+          "duration": 1.5
+        },
+        {
+          "id": "7.4.07",
+          "speaker": "radio",
+          "line": "...the League Council has voted seven to two to accept the Crown's Writ, to, quote, negotiate from a position of safety.",
+          "voice": "radio",
+          "expression": "neutral"
+        },
+        {
+          "id": "7.4.08",
+          "speaker": "radio",
+          "line": "All League officers and staff are bound by—",
+          "voice": "radio",
+          "expression": "neutral"
+        },
+        {
+          "action": "Noor stands up mid-word. Gold ink rises in the whites of her eyes.",
+          "camera": "ecu:noor",
+          "anim": {
+            "noor": "getup"
+          },
+          "fx": "gold_eyes",
+          "expression": "empty",
+          "music": "stop",
+          "duration": 2.5
+        },
+        {
+          "id": "7.4.09",
+          "speaker": "noor",
+          "line": "I'm sorry, Ravi. I'm League staff. I have to report you.",
+          "expression": "empty",
+          "camera": "close:noor"
+        },
+        {
+          "id": "7.4.10",
+          "speaker": "ravi",
+          "line": "Noor—",
+          "expression": "afraid",
+          "camera": "close:ravi"
+        },
+        {
+          "action": "She draws a door in the air and walks through it. It closes. She's gone.",
+          "camera": "med:noor",
+          "fx": "door_draw",
+          "place": {
+            "noor": [
+              -900,
+              1
+            ]
+          },
+          "sfx": "door_close",
+          "duration": 2.5
+        },
+        {
+          "action": "Through the lattice, a vast shadow slides across Spindle as the court comes lower. Four moons burn bright.",
+          "camera": "wide:sky tilt-up slow",
+          "sky": [
+            0.15,
+            1,
+            1,
+            1,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            1
+          ],
+          "fx": "court_shadow",
+          "music": "start:regent_motif",
+          "duration": 4.0
+        },
+        {
+          "action": "Ravi sits down on the platform. Adaeze looks at him for a long time. Then she holds out her hand.",
+          "camera": "2shot:adaeze,ravi",
+          "anim": {
+            "ravi": "sit"
+          },
+          "duration": 3.0
+        },
+        {
+          "id": "7.4.11",
+          "speaker": "adaeze",
+          "line": "You went in to save people. You got it wrong. Welcome to my job.",
+          "expression": "tired",
+          "camera": "close:adaeze"
+        },
+        {
+          "id": "7.4.12",
+          "speaker": "ravi",
+          "line": "Where are we going?",
+          "expression": "sad",
+          "camera": "close:ravi"
+        },
+        {
+          "id": "7.4.13",
+          "speaker": "adaeze",
+          "line": "My coach's gym. She'll make you tea. Then she'll shout at you.",
+          "expression": "fond",
+          "camera": "2shot:adaeze,ravi"
+        },
+        {
+          "action": "The Corner. Dolores pins the forged plates to the wall under the map, next to WRITS BREAK. She taps the folded bird.",
+          "camera": "med:dolores",
+          "cut": {
+            "stage": "tidal_lock",
+            "area": 1,
+            "view": "the_corner"
+          },
+          "place": {
+            "dolores": [
+              0,
+              1
+            ]
+          },
+          "music": "start:kettle_theme",
+          "duration": 3.0
+        },
+        {
+          "id": "7.4.14",
+          "speaker": "dolores",
+          "line": "Who in Vellum folds paper like a bird?",
+          "expression": "grim",
+          "camera": "close:dolores"
+        },
+        {
+          "action": "Nobody knows. The little bird on the wall.",
+          "camera": "insert:plates push-in slow",
+          "duration": 2.5
+        },
+        {
+          "card": "CHAPTER 7 COMPLETE. The League has signed.",
+          "duration": 3.0
+        }
+      ]
+    }
+  ],
+  "complete": "The League has signed."
+}

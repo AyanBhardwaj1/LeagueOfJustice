@@ -1,0 +1,728 @@
+{
+  "format": "loj-story",
+  "version": 1,
+  "chapter": 9,
+  "id": "chapter09",
+  "title": "Every Bell in Orison",
+  "playAs": "tin_prophet",
+  "city": "orison",
+  "minutes": 16,
+  "summary": "The Regent comes down in person, and an old church automaton decides, for the first time, to speak.",
+  "cast": {
+    "prophet": {
+      "name": "Tin Prophet",
+      "fighter": "tin_prophet"
+    },
+    "calla": {
+      "name": "Mother Calla",
+      "fighter": "ossuary"
+    },
+    "ash": {
+      "name": "Brother Ash",
+      "fighter": null,
+      "extra": "man"
+    },
+    "yara": {
+      "name": "Glasswing",
+      "fighter": "glasswing",
+      "writBound": true
+    },
+    "regent": {
+      "name": "The Regent",
+      "fighter": "the_regent"
+    },
+    "monteiro": {
+      "name": "Councillor Monteiro",
+      "fighter": null,
+      "extra": "woman"
+    },
+    "bramble": {
+      "name": "Bramble",
+      "fighter": "bramble_and_burr"
+    },
+    "marisol": {
+      "name": "Marisol",
+      "fighter": "kiln"
+    }
+  },
+  "sequence": [
+    {
+      "type": "scene",
+      "id": "9.1",
+      "title": "The Stair of Light",
+      "stage": "bronze_cathedral",
+      "area": 1,
+      "view": "orison_canals",
+      "setting": "EXT. ORISON · DAWN, THEN INT. THE DROWNED CRYPT",
+      "sky": [
+        0.15,
+        1,
+        0.5,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        1
+      ],
+      "beats": [
+        {
+          "action": "A city of canals and bell towers, mist on the water. Above it, the court: a black palace of stone, so close its galleries and windows are clear. Nine moons turn around a spire at its top. Three burn bright, a fourth at half.",
+          "camera": "wide tilt-up slow",
+          "music": "start:orison_dawn",
+          "fx": "court_close",
+          "duration": 5.0
+        },
+        {
+          "action": "A stair made of light unrolls from the court down to the roof of the Bronze Cathedral, step by step, without a sound. Every bell in Orison is silent.",
+          "camera": "wide:sky tilt-down slow",
+          "fx": "light_stair",
+          "sfx": "silence",
+          "duration": 4.0
+        },
+        {
+          "action": "On the cathedral steps, the city council in their chains of office, holding a Writ. A woman at the end, Councillor Monteiro, keeps looking up at the bell tower.",
+          "camera": "med:monteiro",
+          "place": {
+            "monteiro": [
+              200,
+              -1
+            ]
+          },
+          "duration": 3.0
+        },
+        {
+          "action": "Along a causeway, the Tin Prophet walks home, frost still in its joints from Rimeholt. Behind the stained glass of its chest, coiled round a slow brass heart, a thread of pale gold light: Orison's strand.",
+          "camera": "track:prophet push-in",
+          "place": {
+            "prophet": [
+              -200,
+              1
+            ]
+          },
+          "walk": true,
+          "fx": "strand_glow",
+          "duration": 4.0
+        },
+        {
+          "id": "9.1.01",
+          "speaker": "prophet",
+          "line": "Not on the steps. Somewhere he will not look. Somewhere with the dead.",
+          "voice": "whisper",
+          "expression": "grim",
+          "camera": "close:prophet"
+        },
+        {
+          "action": "The drowned crypt. Flooded stairs. Candles floating on black water. Names carved on every wall, thousands of them. In a small boat, a tiny old woman in a black lace mantilla on a tall comb, a candle-lit reliquary on her back: Mother Calla. Behind her, standing in the water, a puppet of old bones strung on candle-wire: Brother Ash.",
+          "camera": "wide crane-down slow",
+          "cut": {
+            "stage": "drowned_crypt",
+            "area": 1,
+            "view": "crypt_water"
+          },
+          "place": {
+            "prophet": [
+              -150,
+              1
+            ],
+            "calla": [
+              150,
+              -1
+            ],
+            "ash": [
+              260,
+              -1
+            ]
+          },
+          "music": "start:crypt",
+          "sfx": "water_drip",
+          "duration": 5.0
+        },
+        {
+          "id": "9.1.02",
+          "speaker": "calla",
+          "line": "Two hundred years you rang over my head. And not once did you come down.",
+          "expression": "contempt",
+          "camera": "med:calla"
+        },
+        {
+          "id": "9.1.03",
+          "speaker": "prophet",
+          "line": "I did not know I could. I know now. I have something to hide.",
+          "expression": "calm",
+          "camera": "med:prophet"
+        },
+        {
+          "id": "9.1.04",
+          "speaker": "calla",
+          "line": "Everybody who comes down here does. Go back up, clockwork. The dead don't want your secrets.",
+          "expression": "grim",
+          "camera": "close:calla"
+        },
+        {
+          "action": "Brother Ash rises out of the water, dripping, joints clicking, the three candles on his head flaring.",
+          "camera": "fight",
+          "place": {
+            "prophet": [
+              -150,
+              1
+            ],
+            "calla": [
+              150,
+              -1
+            ]
+          },
+          "sfx": "bones_click"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "9.1",
+      "p1": "tin_prophet",
+      "p2": "ossuary",
+      "stage": "drowned_crypt",
+      "area": 1,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": "Change arms mid-fight. Each set has its own moves.",
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "9.2",
+      "title": "The Rope",
+      "stage": "drowned_crypt",
+      "area": 1,
+      "view": "crypt_water",
+      "setting": "INT. THE DROWNED CRYPT, THEN EXT. THE BRONZE CATHEDRAL, THE OPEN BELL FRAME · DAY",
+      "sky": [
+        0.15,
+        1,
+        0.5,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        1
+      ],
+      "beats": [
+        {
+          "action": "Calla sits in the shallows, laughing despite herself. Brother Ash lies collapsed in a heap beside her.",
+          "camera": "med:calla",
+          "anim": {
+            "calla": "sit",
+            "ash": "knockdown"
+          }
+        },
+        {
+          "id": "9.2.01",
+          "speaker": "calla",
+          "line": "Fine. Fine. Show me.",
+          "expression": "laughing",
+          "camera": "med:calla"
+        },
+        {
+          "action": "The Prophet opens its chest. The gold strand uncoils and floats out over the water.",
+          "camera": "insert:strand",
+          "fx": "strand_glow",
+          "sfx": "strand_hum",
+          "duration": 3.0
+        },
+        {
+          "id": "9.2.02",
+          "speaker": "calla",
+          "line": "Oh. Oh, that's ours.",
+          "voice": "whisper",
+          "expression": "tender",
+          "camera": "close:calla"
+        },
+        {
+          "action": "She takes it in both hands.",
+          "camera": "insert:hand",
+          "duration": 1.6
+        },
+        {
+          "id": "9.2.03",
+          "speaker": "calla",
+          "line": "The dead keep secrets better than the living. Leave it with them.",
+          "expression": "fond",
+          "camera": "close:calla"
+        },
+        {
+          "action": "She rows away into the dark between the walls of names. The light goes with her.",
+          "camera": "wide pull-out slow",
+          "place": {
+            "calla": [
+              700,
+              1
+            ],
+            "ash": [
+              760,
+              1
+            ]
+          },
+          "walk": true,
+          "duration": 3.5
+        },
+        {
+          "action": "The top of the tower, open to the sky, the city of canals far below. The great bell hangs in its frame, the size of a house. The court looms overhead. The stair of light ends a few metres above the frame.",
+          "camera": "wide crane-up",
+          "cut": {
+            "stage": "bronze_cathedral",
+            "area": 1,
+            "view": "bell_frame"
+          },
+          "place": {
+            "prophet": [
+              -150,
+              1
+            ]
+          },
+          "music": "start:orison_bells",
+          "duration": 4.0
+        },
+        {
+          "action": "The Prophet climbs up through the floor hatch. Standing on the bell's beam, holding its rope, wings folded tight: Yara. Gold in her eyes.",
+          "camera": "ots:prophet,yara",
+          "place": {
+            "yara": [
+              150,
+              -1
+            ]
+          },
+          "fx": "gold_eyes",
+          "duration": 3.0
+        },
+        {
+          "id": "9.2.04",
+          "speaker": "yara",
+          "line": "Go back down. When he sets foot on the tower, I ring it.",
+          "expression": "empty",
+          "camera": "close:yara"
+        },
+        {
+          "id": "9.2.05",
+          "speaker": "prophet",
+          "line": "Yara Monteiro. Why?",
+          "expression": "sad",
+          "camera": "close:prophet"
+        },
+        {
+          "id": "9.2.06",
+          "speaker": "yara",
+          "line": "Mamãe signed. She asked me to. She said it would keep us safe.",
+          "expression": "empty",
+          "camera": "close:yara"
+        },
+        {
+          "id": "9.2.07",
+          "speaker": "yara",
+          "line": "Go back down.",
+          "voice": "whisper",
+          "expression": "crying"
+        },
+        {
+          "action": "She lets go of the rope and spreads her leaded-glass wings.",
+          "camera": "fight",
+          "place": {
+            "prophet": [
+              -150,
+              1
+            ],
+            "yara": [
+              150,
+              -1
+            ]
+          },
+          "sfx": "wings"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "9.2",
+      "p1": "tin_prophet",
+      "p2": "glasswing",
+      "stage": "bronze_cathedral",
+      "area": 1,
+      "writBound": true,
+      "mirror": false,
+      "rules": null,
+      "hint": null,
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "9.3",
+      "title": "Repeat After Me",
+      "stage": "bronze_cathedral",
+      "area": 1,
+      "view": "bell_frame",
+      "setting": "EXT. THE OPEN BELL FRAME, THEN INT. THE RINGING CHAMBER · DAY",
+      "sky": [
+        0.15,
+        1,
+        0.5,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        1
+      ],
+      "beats": [
+        {
+          "action": "Yara on her knees on the beam, the rope slack in her hand. The Prophet kneels to her height.",
+          "camera": "med:yara",
+          "anim": {
+            "yara": "kneel",
+            "prophet": "kneel"
+          }
+        },
+        {
+          "id": "9.3.01",
+          "speaker": "prophet",
+          "line": "Yara Monteiro. You flew the Seven Spires blind at sixteen and came last and laughed.",
+          "expression": "tender",
+          "camera": "close:prophet"
+        },
+        {
+          "id": "9.3.02",
+          "speaker": "prophet",
+          "line": "Your grandfather's wings hang in the north tower.",
+          "expression": "tender"
+        },
+        {
+          "id": "9.3.03",
+          "speaker": "prophet",
+          "line": "You fell off this frame at nine, and I caught you, and you never told your mother. Remember who you are.",
+          "expression": "tender"
+        },
+        {
+          "action": "Yara stares at it. She takes the Writ out of her flight suit and tears it in half. The gold runs out of her eyes.",
+          "camera": "insert:writ",
+          "sfx": "paper_tear",
+          "fx": "gold_drain",
+          "duration": 3.0
+        },
+        {
+          "id": "9.3.04",
+          "speaker": "yara",
+          "line": "You remember that?",
+          "voice": "whisper",
+          "expression": "crying",
+          "camera": "close:yara"
+        },
+        {
+          "id": "9.3.05",
+          "speaker": "prophet",
+          "line": "I remember everything. I did not know that was the point.",
+          "expression": "calm",
+          "camera": "close:prophet"
+        },
+        {
+          "action": "A shadow falls over them both. Every candle in the city flickers.",
+          "camera": "wide",
+          "fx": "shadow_fall",
+          "music": "stop",
+          "duration": 2.5
+        },
+        {
+          "action": "Down the last steps of the stair of light comes the Regent. Two metres thirty, gaunt, ageless, long silver hair, a robe like a map of the night sky. Nine iron moons turn slowly round his head, three burning bright, a fourth at half. He steps onto the bell frame. The beam groans.",
+          "camera": "low:regent tilt-up slow",
+          "place": {
+            "regent": [
+              250,
+              -1
+            ]
+          },
+          "walk": true,
+          "music": "start:regent_motif",
+          "sfx": "beam_groan",
+          "duration": 5.0
+        },
+        {
+          "id": "9.3.06",
+          "speaker": "regent",
+          "line": "Prophet. I remember your founders. Good bell-makers. They made you to repeat.",
+          "expression": "fond",
+          "camera": "med:regent"
+        },
+        {
+          "id": "9.3.07",
+          "speaker": "prophet",
+          "line": "They did.",
+          "expression": "neutral",
+          "camera": "close:prophet",
+          "anim": {
+            "prophet": "getup"
+          }
+        },
+        {
+          "id": "9.3.08",
+          "speaker": "regent",
+          "line": "Then repeat after me. Orison gives its strand to the Crown.",
+          "expression": "tender",
+          "camera": "close:regent"
+        },
+        {
+          "id": "9.3.09",
+          "speaker": "prophet",
+          "line": "I have repeated for two hundred years. Today, I am going to speak.",
+          "expression": "determined",
+          "camera": "close:prophet"
+        },
+        {
+          "action": "The bell frame floor gives way under their weight. They fall together into the ringing chamber below: stained glass, bell ropes, the Prophet's own alcove.",
+          "camera": "track:prophet tilt-down",
+          "sfx": "floor_collapse",
+          "duration": 3.0
+        },
+        {
+          "action": "Among the hanging bell ropes, the Regent lands as lightly as dust and smiles.",
+          "camera": "fight",
+          "place": {
+            "prophet": [
+              -150,
+              1
+            ],
+            "regent": [
+              150,
+              -1
+            ],
+            "yara": [
+              -900,
+              1
+            ]
+          },
+          "cut": {
+            "area": 2,
+            "view": "ringing_chamber"
+          }
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "9.3",
+      "p1": "tin_prophet",
+      "p2": "the_regent",
+      "stage": "bronze_cathedral",
+      "area": 2,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": "The Regent changes a rule of the match. Read his card before the round.",
+      "forceAreaChange": null,
+      "cpuLevel": 2,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "9.4",
+      "title": "Rounds Are What I Give You",
+      "stage": "bronze_cathedral",
+      "area": 2,
+      "view": "ringing_chamber",
+      "setting": "INT. THE RINGING CHAMBER, THEN INT. THE CORNER · NIGHT",
+      "sky": [
+        0.15,
+        1,
+        0.5,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        1
+      ],
+      "beats": [
+        {
+          "action": "The Regent on one knee among broken bell ropes. One of his moons wobbles in its orbit. The Prophet stands over him, cracked, steaming.",
+          "camera": "med:regent",
+          "anim": {
+            "regent": "kneel"
+          },
+          "fx": "steam"
+        },
+        {
+          "action": "The Regent laughs. It's a pleasant laugh.",
+          "camera": "close:regent",
+          "expression": "laughing",
+          "duration": 2.0
+        },
+        {
+          "id": "9.4.01",
+          "speaker": "regent",
+          "line": "Very good. You won a round.",
+          "expression": "fond",
+          "camera": "close:regent",
+          "anim": {
+            "regent": "getup"
+          }
+        },
+        {
+          "id": "9.4.02",
+          "speaker": "regent",
+          "line": "Rounds are what I give you.",
+          "expression": "smug",
+          "camera": "2shot:regent,prophet"
+        },
+        {
+          "action": "Through the stained-glass window, on the steps far below, the council signs the Writ one after another. Councillor Monteiro last, crying.",
+          "camera": "pov:prophet",
+          "sfx": "pen_scratch",
+          "duration": 3.5
+        },
+        {
+          "action": "The Regent lays one hand flat on the Prophet's chest. Gently. The stained glass shatters outward in a burst of colour. The halo behind its head goes dark. It falls.",
+          "camera": "close:prophet slow",
+          "anim": {
+            "prophet": "knockdown"
+          },
+          "sfx": "glass_shatter",
+          "fx": "glass_burst",
+          "duration": 4.0
+        },
+        {
+          "id": "9.4.03",
+          "speaker": "yara",
+          "line": "NO!",
+          "voice": "shout",
+          "expression": "terrified",
+          "camera": "wide:yara",
+          "place": {
+            "yara": [
+              -300,
+              1
+            ]
+          }
+        },
+        {
+          "action": "Above them, by itself, the great bell begins to ring. Slow. For the Regent.",
+          "camera": "wide tilt-up slow",
+          "sfx": "great_bell",
+          "duration": 3.5
+        },
+        {
+          "action": "The Regent turns his head, as if listening to something under the city.",
+          "camera": "close:regent",
+          "duration": 2.0
+        },
+        {
+          "id": "9.4.04",
+          "speaker": "regent",
+          "line": "A strand. Hidden with the dead.",
+          "voice": "whisper",
+          "expression": "smug",
+          "camera": "close:regent"
+        },
+        {
+          "id": "9.4.05",
+          "speaker": "regent",
+          "line": "Keep your secret, Keeper. I'll come back for it.",
+          "expression": "fond"
+        },
+        {
+          "action": "He walks up the stair of light. It rolls up behind him.",
+          "camera": "wide tilt-up",
+          "place": {
+            "regent": [
+              900,
+              1
+            ]
+          },
+          "walk": true,
+          "fx": "light_stair",
+          "duration": 3.0
+        },
+        {
+          "action": "Over Orison: three moons bright, and now two half-lit.",
+          "camera": "wide:sky tilt-up slow",
+          "sky": [
+            0.15,
+            1,
+            0.5,
+            1,
+            0.15,
+            0.15,
+            0.15,
+            0.5,
+            1
+          ],
+          "fx": "moons_brighten",
+          "duration": 3.5
+        },
+        {
+          "action": "The Corner. The door bangs open. Yara, wings ragged, and Calla, and Brother Ash, carry the Tin Prophet between them like a fallen bell. They lay it on the boxing ring.",
+          "camera": "wide",
+          "cut": {
+            "stage": "tidal_lock",
+            "area": 1,
+            "view": "the_corner"
+          },
+          "place": {
+            "yara": [
+              -120,
+              1
+            ],
+            "calla": [
+              -220,
+              1
+            ],
+            "ash": [
+              -40,
+              1
+            ],
+            "prophet": [
+              60,
+              1
+            ],
+            "bramble": [
+              260,
+              -1
+            ],
+            "marisol": [
+              340,
+              -1
+            ]
+          },
+          "anim": {
+            "prophet": "knockdown"
+          },
+          "music": "start:kettle_theme_sad",
+          "duration": 4.5
+        },
+        {
+          "action": "Everyone stops. Bramble covers her mouth. Then Marisol pushes through, rolling up her sleeves.",
+          "camera": "med:marisol",
+          "place": {
+            "marisol": [
+              180,
+              -1
+            ]
+          },
+          "walk": true,
+          "duration": 3.0
+        },
+        {
+          "id": "9.4.06",
+          "speaker": "marisol",
+          "line": "Bring it to my furnace. I can fix glass.",
+          "expression": "determined",
+          "camera": "close:marisol"
+        },
+        {
+          "card": "CHAPTER 9 COMPLETE. Orison has signed.",
+          "duration": 3.0
+        }
+      ]
+    }
+  ],
+  "complete": "Orison has signed."
+}

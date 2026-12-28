@@ -1,0 +1,635 @@
+{
+  "format": "loj-story",
+  "version": 1,
+  "chapter": 6,
+  "id": "chapter06",
+  "title": "Whiteout",
+  "playAs": "svalla",
+  "city": "rimeholt",
+  "minutes": 15,
+  "summary": "A glaciologist skis home through a blizzard of Writs to a city that won't open its doors.",
+  "cast": {
+    "svala": {
+      "name": "Svala",
+      "fighter": "svalla"
+    },
+    "prophet": {
+      "name": "Tin Prophet",
+      "fighter": "tin_prophet"
+    },
+    "ilse": {
+      "name": "Ilse",
+      "fighter": "the_curfew"
+    }
+  },
+  "sequence": [
+    {
+      "type": "scene",
+      "id": "6.1",
+      "title": "Paper Snow",
+      "stage": "glacier_station",
+      "area": 1,
+      "view": "glacier",
+      "setting": "EXT. THE GLACIER ABOVE RIMEHOLT, THEN GLACIER STATION · DAY · STORM",
+      "sky": [
+        0.15,
+        1,
+        1,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "A lone skier on an endless white slope, the aurora faint through the storm. Svala, frost in her braid.",
+          "camera": "wide:svala track",
+          "place": {
+            "svala": [
+              -400,
+              1
+            ]
+          },
+          "music": "start:rimeholt_storm",
+          "sfx": "blizzard",
+          "duration": 3.5
+        },
+        {
+          "action": "Something lands on her sleeve that isn't snow. She peels it off: cream paper, gold edges, a space for a name. A Writ.",
+          "camera": "insert:writ",
+          "duration": 2.5
+        },
+        {
+          "action": "The snow is full of them. Thousands of Writs, drifting down out of the clouds like slow leaves.",
+          "camera": "wide:sky tilt-up",
+          "fx": "writ_snow",
+          "duration": 3.0
+        },
+        {
+          "id": "6.1.01",
+          "speaker": "svala",
+          "line": "He's posting them now.",
+          "voice": "whisper",
+          "expression": "grim",
+          "camera": "close:svala"
+        },
+        {
+          "action": "Below the glacier, Rimeholt: every street walled off by folded grey steel. Not a light, not a door.",
+          "camera": "wide pull-out",
+          "duration": 3.0
+        },
+        {
+          "action": "Glacier Station: half-buried domes and masts. At the main door, a huge figure stands in the whiteout, bronze and enamel, a stained-glass chest glowing amber and violet, swinging a hand bell.",
+          "camera": "wide:prophet",
+          "cut": {
+            "view": "station_door"
+          },
+          "place": {
+            "prophet": [
+              150,
+              -1
+            ]
+          },
+          "sfx": "hand_bell",
+          "duration": 3.5
+        },
+        {
+          "id": "6.1.02",
+          "speaker": "prophet",
+          "line": "People of Rimeholt. We open the door to the stranger in the storm.",
+          "voice": "shout",
+          "expression": "calm",
+          "camera": "med:prophet"
+        },
+        {
+          "id": "6.1.03",
+          "speaker": "prophet",
+          "line": "People of Rimeholt. We open the door to the—",
+          "voice": "shout",
+          "expression": "calm"
+        },
+        {
+          "id": "6.1.04",
+          "speaker": "svala",
+          "line": "Get away from my station.",
+          "expression": "angry",
+          "camera": "med:svala",
+          "place": {
+            "svala": [
+              -150,
+              1
+            ]
+          },
+          "fx": "frost"
+        },
+        {
+          "action": "The Prophet turns its smooth, faceless head. The sunburst halo behind it glows.",
+          "camera": "close:prophet"
+        },
+        {
+          "id": "6.1.05",
+          "speaker": "prophet",
+          "line": "I am a stranger. There is a storm. You see the problem.",
+          "expression": "neutral",
+          "camera": "close:prophet"
+        },
+        {
+          "id": "6.1.06",
+          "speaker": "svala",
+          "line": "I see the Regent's toy.",
+          "expression": "contempt",
+          "camera": "close:svala"
+        },
+        {
+          "action": "Ice crawls out from Svala's boots. The Prophet unhooks a pair of bell-hammer arms from its back.",
+          "camera": "fight",
+          "place": {
+            "svala": [
+              -150,
+              1
+            ],
+            "prophet": [
+              150,
+              -1
+            ]
+          },
+          "fx": "frost"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "6.1",
+      "p1": "svalla",
+      "p2": "tin_prophet",
+      "stage": "glacier_station",
+      "area": 1,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": "Grow ice on the floor. Anyone on it slides.",
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "6.2",
+      "title": "Forty-One",
+      "stage": "glacier_station",
+      "area": 1,
+      "view": "station_door",
+      "setting": "EXT. GLACIER STATION, THEN INT. THE CONTROL ROOM · DAY",
+      "sky": [
+        0.15,
+        1,
+        1,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "The Prophet kneels in the snow, frost on its enamel, unbothered.",
+          "camera": "med:prophet",
+          "anim": {
+            "prophet": "kneel"
+          }
+        },
+        {
+          "id": "6.2.01",
+          "speaker": "prophet",
+          "line": "I am not his. I was built in Orison to ring the hours and say the oath.",
+          "expression": "calm",
+          "camera": "med:prophet"
+        },
+        {
+          "id": "6.2.02",
+          "speaker": "prophet",
+          "line": "I said it forty thousand times. Eleven days ago, I heard it.",
+          "expression": "tender"
+        },
+        {
+          "id": "6.2.03",
+          "speaker": "svala",
+          "line": "...You walked from Orison?",
+          "expression": "surprised",
+          "camera": "close:svala"
+        },
+        {
+          "id": "6.2.04",
+          "speaker": "prophet",
+          "line": "I do not get cold. I get slow.",
+          "expression": "neutral",
+          "camera": "close:prophet"
+        },
+        {
+          "action": "The control room: banks of old switches, a map of Rimeholt's shutter sections glowing on a board, a stove with its door open. Ilse feeds Writs into the fire, one at a time.",
+          "camera": "wide",
+          "cut": {
+            "view": "control_room"
+          },
+          "place": {
+            "ilse": [
+              150,
+              -1
+            ],
+            "svala": [
+              -150,
+              1
+            ],
+            "prophet": [
+              -480,
+              1
+            ]
+          },
+          "music": "start:rimeholt",
+          "duration": 3.5
+        },
+        {
+          "id": "6.2.05",
+          "speaker": "ilse",
+          "line": "You came through the service tunnel. I knew you would. I designed it.",
+          "expression": "calm",
+          "camera": "ots:svala,ilse"
+        },
+        {
+          "id": "6.2.06",
+          "speaker": "svala",
+          "line": "The Regent is coming for the strand, Ilse. The Corner can protect it. We can—",
+          "expression": "determined",
+          "camera": "close:svala"
+        },
+        {
+          "id": "6.2.07",
+          "speaker": "ilse",
+          "line": "Forty-one people in this city signed his paper last night. Forty-one. I burned every one.",
+          "expression": "grim",
+          "camera": "close:ilse"
+        },
+        {
+          "id": "6.2.08",
+          "speaker": "svala",
+          "line": "Did you ask them first?",
+          "expression": "angry",
+          "camera": "close:svala"
+        },
+        {
+          "action": "Ilse's hand stops over the stove.",
+          "camera": "insert:writ",
+          "duration": 2.0
+        },
+        {
+          "id": "6.2.09",
+          "speaker": "ilse",
+          "line": "I kept them alive. That is the job. That has always been the job.",
+          "expression": "grim",
+          "camera": "close:ilse"
+        },
+        {
+          "id": "6.2.10",
+          "speaker": "prophet",
+          "line": "Your line is about a door.",
+          "expression": "calm",
+          "camera": "wide:prophet",
+          "place": {
+            "prophet": [
+              -380,
+              1
+            ]
+          },
+          "walk": true
+        },
+        {
+          "id": "6.2.11",
+          "speaker": "ilse",
+          "line": "And you brought that in here.",
+          "expression": "furious",
+          "camera": "close:ilse",
+          "sfx": "shutters_open"
+        },
+        {
+          "action": "Ilse turns. The shutters on both arms snap open.",
+          "camera": "fight",
+          "place": {
+            "svala": [
+              -150,
+              1
+            ],
+            "ilse": [
+              150,
+              -1
+            ]
+          },
+          "sfx": "shutters_open"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "6.2",
+      "p1": "svalla",
+      "p2": "the_curfew",
+      "stage": "glacier_station",
+      "area": 1,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": null,
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "6.3",
+      "title": "Lockdown",
+      "stage": "glacier_station",
+      "area": 1,
+      "view": "control_room",
+      "setting": "INT. THE CONTROL ROOM, THEN THE CREVASSE · DAY",
+      "sky": [
+        0.15,
+        1,
+        1,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "Ilse on one knee by the control board. Svala reaches out a hand to help her up.",
+          "camera": "med:ilse",
+          "anim": {
+            "ilse": "kneel"
+          }
+        },
+        {
+          "action": "Ilse slaps her palm down on the big red switch instead.",
+          "camera": "insert:ilse",
+          "sfx": "switch_clunk",
+          "duration": 1.6
+        },
+        {
+          "id": "6.3.01",
+          "speaker": "ilse",
+          "line": "Lockdown. All sections.",
+          "voice": "radio",
+          "expression": "empty"
+        },
+        {
+          "action": "Every shutter in the station slams at once. The building groans. Under their feet, the glacier answers with a crack like a gunshot.",
+          "camera": "wide handheld",
+          "sfx": "shutters_slam",
+          "duration": 3.0
+        },
+        {
+          "id": "6.3.02",
+          "speaker": "svala",
+          "line": "Ilse, the ice can't take the load—",
+          "voice": "shout",
+          "expression": "terrified",
+          "camera": "close:svala"
+        },
+        {
+          "action": "The floor splits. They both drop into a blue chasm.",
+          "camera": "track:svala tilt-down",
+          "sfx": "ice_crack",
+          "duration": 2.5
+        },
+        {
+          "action": "Walls of glowing blue ice, snow falling from far above. They land on a ledge. Ilse is already up, shutters raised like a shield wall.",
+          "camera": "wide crane-down",
+          "cut": {
+            "area": 2,
+            "view": "crevasse"
+          },
+          "place": {
+            "svala": [
+              -150,
+              1
+            ],
+            "ilse": [
+              150,
+              -1
+            ]
+          },
+          "duration": 3.0
+        },
+        {
+          "id": "6.3.03",
+          "speaker": "ilse",
+          "line": "You should have stayed in Hollowglass.",
+          "expression": "grim",
+          "camera": "close:ilse"
+        },
+        {
+          "action": "Svala gets up. Frost runs out across the ledge.",
+          "camera": "fight",
+          "place": {
+            "svala": [
+              -150,
+              1
+            ],
+            "ilse": [
+              150,
+              -1
+            ]
+          },
+          "fx": "frost"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "6.3",
+      "p1": "svalla",
+      "p2": "the_curfew",
+      "stage": "glacier_station",
+      "area": 2,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": null,
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "6.4",
+      "title": "Not Yet",
+      "stage": "glacier_station",
+      "area": 2,
+      "view": "crevasse",
+      "setting": "THE CREVASSE, THEN INT. THE SHUTTER HALL · NIGHT, THEN EXT. GLACIER STATION · DAWN",
+      "sky": [
+        0.15,
+        1,
+        1,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "Ice falling. Ilse's leg pinned under a slab. Svala, too tired to lift it, holds the ice off with frost alone.",
+          "camera": "wide",
+          "anim": {
+            "ilse": "knockdown",
+            "svala": "kneel"
+          },
+          "sfx": "ice_fall",
+          "fx": "frost",
+          "duration": 3.0
+        },
+        {
+          "id": "6.4.01",
+          "speaker": "ilse",
+          "line": "Go. Climb out. Go.",
+          "expression": "pained",
+          "camera": "close:ilse"
+        },
+        {
+          "id": "6.4.02",
+          "speaker": "svala",
+          "line": "I'm not leaving you in a storm. That's the whole line, Ilse.",
+          "expression": "determined",
+          "camera": "close:svala"
+        },
+        {
+          "action": "A rope falls between them: a thick, frayed bell rope with a brass bell tied to its end, ringing.",
+          "camera": "insert:rope",
+          "sfx": "hand_bell",
+          "duration": 2.2
+        },
+        {
+          "action": "At the lip of the crevasse: the Tin Prophet's glowing halo and huge hands, braced, holding the rope.",
+          "camera": "low:prophet tilt-up",
+          "place": {
+            "prophet": [
+              0,
+              -1
+            ]
+          },
+          "duration": 2.5
+        },
+        {
+          "id": "6.4.03",
+          "speaker": "prophet",
+          "line": "You are strangers in a storm. I am opening the door.",
+          "voice": "echo",
+          "expression": "tender"
+        },
+        {
+          "action": "The Shutter Hall: a vast hall of switchboards and folded steel. Rimeholt's strand, a thread of white frost-light, hangs in a locked glass case. Ilse in a blanket, leg bandaged. Svala and the Prophet by the stove. Behind the shutters, faint, the sound of a frightened city.",
+          "camera": "wide push-in slow",
+          "cut": {
+            "area": 1,
+            "view": "shutter_hall"
+          },
+          "place": {
+            "ilse": [
+              120,
+              -1
+            ],
+            "svala": [
+              -120,
+              1
+            ],
+            "prophet": [
+              -260,
+              1
+            ]
+          },
+          "anim": {
+            "ilse": "sit"
+          },
+          "fx": "strand_glow",
+          "duration": 5.0
+        },
+        {
+          "id": "6.4.04",
+          "speaker": "ilse",
+          "line": "You can stay the night. Both of you. The city stays closed.",
+          "expression": "tired",
+          "camera": "med:ilse"
+        },
+        {
+          "id": "6.4.05",
+          "speaker": "svala",
+          "line": "Give us the strand. Come to the Corner. Help us tie it back.",
+          "expression": "determined",
+          "camera": "close:svala"
+        },
+        {
+          "id": "6.4.06",
+          "speaker": "ilse",
+          "line": "Not yet.",
+          "expression": "calm",
+          "camera": "close:ilse"
+        },
+        {
+          "action": "Silence.",
+          "camera": "2shot:svala,ilse",
+          "duration": 2.0
+        },
+        {
+          "id": "6.4.07",
+          "speaker": "svala",
+          "line": "Do you hear yourself? That's what he says. That's exactly what he says.",
+          "voice": "whisper",
+          "expression": "sad",
+          "camera": "close:svala"
+        },
+        {
+          "action": "Ilse doesn't answer. She heard it.",
+          "camera": "close:ilse push-in slow",
+          "expression": "afraid",
+          "duration": 3.0
+        },
+        {
+          "action": "Dawn. The storm has cleared. Svala and the Prophet set out south. On the far horizon above Spindle, a black palace hangs above the clouds, three moons burning bright in a ring of dim ones.",
+          "camera": "wide:sky tilt-up slow",
+          "cut": {
+            "view": "glacier"
+          },
+          "place": {
+            "svala": [
+              -60,
+              1
+            ],
+            "prophet": [
+              60,
+              1
+            ]
+          },
+          "walk": true,
+          "fx": "court_shape",
+          "music": "start:regent_motif",
+          "duration": 5.0
+        },
+        {
+          "id": "6.4.08",
+          "speaker": "prophet",
+          "line": "It is lower.",
+          "expression": "grim",
+          "camera": "2shot:svala,prophet"
+        },
+        {
+          "card": "CHAPTER 6 COMPLETE. Rimeholt stays shut.",
+          "duration": 3.0
+        }
+      ]
+    }
+  ],
+  "complete": "Rimeholt stays shut."
+}

@@ -209,7 +209,7 @@ function instrument(cfg) {
 }
 
 function parseArgs(argv) {
-  const o = { seconds: 30, p1: '', p2: '', stage: '', level: 6, seed: 1, width: 1440, height: 900, dpr: 2, out: path.join(ROOT, 'out', 'perf'), chrome: '', extra: '', quiet: false, warm: 30, fc: false };
+  const o = { seconds: 30, p1: '', p2: '', stage: '', level: 6, seed: 1, width: 1440, height: 900, dpr: 2, out: path.join(ROOT, 'out', 'perf'), chrome: '', extra: '', quiet: false, warm: 30, fc: false, gcEvery: 0 };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i].replace(/^--/, '');
     if (!(k in o)) throw new Error(`unknown option ${argv[i]}`);
@@ -239,6 +239,29 @@ function ownerOf(rel) {
   return 'other';
 }
 
+// Collects console errors and warnings, WebGL messages, page errors and failed requests into report.
+function watchPage(page, base, report) {
+  page.on('console', (m) => {
+    const t = m.type(), text = m.text();
+    if (/GL Driver Message \(OpenGL, Performance/.test(text)) report.webglPerfWarnings.push(text.slice(0, 300)); // e.g. "GPU stall due to ReadPixels" (may come from headless compositing)
+    else if (/WebGL|GL_INVALID|GL ERROR|GL_OUT_OF_MEMORY|CONTEXT_LOST/i.test(text) && (t === 'warning' || t === 'error')) report.webglErrors.push(text.slice(0, 300));
+    else if (t === 'error') {
+      const loc = m.location && m.location();
+      if (/status of 404/.test(text) && loc && /favicon\.ico$/.test(loc.url || '')) return; // the browser asks for a favicon by itself
+      report.consoleErrors.push(`${text.slice(0, 300)}${loc && loc.url ? ` (${loc.url.replace(base, '/')}${loc.lineNumber ? ':' + (loc.lineNumber + 1) : ''})` : ''}`);
+    }
+    else if (t === 'warning') report.consoleWarnings.push(text.slice(0, 300));
+  });
+  page.on('pageerror', (e) => report.pageErrors.push(String((e && e.stack) || e).split('\n').slice(0, 3).join(' | ').slice(0, 400)));
+  page.on('requestfailed', (r) => report.failedRequests.push(`${r.url().replace(base, '/')} ${r.failure() && r.failure().errorText}`));
+  page.on('response', (r) => { if (r.status() >= 400) report.failedRequests.push(`${r.url().replace(base, '/')} HTTP ${r.status()}`); });
+}
+
+const CHROME_ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-precise-memory-info', '--autoplay-policy=no-user-gesture-required'];
+function chromePath(o) {
+  return (o && o.chrome) || process.env.PLAYWRIGHT_CHROME || (fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined);
+}
+
 async function runPerf(opts) {
   const o = { ...parseArgs([]), ...opts };
   const log = o.quiet ? () => {} : (s) => console.log(s);
@@ -251,7 +274,7 @@ async function runPerf(opts) {
   if (o.p2) q.set('p2', o.p2);
   if (o.stage) q.set('stage', o.stage);
   const url = `${base}index.html?${q}${o.extra ? '&' + o.extra : ''}`;
-  const chrome = o.chrome || process.env.PLAYWRIGHT_CHROME || (fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined);
+  const chrome = chromePath(o);
   const report = {
     label: SOFT, when: new Date().toISOString(), url: url.replace(base, '/'), seconds: o.seconds, viewport: `${o.width}x${o.height} @${o.dpr}x`,
     machine: 'no GPU: Chromium draws WebGL with SwiftShader (software)', checks: [], consoleErrors: [], consoleWarnings: [], pageErrors: [], failedRequests: [], webglErrors: [], webglPerfWarnings: [],
@@ -268,25 +291,11 @@ async function runPerf(opts) {
   process.once('SIGINT', onSig); process.once('SIGTERM', onSig);
   try {
     browser = await chromium.launch({
-      executablePath: chrome, headless: true,
-      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-precise-memory-info', '--autoplay-policy=no-user-gesture-required'],
+      executablePath: chrome, headless: true, args: CHROME_ARGS,
     });
     const context = await browser.newContext({ viewport: { width: o.width, height: o.height }, deviceScaleFactor: o.dpr });
     const page = await context.newPage();
-    page.on('console', (m) => {
-      const t = m.type(), text = m.text();
-      if (/GL Driver Message \(OpenGL, Performance/.test(text)) report.webglPerfWarnings.push(text.slice(0, 300)); // e.g. "GPU stall due to ReadPixels" (may come from headless compositing)
-      else if (/WebGL|GL_INVALID|GL ERROR|GL_OUT_OF_MEMORY|CONTEXT_LOST/i.test(text) && (t === 'warning' || t === 'error')) report.webglErrors.push(text.slice(0, 300));
-      else if (t === 'error') {
-        const loc = m.location && m.location();
-        if (/status of 404/.test(text) && loc && /favicon\.ico$/.test(loc.url || '')) return; // the browser asks for a favicon by itself
-        report.consoleErrors.push(`${text.slice(0, 300)}${loc && loc.url ? ` (${loc.url.replace(base, '/')}${loc.lineNumber ? ':' + (loc.lineNumber + 1) : ''})` : ''}`);
-      }
-      else if (t === 'warning') report.consoleWarnings.push(text.slice(0, 300));
-    });
-    page.on('pageerror', (e) => report.pageErrors.push(String((e && e.stack) || e).split('\n').slice(0, 3).join(' | ').slice(0, 400)));
-    page.on('requestfailed', (r) => report.failedRequests.push(`${r.url().replace(base, '/')} ${r.failure() && r.failure().errorText}`));
-    page.on('response', (r) => { if (r.status() >= 400) report.failedRequests.push(`${r.url().replace(base, '/')} HTTP ${r.status()}`); });
+    watchPage(page, base, report);
     await page.addInitScript(instrument, { warm: o.warm });
     const cdp = await context.newCDPSession(page);
     await cdp.send('HeapProfiler.enable');
@@ -321,9 +330,14 @@ async function runPerf(opts) {
     await cdp.send('HeapProfiler.startSampling', SAMPLING);
     const heapSamples = [];
     const tRun = Date.now();
+    const gcSamples = [];
+    const every = o.gcEvery > 0 ? o.gcEvery * 1000 : 5000;
     while (Date.now() - tRun < o.seconds * 1000) {
-      await page.waitForTimeout(Math.max(10, Math.min(5000, o.seconds * 1000 - (Date.now() - tRun) + 10)));
-      heapSamples.push((await cdp.send('Runtime.getHeapUsage')).usedSize);
+      await page.waitForTimeout(Math.max(10, Math.min(every, o.seconds * 1000 - (Date.now() - tRun) + 10)));
+      if (o.gcEvery > 0) { // soak: a full GC before each sample (one hitch a sample; frame times then mean little)
+        await cdp.send('HeapProfiler.collectGarbage');
+        gcSamples.push({ s: Math.round((Date.now() - tRun) / 1000), bytes: (await cdp.send('Runtime.getHeapUsage')).usedSize });
+      } else heapSamples.push((await cdp.send('Runtime.getHeapUsage')).usedSize);
     }
     const { profile } = await cdp.send('HeapProfiler.stopSampling');
     await cdp.send('HeapProfiler.collectGarbage');
@@ -398,7 +412,8 @@ async function runPerf(opts) {
     for (const [k, v] of list) { const ow = ownerOf(k.split(':')[0]); byOwner[ow] = (byOwner[ow] || 0) + v; }
     const garbageKBs = list.reduce((s, [, v]) => s + v, 0) / 1024 / runSecs;
     report.garbage = { label: `real; steady state, from ${o.warm} s after first playable (Chrome sampling heap profiler, includes collected objects)`, kbPerSecond: garbageKBs, byOwnerKBps: Object.fromEntries(Object.entries(byOwner).map(([k, v]) => [k, +(v / 1024 / runSecs).toFixed(2)])), topSites: list.slice(0, 20).map(([k, v]) => `${k}  ${(v / 1024 / runSecs).toFixed(2)} KB/s`) };
-    report.heap = { label: 'real', afterGcStartMB: heap0 / 1048576, afterGcEndMB: heap1 / 1048576, growthKB: (heap1 - heap0) / 1024, samplesMB: heapSamples.map((x) => +(x / 1048576).toFixed(2)) };
+    report.heap = { label: 'real', afterGcStartMB: heap0 / 1048576, afterGcEndMB: heap1 / 1048576, growthKB: (heap1 - heap0) / 1024, samplesMB: heapSamples.map((x) => +(x / 1048576).toFixed(2)),
+      gcSamples: gcSamples.map((x) => ({ s: x.s, mb: +(x.bytes / 1048576).toFixed(3) })) };
     report.webglErrors.push(...d.glErrors.map((e) => `gl.getError() ${e.error} near frame ${e.frame}`));
     if (d.lost) report.webglErrors.push(`webglcontextlost x${d.lost}`);
     report.game = d.loj;
@@ -484,7 +499,7 @@ function toMarkdown(r) {
   return L.join('\n');
 }
 
-module.exports = { runPerf, startServer, SOFT, BUDGET };
+module.exports = { runPerf, startServer, watchPage, instrument, requirePlaywright, chromePath, CHROME_ARGS, SOFT, BUDGET };
 
 if (require.main === module) {
   let o;

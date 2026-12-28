@@ -1,0 +1,708 @@
+{
+  "format": "loj-story",
+  "version": 1,
+  "chapter": 5,
+  "id": "chapter05",
+  "title": "Red on the Rails",
+  "playAs": "redline",
+  "city": "halogen",
+  "minutes": 15,
+  "summary": "A street racer earths a man trapped in the grid, races a flyer to a train, and sees a Writ break.",
+  "cast": {
+    "bea": {
+      "name": "Bea",
+      "fighter": "redline"
+    },
+    "dev": {
+      "name": "Dev",
+      "fighter": "breaker_nine"
+    },
+    "yara": {
+      "name": "Glasswing",
+      "fighter": "glasswing"
+    },
+    "hanne": {
+      "name": "Hanne",
+      "fighter": "drydock",
+      "writBound": true
+    },
+    "dolores": {
+      "name": "Dolores",
+      "fighter": "velvet_hammer"
+    },
+    "jun": {
+      "name": "Jun",
+      "fighter": "staccato"
+    },
+    "liv": {
+      "name": "Liv",
+      "fighter": null,
+      "extra": "child"
+    },
+    "maja": {
+      "name": "Maja",
+      "fighter": null,
+      "extra": "child"
+    }
+  },
+  "sequence": [
+    {
+      "type": "scene",
+      "id": "5.1",
+      "title": "Blackout",
+      "stage": "neon_freight_yard",
+      "area": 1,
+      "view": "ring_road",
+      "setting": "EXT. HALOGEN, THE RING ROAD, THEN THE NEON FREIGHT YARD · NIGHT",
+      "sky": [
+        0.15,
+        1,
+        1,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "A battered red racer doing two hundred under the neon. Inside, Bea Castellano, scorched racing leathers, grinning.",
+          "camera": "track:bea",
+          "place": {
+            "bea": [
+              -400,
+              1
+            ]
+          },
+          "music": "start:halogen_race",
+          "sfx": "engine_roar",
+          "duration": 3.0
+        },
+        {
+          "id": "5.1.01",
+          "speaker": "bea",
+          "line": "Come on, come on, come on, you old—",
+          "expression": "grinning",
+          "camera": "close:bea"
+        },
+        {
+          "action": "The engine coughs and dies. The car coasts. The needle's in the red, but it's not the engine that's hot. It's her. Heat shimmers off her back.",
+          "camera": "insert:bea",
+          "sfx": "engine_die",
+          "fx": "heat_shimmer",
+          "music": "stop",
+          "duration": 3.0
+        },
+        {
+          "id": "5.1.02",
+          "speaker": "bea",
+          "line": "...Oh, it's me. I'm the problem.",
+          "expression": "surprised",
+          "camera": "close:bea"
+        },
+        {
+          "action": "She kicks the door open and runs. She is faster than the car was. Twin chrome exhaust stacks on her back glow red-hot and roar.",
+          "camera": "track:bea",
+          "fx": "exhaust_flare",
+          "sfx": "vent_roar",
+          "duration": 2.5
+        },
+        {
+          "action": "High over Halogen: block by block, the neon goes out. A wave of dark rolls towards the rail yard. Where it stops, a pylon blazes white.",
+          "camera": "high pull-out",
+          "fx": "blackout_wave",
+          "sfx": "power_down",
+          "duration": 3.5
+        },
+        {
+          "action": "Lightning jumps between pylons in a ring. In the middle of it, a man made of current: the outline of a lineman's helmet and harness in crackling white. Dev Raman.",
+          "camera": "wide:dev",
+          "cut": {
+            "view": "freight_yard"
+          },
+          "place": {
+            "dev": [
+              150,
+              -1
+            ]
+          },
+          "fx": "arc",
+          "sfx": "arc_crackle",
+          "duration": 3.5
+        },
+        {
+          "id": "5.1.03",
+          "speaker": "dev",
+          "line": "Bea! Bea, stay back! Every time I try to get out the whole city spikes!",
+          "voice": "echo",
+          "expression": "afraid",
+          "camera": "med:dev"
+        },
+        {
+          "id": "5.1.04",
+          "speaker": "bea",
+          "line": "Dev? You look terrible.",
+          "expression": "surprised",
+          "camera": "close:bea",
+          "place": {
+            "bea": [
+              -150,
+              1
+            ]
+          },
+          "walk": true
+        },
+        {
+          "id": "5.1.05",
+          "speaker": "dev",
+          "line": "I'm a power cut! I'm having a bad night!",
+          "voice": "echo",
+          "expression": "furious",
+          "camera": "close:dev"
+        },
+        {
+          "id": "5.1.06",
+          "speaker": "bea",
+          "line": "Hold still. I've got an idea.",
+          "expression": "grinning",
+          "camera": "close:bea",
+          "fx": "sparks"
+        },
+        {
+          "id": "5.1.07",
+          "speaker": "dev",
+          "line": "Your ideas are why I know your name!",
+          "voice": "echo",
+          "expression": "angry",
+          "camera": "close:dev"
+        },
+        {
+          "action": "Bea cracks her knuckles. Sparks.",
+          "camera": "fight",
+          "place": {
+            "bea": [
+              -150,
+              1
+            ],
+            "dev": [
+              150,
+              -1
+            ]
+          },
+          "music": "start:fight_halogen"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "5.1",
+      "p1": "redline",
+      "p2": "breaker_nine",
+      "stage": "neon_freight_yard",
+      "area": 1,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": "Run hot for speed and power. Vent before you overheat.",
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "5.2",
+      "title": "First to the Train",
+      "stage": "neon_freight_yard",
+      "area": 1,
+      "view": "freight_yard",
+      "setting": "EXT. NEON FREIGHT YARD · NIGHT",
+      "sky": [
+        0.15,
+        1,
+        1,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "Dev, solid again, flat on his back in a puddle with smoke rising off him. Bea stands on his chest with one boot.",
+          "camera": "med:dev",
+          "anim": {
+            "dev": "knockdown"
+          },
+          "sfx": "sizzle"
+        },
+        {
+          "id": "5.2.01",
+          "speaker": "dev",
+          "line": "Did you just earth me?",
+          "expression": "confused",
+          "camera": "close:dev"
+        },
+        {
+          "id": "5.2.02",
+          "speaker": "bea",
+          "line": "You're welcome.",
+          "expression": "smug",
+          "camera": "close:bea"
+        },
+        {
+          "action": "Dev sits up and clutches his chest. Under his hi-vis, something glows electric blue.",
+          "camera": "insert:dev",
+          "fx": "strand_glow",
+          "anim": {
+            "dev": "sit"
+          },
+          "duration": 2.2
+        },
+        {
+          "id": "5.2.03",
+          "speaker": "dev",
+          "line": "It's in me. The light that fell. If I let go of it, everything goes dark again.",
+          "expression": "afraid",
+          "camera": "med:dev"
+        },
+        {
+          "id": "5.2.04",
+          "speaker": "bea",
+          "line": "So don't let go.",
+          "expression": "calm",
+          "camera": "2shot:bea,dev"
+        },
+        {
+          "id": "5.2.05",
+          "speaker": "dev",
+          "line": "Thanks, Bea. Very technical.",
+          "expression": "tired"
+        },
+        {
+          "action": "A long horn. Both turn.",
+          "camera": "wide",
+          "sfx": "train_horn",
+          "duration": 1.6
+        },
+        {
+          "action": "A sealed black freight train pulls out of the yard, every car stamped with a gold crest of nine moons.",
+          "camera": "wide:moons track",
+          "sfx": "train_roll",
+          "duration": 3.0
+        },
+        {
+          "action": "Down from the dark drops Yara, glass wings catching the neon.",
+          "camera": "wide:yara crane-down",
+          "place": {
+            "yara": [
+              150,
+              -1
+            ]
+          },
+          "sfx": "wings",
+          "duration": 2.5
+        },
+        {
+          "id": "5.2.06",
+          "speaker": "yara",
+          "line": "That's Ledger's train. The Corner thinks the stolen strands are on it.",
+          "expression": "determined",
+          "camera": "med:yara"
+        },
+        {
+          "id": "5.2.07",
+          "speaker": "bea",
+          "line": "Who are you?",
+          "expression": "confused",
+          "camera": "close:bea"
+        },
+        {
+          "id": "5.2.08",
+          "speaker": "yara",
+          "line": "Faster than you. Stay here, racer, it'll be doing a hundred and twenty in a minute.",
+          "expression": "smug",
+          "camera": "close:yara"
+        },
+        {
+          "id": "5.2.09",
+          "speaker": "bea",
+          "line": "Then I'll do a hundred and twenty-one.",
+          "expression": "grinning",
+          "camera": "close:bea",
+          "fx": "exhaust_flare"
+        },
+        {
+          "id": "5.2.10",
+          "speaker": "yara",
+          "line": "First one on the train.",
+          "expression": "grinning",
+          "camera": "2shot:bea,yara"
+        },
+        {
+          "action": "They square up in the middle of the tracks as the train picks up speed behind them.",
+          "camera": "fight",
+          "place": {
+            "bea": [
+              -150,
+              1
+            ],
+            "yara": [
+              150,
+              -1
+            ],
+            "dev": [
+              -480,
+              1
+            ]
+          },
+          "sfx": "train_roll"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "5.2",
+      "p1": "redline",
+      "p2": "glasswing",
+      "stage": "neon_freight_yard",
+      "area": 1,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": null,
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "5.3",
+      "title": "The Guard",
+      "stage": "neon_freight_yard",
+      "area": 1,
+      "view": "freight_yard",
+      "setting": "EXT. NEON FREIGHT YARD, THE ROOF OF A MOVING TRAIN · NIGHT",
+      "sky": [
+        0.15,
+        1,
+        1,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "Bea running flat out alongside the train, Yara flying, neither ahead. They land on the roof of the last car at the same moment.",
+          "camera": "track:bea",
+          "cut": {
+            "area": 2,
+            "view": "train_roof"
+          },
+          "place": {
+            "bea": [
+              -200,
+              1
+            ],
+            "yara": [
+              -260,
+              1
+            ]
+          },
+          "sfx": "wind_rush",
+          "duration": 3.0
+        },
+        {
+          "id": "5.3.01",
+          "speaker": "bea",
+          "line": "Me first.",
+          "expression": "grinning",
+          "camera": "2shot:bea,yara"
+        },
+        {
+          "id": "5.3.02",
+          "speaker": "yara",
+          "line": "Me first.",
+          "expression": "grinning"
+        },
+        {
+          "action": "At the far end of the roof, a shape stands up against the wind: a woman with a lattice crane mast on her back, the jib over her shoulder, hook and chain swinging from her fist. Hanne Solberg. Gold ink in the whites of her eyes.",
+          "camera": "wide:hanne snap",
+          "place": {
+            "hanne": [
+              150,
+              -1
+            ]
+          },
+          "fx": "gold_eyes",
+          "duration": 3.5
+        },
+        {
+          "id": "5.3.03",
+          "speaker": "hanne",
+          "line": "Turn round, love. I'm not supposed to let anyone on.",
+          "expression": "empty",
+          "camera": "med:hanne"
+        },
+        {
+          "id": "5.3.04",
+          "speaker": "bea",
+          "line": "Who's she?",
+          "expression": "confused",
+          "camera": "close:bea"
+        },
+        {
+          "id": "5.3.05",
+          "speaker": "yara",
+          "line": "Hanne. From Saltmarrow. Her girls are at the Corner.",
+          "voice": "whisper",
+          "expression": "sad",
+          "camera": "close:yara"
+        },
+        {
+          "id": "5.3.06",
+          "speaker": "hanne",
+          "line": "The Crown keeps my girls safe. That's the deal. Turn round.",
+          "expression": "empty",
+          "camera": "close:hanne"
+        },
+        {
+          "action": "Yara steps forward. Bea puts an arm out.",
+          "camera": "2shot:bea,yara"
+        },
+        {
+          "id": "5.3.07",
+          "speaker": "bea",
+          "line": "No. You flew all this way. Let me.",
+          "expression": "determined",
+          "camera": "close:bea"
+        },
+        {
+          "action": "The hook swings out on its chain. The train screams round a bend.",
+          "camera": "fight",
+          "place": {
+            "bea": [
+              -150,
+              1
+            ],
+            "hanne": [
+              150,
+              -1
+            ],
+            "yara": [
+              -420,
+              1
+            ]
+          },
+          "sfx": "chain_swing"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "5.3",
+      "p1": "redline",
+      "p2": "drydock",
+      "stage": "neon_freight_yard",
+      "area": 2,
+      "writBound": true,
+      "mirror": false,
+      "rules": null,
+      "hint": "Writ-bound: she can't stop. Beat her anyway.",
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "5.4",
+      "title": "Writs Break",
+      "stage": "neon_freight_yard",
+      "area": 2,
+      "view": "train_roof",
+      "setting": "EXT. THE TRAIN ROOF, THEN INT. THE CORNER · NIGHT",
+      "sky": [
+        0.15,
+        1,
+        1,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "Hanne sits on the rattling roof, the crane mast slumped on her back. Bea crouches next to her, scuffing her boot, no idea what to say.",
+          "camera": "med:hanne",
+          "anim": {
+            "hanne": "sit",
+            "bea": "kneel"
+          },
+          "sfx": "train_rattle",
+          "duration": 3.0
+        },
+        {
+          "id": "5.4.01",
+          "speaker": "bea",
+          "line": "So. Um. Your girls are at that boxing club. In Saltmarrow. With the diver.",
+          "expression": "sheepish",
+          "camera": "2shot:bea,hanne"
+        },
+        {
+          "id": "5.4.02",
+          "speaker": "hanne",
+          "line": "Daze.",
+          "expression": "empty",
+          "camera": "close:hanne"
+        },
+        {
+          "id": "5.4.03",
+          "speaker": "bea",
+          "line": "Yeah. They're fine. They're safe already. They're asking for you.",
+          "expression": "tender",
+          "camera": "close:bea"
+        },
+        {
+          "id": "5.4.04",
+          "speaker": "bea",
+          "line": "One of them bit a man made of rope.",
+          "expression": "grinning"
+        },
+        {
+          "action": "Hanne laughs, and it turns into a sob.",
+          "camera": "close:hanne",
+          "expression": "crying",
+          "duration": 2.2
+        },
+        {
+          "action": "She takes a folded Writ out of her coat. Gold edges. Her own signature.",
+          "camera": "insert:writ",
+          "duration": 2.0
+        },
+        {
+          "id": "5.4.05",
+          "speaker": "hanne",
+          "line": "What was I thinking.",
+          "voice": "whisper",
+          "expression": "sad",
+          "camera": "close:hanne"
+        },
+        {
+          "action": "She tears it in half. Then again. The pieces whip away in the wind.",
+          "camera": "insert:writ",
+          "sfx": "paper_tear",
+          "fx": "writ_tear",
+          "duration": 2.5
+        },
+        {
+          "action": "The gold drains out of her eyes like ink running out of a pen.",
+          "camera": "ecu:hanne",
+          "fx": "gold_drain",
+          "expression": "surprised",
+          "music": "swell",
+          "duration": 2.5
+        },
+        {
+          "id": "5.4.06",
+          "speaker": "yara",
+          "line": "...It broke. You can break them.",
+          "expression": "surprised",
+          "camera": "med:yara"
+        },
+        {
+          "action": "Yara pulls open a cargo hatch. Empty. Every car: empty. Pinned to the last crate, a note on cream paper.",
+          "camera": "track:yara",
+          "duration": 3.0
+        },
+        {
+          "action": "The note, in perfect handwriting: \"With thanks for your interest. C.R.\"",
+          "camera": "insert:note",
+          "duration": 3.0
+        },
+        {
+          "id": "5.4.07",
+          "speaker": "bea",
+          "line": "Oh, come ON.",
+          "voice": "shout",
+          "expression": "furious",
+          "camera": "close:bea"
+        },
+        {
+          "action": "High over Halogen as the train slows: block by block, the city's lights come back on. In the middle of the yard Dev stands with one hand on a pylon, glowing, gritting his teeth, holding up the whole grid.",
+          "camera": "high:sky pull-out slow",
+          "fx": "lights_on",
+          "duration": 4.0
+        },
+        {
+          "id": "5.4.08",
+          "speaker": "dev",
+          "line": "Don't mind me. I'll just be the power station.",
+          "voice": "radio",
+          "expression": "effort"
+        },
+        {
+          "action": "The Corner. Hanne's daughters crash into her. At the blackboard, Dolores writes in big chalk letters: WRITS BREAK. She underlines it twice.",
+          "camera": "wide",
+          "cut": {
+            "stage": "tidal_lock",
+            "area": 1,
+            "view": "the_corner"
+          },
+          "place": {
+            "hanne": [
+              -120,
+              1
+            ],
+            "liv": [
+              -60,
+              -1
+            ],
+            "maja": [
+              -30,
+              -1
+            ],
+            "dolores": [
+              150,
+              -1
+            ],
+            "jun": [
+              300,
+              -1
+            ]
+          },
+          "music": "start:kettle_theme",
+          "duration": 4.0
+        },
+        {
+          "id": "5.4.09",
+          "speaker": "dolores",
+          "line": "Write that down.",
+          "expression": "determined",
+          "camera": "med:dolores"
+        },
+        {
+          "id": "5.4.10",
+          "speaker": "jun",
+          "line": "You just did.",
+          "expression": "grinning",
+          "camera": "med:jun"
+        },
+        {
+          "id": "5.4.11",
+          "speaker": "dolores",
+          "line": "Write it down again.",
+          "expression": "grim",
+          "camera": "close:dolores"
+        },
+        {
+          "card": "CHAPTER 5 COMPLETE. Halogen holds.",
+          "duration": 3.0
+        }
+      ]
+    }
+  ],
+  "complete": "Halogen holds. Writs break."
+}

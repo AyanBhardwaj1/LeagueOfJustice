@@ -162,7 +162,7 @@
           "hitstop": 7,
           "push": [22, 24],
           "knock": "down",
-          "launch": [-3, 5],
+          "launch": [3, 5],
           "juggle": 1,
           "meter": [40, 20],
           "strength": 1
@@ -454,7 +454,7 @@
           "hitstop": 10,
           "push": [18, 24],
           "knock": "down",
-          "launch": [-4, 3],
+          "launch": [4, 3],
           "juggle": 2,
           "meter": [60, 30],
           "strength": 2
@@ -818,7 +818,7 @@
         {
           "at": 6,
           "len": 3,
-          "box": [[12, 170, 50, 40]],
+          "box": [[12, 140, 50, 50]],
           "damage": 350,
           "chip": 0,
           "guard": "high",
@@ -844,7 +844,7 @@
       "onBlock": -2,
       "anim": "palmHigh",
       "tags": ["antiair", "fast"],
-      "hurtExtra": [[6, 14, 12, 170, 38, 40]]
+      "hurtExtra": [[6, 14, 12, 140, 38, 50]]
     },
     {
       "id": "4LL",
@@ -860,7 +860,7 @@
         {
           "at": 7,
           "len": 3,
-          "box": [[12, 160, 54, 44]],
+          "box": [[12, 140, 54, 50]],
           "damage": 350,
           "chip": 0,
           "guard": "high",
@@ -886,7 +886,7 @@
       "onBlock": -5,
       "anim": "palmHigh",
       "tags": ["combo"],
-      "hurtExtra": [[7, 16, 12, 160, 42, 44]]
+      "hurtExtra": [[7, 16, 12, 140, 42, 50]]
     },
     {
       "id": "3L",
@@ -1035,7 +1035,7 @@
           "hitstop": 7,
           "push": [14, 18],
           "knock": "down",
-          "launch": [-4, 4],
+          "launch": [4, 4],
           "juggle": 1,
           "meter": [40, 20],
           "strength": 1
@@ -1067,7 +1067,7 @@
         {
           "at": 8,
           "len": 4,
-          "box": [[8, 150, 54, 70]],
+          "box": [[8, 130, 54, 80]],
           "damage": 650,
           "chip": 0,
           "guard": "high",
@@ -1093,7 +1093,7 @@
       "onBlock": -4,
       "anim": "risingElbow",
       "tags": ["antiair"],
-      "hurtExtra": [[8, 19, 8, 150, 42, 70]]
+      "hurtExtra": [[8, 19, 8, 130, 42, 80]]
     },
     {
       "id": "4MM",
@@ -1159,7 +1159,7 @@
           "hitstop": 7,
           "push": [14, 18],
           "knock": "down",
-          "launch": [-1, 4],
+          "launch": [1, 4],
           "juggle": 1,
           "meter": [40, 20],
           "strength": 1
@@ -1316,7 +1316,7 @@
         {
           "at": 11,
           "len": 4,
-          "box": [[6, 150, 60, 80]],
+          "box": [[6, 130, 60, 90]],
           "damage": 1000,
           "chip": 0,
           "guard": "high",
@@ -1342,7 +1342,7 @@
       "onBlock": -9,
       "anim": "risingPalm",
       "tags": ["antiair"],
-      "hurtExtra": [[11, 25, 6, 150, 48, 80]]
+      "hurtExtra": [[11, 25, 6, 130, 48, 90]]
     },
     {
       "id": "4HH",
@@ -1449,7 +1449,7 @@
           "hitstop": 10,
           "push": [18, 24],
           "knock": "hard",
-          "launch": [-2, 2],
+          "launch": [2, 2],
           "juggle": 2,
           "meter": [60, 30],
           "strength": 2
@@ -2133,7 +2133,7 @@
           "hitstop": 8,
           "push": [20, 26],
           "knock": "hard",
-          "launch": [-3, 8],
+          "launch": [3, 8],
           "juggle": 0,
           "meter": [150, 0],
           "strength": 3
@@ -2146,7 +2146,7 @@
       "armor": [],
       "cost": 0,
       "projectile": null,
-      "throw": {"frames": 60, "release": [-3, 8], "escape": 0, "damageAt": 54, "spends": "plates"},
+      "throw": {"frames": 60, "release": [3, 8], "escape": 0, "damageAt": 54, "spends": "plates"},
       "onHit": 102,
       "onBlock": null,
       "anim": "grabSlam",
@@ -2176,7 +2176,7 @@
           "hitstop": 8,
           "push": [20, 26],
           "knock": "hard",
-          "launch": [-3, 8],
+          "launch": [3, 8],
           "juggle": 0,
           "meter": [150, 0],
           "strength": 3
@@ -2189,7 +2189,7 @@
       "armor": [],
       "cost": 0,
       "projectile": null,
-      "throw": {"frames": 60, "release": [-3, 8], "escape": 0, "damageAt": 54, "spends": "plates"},
+      "throw": {"frames": 60, "release": [3, 8], "escape": 0, "damageAt": 54, "spends": "plates"},
       "onHit": 102,
       "onBlock": null,
       "anim": "grabSlam",
@@ -2219,7 +2219,7 @@
           "hitstop": 8,
           "push": [20, 26],
           "knock": "hard",
-          "launch": [-3, 8],
+          "launch": [3, 8],
           "juggle": 0,
           "meter": [150, 0],
           "strength": 3
@@ -2232,7 +2232,7 @@
       "armor": [],
       "cost": 0,
       "projectile": null,
-      "throw": {"frames": 60, "release": [-3, 8], "escape": 0, "damageAt": 54, "spends": "plates"},
+      "throw": {"frames": 60, "release": [3, 8], "escape": 0, "damageAt": 54, "spends": "plates"},
       "onHit": 102,
       "onBlock": null,
       "anim": "grabSlam",
@@ -2262,7 +2262,7 @@
           "hitstop": 8,
           "push": [20, 26],
           "knock": "hard",
-          "launch": [-4, 10],
+          "launch": [4, 10],
           "juggle": 0,
           "meter": [0, 0],
           "strength": 3
@@ -2275,7 +2275,7 @@
       "armor": [],
       "cost": 1000,
       "projectile": null,
-      "throw": {"frames": 70, "release": [-4, 10], "escape": 0, "damageAt": 64, "spends": "plates"},
+      "throw": {"frames": 70, "release": [4, 10], "escape": 0, "damageAt": 64, "spends": "plates"},
       "onHit": 109,
       "onBlock": null,
       "anim": "grabSlam",
@@ -2812,8 +2812,9 @@
       "armor": [],
       "cost": 1000,
       "projectile": null,
+      "followOnHit": true,
       "onHit": 55,
-      "onBlock": -23,
+      "onBlock": -29,
       "anim": "risingShoulder",
       "tags": ["reversal", "antiair", "launcher"],
       "hurtExtra": [[6, 35, 4, 80, 48, 120]]
@@ -3274,7 +3275,7 @@
           "hitstop": 14,
           "push": [30, 40],
           "knock": "hard",
-          "launch": [-2, 14],
+          "launch": [2, 14],
           "juggle": 0,
           "meter": [0, 0],
           "strength": 4
@@ -3436,8 +3437,9 @@
       "resetEachRound": true
     }
   },
+  "tag": {"entry": "dH", "assist": "22M"},
   "lines": {
-    "intro": ["Steady now. Steady.", "I've held up worse than you.", "Mind your footing,  lad. It's a long way down.", "Go on. Take your swing."],
+    "intro": ["Steady now. Steady.", "I've held up worse than you.", "Mind your footing, lad. It's a long way down.", "Go on. Take your swing."],
     "win": ["Nobody's left behind on my terrace. Not even you. Up you get.", "Stone's patient. So am I."],
     "versus": {
       "caber": "Nineteen. I know, Fergus. I know.",

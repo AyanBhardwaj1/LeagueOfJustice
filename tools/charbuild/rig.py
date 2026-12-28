@@ -89,14 +89,14 @@ def weights(S, B, v, region=None):
     # which part of the body each vertex belongs to, by the nearest bone
     P = lambda name: S.P(name); A = lambda q: np.stack([np.abs(q[:, 0]), q[:, 1], q[:, 2]], 1); va = A(v)
     L = lambda name: S.P(name+'_L')
-    armc = [L('clavicle')*V(1, 1, 1)+V(.06, 0, 0), L('upperarm'), L('forearm'), L('hand')]
+    armc = [L('clavicle')*V(1, 1, 1)+V(.06, 0, 0), L('upperarm'), L('forearm'), L('hand'), S.tips['Lmiddle']]
     ta, da = _chain_t(va, armc); spine = [P('pelvis')-V(0, .10, 0), P('spine1'), P('spine2'), P('spine3'), P('neck'), P('neck2'), P('head'), P('head')+V(0, .25, 0)]
     ts, ds = _chain_t(np.c_[np.zeros(n), y, z], spine)
     legc = [L('thigh'), L('calf'), L('foot'), L('toe'), L('toe')+V(0, 0, .06)]; tl, dl = _chain_t(va, legc)
     hand_c = L('hand'); fingers = {f: [L(f'{f}1'), L(f'{f}2'), L(f'{f}3'), S.tips['L'+f]] for f in FINGERS}
     # arm membership: outside the torso and close to the arm chain
     sh = L('upperarm'); arm_side = (va[:, 0] > sh[0]-.035-np.clip((sh[1]-y)*.0, 0, 1)) | (da < .055) & (ta > .6)
-    is_arm = (da < ds*1.15) & (ta > .45) & (y > P('pelvis')[1]+.05) | arm_side & (da < .09) & (ta > .5)
+    is_arm = (da < ds*1.15) & (ta > .45) & ((y > P('pelvis')[1]+.05) | (da < .07)) | arm_side & (da < .09) & (ta > .5)
     is_leg = (~is_arm) & (y < P('pelvis')[1]+.02) & (dl < .16)
     is_head = (~is_arm) & (y > P('neck2')[1]-.01)
     is_torso = ~(is_arm | is_leg | is_head)

@@ -20,7 +20,7 @@ On the night of the break he was at the Weighing in Saltmarrow, working the crow
 He's charming, vain, frightened of being nobody, and the most honest liar in the game: he always tells you he's going to cheat you. He has never been on anyone's side. In chapter 8 he finds out he likes having one.
 
 ## Look (for art)
-Tall, slim, elegant, light on his feet like a dancer. A sharply cut suit made of **overlapping polished steel scales**, mirror-bright, rippling as he moves and showing whatever's in front of him; when he copies a move, the scales flash the opponent's colours. Swept-back dark hair, a thin moustache, a winner's smile. White gloves. A silver cufflink in the shape of a folded paper bird (Wen's, from years ago; he's never said).
+Tall, slim, elegant, light on his feet like a dancer. A sharply cut suit made of **overlapping polished steel scales**, mirror-bright, rippling as he moves and showing whatever's in front of him; when he copies a move, the scales flash the opponent's colours. A big swept-up dark quiff, a thin moustache, a winner's smile. White gloves. A silver cufflink in the shape of a folded paper bird (Wen's, from years ago; he's never said).
 
 ## Voice
 Silky, theatrical, quick. Flatters everyone, apologises charmingly, calls people *darling*, narrates his own cons. Copies accents without meaning to.

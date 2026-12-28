@@ -81,7 +81,7 @@ export function createSettings(ui) {
     }
     for (const p of pads) {
       out.push({
-        kind: 'choice', label: 'Controller ' + (p.index + 1), desc: p.name || 'Controller', cls: 'st-pad', pad: p.index,
+        kind: 'choice', label: (p.name || 'Controller') + ' (' + (p.index + 1) + ')', cls: 'st-pad', pad: p.index,
         options: [[0, 'Player 1'], [1, 'Player 2'], [-1, 'Not used']],
         get: () => { const q = padList().find((x) => x.index === p.index); return q ? q.player : -1; },
         set: (v) => {

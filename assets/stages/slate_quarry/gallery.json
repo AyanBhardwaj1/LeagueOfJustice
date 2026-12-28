@@ -1,0 +1,278 @@
+{
+ "format": "loj-stage-1",
+ "stage": "slate_quarry",
+ "area": "gallery",
+ "bin": "gallery.bin",
+ "vertexCount": 6367,
+ "indexCount": 23196,
+ "triangles": 7732,
+ "bounds": [
+  [
+   -6.6,
+   -0.12,
+   -6.2
+  ],
+  [
+   6.6,
+   5.2,
+   4.4
+  ]
+ ],
+ "moon": {
+  "dir": [
+   0.12,
+   0.92,
+   0.37
+  ],
+  "size": 0,
+  "color": "#a8b4c8"
+ },
+ "detail": null,
+ "ranges": [
+  {
+   "name": "floor",
+   "first": 0,
+   "count": 8808,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "walls_casts",
+   "first": 8808,
+   "count": 6774,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "lamps",
+   "first": 15582,
+   "count": 312,
+   "casts": true,
+   "show": "always"
+  },
+  {
+   "name": "obj:pit_prop_l",
+   "first": 15894,
+   "count": 528,
+   "casts": true,
+   "show": "always",
+   "object": "pit_prop_l",
+   "pivot": [
+    -4.2,
+    0,
+    -0.95
+   ]
+  },
+  {
+   "name": "obj:pit_prop_r",
+   "first": 16422,
+   "count": 528,
+   "casts": true,
+   "show": "always",
+   "object": "pit_prop_r",
+   "pivot": [
+    4.2,
+    0,
+    -0.95
+   ]
+  },
+  {
+   "name": "obj:ore_cart",
+   "first": 16950,
+   "count": 2040,
+   "casts": true,
+   "show": "always",
+   "object": "ore_cart",
+   "pivot": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "passage_water",
+   "first": 18990,
+   "count": 366,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "roof",
+   "first": 19356,
+   "count": 3816,
+   "casts": false,
+   "show": "always"
+  },
+  {
+   "name": "sky_hole",
+   "first": 23172,
+   "count": 24,
+   "casts": false,
+   "show": "always"
+  }
+ ],
+ "breakPieces": [],
+ "life": [
+  {
+   "id": "rain_column",
+   "emitter": "shaft",
+   "pos": [
+    0,
+    3.2,
+    0
+   ],
+   "params": {
+    "radius": 1.3,
+    "rain": true,
+    "color": "#a8b4c8"
+   }
+  },
+  {
+   "id": "carbide_lamps",
+   "emitter": "lights",
+   "pos": [
+    0,
+    2.1,
+    -1
+   ],
+   "params": {
+    "flicker": true,
+    "lamps": [
+     [
+      -4.37,
+      2.16,
+      -0.82
+     ],
+     [
+      -2.44,
+      2.16,
+      -1.75
+     ],
+     [
+      2.76,
+      2.16,
+      -1.75
+     ],
+     [
+      4.37,
+      2.16,
+      -0.82
+     ]
+    ]
+   }
+  },
+  {
+   "id": "passage_glint",
+   "emitter": "lights",
+   "pos": [
+    2.5,
+    -0.1,
+    -4.2
+   ],
+   "params": {
+    "water": true
+   }
+  },
+  {
+   "id": "roof_dust",
+   "emitter": "motes",
+   "pos": [
+    0,
+    3.2,
+    0
+   ],
+   "params": {
+    "spanX": 8
+   }
+  },
+  {
+   "id": "drips",
+   "emitter": "drips",
+   "pos": [
+    0,
+    3.2,
+    0
+   ],
+   "params": {
+    "count": 16,
+    "spanX": 1.4
+   }
+  },
+  {
+   "id": "prop_groan",
+   "emitter": "motes",
+   "pos": [
+    0,
+    3.2,
+    -1
+   ],
+   "params": {
+    "props": [
+     -4.2,
+     4.2
+    ]
+   }
+  }
+ ],
+ "lights": [
+  {
+   "kind": "spot",
+   "pos": [
+    0.2,
+    8.5,
+    0.3
+   ],
+   "dir": [
+    -0.06,
+    -1,
+    -0.1
+   ],
+   "color": "#a8b4c8",
+   "use": "shaft+key"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -4.37,
+    2.16,
+    -0.82
+   ],
+   "color": "#ffb060",
+   "use": "halo+rim"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -2.44,
+    2.16,
+    -1.7500000000000002
+   ],
+   "color": "#ffb060",
+   "use": "halo+rim"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    2.76,
+    2.16,
+    -1.7500000000000002
+   ],
+   "color": "#ffb060",
+   "use": "halo+rim"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    4.37,
+    2.16,
+    -0.82
+   ],
+   "color": "#ffb060",
+   "use": "halo+rim"
+  }
+ ],
+ "built": {
+  "tool": "tools/stagebuild",
+  "samples": 8
+ }
+}

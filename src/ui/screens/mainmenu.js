@@ -6,8 +6,7 @@ import { createMenu } from '../menu.js';
 import { oathRing } from '../emblem.js';
 
 const BLURB = {
-  friend: 'Two players on one machine. Share a keyboard or bring controllers.',
-  cpu: 'You against the computer. Pick its level on the next screen.',
+  fight: '1 vs 1 or 2 vs 2 Tag, against the computer or a friend. Best of three.',
   training: 'Frame data, hit boxes, a dummy you can record, instant reset.',
   story: 'Twelve chapters across the nine cities. Coming in a later build.',
   ladder: 'Climb eight fights to your fighter\u2019s ending. Only the fighters built so far can be fought yet.',
@@ -20,8 +19,7 @@ const BLURB = {
 export function createMainMenu(ui) {
   const blurb = h('p.mm-blurb');
   const items = [
-    { label: 'Versus a friend', key: 'friend', onPick: () => ui.show('select', { mode: 'versus', cpu: false, push: true }) },
-    { label: 'Versus the computer', key: 'cpu', onPick: () => ui.show('select', { mode: 'versus', cpu: true, push: true }) },
+    { label: 'Fight', key: 'fight', cls: 'mm-fight', onPick: () => ui.show('setup', { push: true }) },
     { label: 'Training', key: 'training', onPick: () => ui.show('select', { mode: 'training', cpu: true, push: true }) },
     { label: 'Ladder', key: 'ladder', onPick: () => ui.show('select', { mode: 'ladder', cpu: true, push: true }) },
     { label: 'Lessons', key: 'lessons', onPick: () => ui.show('lessons', { push: true }) },

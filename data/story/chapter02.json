@@ -1,0 +1,845 @@
+{
+  "format": "loj-story",
+  "version": 1,
+  "chapter": 2,
+  "id": "chapter02",
+  "title": "Slate and Storm",
+  "playAs": "gravel_saint",
+  "city": "cairnmoor",
+  "minutes": 15,
+  "summary": "A quarry foreman holds up a falling cliff, finds a runaway and her bicycle dog, and wins every fight but the vote.",
+  "cast": {
+    "tomas": {
+      "name": "Tomás",
+      "fighter": "gravel_saint"
+    },
+    "bramble": {
+      "name": "Bramble",
+      "fighter": "bramble_and_burr"
+    },
+    "fergus": {
+      "name": "Fergus",
+      "fighter": "caber"
+    },
+    "cassius": {
+      "name": "Ledger",
+      "fighter": "ledger"
+    },
+    "pilar": {
+      "name": "Pilar",
+      "fighter": null,
+      "extra": "woman"
+    },
+    "arturo": {
+      "name": "Arturo",
+      "fighter": null,
+      "extra": "man"
+    },
+    "ross": {
+      "name": "Councillor Ross",
+      "fighter": null,
+      "extra": "man"
+    }
+  },
+  "sequence": [
+    {
+      "type": "scene",
+      "id": "2.1",
+      "title": "Holding Up the Sky",
+      "stage": "slate_quarry",
+      "area": 1,
+      "view": "terrace_storm",
+      "setting": "EXT. ARRIETA'S TERRACE, CAIRNMOOR · NIGHT · STORM",
+      "sky": [
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "The quarry goes down into the rain like a giant's stair. Lightning. A single lantern on the fourth terrace.",
+          "camera": "high crane-down slow",
+          "sfx": "storm",
+          "music": "start:cairnmoor_storm",
+          "duration": 3.5
+        },
+        {
+          "action": "Tomás in an oilskin, checking a pump, grumbling to himself.",
+          "camera": "med:tomas",
+          "place": {
+            "tomas": [
+              -60,
+              1
+            ]
+          },
+          "anim": {
+            "tomas": "kneel"
+          }
+        },
+        {
+          "id": "2.1.01",
+          "speaker": "tomas",
+          "line": "Holiday. Big holiday. Nobody checks the pumps on a holiday.",
+          "expression": "tired",
+          "camera": "med:tomas"
+        },
+        {
+          "action": "A grey light falls out of the storm into the terrace above him. The rock face shudders. A sheet of slate the size of a house leans out over him.",
+          "camera": "wide tilt-up",
+          "fx": "strand_glow",
+          "sfx": "rock_groan",
+          "duration": 3.0
+        },
+        {
+          "action": "He looks up. He doesn't run. He puts both hands up. The slab lands on his palms, and stops.",
+          "camera": "low:tomas",
+          "anim": {
+            "tomas": "guard"
+          },
+          "sfx": "slab_impact",
+          "duration": 3.0
+        },
+        {
+          "action": "Grey plates of slate spread across his knuckles, his wrists, up his forearms, fine-edged like split stone.",
+          "camera": "ecu:hand slow",
+          "fx": "slate_skin",
+          "duration": 2.5
+        },
+        {
+          "id": "2.1.02",
+          "speaker": "tomas",
+          "line": "Arturo. Out. Now. Walk, don't run.",
+          "expression": "effort",
+          "camera": "close:tomas"
+        },
+        {
+          "action": "The old night watchman runs from under the ledge. Tomás lets the slab down slowly, like setting down a sleeping child. He stares at his stone hands.",
+          "camera": "med:tomas",
+          "place": {
+            "arturo": [
+              300,
+              1
+            ]
+          },
+          "walk": true,
+          "duration": 3.0
+        },
+        {
+          "id": "2.1.03",
+          "speaker": "tomas",
+          "line": "...Well.",
+          "expression": "surprised",
+          "camera": "insert:hand"
+        },
+        {
+          "action": "From the machine shed behind him: a low mechanical growl, and a bicycle bell ringing angrily.",
+          "camera": "med:tomas",
+          "sfx": "bike_bell",
+          "duration": 1.8
+        },
+        {
+          "action": "In the dark of the shed, a headlamp eye glares out. Beside it, a skinny girl in a patchwork raincoat holds a big wrench in both hands.",
+          "camera": "ots:tomas,bramble",
+          "place": {
+            "bramble": [
+              150,
+              -1
+            ]
+          },
+          "duration": 2.5
+        },
+        {
+          "id": "2.1.04",
+          "speaker": "bramble",
+          "line": "Don't come any closer. He bites.",
+          "expression": "terrified",
+          "camera": "close:bramble"
+        },
+        {
+          "id": "2.1.05",
+          "speaker": "tomas",
+          "line": "Easy, mija. I'm the foreman. This is my shed.",
+          "expression": "tender",
+          "camera": "med:tomas"
+        },
+        {
+          "id": "2.1.06",
+          "speaker": "bramble",
+          "line": "You're made of rocks!",
+          "voice": "shout",
+          "expression": "afraid",
+          "camera": "close:bramble"
+        },
+        {
+          "id": "2.1.07",
+          "speaker": "tomas",
+          "line": "Since about a minute ago, yes.",
+          "expression": "sheepish",
+          "camera": "2shot:tomas,bramble"
+        },
+        {
+          "action": "Burr lunges, a dog of frames and chain and spokes, his bell jangling. Bramble charges right behind him.",
+          "camera": "fight",
+          "place": {
+            "tomas": [
+              -150,
+              1
+            ],
+            "bramble": [
+              150,
+              -1
+            ]
+          },
+          "sfx": "bike_bell",
+          "music": "stop"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "2.1",
+      "p1": "gravel_saint",
+      "p2": "bramble_and_burr",
+      "stage": "slate_quarry",
+      "area": 1,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": "Trait: blocked hits harden your slate. Throws spend it.",
+      "forceAreaChange": null,
+      "cpuLevel": 2,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "2.2",
+      "title": "Get Away From Her",
+      "stage": "slate_quarry",
+      "area": 1,
+      "view": "terrace_storm",
+      "setting": "EXT. ARRIETA'S TERRACE · NIGHT · STORM",
+      "sky": [
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "Burr sits down hard, headlamp flickering. Bramble drops the wrench and stands in front of him, arms out, shaking.",
+          "camera": "med:bramble",
+          "anim": {
+            "bramble": "guard"
+          },
+          "duration": 2.5
+        },
+        {
+          "id": "2.2.01",
+          "speaker": "bramble",
+          "line": "Don't break him. He only woke up tonight.",
+          "expression": "afraid",
+          "camera": "close:bramble"
+        },
+        {
+          "id": "2.2.02",
+          "speaker": "tomas",
+          "line": "Nobody's breaking anybody. When did you last eat?",
+          "expression": "tender",
+          "camera": "2shot:tomas,bramble",
+          "anim": {
+            "tomas": "sit"
+          }
+        },
+        {
+          "action": "She doesn't answer. He takes a squashed sandwich out of his oilskin and holds it out. She snatches it.",
+          "camera": "2shot:tomas,bramble",
+          "duration": 2.5
+        },
+        {
+          "id": "2.2.03",
+          "speaker": "tomas",
+          "line": "Where've you come from, mija?",
+          "expression": "calm"
+        },
+        {
+          "id": "2.2.04",
+          "speaker": "bramble",
+          "line": "Spindle. About ten minutes ago.",
+          "expression": "neutral",
+          "camera": "close:bramble"
+        },
+        {
+          "action": "Tomás looks out at the storm, and the mountains between here and Spindle, and decides not to ask.",
+          "camera": "close:tomas",
+          "duration": 2.2
+        },
+        {
+          "action": "A lantern swings up the quarry road. A huge man carries a whole pine trunk over his shoulder like a fence post: Fergus Muir, soaked, in kilt and tartan sash.",
+          "camera": "wide:fergus",
+          "place": {
+            "fergus": [
+              420,
+              -1
+            ]
+          },
+          "duration": 3.0
+        },
+        {
+          "id": "2.2.05",
+          "speaker": "fergus",
+          "line": "Tomás? I heard the face come down, I've brought a prop for the—",
+          "voice": "shout",
+          "expression": "determined",
+          "camera": "med:fergus"
+        },
+        {
+          "action": "He sees a giant made of stone looming over a small child in the dark.",
+          "camera": "pov:fergus",
+          "duration": 1.8
+        },
+        {
+          "id": "2.2.06",
+          "speaker": "fergus",
+          "line": "Get away from that wee girl, you great boulder!",
+          "voice": "shout",
+          "expression": "furious",
+          "camera": "close:fergus",
+          "place": {
+            "fergus": [
+              150,
+              -1
+            ]
+          },
+          "walk": true
+        },
+        {
+          "id": "2.2.07",
+          "speaker": "tomas",
+          "line": "Fergus, it's m—",
+          "expression": "surprised",
+          "camera": "med:tomas"
+        },
+        {
+          "action": "Fergus swings the pine trunk.",
+          "camera": "fight",
+          "place": {
+            "tomas": [
+              -150,
+              1
+            ],
+            "fergus": [
+              150,
+              -1
+            ],
+            "bramble": [
+              -420,
+              1
+            ]
+          },
+          "sfx": "whoosh"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "2.2",
+      "p1": "gravel_saint",
+      "p2": "caber",
+      "stage": "slate_quarry",
+      "area": 1,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": null,
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "2.3",
+      "title": "The Cairnmoor Way",
+      "stage": "slate_quarry",
+      "area": 1,
+      "view": "terrace_storm",
+      "setting": "EXT. ARRIETA'S TERRACE · NIGHT, THEN INT. CAIRNMOOR TOWN HALL · MORNING",
+      "sky": [
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "Fergus flat on his back in the mud, rain in his beard, laughing.",
+          "camera": "med:fergus",
+          "anim": {
+            "fergus": "knockdown"
+          },
+          "sfx": "rain"
+        },
+        {
+          "id": "2.3.01",
+          "speaker": "fergus",
+          "line": "Tomás. You've gone all geological.",
+          "expression": "laughing",
+          "camera": "med:fergus"
+        },
+        {
+          "id": "2.3.02",
+          "speaker": "tomas",
+          "line": "And you've gone strong. Stronger.",
+          "expression": "grinning",
+          "camera": "2shot:tomas,fergus"
+        },
+        {
+          "id": "2.3.03",
+          "speaker": "fergus",
+          "line": "Aye. That'll be awkward at the games.",
+          "expression": "sheepish",
+          "camera": "insert:fergus"
+        },
+        {
+          "action": "In the rubble, a thread of slate-grey light, humming. Tomás picks it up. It's heavy and warm.",
+          "camera": "insert:strand",
+          "fx": "strand_glow",
+          "sfx": "strand_hum",
+          "duration": 2.5
+        },
+        {
+          "action": "Grey light through tall windows. A frightened council of seven around a long table. Townspeople at the back: a farmer whose sheep are floating, a baker whose ovens light themselves.",
+          "camera": "wide",
+          "cut": {
+            "view": "town_hall"
+          },
+          "place": {
+            "ross": [
+              120,
+              -1
+            ],
+            "pilar": [
+              -380,
+              1
+            ],
+            "bramble": [
+              -430,
+              1
+            ],
+            "fergus": [
+              -480,
+              1
+            ]
+          },
+          "music": "start:ledger_theme",
+          "duration": 3.5
+        },
+        {
+          "action": "Polished shoes along the floorboards. Ledger: burgundy three-piece, a black cane topped with a steel pen nib, a slim leather case. On the backs of his hands, black ink moves under the skin like slow handwriting.",
+          "camera": "track:cassius tilt-up",
+          "place": {
+            "cassius": [
+              40,
+              -1
+            ]
+          },
+          "walk": true,
+          "fx": "ink_crawl",
+          "duration": 3.0
+        },
+        {
+          "id": "2.3.04",
+          "speaker": "cassius",
+          "line": "Cairnmoor has had a terrible night. A collapse, a storm, neighbours you don't recognise.",
+          "expression": "calm",
+          "camera": "med:cassius"
+        },
+        {
+          "id": "2.3.05",
+          "speaker": "cassius",
+          "line": "The Crown can make sure you never have another.",
+          "expression": "fond"
+        },
+        {
+          "action": "He lays a Writ on the table: heavy cream paper, gold edges, a seal of nine moons.",
+          "camera": "insert:writ",
+          "duration": 2.0
+        },
+        {
+          "id": "2.3.06",
+          "speaker": "ross",
+          "line": "And what does the Crown want?",
+          "expression": "afraid",
+          "camera": "close:ross"
+        },
+        {
+          "id": "2.3.07",
+          "speaker": "cassius",
+          "line": "Only what fell into your quarry. It was never yours to carry alone.",
+          "expression": "tender",
+          "camera": "close:cassius"
+        },
+        {
+          "id": "2.3.08",
+          "speaker": "tomas",
+          "line": "No.",
+          "expression": "grim",
+          "camera": "wide:tomas",
+          "place": {
+            "tomas": [
+              -300,
+              1
+            ]
+          }
+        },
+        {
+          "action": "Everyone turns. Tomás walks to the table. The floorboards complain. At the back, Pilar has Bramble under her arm.",
+          "camera": "track:tomas",
+          "place": {
+            "tomas": [
+              -120,
+              1
+            ]
+          },
+          "walk": true,
+          "sfx": "floor_creak",
+          "duration": 2.5
+        },
+        {
+          "id": "2.3.09",
+          "speaker": "tomas",
+          "line": "We don't sign Cairnmoor over to a man nobody's met.",
+          "expression": "determined",
+          "camera": "2shot:tomas,cassius"
+        },
+        {
+          "id": "2.3.10",
+          "speaker": "cassius",
+          "line": "Mr Arrieta. The foreman. I read about the gallery collapse. Six men.",
+          "expression": "grinning",
+          "camera": "close:cassius"
+        },
+        {
+          "id": "2.3.11",
+          "speaker": "tomas",
+          "line": "Seven. You forgot the pony.",
+          "expression": "grim",
+          "camera": "close:tomas"
+        },
+        {
+          "id": "2.3.12",
+          "speaker": "cassius",
+          "line": "Cairnmoor settles its arguments the old way, I'm told. A contest. Shall we? If you win, I leave.",
+          "expression": "smug",
+          "camera": "med:cassius"
+        },
+        {
+          "id": "2.3.13",
+          "speaker": "fergus",
+          "line": "He's right. That's the law.",
+          "expression": "sad",
+          "camera": "med:fergus"
+        },
+        {
+          "action": "The gallery below the terrace. Rain pours through a collapsed roof. Ledger hangs his jacket on a pick handle and rolls up his sleeves. His arms are covered in moving ink.",
+          "camera": "wide",
+          "cut": {
+            "area": 2,
+            "view": "gallery"
+          },
+          "place": {
+            "tomas": [
+              -150,
+              1
+            ],
+            "cassius": [
+              150,
+              -1
+            ]
+          },
+          "fx": "ink_crawl",
+          "music": "stop",
+          "duration": 3.5
+        },
+        {
+          "id": "2.3.14",
+          "speaker": "cassius",
+          "line": "I'll lend you the first move. I always do.",
+          "expression": "calm",
+          "camera": "close:cassius"
+        },
+        {
+          "action": "Tomás plants his feet. The slate on his shoulders creaks.",
+          "camera": "fight",
+          "place": {
+            "tomas": [
+              -150,
+              1
+            ],
+            "cassius": [
+              150,
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "2.3",
+      "p1": "gravel_saint",
+      "p2": "ledger",
+      "stage": "slate_quarry",
+      "area": 2,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": null,
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "2.4",
+      "title": "You Won the Fight",
+      "stage": "slate_quarry",
+      "area": 2,
+      "view": "gallery",
+      "setting": "INT. THE GALLERY, THEN EXT. THE QUARRY RIM · MORNING · RAIN",
+      "sky": [
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "Ledger on one knee, a little blood on his lip, smiling.",
+          "camera": "med:cassius",
+          "anim": {
+            "cassius": "kneel"
+          }
+        },
+        {
+          "id": "2.4.01",
+          "speaker": "cassius",
+          "line": "Well fought. Truly.",
+          "expression": "fond",
+          "camera": "med:cassius"
+        },
+        {
+          "id": "2.4.02",
+          "speaker": "tomas",
+          "line": "Then leave.",
+          "expression": "grim",
+          "camera": "close:tomas"
+        },
+        {
+          "id": "2.4.03",
+          "speaker": "cassius",
+          "line": "Oh, I'm going. You won the fight, Mr Arrieta.",
+          "expression": "calm",
+          "camera": "med:cassius",
+          "anim": {
+            "cassius": "getup"
+          }
+        },
+        {
+          "id": "2.4.04",
+          "speaker": "cassius",
+          "line": "I won the vote.",
+          "expression": "smug",
+          "camera": "close:cassius"
+        },
+        {
+          "action": "At the gallery entrance, Councillor Ross, pale, holds up the Writ. Seven signatures. Gold ink glitters in seven pairs of eyes.",
+          "camera": "wide:ross snap",
+          "place": {
+            "ross": [
+              420,
+              -1
+            ]
+          },
+          "fx": "gold_eyes",
+          "duration": 2.5
+        },
+        {
+          "action": "The strand slides out of Tomás's stone fingers by itself, like a thread pulled through cloth, and floats across into Ledger's open case.",
+          "camera": "insert:strand",
+          "fx": "strand_glow",
+          "sfx": "strand_hum",
+          "duration": 3.0
+        },
+        {
+          "id": "2.4.05",
+          "speaker": "tomas",
+          "line": "No. No—",
+          "expression": "afraid",
+          "camera": "close:tomas"
+        },
+        {
+          "id": "2.4.06",
+          "speaker": "cassius",
+          "line": "It belongs to the city, and the city has chosen. I'm sorry. I mean that.",
+          "expression": "sad",
+          "camera": "med:cassius"
+        },
+        {
+          "action": "He turns to go and stops. Bramble is peeking out from behind Pilar.",
+          "camera": "ots:cassius,bramble",
+          "place": {
+            "pilar": [
+              300,
+              -1
+            ],
+            "bramble": [
+              340,
+              -1
+            ]
+          }
+        },
+        {
+          "id": "2.4.07",
+          "speaker": "cassius",
+          "line": "And who's this? Aren't you the girl the Tether Foundling House is looking for?",
+          "expression": "confused",
+          "camera": "close:cassius"
+        },
+        {
+          "action": "Tomás steps between them. He takes up the whole gallery.",
+          "camera": "low:tomas",
+          "place": {
+            "tomas": [
+              200,
+              1
+            ]
+          },
+          "walk": true
+        },
+        {
+          "id": "2.4.08",
+          "speaker": "tomas",
+          "line": "Walk on.",
+          "voice": "whisper",
+          "expression": "grim",
+          "camera": "close:tomas"
+        },
+        {
+          "action": "Ledger looks at him a long moment. Taps his cane once on the stone. Walks on.",
+          "camera": "2shot:tomas,cassius",
+          "place": {
+            "cassius": [
+              -600,
+              -1
+            ]
+          },
+          "walk": true,
+          "duration": 2.5
+        },
+        {
+          "action": "The quarry rim in the rain. Ledger's car pulls away. Through a break in the storm, the ring of nine lights. Two of them burn bright.",
+          "camera": "wide:sky tilt-up slow",
+          "cut": {
+            "area": 1,
+            "view": "quarry_rim"
+          },
+          "sky": [
+            0.15,
+            1,
+            0.15,
+            1,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15
+          ],
+          "fx": "moons_brighten",
+          "music": "start:regent_motif",
+          "duration": 4.0
+        },
+        {
+          "id": "2.4.09",
+          "speaker": "pilar",
+          "line": "You can't just keep a child, Tomás.",
+          "expression": "grim",
+          "camera": "2shot:pilar,tomas",
+          "place": {
+            "pilar": [
+              -60,
+              1
+            ],
+            "tomas": [
+              60,
+              -1
+            ],
+            "bramble": [
+              100,
+              -1
+            ],
+            "fergus": [
+              220,
+              -1
+            ]
+          }
+        },
+        {
+          "action": "He holds out his stone hand. After a moment, Bramble takes it.",
+          "camera": "insert:hand",
+          "duration": 2.0
+        },
+        {
+          "id": "2.4.10",
+          "speaker": "tomas",
+          "line": "Watch me.",
+          "expression": "tender",
+          "camera": "close:tomas"
+        },
+        {
+          "id": "2.4.11",
+          "speaker": "tomas",
+          "line": "That boxing club in Saltmarrow. On the radio. Where everyone's going.",
+          "expression": "determined",
+          "camera": "2shot:tomas,fergus"
+        },
+        {
+          "id": "2.4.12",
+          "speaker": "fergus",
+          "line": "Quinn's.",
+          "expression": "grinning",
+          "camera": "close:fergus"
+        },
+        {
+          "id": "2.4.13",
+          "speaker": "tomas",
+          "line": "Get the van.",
+          "expression": "determined"
+        },
+        {
+          "card": "CHAPTER 2 COMPLETE. Cairnmoor has signed.",
+          "duration": 3.0
+        }
+      ]
+    }
+  ],
+  "complete": "Cairnmoor has signed."
+}

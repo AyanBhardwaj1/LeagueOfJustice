@@ -1,5 +1,6 @@
 // Screenshots of the fighter viewer: node tools/charbuild/shoot.cjs <outdir> [id] [shot ...]
 // shot = name:querystring, e.g.  face:view=face&expr=triumph   (defaults: a standard set)
+// In the game itself: g520:game=1&stage=tidal_lock&frame=520&size=1280x720
 // One browser, closed at the end; deviceScaleFactor 1; software WebGL here, so no frame rates are measured.
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), { execSync } = require('node:child_process');
 function requirePlaywright() {
@@ -28,8 +29,18 @@ server.listen(0, '127.0.0.1', async () => {
       const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
       const logs = []; page.on('console', (m) => logs.push(m.text())); page.on('pageerror', (e) => logs.push('ERR ' + e.message));
       const t0 = Date.now();
-      await page.goto(`http://127.0.0.1:${port}/tools/charbuild/viewer.html?id=${id}&ui=0&still=1&w=${w}&h=${h}&${q}`);
-      try { await page.waitForFunction(() => window.__ready === true, null, { timeout: 120000 }); } catch (e) { console.log(name, 'not ready', logs.join('\n').slice(0, 3000)); }
+      const game = /(^|&)game=1/.test(q);   // the game's own dev page: game=1&stage=tidal_lock&frame=520
+      if (game) {
+        await page.goto(`http://127.0.0.1:${port}/src/render/dev.html?hud=0&auto=0&${q}`);
+        try {
+          await page.waitForFunction(() => window.__dev && window.__dev.R, null, { timeout: 120000 });
+          const fr = +((q.match(/frame=(\d+)/) || [0, 200])[1]);
+          await page.evaluate((f) => { window.__dev.stop(); window.__dev.goto(f); window.__dev.render(3); }, fr); await page.waitForTimeout(500);
+        } catch (e) { console.log(name, 'not ready', e.message, logs.join('\n').slice(0, 3000)); }
+      } else {
+        await page.goto(`http://127.0.0.1:${port}/tools/charbuild/viewer.html?id=${id}&ui=0&still=1&w=${w}&h=${h}&${q}`);
+        try { await page.waitForFunction(() => window.__ready === true, null, { timeout: 120000 }); } catch (e) { console.log(name, 'not ready', logs.join('\n').slice(0, 3000)); }
+      }
       await page.screenshot({ path: path.join(out, name + '.png') });
       console.log(name, ((Date.now() - t0) / 1000).toFixed(1) + 's', logs.filter((l) => /ERR|error|warn/i.test(l)).slice(0, 5).join(' | ').slice(0, 1500));
       await page.close();

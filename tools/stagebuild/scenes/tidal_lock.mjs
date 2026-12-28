@@ -10,10 +10,10 @@ const POST = hex('#5a4632'), CORK = hex('#e8e0d0'), BUOYRED = hex('#a8321e');
 const GRANITE = hex('#6a6a68'), MORTAR = hex('#3c3c3a'), DOOR = hex('#2f4f5a');
 const YELLOW = hex('#c8a030'), CHAIN = hex('#2a2826'), SODIUM = hex('#ffc27a');
 const GATE_T = hex('#2a2420'), GATE_I = hex('#3a3634'), WEED = hex('#1e3020'), WEED2 = hex('#24402a'), BARN = hex('#8a8a80');
-const SEA = hex('#0a1a26'), STONE = hex('#5a5854'), FACE = hex('#e8dcb0'), MERID = hex('#c8a050');
+const SEA = hex('#0a1a26'), STONE = hex('#5a5854'), STONE_FAR = hex('#2c2b29'), FACE = hex('#e8dcb0'), MERID = hex('#c8a050');
 const SIL = hex('#0e141c'), WIN = hex('#ffd08a'), WIN2 = hex('#a8d0ff'), TOWER = hex('#d8d0c0');
 const SETT = hex('#3a3c3e'), CWATER = hex('#0c1c22'), CRATE = hex('#7a5a3a'), ICE = hex('#d8f0ff'), FISH = hex('#a8b8c0');
-const LAMPW = hex('#ff9a4a'), HAWSER = hex('#8a7a5a'), STRAND = hex('#6f8ea6');
+const LAMPW = hex('#ff9a4a'), HAWSER = hex('#5e5038'), STRAND = hex('#33536a');
 
 const rustOn = (base, k = 0.35, f = 1.3, seed = 0) => (p) => {
   const n = fbm(p[0] * f + seed, p[1] * f * 2.2, p[2] * f - seed, 3);
@@ -80,8 +80,7 @@ function gateWalk() {
       m.piece([xc, -0.04, zc], [0.093, 0.04, 0.596], c, 5 - crack, 0, i * 2 + half);
     }
   }
-  // camera rail middle segment and the mitre seam (sag at crack 4 is render's)
-  m.cyl([-1, 1.1, 1.15], [2, 0, 0], 0.024, { seg: 8, color: IRON, mat: 4, caps: false });
+  // the mitre seam (the sag at crack 4 is render's)
   m.box([0, 0.005, 0], [0.03, 0.006, 1.2], { color: rustOn(STEEL, 0.8, 3), mat: 4, sub: 0.3 });
   m.range('mitre_hole', { show: 'broken' });
   for (let i = 0; i < 12; i++) {
@@ -93,21 +92,27 @@ function gateWalk() {
       m.box([xc, -0.04 - Math.max(0, tilt) * len * 0.5, zc], [0.09, 0.04, len / 2], { rot: rot(0, s * tilt, 0), color: mix(TAR_A, hex('#6a5038'), 0.4), mat: 0, sub: 0.25 });
     }
   }
-  for (const s of [-1, 1]) m.box([s * 1.22, -1.0, 0], [0.02, 1.0, 1.2], { color: scale(GATE_T, 0.6), sub: 0.4 });
-  m.quad([-1.2, -2.0, 1.2], [2.4, 0, 0], [0, 0, -2.4], { color: hex('#05080a'), sub: 0.6 });
-  // bent rail: sags 0.28 m over the hole
-  m.cyl([-1, 1.1, 1.15], [1, -0.28, 0.05], 0.024, { seg: 8, color: IRON, mat: 4, caps: false });
-  m.cyl([0, 0.82, 1.2], [1, 0.28, -0.05], 0.024, { seg: 8, color: IRON, mat: 4, caps: false });
+  for (const s of [-1, 1]) m.box([s * 1.22, -1.0, 0], [0.02, 1.0, 1.2], { color: scale(GATE_T, 0.22), sub: 0.4 });
+  for (const s of [-1, 1]) m.box([0, -1.0, s * 1.22], [1.2, 1.0, 0.02], { color: scale(GATE_T, 0.18), sub: 0.4 });
+  m.quad([-1.2, -2.0, 1.2], [2.4, 0, 0], [0, 0, -2.4], { color: hex('#020304'), sub: 0.6 });
+  // the sea-side rail over the hole, bent down
+  m.cyl([-1, 0.95, -1.15], [1, -0.3, 0.04], 0.03, { seg: 8, color: rustOn(STEEL, 0.5, 1.2), mat: 4, caps: false });
+  m.cyl([0, 0.65, -1.11], [1, 0.3, -0.04], 0.03, { seg: 8, color: rustOn(STEEL, 0.5, 1.2), mat: 4, caps: false });
 
   // ---- rails: camera side (top bar 1.1 m, posts every 2 m) and sea side (low)
   m.range('structure_casts');
-  for (let x = -11; x <= 11; x += 2) m.cyl([x, 0, 1.15], [0, 1.12, 0], 0.03, { seg: 8, color: IRON, mat: 4 });
-  for (const [a, b] of [[-11, -1], [1, 11]]) {
-    m.cyl([a, 1.1, 1.15], [b - a, 0, 0], 0.024, { seg: 8, color: IRON, mat: 4, caps: false });
-    for (let x = a; x < b; x += 2) if (Math.abs(x + 1) >= 3) m.cyl([x, 0.55, 1.15], [2, 0, 0], 0.018, { seg: 6, color: IRON, mat: 4, caps: false });
+  // camera-side rail only outside the walls: inside them it crossed the fighters' legs (render's note)
+  for (const s of [-1, 1]) {
+    for (const x of [7, 9, 11]) m.cyl([s * x, 0, 1.15], [0, 1.12, 0], 0.03, { seg: 8, color: IRON, mat: 4 });
+    m.cyl([s * 7, 1.1, 1.15], [s * 4, 0, 0], 0.024, { seg: 8, color: IRON, mat: 4, caps: false });
+    m.cyl([s * 7, 0.55, 1.15], [s * 4, 0, 0], 0.018, { seg: 6, color: IRON, mat: 4, caps: false });
   }
   for (let x = -10; x <= 10; x += 2) m.cyl([x, 0, -1.15], [0, 0.95, 0], 0.035, { seg: 8, color: rustOn(STEEL, 0.6, 3, x), mat: 4 });
-  m.cyl([-11, 0.95, -1.15], [22, 0, 0], 0.03, { seg: 8, color: rustOn(STEEL, 0.5, 1.2), mat: 4, caps: false });
+  m.cyl([-11, 0.95, -1.15], [10, 0, 0], 0.03, { seg: 8, color: rustOn(STEEL, 0.5, 1.2), mat: 4, caps: false });
+  m.cyl([1, 0.95, -1.15], [10, 0, 0], 0.03, { seg: 8, color: rustOn(STEEL, 0.5, 1.2), mat: 4, caps: false });
+  m.range('mitre_deck', { show: 'intact' });
+  m.cyl([-1, 0.95, -1.15], [2, 0, 0], 0.03, { seg: 8, color: rustOn(STEEL, 0.5, 1.2), mat: 4, caps: false });
+  m.range('structure_casts');
   m.cyl([-11, 0.5, -1.15], [22, 0, 0], 0.02, { seg: 6, color: rustOn(STEEL, 0.5, 1.2, 9), mat: 4, caps: false });
   // mitre post (where the two gate leaves meet)
   m.box([0, 0.75, -1.05], [0.1, 0.75, 0.1], { color: rustOn(IRON, 0.4, 2), mat: 4, sub: 0.3, skip: ['ny'] });
@@ -246,7 +251,7 @@ function gateWalk() {
     const cols = 90;
     const base = m.vertexCount;
     for (const z of rows) {
-      const half = 40 + (-z) * 1.1;
+      const half = Math.min(135, 30 + (-z) * 0.62);
       for (let i = 0; i <= cols; i++) {
         const x = -half + (2 * half * i) / cols;
         const foam = z > -3 ? 0.25 : 0;
@@ -260,10 +265,10 @@ function gateWalk() {
   }
 
   // ---- mid back: breakwater, moored buoys, far quay, lock house, the tide clock
-  m.range('backdrop', { casts: false });
-  m.box([-18, -0.4, -22], [26, 0.9, 1.4], { color: vary(STONE, 0.2, 0.6, 2), sub: 2.5, skip: ['ny'] });
-  m.cyl([8, -1.3, -22], [0, 1.8, 0], 1.6, { seg: 14, color: vary(STONE, 0.2, 0.6, 3), sub: 2 });
-  m.cyl([8, 0.5, -22], [0, 2.4, 0], 0.12, { seg: 6, color: IRON, mat: 4 });
+  m.range('backdrop', { casts: false, far: true });
+  m.box([-18, -0.85, -22], [26, 0.45, 1.4], { color: vary(STONE_FAR, 0.2, 0.6, 2), sub: 2.5, skip: ['ny'] });
+  m.cyl([8, -1.3, -22], [0, 0.9, 0], 1.6, { seg: 14, color: vary(STONE_FAR, 0.2, 0.6, 3), sub: 2 });
+  m.cyl([8, -0.4, -22], [0, 3.3, 0], 0.12, { seg: 6, color: IRON, mat: 4 });
   m.box([8, 3.0, -22], [0.18, 0.2, 0.18], { color: hex('#7aff9a'), mat: 5, sub: 0.2, seed: 77 });
   for (const [x, z, c] of [[-12, -13, '#ff5a3a'], [6, -11, '#7aff9a'], [17, -29, '#ffb040'], [-29, -31, '#ff5a3a']]) {
     m.cyl([x, -1.5, z], [0, 1.1, 0], 0.45, { seg: 10, color: BUOYRED, sub: 1 });
@@ -271,35 +276,35 @@ function gateWalk() {
     m.box([x, 0.58, z], [0.1, 0.1, 0.1], { color: hex(c), mat: 5, sub: 0.2, seed: (x * 3) & 255 });
   }
   // far quay wall and its top, bollards
-  m.box([-30, 0.1, -41], [42, 1.3, 1.2], { color: vary(STONE, 0.18, 0.4, 4), sub: 3, skip: ['ny'] });
-  for (let x = -60; x <= 10; x += 7) m.cyl([x, 1.4, -40.2], [0, 0.6, 0], 0.25, { seg: 8, color: SIL });
+  m.box([-30, -0.5, -41], [42, 0.7, 1.2], { color: vary(STONE_FAR, 0.18, 0.4, 4), sub: 3, skip: ['ny'] });
+  for (let x = -60; x <= 10; x += 7) m.cyl([x, 0.2, -40.2], [0, 0.6, 0], 0.25, { seg: 8, color: SIL });
   // lock house: stone box with a pitched roof and lit windows
   {
     const x = -12, z = -44, w = 3.2, h = 4.6, d = 2.6;
-    m.box([x, 1.4 + h / 2, z], [w, h / 2, d], { color: vary(STONE, 0.15, 0.8, 5), sub: 1.2, skip: ['ny'] });
-    m.quad([x - w - 0.2, 1.4 + h, z + d + 0.3], [2 * w + 0.4, 0, 0], [0, 1.8, -(d + 0.3)], { color: hex('#2a2422'), sub: 1.2 });
-    m.quad([x + w + 0.2, 1.4 + h, z - d - 0.3], [-(2 * w + 0.4), 0, 0], [0, 1.8, d + 0.3], { color: hex('#2a2422'), sub: 1.2 });
+    m.box([x, 0.2 + h / 2, z], [w, h / 2, d], { color: vary(STONE, 0.15, 0.8, 5), sub: 1.2, skip: ['ny'] });
+    m.quad([x - w - 0.2, 0.2 + h, z + d + 0.3], [2 * w + 0.4, 0, 0], [0, 1.8, -(d + 0.3)], { color: hex('#2a2422'), sub: 1.2 });
+    m.quad([x + w + 0.2, 0.2 + h, z - d - 0.3], [-(2 * w + 0.4), 0, 0], [0, 1.8, d + 0.3], { color: hex('#2a2422'), sub: 1.2 });
     for (const wx of [-2.0, -0.7, 0.7, 2.0]) for (const wy of [2.6, 4.4]) {
       if (hash3(wx * 10, wy * 10, 5) < 0.35) continue;
-      m.quad([x + wx - 0.35, 1.4 + wy - 0.5, z + d + 0.02], [0.7, 0, 0], [0, 1.0, 0], { color: hash3(wx, wy, 1) < 0.8 ? WIN : WIN2, mat: 2, sub: 1, seed: Math.round(hash3(wx, wy, 2) * 255) });
+      m.quad([x + wx - 0.35, 0.2 + wy - 0.5, z + d + 0.02], [0.7, 0, 0], [0, 1.0, 0], { color: hash3(wx, wy, 1) < 0.8 ? WIN : WIN2, mat: 2, sub: 1, seed: Math.round(hash3(wx, wy, 2) * 255) });
     }
-    m.quad([x + 1.4 - 0.4, 1.4 + 2.6 - 0.5, z + d + 0.025], [0.8, 0, 0], [0, 1.1, 0], { color: WIN, mat: 5, sub: 1, seed: 90 }); // keeper's window
+    m.quad([x + 1.4 - 0.4, 0.2 + 2.6 - 0.5, z + d + 0.025], [0.8, 0, 0], [0, 1.1, 0], { color: WIN, mat: 5, sub: 1, seed: 90 }); // keeper's window
   }
   // tide clock tower: x -22, z -41, face at y 9-12
   {
-    const x = -22, z = -42, hw = 1.6;
-    m.box([x, 1.4 + 6.5, z], [hw, 6.5, hw], { color: vary(STONE, 0.16, 0.9, 6), sub: 1.2, skip: ['ny'] });
-    m.box([x, 14.2, z], [hw + 0.25, 0.3, hw + 0.25], { color: scale(STONE, 1.15), sub: 1 });
-    for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) m.box([x + dx * 1.3, 15.4, z + dz * 1.3], [0.18, 0.9, 0.18], { color: STONE, sub: 1 });
-    m.cyl([x, 16.3, z], [0, 2.0, 0], 2.2, { rad1: 0.1, seg: 12, color: hex('#2a3a3a'), mat: 4, sub: 1 });
-    m.cyl([x, 15.9, z], [0, -0.9, 0], 0.5, { rad1: 0.75, seg: 12, color: MERID, mat: 4, sub: 0.5 }); // the bell
-    m.cyl([x, 10.5, z + hw + 0.01], [0, 0, 0.05], 1.5, { seg: 28, color: FACE, mat: 5, seed: 100 });
-    m.torus([x, 10.5, z + hw + 0.07], [0, 0, 1], 1.5, 0.06, { seg: 28, side: 4, color: MERID, mat: 4 });
-    m.box([x, 10.5, z + hw + 0.08], [1.45, 0.025, 0.01], { color: MERID, mat: 4, sub: 1 }); // the meridian line
-    m.range('life:tide_clock', { casts: false, pivot: [x, 10.5, z + hw + 0.1] });
-    m.box([x, 10.5 + 0.55, z + hw + 0.11], [0.06, 0.55, 0.01], { color: hex('#1a1410'), sub: 1 });
-    m.box([x, 10.5 + 0.08, z + hw + 0.11], [0.12, 0.12, 0.012], { color: hex('#1a1410'), sub: 1 });
-    m.range('backdrop', { casts: false });
+    const x = -15, z = -42, hw = 1.6, fy = 8.2;
+    m.box([x, 0.2 + 5.6, z], [hw, 5.6, hw], { color: vary(STONE, 0.16, 0.9, 6), sub: 1.2, skip: ['ny'] });
+    m.box([x, 11.7, z], [hw + 0.25, 0.3, hw + 0.25], { color: scale(STONE, 1.15), sub: 1 });
+    for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) m.box([x + dx * 1.3, 12.9, z + dz * 1.3], [0.18, 0.9, 0.18], { color: STONE, sub: 1 });
+    m.cyl([x, 13.8, z], [0, 2.0, 0], 2.2, { rad1: 0.1, seg: 12, color: hex('#2a3a3a'), mat: 4, sub: 1 });
+    m.cyl([x, 13.4, z], [0, -0.9, 0], 0.5, { rad1: 0.75, seg: 12, color: MERID, mat: 4, sub: 0.5 }); // the bell
+    m.cyl([x, fy, z + hw + 0.01], [0, 0, 0.05], 1.5, { seg: 28, color: FACE, mat: 5, seed: 100 });
+    m.torus([x, fy, z + hw + 0.07], [0, 0, 1], 1.5, 0.06, { seg: 28, side: 4, color: MERID, mat: 4 });
+    m.box([x, fy, z + hw + 0.08], [1.45, 0.025, 0.01], { color: MERID, mat: 4, sub: 1 }); // the meridian line
+    m.range('life:tide_clock', { casts: false, far: true, pivot: [x, fy, z + hw + 0.1] });
+    m.box([x, fy + 0.55, z + hw + 0.11], [0.06, 0.55, 0.01], { color: hex('#1a1410'), sub: 1 });
+    m.box([x, fy + 0.08, z + hw + 0.11], [0.12, 0.12, 0.012], { color: hex('#1a1410'), sub: 1 });
+    m.range('backdrop', { casts: false, far: true });
   }
 
   // ---- far: lighthouse, ships at anchor, the city of Saltmarrow, hills
@@ -326,8 +331,8 @@ function gateWalk() {
   }
   {
     const r = rng(9001);
-    for (let x = -230; x < 230;) {
-      const w = 6 + r() * 14, h = 5 + Math.pow(r(), 1.6) * (Math.abs(x) < 80 ? 34 : 22), z = -190 - r() * 22;
+    for (let x = -135; x < 135;) {
+      const w = 6 + r() * 14, h = 4 + Math.pow(r(), 1.8) * (Math.abs(x) < 80 ? 20 : 12), z = -190 - r() * 22;
       m.box([x + w / 2, h / 2 - 1.2, z], [w / 2, h / 2, 5], { color: scale(SIL, 0.8 + r() * 0.4), sub: 8, skip: ['ny', 'nz'] });
       if (r() < 0.3) m.quad([x, h - 1.2, z + 5], [w, 0, 0], [-w * 0, 2.5, -5], { color: SIL, sub: 8 });
       const nwx = Math.floor(w / 2.2), nwy = Math.floor(h / 3);
@@ -338,10 +343,10 @@ function gateWalk() {
       x += w + r() * 3;
     }
     // hills: two ridges
-    for (const [z, hmax, c, f] of [[-222, 55, '#0b1118', 0.012], [-232, 85, '#090d14', 0.008]]) {
-      const base = m.vertexCount, n = 64;
+    for (const [z, hmax, c, f] of [[-222, 16, '#0b1118', 0.03], [-232, 30, '#090d14', 0.018]]) {
+      const base = m.vertexCount, n = 40;
       for (let i = 0; i <= n; i++) {
-        const x = -300 + (600 * i) / n, h = 15 + fbm(x * f, z, 3, 3) * hmax;
+        const x = -140 + (280 * i) / n, h = 4 + Math.pow(fbm(x * f, z * 0.01, 3, 3), 1.5) * hmax;
         m.vert([x, -1.5, z], [0, 0, 1], hex(c), 0, 0, 0);
         m.vert([x, h, z], [0, 0.3, 0.95], hex(c), 0, 0, 0);
       }
@@ -363,11 +368,11 @@ function gateWalk() {
         { kind: 'dir', dir: [0.55, 0.35, -0.76], color: L('#7fa8ff', 0.22) },
         ...[-1, 1].map((s) => ({ kind: 'point', pos: [s * 6.18, 2.25, -0.1], color: hex('#ffd8a0'), range: 5, power: 1.4 })),
         { kind: 'point', pos: [8, 3.0, -21.6], color: hex('#7aff9a'), range: 8, power: 2 },
-        { kind: 'point', pos: [-12, 4.0, -41], color: WIN, range: 9, power: 3 },
-        { kind: 'point', pos: [-22, 10.5, -39.6], color: FACE, range: 7, power: 3 },
+        { kind: 'point', pos: [-12, 2.8, -41], color: WIN, range: 9, power: 3 },
+        { kind: 'point', pos: [-15, 8.2, -39.6], color: FACE, range: 7, power: 3 },
       ],
     },
-    moon: { dir: [0.3, 0.14, -0.94], size: 1.6, color: '#dfe8ff', light: [0.55, 0.35, -0.76] },
+    moon: { dir: [0.3, 0.14, -0.94], size: 0.8, color: '#dfe8ff', light: [0.55, 0.35, -0.76] },
     lights: [
       { kind: 'spot', pos: [3, 4.5, 1.6], dir: [-0.15, -1, -0.32], hex: '#ffc27a', use: 'halo' },
       { kind: 'spot', pos: [-4, 4.5, 1.6], dir: [0.1, -1, -0.32], hex: '#ffc27a', use: 'halo+key' },
@@ -376,18 +381,18 @@ function gateWalk() {
     ],
     life: [
       { id: 'floodlights_on', emitter: 'lights', pos: [-0.5, 4.5, 1.6], params: { lamps: [[-4, 4.5, 1.6], [3, 4.5, 1.6]] } },
-      { id: 'tide_clock', emitter: 'clock', pos: [-22, 10.5, -40.3], params: { range: 'life:tide_clock' } },
-      { id: 'tide_clock_bell', emitter: 'clock', pos: [-22, 15.5, -42], params: { bell: true } },
+      { id: 'tide_clock', emitter: 'clock', pos: [-15, 8.2, -40.3], params: { range: 'life:tide_clock' } },
+      { id: 'tide_clock_bell', emitter: 'clock', pos: [-15, 13.0, -42], params: { bell: true } },
       { id: 'lighthouse_beam', emitter: 'beam', pos: [45, 26.5, -170], params: { period: 9, length: 120 } },
       { id: 'tug', emitter: 'path', pos: [-40, -1.2, -70], params: { to: [40, -1.2, -80], seconds: 90 } },
       { id: 'gulls', emitter: 'birds', pos: [0, 9, -25], params: { count: 12, radius: 18 } },
       { id: 'gulls_lift', emitter: 'birds', pos: [0, 5.3, -0.2], params: { from: 'gantry' } },
       { id: 'sea_spray', emitter: 'spray', pos: [0, -1.2, -1.6], params: { spanX: 10 } },
       { id: 'signal_flags', emitter: 'flags', pos: [6.8, 5.6, -0.75], params: { range: 'gantry' } },
-      { id: 'keeper_window', emitter: 'lights', pos: [-11, 3.5, -41.4], params: {} },
+      { id: 'keeper_window', emitter: 'lights', pos: [-11, 2.3, -41.4], params: {} },
       { id: 'moths', emitter: 'motes', pos: [3, 4.3, 1.6], params: { count: 6 } },
       { id: 'seam_spurt', emitter: 'spray', pos: [0, 0, 0], params: { spanX: 1.2, up: true } },
-      { id: 'beacon', emitter: 'beacon', pos: [-22, 17.2, -42], params: { color: '#ffb040' } },
+      { id: 'beacon', emitter: 'beacon', pos: [-15, 14.7, -42], params: { color: '#ffb040' } },
       { id: 'deck_fall', emitter: 'debris', pos: [0, 0, 0], params: { pieces: 'breakPieces' } },
     ],
   };
@@ -440,22 +445,29 @@ function chamber() {
     m.box([0, y, ZB + 0.03], [HW, 0.07, 0.03], { color: rustOn(GATE_I, 0.6, 1.4, y), mat: 4, sub: 0.35, skip: ['ny', 'nz'] });
     for (let x = -HW + 0.15; x < HW; x += 0.32) m.box([x, y, ZB + 0.065], [0.018, 0.018, 0.01], { color: rustOn(GATE_I, 0.8, 4, x), mat: 4, sub: 0.5, skip: ['ny', 'nz'] });
   }
-  // barnacles (small cones) and weed fronds (cards that sway) low on the face
+  // barnacles in clumps along the old waterline, weed strands that sway
   {
     const r = rng(31337);
-    for (let k = 0; k < 170; k++) {
-      const x = (r() * 2 - 1) * (HW - 0.1), y = Math.pow(r(), 1.8) * 1.6 + 0.05, s = 0.025 + r() * 0.03;
-      m.cyl([x, y, ZB + 0.005], [0, 0, s * 1.4], s, { rad1: s * 0.45, seg: 5, color: scale(BARN, 0.7 + r() * 0.5), caps: false });
+    for (let c = 0; c < 16; c++) {
+      const cx = (r() * 2 - 1) * (HW - 0.4), cy = 0.08 + r() * 0.55;
+      for (let k = 0; k < 11; k++) {
+        const x = cx + (r() - 0.5) * 0.45, y = Math.max(0.03, cy + (r() - 0.5) * 0.3), s = 0.012 + r() * 0.02;
+        m.cyl([x, y, ZB + 0.003], [0, 0, s * 1.3], s, { rad1: s * 0.4, seg: 5, color: scale(BARN, 0.35 + r() * 0.25), caps: false });
+      }
     }
-    for (let k = 0; k < 70; k++) {
-      const x = (r() * 2 - 1) * (HW - 0.2), y = 0.6 + r() * 2.0, h = 0.25 + r() * 0.45, w = 0.05 + r() * 0.06;
-      const sw = (p) => Math.round(Math.min(1, (y - p[1]) / h) * 200);
-      m.quad([x - w, y - h, ZB + 0.04 + r() * 0.03], [2 * w, 0, 0], [0, h, 0], { color: scale(mix(WEED, WEED2, r()), 0.8 + r() * 0.4), sub: 0.15, sway: sw });
+    for (let k = 0; k < 90; k++) {
+      const x = (r() * 2 - 1) * (HW - 0.2), y = 0.9 + r() * 1.9, h = 0.3 + r() * 0.6, w = 0.008 + r() * 0.014, zz = ZB + 0.035 + r() * 0.03;
+      const lean = (r() - 0.5) * 0.12;
+      const col = scale(mix(WEED, WEED2, r()), 0.55 + r() * 0.3);
+      const a = m.vert([x - w, y, zz], [0, 0, 1], col, 0, 0, 0), b = m.vert([x + w, y, zz], [0, 0, 1], col, 0, 0, 0);
+      const c2 = m.vert([x + lean - w * 0.6, y - h * 0.55, zz + 0.01], [0, 0, 1], col, 0, 0, 120), d2 = m.vert([x + lean + w * 0.6, y - h * 0.55, zz + 0.01], [0, 0, 1], col, 0, 0, 120);
+      const e = m.vert([x + lean * 2.2, y - h, zz + 0.02], [0, 0, 1], col, 0, 0, 230);
+      m.tri(c2, d2, b); m.tri(c2, b, a); m.tri(e, d2, c2);
     }
   }
   // culvert mouth behind the grate
   m.quad([-0.6, 0, ZB + 0.08], [1.2, 0, 0], [0, 0.65, 0], { color: hex('#040607'), sub: 0.3 });
-  m.box([0, 0.68, ZB + 0.1], [0.65, 0.04, 0.06], { color: rustOn(GATE_I, 0.7), mat: 4, sub: 0.3 });
+  m.box([0, 0.66, ZB + 0.03], [0.65, 0.035, 0.03], { color: scale(rustOn(GATE_I, 0.7)([0, 0, 0]), 0.6), mat: 4, sub: 0.3 });
 
   // ---- side walls (granite blocks running toward the camera), weed lines, mooring rings
   m.range('walls');
@@ -514,8 +526,8 @@ function chamber() {
   {
     let prev = null;
     for (let k = 0; k <= 60; k++) {
-      const t = k / 60, x = -1 + 3 * t + Math.sin(t * 19) * 0.12, z = -1.2 + Math.cos(t * 19) * 0.12 + Math.sin(t * 5) * 0.08, y = 0.03 + Math.sin(t * 31) * 0.01;
-      if (prev) m.cyl(prev, [x - prev[0], y - prev[1], z - prev[2]], 0.016, { seg: 5, color: STRAND, mat: 5, seed: (k * 9) & 255, caps: false });
+      const t = k / 60, a = t * Math.PI * 2 * 5, x = -0.6 + 2.0 * t + Math.cos(a) * 0.16, z = -1.3 + Math.sin(a) * 0.13 + Math.sin(t * 4) * 0.05, y = 0.025 + Math.sin(a) * 0.012;
+      if (prev) m.cyl(prev, [x - prev[0], y - prev[1], z - prev[2]], 0.011, { seg: 5, color: STRAND, mat: 5, seed: (k * 9) & 255, caps: false });
       prev = [x, y, z];
     }
   }

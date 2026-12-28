@@ -12,7 +12,8 @@ import { createVersus } from './versus.js';
 export const WARM_FRAMES = 6000;
 const SLICE_MS = 6;
 
-export function createWarmup(game, now) {
+// onError(e): called once if the throwaway match throws (a real sim/AI bug; the warm-up then stops).
+export function createWarmup(game, now, onError) {
   const w = {
     frames: 0, running: false, done: false, ms: 0, error: null,
     stop() { w.running = false; },
@@ -39,7 +40,7 @@ export function createWarmup(game, now) {
       try {
         vA = P.sim.createView(); vB = P.sim.createView();
         fresh();
-      } catch (e) { w.error = e; w.done = true; return; }
+      } catch (e) { w.error = e; w.done = true; if (onError) onError(e); return; }
       w.running = true;
       const slice = () => {
         if (!w.running) return;
@@ -56,6 +57,7 @@ export function createWarmup(game, now) {
           }
         } catch (e) {
           w.error = e; w.running = false; w.done = true;
+          if (onError) onError(e);
           return;
         }
         w.ms += now() - t0;

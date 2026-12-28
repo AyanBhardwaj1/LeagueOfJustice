@@ -41,7 +41,9 @@ def unwrap(v, t, chart_of_tri, charts, size=(2048, 1024), pad=6):
     loc = np.zeros((len(src), 2)); boxes = []
     for c, C in enumerate(charts):
         m = ch == c; q = P[m]; d = C['density']; loc[m] = (C['proj'](q) if 'proj' in C else np.stack([q@C['u'], q@C['v']], 1))*d
-        lo = loc[m].min(0); loc[m] -= lo; boxes.append(loc[m].max(0))
+        lo = loc[m].min(0); loc[m] -= lo; bx = loc[m].max(0)
+        if bx[1] > bx[0]*1.1: loc[m] = loc[m][:, ::-1].copy(); bx = bx[::-1]      # lie tall charts down: shelves fill better
+        boxes.append(bx)
     boxes = np.array(boxes); W, H = size
     def pack(s):
         order = np.argsort(-boxes[:, 1]); x = y = rowh = 0; pos = np.zeros((len(boxes), 2))

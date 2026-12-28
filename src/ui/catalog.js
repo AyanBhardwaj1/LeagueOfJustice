@@ -3,33 +3,49 @@
 // adds what the screens need to look right: accent colours, silhouette hints, stage moods.
 // Owner: ui.
 
-// Accent colours for cards (from the looks in the brief): [main, second, light]
-export const FIGHTER_LOOK = {
-  meridian:         { c: ['#2d6f7a', '#8c3b22', '#c9b79c'], build: 'broad', extra: 'water' },
-  gravel_saint:     { c: ['#5b6470', '#b8893a', '#6b4a32'], build: 'slab', extra: 'slate' },
-  the_curfew:       { c: ['#8a8f98', '#e0a030', '#c4c9d1'], build: 'tall', extra: 'coat' },
-  staccato:         { c: ['#c8743c', '#d9dee5', '#efe9dc'], build: 'lean', extra: 'sticks' },
-  kiln:             { c: ['#ff7a2a', '#7fd0c8', '#3a2a24'], build: 'compact', extra: 'apron' },
-  breaker_nine:     { c: ['#f2c230', '#1d1d22', '#e8e2d0'], build: 'broad', extra: 'discs' },
-  understory:       { c: ['#5f7a3a', '#e8e0c8', '#4a3626'], build: 'average', extra: 'cloak' },
-  paper_tiger:      { c: ['#efe8d8', '#b8312f', '#2a2a33'], build: 'slim', extra: 'folds' },
-  ninefold:         { c: ['#5a7fd0', '#cfae6a', '#7c808a'], build: 'tall', extra: 'watches' },
-  drydock:          { c: ['#c8582a', '#e8c040', '#6d7680'], build: 'heavy', extra: 'frame' },
-  sable_choir:      { c: ['#6a4a8c', '#b9a77a', '#16131c'], build: 'tall', extra: 'gown' },
-  ledger:           { c: ['#6e1f2e', '#c9a24a', '#1a1626'], build: 'tall', extra: 'suit' },
-  tangent:          { c: ['#3a6ad0', '#f0f0ec', '#40444c'], build: 'slim', extra: 'square' },
-  caber:            { c: ['#2f5a3a', '#9c2a2a', '#8a5a32'], build: 'giant', extra: 'sash' },
-  glasswing:        { c: ['#3fb8a0', '#cfeff0', '#a8b4bc'], build: 'slight', extra: 'wings' },
-  velvet_hammer:    { c: ['#6a2a5a', '#d8d8e0', '#8890a0'], build: 'average', extra: 'gloves' },
-  tremolo:          { c: ['#ff8a20', '#9aa4ae', '#22304a'], build: 'average', extra: 'staff' },
-  svalla:           { c: ['#7fc4e8', '#dbeefa', '#ffffff'], build: 'compact', extra: 'parka' },
-  mirrorjack:       { c: ['#4ac0c8', '#c8d0da', '#14161c'], build: 'lean', extra: 'scales' },
-  tin_prophet:      { c: ['#a8743a', '#2a5aa0', '#c03a3a'], build: 'automaton', extra: 'arms' },
-  ossuary:          { c: ['#e8e2d2', '#f0b040', '#3a4a40'], build: 'slight', extra: 'puppet' },
-  redline:          { c: ['#c0281e', '#4a8aff', '#1a1414'], build: 'lean', extra: 'exhaust' },
-  bramble_and_burr: { c: ['#d8b030', '#a04a3a', '#9aa0a8'], build: 'child', extra: 'hound' },
-  the_regent:       { c: ['#e8c870', '#5a3a8a', '#141a3a'], build: 'tall', extra: 'crown' },
-};
+// Accent colours for cards: [main, second, light]; build and extra shape the silhouette;
+// type is the play fantasy from docs/RECAST.md, shown until the roster carries its own line.
+// Slots 3-24 follow the re-cast (founder's call, 2026-12-28). Colours and shapes are our own:
+// no costume colour scheme, emblem or weapon design from any existing character.
+// Looks are keyed by slot so a slot keeps its look if story gives it a new id.
+export const SLOT_LOOK = [
+  /*  1 */ { id: 'meridian',         type: 'Ocean champion',            c: ['#2d6f7a', '#8c3b22', '#c9b79c'], build: 'broad',     extra: 'water' },
+  /*  2 */ { id: 'gravel_saint',     type: 'Stone-skinned strongman',   c: ['#5b6470', '#b8893a', '#6b4a32'], build: 'slab',      extra: 'slate' },
+  /*  3 */ { id: 'the_curfew',       type: 'Night detective',           c: ['#33404e', '#6fd3c0', '#c9c2b4'], build: 'tall',      extra: 'coat' },
+  /*  4 */ { id: 'staccato',         type: 'Stick acrobat',             c: ['#c8743c', '#d9dee5', '#efe9dc'], build: 'lean',      extra: 'sticks' },
+  /*  5 */ { id: 'kiln',             type: 'Golden hero with a dark half', c: ['#e8b040', '#5a3a8c', '#fff0c8'], build: 'average', extra: 'halo' },
+  /*  6 */ { id: 'breaker_nine',     type: 'Magnetism master',          c: ['#c8a020', '#3a3f4a', '#e8e2d0'], build: 'tall',      extra: 'discs' },
+  /*  7 */ { id: 'understory',       type: 'Plant controller',          c: ['#5f7a3a', '#e0a8c8', '#4a3626'], build: 'slim',      extra: 'vines' },
+  /*  8 */ { id: 'paper_tiger',      type: 'Chaos trickster',           c: ['#efe8d8', '#e0602a', '#2a2a33'], build: 'slim',      extra: 'folds' },
+  /*  9 */ { id: 'ninefold',         type: 'Psychic',                   c: ['#5a7fd0', '#ff9a4a', '#cfd6e8'], build: 'tall',      extra: 'orbit' },
+  /* 10 */ { id: 'drydock',          type: 'Hellfire rider',            c: ['#5a3a2a', '#ff6a1a', '#9aa0a8'], build: 'heavy',     extra: 'chain' },
+  /* 11 */ { id: 'sable_choir',      type: 'Warrior princess',          c: ['#1e4a52', '#c8a860', '#e8dcc4'], build: 'tall',      extra: 'spear' },
+  /* 12 */ { id: 'ledger',           type: 'Super-soldier with a shield', c: ['#3a4a3a', '#c9a24a', '#d8d4c4'], build: 'broad',   extra: 'shield' },
+  /* 13 */ { id: 'tangent',          type: 'Sorcerer',                  c: ['#2a3a7a', '#5ae0d0', '#e8e4f8'], build: 'slim',      extra: 'portal' },
+  /* 14 */ { id: 'caber',            type: 'Rage giant',                c: ['#6a3a2a', '#d84a2a', '#8a7a5a'], build: 'giant',     extra: 'rage' },
+  /* 15 */ { id: 'glasswing',        type: 'Line-swinging wall-crawler', c: ['#3fb8a0', '#cfeff0', '#2a3440'], build: 'slight',   extra: 'line' },
+  /* 16 */ { id: 'velvet_hammer',    type: 'Thunder god',               c: ['#6a2a5a', '#a8d8ff', '#8890a0'], build: 'broad',     extra: 'hammer' },
+  /* 17 */ { id: 'tremolo',          type: 'Flying powerhouse',         c: ['#e0a020', '#7a8a9a', '#22304a'], build: 'broad',     extra: 'flight' },
+  /* 18 */ { id: 'svalla',           type: 'Frost elemental',           c: ['#7fc4e8', '#dbeefa', '#ffffff'], build: 'compact',   extra: 'ice' },
+  /* 19 */ { id: 'mirrorjack',       type: 'Shape-shifter',             c: ['#4ac0c8', '#c8d0da', '#14161c'], build: 'lean',      extra: 'scales' },
+  /* 20 */ { id: 'tin_prophet',      type: 'Armoured genius',           c: ['#7a8490', '#40d8ff', '#2a2e36'], build: 'automaton', extra: 'pods' },
+  /* 21 */ { id: 'ossuary',          type: 'Clawed berserker',          c: ['#e8e2d2', '#c04030', '#3a4a40'], build: 'broad',     extra: 'claws' },
+  /* 22 */ { id: 'redline',          type: 'Speedster',                 c: ['#e8e8f0', '#40e0ff', '#1a1c24'], build: 'lean',      extra: 'streak' },
+  /* 23 */ { id: 'bramble_and_burr', type: 'Trick archer and a hunting bird', c: ['#8a6a3a', '#d8b030', '#9aa0a8'], build: 'lean', extra: 'bow' },
+  /* 24 */ { id: 'the_regent',       type: 'Cosmic tyrant',             c: ['#e8c870', '#5a3a8a', '#141a3a'], build: 'tall',      extra: 'crown' },
+];
+export const FIGHTER_LOOK = Object.fromEntries(SLOT_LOOK.map((l) => [l.id, l]));
+const PLAIN_LOOK = { type: '', c: ['#8f97b8', '#f3b54a', '#d7dcef'], build: 'average', extra: '' };
+
+// Computer levels (src/ai/levels.js, owner ai): a name and one line each, from what the level does.
+export const CPU_LEVELS = [
+  { n: 1, name: 'Learning', line: 'Reacts in half a second and rarely punishes. Try your moves in peace.' },
+  { n: 2, name: 'Easy', line: 'Blocks some of the time and punishes only the big mistakes.' },
+  { n: 3, name: 'Steady', line: 'Blocks most attacks, stops some jumps and spends its meter.' },
+  { n: 4, name: 'Sharp', line: 'Punishes unsafe moves, finishes its combos and starts to read you.' },
+  { n: 5, name: 'Hard', line: 'Quick reactions, perfect guards and very few dropped combos.' },
+  { n: 6, name: 'Relentless', line: 'Reacts like a fast human and learns your habits as you play.' },
+];
 
 export const STAGE_LOOK = {
   tidal_lock:        { mood: 'At night', g: ['#0a1a2e', '#123a4e', '#e0b060'], line: 'Sea gates, cranes and black water' },
@@ -58,7 +74,9 @@ export function rosterOf(json) {
   return list.map((f, i) => ({
     ...f,
     index: i,
-    look: FIGHTER_LOOK[f.id] || { c: ['#8f97b8', '#f3b54a', '#d7dcef'], build: 'average', extra: '' },
+    look: FIGHTER_LOOK[f.id] || SLOT_LOOK[i] || PLAIN_LOOK,
+    // the hero type, from the roster when story adds it, else from the re-cast table
+    type: f.archetype || f.fantasy || f.type || (FIGHTER_LOOK[f.id] || SLOT_LOOK[i] || PLAIN_LOOK).type,
     city: f.city && cities.get(f.city) ? cities.get(f.city).name : '',
     selectable: f.status === 'playable' || f.status === 'greybox',
   }));

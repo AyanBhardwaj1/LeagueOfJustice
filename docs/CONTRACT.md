@@ -65,7 +65,7 @@ START = 1<<11 (menus and pause only; the sim ignores it)
      "hitstun": 13, "blockstun": 9, "hitstop": 6, // hitstop 4 (light) … 14 (super)
      "push": [12, 16],                           // pushback cm on hit, on block
      "knock": "none",                            // none | down | hard | launch | wallsplat | bounce | spin
-     "launch": [0, 0],                           // [vx, vy] cm/frame given to the defender on hit (launch/juggle)
+     "launch": [0, 0],                           // [vx, vy] cm/frame given to the defender on hit; vx > 0 = away from the attacker, < 0 = pulled toward
      "juggle": 1,                                // juggle points this hit uses (limit in rules.json)
      "meter": [40, 20],                          // meter gained by the attacker on hit, on block (defender gains half)
      "strength": 1                               // 0 light 1 medium 2 heavy 3 special 4 super: drives feel (shake, sound, sparks)
@@ -157,13 +157,15 @@ For `HIT`/`BLOCK`: `a` = damage, `b` = strength (0–4), `c` = flags (1 counter,
 | `data/roster.json`, `docs/story/*`, `data/story/*` | story |
 | `docs/art/*` | art (character art director) |
 | `tools/charbuild/*`, `assets/fighters/*`, `src/render/char/*` | chartech (faces and bodies) |
+| `tools/charbuild/costumes/<id>.py` for slots 3–8 and 21–24 | modeler1 (under chartech) |
+| `tools/charbuild/costumes/<id>.py` for slots 9–20 | modeler2 (under chartech) |
 | `docs/stages/*`, `data/stages/*.json` (schema in `docs/stages/schema.md`, agreed with sim), `assets/stages/*` (scene files in render's vertex format), `tools/stagebuild/*`, `tools/stagecheck.mjs`, `tests/stages/*` | stages |
 | `.agentoffice/wishes.md` | pm |
 | `src/modes/bench.js`, `docs/perf.md`, `tools/gpucost.mjs`, `tests/perf/*` | perf |
 | For `neon_freight_yard` and `opera_house` only: `docs/stages/<id>*`, `data/stages/<id>.json`, `assets/stages/<id>/*` (stages keeps every other stage, the schema and the tools) | stages2 |
 
 ## 10. Team and how to reach them
-Message anyone with `SendMessage` and their name: `sim`, `combat`, `combat2`, `traits`, `render`, `anim`, `perf`, `input`, `ui`, `audio`, `ai`, `qa`, `cse`, `story`, `art`, `chartech`, `stages`, `stages2`, `readme`, `pm`. The chief is `main`. Keep messages short and concrete (file, line, what is wrong, what you need). Blockers go to the chief only when the owner cannot solve them.
+Message anyone with `SendMessage` and their name: `sim`, `combat`, `combat2`, `traits`, `render`, `anim`, `perf`, `input`, `ui`, `audio`, `ai`, `qa`, `cse`, `story`, `art`, `chartech`, `stages`, `stages2`, `readme`, `modeler1`, `modeler2`, `pm`. The chief is `main`. Keep messages short and concrete (file, line, what is wrong, what you need). Blockers go to the chief only when the owner cannot solve them.
 
 ## 11. Tag team (2v2) — `mode: 'tag'`
 

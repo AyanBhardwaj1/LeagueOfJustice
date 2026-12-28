@@ -127,3 +127,16 @@ def beard(F, rng, n=1900, L=(5, 10), sc=1.):
     mo = y > -61; d = np.stack([np.sign(p[:, 0])*np.where(mo, .8, .1), np.where(mo, -.55, -1.), .25+0*x], -1); d = nrm(d-g*(d*g).sum(-1, keepdims=True)*.9+g*.35); L_ = rng.uniform(*L, len(p))*np.where(mo, .62, 1)*sc*np.interp(y, [-70, -36], [1, .5]); P = [p-g*.4]; K = 3
     for i in range(1, K): q = P[-1]+d*(L_/(K-1))[:, None]; gg = grad(F.field, q, .8); q = q+gg*np.maximum(.9*i-F.field(q), 0)[:, None]; P.append(q); d = nrm(d+V(0, -.22, .02)+rng.normal(0, .10, d.shape))
     P = np.stack(P, 1); return dict(p=P, w=np.outer(rng.uniform(.75, 1.25, len(p)), [.8, 1, .35]), up=np.repeat(g[:, None], K, 1)+rng.normal(0, .25, (len(p), 1, 3)), seed=rng.random(len(p)), shade=rng.uniform(.7, 1.1, len(p)))
+
+def moustache(F, rng, n=900, L=(13, 20), walrus=True):
+    """Hairs from the skin between the nose and the upper lip, combed down and out; a walrus one hangs over the upper lip."""
+    w = F.c['mouthw']; p = np.stack([rng.uniform(-w-6, w+6, n*5), rng.uniform(-66, -38, n*5), rng.uniform(55, 105, n*5)], -1)
+    for _ in range(14): p = p-grad(F.field, p, .8)*(F.field(p)*.8)[:, None]
+    x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]; g = grad(F.field, p, .8)
+    top = np.interp(x, [0, 6, 13, 20, 28, 36], [-44.5, -45.5, -47.5, -50, -55, -62]); nose = np.hypot(x/16, (y+40)/6) < 1
+    k = (y < top) & (y > F.lipup(x)+.6) & (x < w+6) & (z > 50) & ~nose & (g[:, 2] > .2); p, g, x = p[k][:n], g[k][:n], x[k][:n]
+    out = np.sign(p[:, 0])*(.18+.75*(x/(w+6))**1.5); d = nrm(np.stack([out, -1+0*x, .30+0*x], -1)); d = nrm(d-g*(d*g).sum(-1, keepdims=True)*.85+g*.25)
+    L_ = rng.uniform(*L, len(p))*(1.0 if walrus else .6)*(1-.25*(x/(w+6))**2); P = [p-g*.3]; K = 4
+    for i in range(1, K):
+        q = P[-1]+d*(L_/(K-1))[:, None]; gg = grad(F.field, q, .8); q = q+gg*np.maximum(1.1*i+.4-F.field(q), 0)[:, None]; P.append(q); d = nrm(d+V(0, -.35, .05)+rng.normal(0, .06, d.shape))
+    P = np.stack(P, 1); return dict(p=P, w=np.outer(rng.uniform(.55, .95, len(p)), [.9, 1, .8, .35]), up=np.repeat(g[:, None], K, 1)+rng.normal(0, .2, (len(p), 1, 3)), seed=rng.random(len(p)), shade=rng.uniform(.75, 1.15, len(p)))

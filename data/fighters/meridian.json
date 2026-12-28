@@ -162,7 +162,7 @@
           "hitstop": 7,
           "push": [20, 22],
           "knock": "down",
-          "launch": [-3, 5],
+          "launch": [3, 5],
           "juggle": 1,
           "meter": [40, 20],
           "strength": 1
@@ -454,7 +454,7 @@
           "hitstop": 10,
           "push": [18, 24],
           "knock": "down",
-          "launch": [-6, 6],
+          "launch": [6, 6],
           "juggle": 2,
           "meter": [60, 30],
           "strength": 2
@@ -1035,7 +1035,7 @@
           "hitstop": 7,
           "push": [14, 18],
           "knock": "down",
-          "launch": [-4, 5],
+          "launch": [4, 5],
           "juggle": 1,
           "meter": [40, 20],
           "strength": 1
@@ -1176,7 +1176,7 @@
           "hitstop": 7,
           "push": [14, 18],
           "knock": "down",
-          "launch": [-1, 4],
+          "launch": [1, 4],
           "juggle": 1,
           "meter": [40, 20],
           "strength": 1
@@ -1466,7 +1466,7 @@
           "hitstop": 10,
           "push": [18, 24],
           "knock": "hard",
-          "launch": [-2, 2],
+          "launch": [2, 2],
           "juggle": 2,
           "meter": [60, 30],
           "strength": 2
@@ -2524,8 +2524,9 @@
       "armor": [],
       "cost": 1000,
       "projectile": null,
+      "followOnHit": true,
       "onHit": 57,
-      "onBlock": -21,
+      "onBlock": -31,
       "anim": "risingUppercut",
       "tags": ["reversal", "antiair", "launcher"],
       "hurtExtra": [[6, 38, 6, 60, 38, 110]]
@@ -2945,7 +2946,7 @@
       ],
       "cancel": ["super"],
       "chain": [],
-      "motion": [[3, 18, 4, 6]],
+      "motion": [[3, 10, 4, 7], [11, 18, 4, -7]],
       "invuln": [[3, 14, "throw"]],
       "armor": [],
       "cost": 0,
@@ -2987,7 +2988,7 @@
       ],
       "cancel": ["super"],
       "chain": [],
-      "motion": [[3, 22, 6, 6]],
+      "motion": [[3, 12, 6, 7], [13, 22, 6, -7]],
       "invuln": [[3, 18, "throw"]],
       "armor": [],
       "cost": 0,
@@ -3029,7 +3030,7 @@
       ],
       "cancel": ["super"],
       "chain": [],
-      "motion": [[3, 26, 8, 6]],
+      "motion": [[3, 14, 8, 7], [15, 26, 8, -7]],
       "invuln": [[3, 22, "throw"]],
       "armor": [],
       "cost": 0,
@@ -3088,7 +3089,7 @@
       ],
       "cancel": ["super"],
       "chain": [],
-      "motion": [[3, 16, 7, 6], [17, 22, 2, -12]],
+      "motion": [[3, 12, 7, 6], [13, 17, 6, -12]],
       "invuln": [],
       "armor": [],
       "cost": 1000,
@@ -3518,16 +3519,16 @@
     "start": {"tide": 1000},
     "max": {"tide": 1000}
   },
+  "tag": {"entry": "dH", "assist": "236M"},
   "lines": {
-    "intro": ["Hold your breath. This'll be quick.", "I've pulled bigger than you out of the water.", "Come on,  then. Tide's turning.", "Last chance to swim for it."],
+    "intro": ["Hold your breath. This'll be quick.", "I've pulled bigger than you out of the water.", "Come on, then. Tide's turning.", "Last chance to swim for it."],
     "win": ["Breathe. You're all right. You're up.", "Tide always comes back. So do I."],
     "versus": {
       "velvet_hammer": "Gloves up, Coach. Like you taught me.",
       "drydock": "Hanne. Put the hook down, love.",
       "mirrorjack": "You've got something of mine.",
       "ninefold": "You owe a lot of people an apology. Start with me.",
-      "the_regent": "You've never been in deep water, have you?",
-      "meridian": "Two of us? Good. Twice the rescues."
+      "the_regent": "You've never been in deep water, have you?"
     },
     "super": ["Nobody stays down there!"],
     "source": "docs/story/fighters/meridian.md"

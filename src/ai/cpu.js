@@ -1,6 +1,8 @@
 // League of Justice: computer opponents (owner: ai). Contract section 7.
 //
-//   const cpu = createCpu({ level: 1..6, player: 0|1, seed, fighter, opponent, rules });
+//   const cpu = createCpu({ level: 1..6, player: 0|1, seed, fighter, opponent, rules, mode });
+//   tag mode (contract 11): mode: 'tag', team: [point, partner], opponents: [point, partner]
+//   (or fighters: [[a1, a2], [b1, b2]]). The CPU follows whoever is on point (view.p[i].id).
 //   bits = cpu.think(view, events);   // once per sim step, allocates nothing
 //   cpu.reset();                      // round start / rematch
 //
@@ -15,7 +17,7 @@
 // Deterministic for a given seed (own integer rng, no Math.random). Integer arithmetic only inside think(),
 // so no number is ever boxed: positions in cm, speeds in 1/100 cm per frame, chances in parts of 4096.
 
-import { bitsOfDir, L, M, H, X, G } from '../core/input-bits.js';
+import { bitsOfDir, L, M, H, X, G, TAG, ASSIST } from '../core/input-bits.js';
 import { STATE_NAMES } from '../sim/layout.js';
 import {
   buildKnowledge, MAX_HITS, MAX_SEQ, K_SUPER, K_THROW, K_VOW,
@@ -24,6 +26,7 @@ import {
 } from './know.js';
 import { buildRoutes, MAXLEN, LK_CHAIN, LK_CANCEL, LK_LINK } from './routes.js';
 import { levelInts } from './levels.js';
+import { archetypeOf, styleFor } from './styles.js';
 
 // ---- state codes from the sim's interned names ----
 const ST = new Map();
@@ -43,6 +46,7 @@ const MOVE_PHASE = new Map([['startup', 1], ['active', 2], ['recovery', 3]]);
 // ---- perception ring (Int32Array: cm, 1/100 cm per frame, frames) ----
 const RING = 64; // power of two, longer than the longest delay
 const NF = 32;
+const MOVE_CACHE = 256;   // sim move indices cached per fighter
 const F_X = 0, F_Y = 1, F_VX = 2, F_VY = 3, F_FACE = 4, F_HP = 5, F_METER = 6, F_MOVE = 7, F_MFRAME = 8,
   F_MPHASE = 9, F_HSTUN = 10, F_BSTUN = 11, F_CROUCH = 12, F_AIR = 13, F_GUARD = 14, F_KD = 15, F_COMBO = 16,
   F_INV = 17, F_STATE = 18, F_MLEN = 19, F_HSTOP = 20, F_NEAR = 21, F_PROJ = 22, F_PROJX = 23, F_PROJVX = 24,
@@ -88,7 +92,82 @@ const FALLBACK_FIGHTER = {
   ],
 };
 
+// Pure helpers live at module level, not inside createCpu: every CPU instance then calls the very same
+// function objects, so V8 sees one call target per site and inlines them even with two CPUs in a match.
 function clampi(v, a, b) { return v < a ? a : v > b ? b : v; }
+function iabs(v) { return v >= 0 ? v : 0 - v; }
+function idiv(n, d) {   // floor(n / d) for 0 <= n < 2^30, d > 0, with shifts only
+  if (n < d) return 0;
+  let q = 0, bit = 1, dd = d;
+  while (dd <= (n >> 1)) { dd <<= 1; bit <<= 1; }
+  while (bit > 0) { if (n >= dd) { n -= dd; q |= bit; } dd >>= 1; bit >>= 1; }
+  return q;
+}
+// view metres -> whole cm, metres per frame -> 1/100 cm per frame (rounded, never -0)
+function cm(m) { return m >= 0 ? (m * 100 + 0.5) | 0 : 0 - ((0.5 - m * 100) | 0); }
+function cv(m) { return m >= 0 ? (m * 10000 + 0.5) | 0 : 0 - ((0.5 - m * 10000) | 0); }
+
+// The only code that touches the view's doubles. Kept small, module-level (one closure, monomorphic) and
+// free of calls, so V8 optimises it within a few hundred frames and it stays optimised: every double stays
+// unboxed inside and only whole numbers leave. Code that runs unoptimised (after a deopt elsewhere) then
+// still allocates nothing, because the rest of the CPU only ever sees small integers.
+// Position, velocity and the near hurt edge (cm) of one fighter into the snapshot at b.
+function snapBody(q, snap, b, face, bodyFront) {
+  const x = q.x, y = q.y, vx = q.vx, vy = q.vy;
+  const xc = x >= 0 ? (x * 100 + 0.5) | 0 : 0 - ((0.5 - x * 100) | 0);
+  snap[b + F_X] = xc;
+  snap[b + F_Y] = y >= 0 ? (y * 100 + 0.5) | 0 : 0 - ((0.5 - y * 100) | 0);
+  snap[b + F_VX] = vx >= 0 ? (vx * 10000 + 0.5) | 0 : 0 - ((0.5 - vx * 10000) | 0);
+  snap[b + F_VY] = vy >= 0 ? (vy * 10000 + 0.5) | 0 : 0 - ((0.5 - vy * 10000) | 0);
+  let edge = xc + face * bodyFront;
+  const nh = q.nHurt | 0;
+  const hurt = q.hurt;
+  if (nh > 0 && hurt) {
+    let e = face > 0 ? -1000.5 : 1000.5;   // metres
+    for (let k = 0; k < nh; k++) {
+      const x0 = hurt[k * 4], x1 = hurt[k * 4 + 2];
+      if (face > 0) { if (x1 > e) e = x1; if (x0 > e) e = x0; } else { if (x0 < e) e = x0; if (x1 < e) e = x1; }
+    }
+    edge = e >= 0 ? (e * 100 + 0.5) | 0 : 0 - ((0.5 - e * 100) | 0);
+  }
+  snap[b + F_NEAR] = edge;
+}
+// Fighter p's projectile (for the opponent: the one closest to meXc) into the snapshot at b.
+function snapProj(ents, p, nearest, meXc, snap, b) {
+  snap[b + F_PROJ] = 0;
+  let best = 1000000;
+  for (let k = 0; k < ents.length; k++) {
+    const en = ents[k];
+    if (!en || !en.active || en.owner !== p) continue;
+    if (en.kind !== 1 && en.kind !== 'projectile') continue;
+    const ex0 = en.x;
+    const ex = ex0 >= 0 ? (ex0 * 100 + 0.5) | 0 : 0 - ((0.5 - ex0 * 100) | 0);
+    const dx = nearest === 0 ? 0 : ex >= meXc ? ex - meXc : meXc - ex;
+    if (dx < best) {
+      best = dx;
+      const evx = en.vx, ey = en.y;
+      snap[b + F_PROJ] = 1; snap[b + F_PROJX] = ex;
+      snap[b + F_PROJVX] = typeof evx !== 'number' ? 0 : evx >= 0 ? (evx * 10000 + 0.5) | 0 : 0 - ((0.5 - evx * 10000) | 0);
+      snap[b + F_PROJY] = typeof ey !== 'number' ? 0 : ey >= 0 ? (ey * 100 + 0.5) | 0 : 0 - ((0.5 - ey * 100) | 0);
+    }
+  }
+}
+// x of a view fighter and the stage half width, in whole cm
+function xCm(q) { const x = q.x; return x >= 0 ? (x * 100 + 0.5) | 0 : 0 - ((0.5 - x * 100) | 0); }
+function halfWidthCm(st) {
+  if (!st) return 600;
+  const hw = st.halfWidth;
+  if (typeof hw !== 'number') return 600;
+  return hw >= 0 ? (hw * 100 + 0.5) | 0 : 600;
+}
+
+// creation time only: a team list from a fighter, a list, or nothing
+function teamList(x) { return Array.isArray(x) ? x.filter((f) => f && typeof f === 'object' && !Array.isArray(f)) : x && typeof x === 'object' ? [x] : []; }
+function withFirst(list, f) {
+  if (!f || typeof f !== 'object' || Array.isArray(f)) return list;
+  const rest = list.filter((g) => g !== f && !(g.id && g.id === f.id));
+  return [f].concat(rest);
+}
 
 export function createCpu(opts) {
   const o = opts || {};
@@ -97,11 +176,20 @@ export function createCpu(opts) {
   const me = (o.player | 0) === 1 ? 1 : 0;
   const op = 1 - me;
   const rules = o.rules || null;
-  const mySrc = o.fighter || (o.fighters && o.fighters[me]) || FALLBACK_FIGHTER;
-  const opSrc = o.opponent || (o.fighters && o.fighters[op]) || mySrc;
-  const K = buildKnowledge(mySrc, rules);
-  const OK = buildKnowledge(opSrc, rules);
-  const RT = buildRoutes(K, rules);
+  const tagMode = o.mode === 'tag';
+  // my fighters and theirs: one each in versus, a team of two in tag (point first)
+  const fs = Array.isArray(o.fighters) ? o.fighters : null;
+  let myList = withFirst(teamList(o.team || (fs && Array.isArray(fs[me]) ? fs[me] : null)), o.fighter || (fs && !Array.isArray(fs[me]) ? fs[me] : null));
+  if (!myList.length) myList = [FALLBACK_FIGHTER];
+  let opList = withFirst(teamList(o.opponents || (fs && Array.isArray(fs[op]) ? fs[op] : null)), o.opponent || (fs && !Array.isArray(fs[op]) ? fs[op] : null));
+  if (!opList.length) opList = [myList[0]];
+  const myKs = myList.map((f) => buildKnowledge(f, rules)), opKs = opList.map((f) => buildKnowledge(f, rules));
+  const myRTs = myKs.map((k) => buildRoutes(k, rules));
+  const myStyles = myList.map((f, i) => styleFor(archetypeOf(f, myKs[i])));
+  const myIds = myList.map((f) => (typeof f.id === 'string' ? f.id : '')), opIds = opList.map((f) => (typeof f.id === 'string' ? f.id : ''));
+  const nMine = myKs.length, nTheirs = opKs.length;
+  let myIdx = 0, opIdx = 0;
+  let K = myKs[0], OK = opKs[0], RT = myRTs[0], SY = myStyles[0];
 
   // rule numbers (defaults = data/rules.json v1)
   const RR = rules || {};
@@ -117,24 +205,23 @@ export function createCpu(opts) {
   const pgWindow = (RR.perfectGuard && RR.perfectGuard.window) || 4;
   const superCost = (RR.meter && RR.meter.superCost) || 4000;
   const motionStep = level <= 2 ? 2 : 1;
-  const jumpReach = K.jumpDist | 0;
-  const oppPokeR = OK.maxPokeReach | 0, myPokeR = K.maxPokeReach | 0;
-  const myThrowR = K.throwRangeCm | 0, oppThrowR = OK.throwRangeCm | 0;
-  const fastReach = K.fastest >= 0 ? K.reach[K.fastest] : 70;
+  let jumpReach = 0, oppPokeR = 0, myPokeR = 0, myThrowR = 0, oppThrowR = 0, fastReach = 70;
+  function derive() {   // numbers that follow the fighters on point
+    jumpReach = K.jumpDist | 0;
+    oppPokeR = OK.maxPokeReach | 0; myPokeR = K.maxPokeReach | 0;
+    myThrowR = K.throwRangeCm | 0; oppThrowR = OK.throwRangeCm | 0;
+    fastReach = K.fastest >= 0 ? K.reach[K.fastest] : 70;
+  }
+  derive();
+  // tag rules (contract 11)
+  const TR = RR.tag || {};
+  const tagCancelCost = TR.tagCancelCost || 1000, tagCooldownF = TR.tagCooldown || 90;
 
   // ---- integer helpers ----
   // Inside think() every intermediate value stays a small integer (|v| < 2^30, never -0, never a fraction):
   // V8 keeps those untagged even in code it has not optimised, so nothing is ever boxed. Hence no
   // division (long division by shifts), no unary minus on a value that can be 0, and an rng whose
   // state never leaves 30 bits.
-  function iabs(v) { return v >= 0 ? v : 0 - v; }
-  function idiv(n, d) {   // floor(n / d) for 0 <= n < 2^30, d > 0
-    if (n < d) return 0;
-    let q = 0, bit = 1, dd = d;
-    while (dd <= (n >> 1)) { dd <<= 1; bit <<= 1; }
-    while (bit > 0) { if (n >= dd) { n -= dd; q |= bit; } dd >>= 1; bit >>= 1; }
-    return q;
-  }
   // a * b / c, truncated toward zero like (a * b / c) | 0; |a * b| must stay below 2^30
   function md(a, b, c) {
     if (c <= 0) return 0;
@@ -180,6 +267,8 @@ export function createCpu(opts) {
   // ---- memory, all preallocated ----
   const snap = new Int32Array(RING * 2 * NF);
   const HB = new Int32Array(HB_N);
+  const mvCacheK = new Int32Array(2 * MOVE_CACHE);
+  const mvCacheId = new Array(2 * MOVE_CACHE).fill('');   // strings only (the view's own ids)
   const tapeDir = new Int8Array(40), tapeBtn = new Int16Array(40), tapeLen = new Int8Array(40);
   let tapeN = 0, tapePos = 0, tapeT = 0;
 
@@ -197,7 +286,8 @@ export function createCpu(opts) {
   let prInst = -1, prChoice = PR_BLOCK, prTick = 0, prMove = -1, prWait = 0;
   let lastMyMove = -1, lastMyMoveEnd = -1, lastMyContact = 0, myMovePrev = -1, myContactNow = 0;
   let bstunPrev = 0, techAt = -1;
-  let grdNext = 0, grdOn = 0, grdJump = -1, grdJumpOn = 0;
+  let grdNext = 0, grdOn = 0, grdJump = -1, grdJumpOn = 0, closeSeen = 0;
+  let myComboN = 0, tagNext = 0, lastTagTick = -10000, asNext = 0, asComboInst = -1, tagComboInst = -1, asApproachInst = -1, asProjInst = -1, asOkiInst = -1;
   let jinMove = -1, jinPressed = 0;
   let bkInst = -1, bkGo = 0, bkAt = 3, breakUsed = 0;
   let vowUsed = 0, vowEnter = -1, vowStake = 0, vowPressAt = -1, vowInit = 0, lastVowTick = -1000, fightTicks = 0, vowChoice = 0, vowSeenResult = 0;
@@ -215,26 +305,27 @@ export function createCpu(opts) {
     const v = KK.index.get(id);
     return v === undefined ? -1 : v;
   }
-  function cm(m) { return m >= 0 ? (m * 100 + 0.5) | 0 : 0 - ((0.5 - m * 100) | 0); }
-  function cv(m) { return m >= 0 ? (m * 10000 + 0.5) | 0 : 0 - ((0.5 - m * 10000) | 0); }
 
   // Copy what is on screen this frame into the ring. Reads the contract's view fields only, never
   // view.p[i].inputs. Facts about the opponent are read back only through the delayed picture.
+  // The view's metres are doubles: each is rounded to whole cm right here, in expressions and never passed
+  // to a function, so optimised code keeps them unboxed (a call with a double argument boxes it).
   function record(view) {
     const ph = PH.get(view.phase);
-    const halfW = view.stage && typeof view.stage.halfWidth === 'number' ? cm(view.stage.halfWidth) : 600;
-    const meXc = cm(view.p[me].x);
+    const halfW = halfWidthCm(view.stage);
+    const meXc = xCm(view.p[me]);
+    const ents = view.ents;
+    const timer = view.timer | 0;
     for (let p = 0; p < 2; p++) {
       const q = view.p[p];
       const b = ((tick & (RING - 1)) * 2 + p) * NF;
       const KK = p === me ? K : OK;
       const face = q.facing < 0 ? -1 : 1;
-      snap[b + F_X] = cm(q.x); snap[b + F_Y] = cm(q.y);
-      snap[b + F_VX] = cv(q.vx); snap[b + F_VY] = cv(q.vy);
+      snapBody(q, snap, b, face, KK.bodyFront);
       snap[b + F_FACE] = face;
       snap[b + F_HP] = q.health | 0; snap[b + F_HPMAX] = (q.healthMax | 0) || KK.health;
       snap[b + F_METER] = q.meter | 0;
-      snap[b + F_MOVE] = moveIndexOf(KK, q.move);
+      snap[b + F_MOVE] = moveOf(p, KK, q);
       snap[b + F_MFRAME] = q.moveFrame | 0;
       const mp = MOVE_PHASE.get(q.movePhase);
       snap[b + F_MPHASE] = mp === undefined ? 0 : mp;
@@ -242,42 +333,30 @@ export function createCpu(opts) {
       snap[b + F_HSTUN] = q.hitstun | 0; snap[b + F_BSTUN] = q.blockstun | 0;
       snap[b + F_HSTOP] = q.hitstopSelf | 0;
       snap[b + F_CROUCH] = q.crouching ? 1 : 0; snap[b + F_AIR] = q.airborne ? 1 : 0;
-      snap[b + F_GUARD] = q.guarding | 0; snap[b + F_KD] = q.knockdown | 0;
+      snap[b + F_GUARD] = q.guarding | 0;
+      // frames left on the ground when the view says (wakeIn), else just down or not
+      const wi = q.wakeIn | 0;
+      snap[b + F_KD] = wi > 0 ? wi : (q.knockdown ? 1 : 0);
       snap[b + F_COMBO] = q.combo | 0; snap[b + F_CDMG] = q.comboDamage | 0;
       snap[b + F_INV] = q.invuln | 0;
       const sv = ST.get(q.state);
       snap[b + F_STATE] = sv === undefined ? -1 : sv;
-      // near hurt edge on the side this fighter faces (cm)
-      let edge = snap[b + F_X] + face * KK.bodyFront;
-      const nh = q.nHurt | 0;
-      if (nh > 0 && q.hurt) {
-        let e = face > 0 ? -100000 : 100000;
-        for (let k = 0; k < nh; k++) {
-          const x0 = cm(q.hurt[k * 4]), x1 = cm(q.hurt[k * 4 + 2]);
-          if (face > 0) { if (x1 > e) e = x1; if (x0 > e) e = x0; } else { if (x0 < e) e = x0; if (x1 < e) e = x1; }
-        }
-        edge = e;
-      }
-      snap[b + F_NEAR] = edge;
-      // this fighter's projectile (for the opponent: the one closest to me)
-      snap[b + F_PROJ] = 0;
-      const ents = view.ents;
-      if (ents) {
-        let best = 1000000;
-        for (let k = 0; k < ents.length; k++) {
-          const e = ents[k];
-          if (!e || !e.active || e.owner !== p) continue;
-          if (e.kind !== 1 && e.kind !== 'projectile') continue;
-          const ex = cm(e.x);
-          const dx = p === me ? 0 : iabs(ex - meXc);
-          if (dx < best) {
-            best = dx; snap[b + F_PROJ] = 1; snap[b + F_PROJX] = ex; snap[b + F_PROJVX] = cv(e.vx || 0); snap[b + F_PROJY] = cm(e.y || 0);
-          }
-        }
-      }
-      snap[b + F_PHASE] = ph === undefined ? -1 : ph; snap[b + F_TIMER] = view.timer | 0; snap[b + F_HALFW] = halfW;
+      if (ents) snapProj(ents, p, p === me ? 0 : 1, meXc, snap, b); else snap[b + F_PROJ] = 0;
+      snap[b + F_PHASE] = ph === undefined ? -1 : ph; snap[b + F_TIMER] = timer; snap[b + F_HALFW] = halfW;
       snap[b + F_VALID] = 1;
     }
+  }
+  // My move index for the view's move id. The view's moveIndex (the sim's table) is cached per fighter so
+  // the string lookup runs once per move; the id is checked so a stale or missing index is never trusted.
+  function moveOf(p, KK, q) {
+    const id = q.move;
+    if (!id) return -1;
+    const mi = q.moveIndex | 0;
+    const co = p * MOVE_CACHE;
+    if (mi >= 0 && mi < MOVE_CACHE && mvCacheId[co + mi] === id) return mvCacheK[co + mi];
+    const v = moveIndexOf(KK, id);
+    if (mi >= 0 && mi < MOVE_CACHE) { mvCacheId[co + mi] = id; mvCacheK[co + mi] = v; }
+    return v;
   }
 
   // ---- perception: the picture from `lag` frames ago ----
@@ -468,6 +547,7 @@ export function createCpu(opts) {
     return best;
   }
   function startCombo(r, wait, why) {
+    myComboN++;
     act = ACT_COMBO; cR = r; cStep = 0; cPressed = 0; cWait = wait > 0 ? wait : 0; cContact = -1; cFirstContact = -1;
     cMotion = 0; cPrevMove = -1; tapeClear(); dbgLast = why;
   }
@@ -624,7 +704,8 @@ export function createCpu(opts) {
     if (aaGo === 0 || aaMove < 0) return -1;
     const dx = po(F_X) - cur(F_X);
     const adx = dx >= 0 ? dx : 0 - dx;
-    if (adx > 320 || (po(F_VX) * dx > 0 && adx > 60)) return -1;   // not coming at me
+    const ovx = po(F_VX);
+    if (adx > 320 || (((ovx > 0 && dx > 0) || (ovx < 0 && dx < 0)) && adx > 60)) return -1;   // not coming at me (no product: -0)
     if (aaWillHit(aaMove, aaErr)) { aaGo = 0; return doMove(aaMove, 'anti-air'); }
     dbgLast = 'wait to anti-air';
     return bitsOfDir(5, face);   // do not walk under it
@@ -737,6 +818,7 @@ export function createCpu(opts) {
       okiInst = tick; okiDone = 0; okiStart = -1;
       okiEnd = pTick + (po(F_KD) > 1 ? po(F_KD) : softGround) + (ost === S_WAKE ? 0 : softWake);
       let wM = 1200, wT = 800, wB = 250, wO = K.overheads.length ? 400 : 0, wL = K.lows.length ? 600 : 0, wK = 250, wG = K.cmdGrabs.length ? 500 : 0;
+      wT = md(wT, SY.throw, 100); wG = md(wG, SY.grab, 100);
       if (P.adapt > 0) {
         const n = HB[HB_WAKE_BLOCK] + HB[HB_WAKE_REV] + HB[HB_WAKE_BACK] + HB[HB_WAKE_JUMP] + HB[HB_WAKE_THROW] + HB[HB_WAKE_ATTACK] + 3;
         const pRev = md(HB[HB_WAKE_REV] * 2 + 1, 2048, n), pBlk = md(HB[HB_WAKE_BLOCK] + 1, 4096, n),
@@ -911,7 +993,8 @@ export function createCpu(opts) {
     if (gapToMe() > oppPokeR + 25) { grdOn = 0; grdNext = 0; return -1; }
     if (tick >= grdNext) {
       grdNext = tick + rint(10, 28);
-      let p = P.guardHold;
+      let p = md(P.guardHold, SY.turtle, 100);
+      if (p > 3900) p = 3900;
       // my blocked move left me ahead: keep the pressure on instead
       if (lastMyMoveEnd >= 0 && tick - lastMyMoveEnd <= 4 && lastMyContact === 2 && K.onBlock[lastMyMove] >= 1) p >>= 2;
       if (P.adapt > 0) { const pk = oppPokeRate(); p = mix(p, (pk > 4096 ? 4096 : pk) >> 1 > p ? (pk > 4096 ? 4096 : pk) >> 1 : p); }
@@ -936,6 +1019,7 @@ export function createCpu(opts) {
       prInst = recent ? lastMyMoveEnd : tick; prTick = tick;
       let wT = (P.throwChance * 3) >> (oppBusy ? 2 : 0), wJ = 800, wL = K.lows.length ? 900 : 0, wO = K.overheads.length ? 350 : 0,
         wB = 1200 - (P.pressure >> 2), wK = 500 - (P.pressure >> 3), wP = 600, wG = K.cmdGrabs.length ? (P.throwChance * 2) >> (oppBusy ? 2 : 0) : 0;
+      wT = md(wT, SY.throw, 100); wG = md(wG, SY.grab, 100);
       if (adv < -3) { wB += 2000; wK += 600; wT >>= 2; wJ >>= 1; wG >>= 2; }
       else if (adv >= 1) { wJ += 500; wT += 300; }
       if (P.adapt > 0) {
@@ -1011,11 +1095,20 @@ export function createCpu(opts) {
       const prc = pr > 4096 ? 4096 : pr;
       wF += (P.adapt * prc) >> 11; wA += (P.adapt * (4096 - prc)) >> 13;
     }
+    // the hero type's way of playing (styles.js): zoners zone, grapplers close in
+    wF = md(wF, SY.footsie, 100); wA = md(wA, SY.approach, 100); wR = md(wR, SY.retreat, 100); wT = md(wT, SY.turtle, 100);
+    wZ = md(wZ, SY.zone, 100); wJ = md(wJ, SY.jump, 100); wD = md(wD, SY.dash, 100); wTh = md(wTh, SY.throw, 100);
+    wP = md(wP, SY.poke, 100); wL = md(wL, SY.low, 100);
+    wX = SY.special > 100 ? md(wX + 60, SY.special, 100) : wX;   // tricksters keep their gags at every level
+    // a zoner whose fireball is out holds back behind it; a grappler in throw range goes for it
+    if (hasProj && SY.zone > 150 && cur(F_PROJ) !== 0 && !close) { wR += 800; wA >>= 1; }
+    if (close && SY.grab > 150) wTh += 600;
     W[0] = wF; W[1] = wA; W[2] = wR; W[3] = wT; W[4] = wZ; W[5] = wJ; W[6] = wD; W[7] = wTh; W[8] = wP; W[9] = wL; W[10] = wX;
     intent = pickW(11);   // order matches IN_*, 10 = random special
     intentUntil = tick + P.replan + rint(0, P.replan);
     intentStep = 0; intentArg = 5;
-    footTarget = oppPokeR + 12 + rint(0 - P.spacing, P.spacing);
+    footTarget = oppPokeR + 12 + SY.range + rint(0 - P.spacing, P.spacing);
+    if (footTarget < 40) footTarget = 40;
     dbgIntent = INTENT_NAMES[intent];
   }
   function neutralThink(face) {
@@ -1149,9 +1242,102 @@ export function createCpu(opts) {
   }
 
   // ---- main ----
+  // ---- tag team (contract 11): follow whoever is on point, tag out when hurt, call assists ----
+  function followPoint(view) {
+    if (nMine > 1) {
+      const id = view.p[me].id;
+      if (id !== myIds[myIdx]) {
+        for (let k = 0; k < nMine; k++) {
+          if (k !== myIdx && myIds[k] === id) { myIdx = k; K = myKs[k]; RT = myRTs[k]; SY = myStyles[k]; pointChanged(me); break; }
+        }
+      }
+    }
+    if (nTheirs > 1) {
+      const id = view.p[op].id;
+      if (id !== opIds[opIdx]) {
+        for (let k = 0; k < nTheirs; k++) {
+          if (k !== opIdx && opIds[k] === id) { opIdx = k; OK = opKs[k]; pointChanged(op); break; }
+        }
+      }
+    }
+  }
+  function pointChanged(p) {
+    derive();
+    const co = p * MOVE_CACHE;
+    for (let k = 0; k < MOVE_CACHE; k++) mvCacheId[co + k] = '';
+    for (let t = 0; t < RING; t++) snap[(t * 2 + p) * NF + F_MOVE] = -1;   // move numbers of the old fighter mean nothing now
+    if (p === me) { act = ACT_IDLE; tapeClear(); cR = -1; myMovePrev = -1; lastMyMove = -1; lastTagTick = tick; }
+    intentUntil = 0; prInst = -1; okiInst = -1; punInst = -1;
+  }
+  function partnerMax(id) {
+    for (let k = 0; k < nMine; k++) if (k !== myIdx && myIds[k] === id) return myKs[k].health;
+    return K.health;
+  }
+  // TAG to swap in the partner, ASSIST to call it in for one move. Returns the bits to press this frame.
+  function teamThink(view, face, out) {
+    const tm = view.team;
+    if (!tm) return out;
+    const mine = tm[me];
+    if (!mine) return out;
+    const pt = mine.partner;
+    if (!pt || (pt.health | 0) <= 0) return out;
+    if ((lastOut & TAG) !== 0 || (lastOut & ASSIST) !== 0) return out;   // one-frame presses
+    const st = cur(F_STATE);
+    const hpMax = cur(F_HPMAX) || 10000;
+    const hpPct = md(cur(F_HP), 100, hpMax);
+    const parPct = md(pt.health | 0, 100, partnerMax(pt.id) || 10000);
+    const redPct = md(view.p[me].recover | 0, 100, hpMax);
+    const gap = pTick >= 0 ? gapToMe() : 400;
+    const oppDown = pTick >= 0 && (po(F_KD) > 0 || po(F_STATE) === S_KD);
+    const iAmFree = act !== ACT_COMBO && cur(F_MOVE) < 0 && cur(F_AIR) === 0 && cur(F_HSTUN) === 0 && cur(F_BSTUN) === 0 &&
+      st !== S_KD && st !== S_WAKE && st !== S_THROWN;
+    // tag cancel: my hit just landed in a combo and the bar is there; the entry attack carries it on
+    if (myContactNow === 1 && cur(F_METER) >= tagCancelCost && tagComboInst !== myComboN && view.p[me].cancelable &&
+        tick - lastTagTick > tagCooldownF && pt.present !== true) {
+      tagComboInst = myComboN;
+      const hurt = hpPct < 50 || redPct > 20;
+      if (ch(hurt ? P.tagCombo : P.tagCombo >> 2)) { dbgLast = 'tag cancel'; return TAG; }
+    }
+    // neutral tag out: hurt or carrying a lot of red, and the partner is in better shape
+    const low = md(P.tagLow, SY.tagOut, 100);
+    const wantOut = (hpPct < low && parPct > hpPct + 15) || (redPct >= P.tagRed && parPct >= 35 && hpPct < 85);
+    if (wantOut && iAmFree && tick >= tagNext && tick - lastTagTick > tagCooldownF && pt.present !== true) {
+      tagNext = tick + rint(16, 40);
+      const safe = oppDown || gap > 300;
+      if (safe ? ch(P.tagSkill) : ch((4096 - P.tagSkill) >> 2)) { dbgLast = safe ? 'tag out (safe)' : 'tag out'; return TAG; }
+    }
+    // assists: extend a combo, cover an approach, answer a fireball, cover oki
+    if ((pt.assistCooldown | 0) > 0 || pt.present === true || tick < asNext) return out;
+    const pa = md(P.assistUse, SY.assist, 100);
+    if (myContactNow === 1 && act === ACT_COMBO && asComboInst !== myComboN) {
+      asComboInst = myComboN;
+      if (ch(md(P.assistCombo, SY.assist, 100))) { asNext = tick + 40; dbgLast = 'assist in combo'; return out | ASSIST; }
+    }
+    if ((intent === IN_APPROACH || intent === IN_DASHIN || intent === IN_JUMPIN) && gap > 120 && gap < 380 && asApproachInst !== intentUntil) {
+      asApproachInst = intentUntil;
+      if (ch(pa)) { asNext = tick + 40; dbgLast = 'assist covers approach'; return out | ASSIST; }
+    }
+    if (pTick >= 0 && po(F_PROJ) !== 0 && gap > 250 && asProjInst !== oppInst) {
+      asProjInst = oppInst;
+      if (ch(pa >> 1)) { asNext = tick + 40; dbgLast = 'assist vs zoning'; return out | ASSIST; }
+    }
+    if (oppDown && okiInst >= 0 && asOkiInst !== okiInst) {
+      asOkiInst = okiInst;
+      if (ch(pa >> 1)) { asNext = tick + 40; dbgLast = 'assist on wake-up'; return out | ASSIST; }
+    }
+    return out;
+  }
+
+  // think() itself stays tiny: the snapshot (the only code that reads doubles) plus one call. The big
+  // decision code lives in thinkRest, too large for V8 to inline, so when a rarely taken branch there
+  // deoptimises it, record and its leaf functions keep their optimised code and still allocate nothing.
   function think(view, events) {
     tick++;
     record(view);
+    return thinkRest(view);
+  }
+  function thinkRest(view) {
+    if (nMine > 1 || nTheirs > 1) followPoint(view);
     const face = cur(F_FACE);
     const phase = cur(F_PHASE);
     if (roundCheck !== 0) {
@@ -1183,6 +1369,7 @@ export function createCpu(opts) {
         preStanceUntil = tick + rint(20, 50);
       }
       out = decide(face);
+      if (tagMode) out = teamThink(view, face, out);
     }
     // my own move bookkeeping
     const mv = cur(F_MOVE);
@@ -1233,6 +1420,16 @@ export function createCpu(opts) {
         if (ch(p >> 1)) techAt = tick + rint(0, 3);
       }
     }
+    // they walked into throw range and are free: a throw may be coming (one guess each time they get close)
+    if (pTick >= 0 && techAt < 0) {
+      const near = gapToMe() < oppThrowR + 15 && po(F_MOVE) < 0 && po(F_AIR) === 0 && po(F_HSTUN) === 0 && po(F_BSTUN) === 0 && po(F_KD) === 0;
+      if (near && closeSeen === 0) {
+        closeSeen = 1;
+        let p = P.tech >> 1;
+        if (P.adapt > 0 && HB[HB_THROWS] > 2) p = mix(p, P.tech);
+        if (ch(p)) techAt = tick + rint(2, 10);
+      } else if (!near) closeSeen = 0;
+    }
     if (techAt >= 0 && tick >= techAt) { techAt = -1; if ((lastOut & X) === 0) { dbgLast = 'throw tech guess'; return bitsOfDir(4, face) | X; } }
     if (threatEval() !== 0) { const b = respondThreat(face); if (b >= 0) return b; }
     let b = punishThink(); if (b >= 0) return b;
@@ -1248,7 +1445,8 @@ export function createCpu(opts) {
     lastOut = 0; act = ACT_IDLE; tapeClear(); cR = -1; intentUntil = 0; preStanceUntil = 0;
     prevOm = -1; prevOf = 0; thrKey = -1; punInst = -1; aaInst = -1; pokeInst = -1;
     kdTick = -1; okiInst = -1; prInst = -1; lastMyMove = -1; lastMyMoveEnd = -1; myMovePrev = -1; myContactNow = 0;
-    bstunPrev = 0; techAt = -1; grdNext = 0; grdOn = 0; grdJump = -1; jinMove = -1; bkInst = -1; vowEnter = -1; phasePrev = -1; fightTicks = 0; breakUsed = 0;
+    bstunPrev = 0; techAt = -1; closeSeen = 0; tagNext = 0; lastTagTick = -10000; asNext = 0; asComboInst = -1; tagComboInst = -1;
+    asApproachInst = -1; asProjInst = -1; asOkiInst = -1; grdNext = 0; grdOn = 0; grdJump = -1; jinMove = -1; bkInst = -1; vowEnter = -1; phasePrev = -1; fightTicks = 0; breakUsed = 0;
     chargeB = 0; chargeD = 0; wwDone = 1; owDone = 1; roundCheck = 1;
     snap.fill(0);
   }
@@ -1272,6 +1470,7 @@ export function createCpu(opts) {
     get doing() { return dbgLast; },
     get plan() { return dbgIntent; },
     get reaction() { return lag; },
-    knowledge: K, opponentKnowledge: OK, routes: RT, habits: HB,
+    get knowledge() { return K; }, get opponentKnowledge() { return OK; }, get routes() { return RT; }, habits: HB,
+    get style() { return SY.name; }, mode: tagMode ? 'tag' : 'versus',
   };
 }

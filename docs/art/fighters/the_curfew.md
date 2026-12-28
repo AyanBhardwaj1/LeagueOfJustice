@@ -1,9 +1,9 @@
 # The Curfew — Ilse Brandt
 
 **176 cm · 47 · she/her · 7.8 heads · Rimeholt · home stage Glacier Station**
-Engineer who designed her city's storm lockdown, and now runs it.
+Night detective of the polar winter, with no powers at all: grapple, smoke, caltrops, traps and counters.
 
-**At a glance:** a tall, severe German engineer in a long storm-grey coat buttoned to the jaw, round steel spectacles, steel shutter drums on both forearms — one unrolled into a slatted gate.
+**At a glance:** a tall, severe German engineer-turned-detective in a long dark oilskin coat buttoned to the jaw, round steel spectacles, a smoke bandolier across her chest, a grapple launcher on her raised forearm firing a taut line up out of frame.
 
 ## Build
 Lean, angular, upright; long limbs and a long back, narrow natural shoulders squared by the coat. Wiry forearms (she has cranked shutters by hand). No softness in the posture. About 66 kg.
@@ -19,45 +19,47 @@ Lean, angular, upright; long limbs and a long back, narrow natural shoulders squ
 - **Expressions:** *effort* — jaw clamps, nostrils narrow; *pain* — a sharp breath through the teeth, glasses knocked askew; *contempt* — looks over the spectacles; *triumph* — one corner of the mouth, a short nod, she checks her watch.
 
 ## Costume A — "Lockdown" (signature)
-- Long storm-grey wool coat (`#5d6266`) to mid-calf, double-breasted, **stand collar to the jaw**, belted, rubberised shoulders, a straight back vent, many pockets with pencils and chalk.
-- **Shutter drums** on both forearms: brushed-steel housings (`#9aa1a6`) the length of the forearm, riveted, with a crank boss. Polished steel slats (each 6 cm) unroll from them into a gate up to 1 m tall; the bottom bar carries yellow-black hazard paint (`#e0b020`) and a small amber lamp.
-- Black leather gloves, charcoal turtleneck, dark trousers, black lace-up boots.
-- A ring of keys on a lanyard at the belt.
+- Long dark **oilskin coat** (`#2e3a3f`, deep slate-teal waxed cotton with a low sheen) to mid-shin, **stand collar to the jaw**, belted, a deep split back vent that kicks open when she moves, many pockets with pencils and chalk.
+- **Grapple launcher** on the right forearm, built from an old shutter cable drum: brushed-steel housing (`#9aa1a6`) the length of the forearm, riveted, a crank boss, a short muzzle. Steel cable; a three-prong folding grapple (brass `#c8b48a`) about 12 cm across.
+- **Bandolier of smoke canisters** from the right shoulder to the left hip: four steel cans with flare-orange caps (`#ff6a14`).
+- **Shutter shield** on the left forearm: a closed steel housing that snaps open into a tall segmented guard (6 cm slats, 32 × 96 cm) with guide rails.
+- **Caltrops** in a coat pocket: four-point steel, 5 cm.
+- Black leather gloves, charcoal turtleneck, dark trousers, black lace-up boots. A ring of keys on a lanyard at the belt.
+- **No cowl, no ears, no cape, no chest emblem, no yellow belt, no black-and-grey suit.**
 
 ## Costume B — "Day shift"
-Navy coat, white enamelled shutters with red bottom bars (city services livery), no spectacles (contacts).
+Navy oilskin, white enamelled launcher and shield housings with red caps on the canisters (city services livery), no spectacles (contacts).
 
 ## Costume C — "The Long Night" (story)
-Coat white with frost and snow on the shoulders, storm siren horns bolted on the drums, a scarf over the collar.
+Coat white with frost and snow on the shoulders, a storm-siren horn bolted on the launcher, a scarf over the collar, a lantern on the belt.
 
 ## Palette (A)
 | Role | Hex | Where |
 |---|---|---|
-| Base | `#5d6266` | coat |
+| Base | `#2e3a3f` | oilskin coat |
 | Secondary | `#2b2e31` | turtleneck, gloves, boots |
-| Accent | `#9aa1a6` | steel drums and slats |
-| Accent 2 | `#e0b020` | hazard stripes, lamp |
-| Signal | `#ffd21a` | sodium-amber warning light (her power): lamps, the light behind closing gates |
+| Accent | `#9aa1a6` | launcher, shield housing, canisters |
+| Accent 2 | `#c8b48a` | brass grapple, buckles |
+| Signal | `#ff6a14` | flare orange (her gadgets): canister caps, the flash inside a smoke burst, launcher muzzle |
 | Skin | `#e2c4b0` | |
 
 ## Silhouette keys
-1. **A slatted steel shutter hanging straight down from a raised forearm** — a rectangle of horizontal slats with guide rails.
-2. **Long straight coat with a stand collar**, no flare: a column.
-3. **Drums on both forearms**, and a tight bun.
+1. **A taut grapple line rising straight from the raised right forearm** to a hook out of frame.
+2. **Long straight oilskin coat with a stand collar**: a column, with a split back vent.
+3. **A smoke bandolier across the chest**, a tight bun and round spectacles.
 
 ## Power
-Mechanical and exact. Shutters unroll with a ratchet sound and lock; amber lamps blink before they drop. Floor sections close as roller gates rising from the stage, washed in sodium-amber warning light from the lamps on the bottom bars. Nothing is magic-looking: every gate has slats, rails, a lock.
+No powers: gadgets, planning and counters. The grapple fires with a ratchet bang and reels her up or drags a foe in. Smoke canisters burst into low, heavy grey-white banks (lit flare-orange from inside for two frames when they pop). Caltrops scatter in a fan. The shutter shield snaps open with a clatter to catch a hit and answer it. Shutter traps (the old gates in the stage) drop where she has marked them in chalk. Nothing is magic-looking: every gadget has a cable, a cap, a lock.
 
 ## Idle stance
-Upright, feet a little apart, very still. The front arm half-raised with the drum ready; the other hangs. Every few seconds she glances at the watch inside her wrist. Minimal breathing motion.
+Upright, feet a little apart, very still. The right forearm half-raised with the launcher ready; the shield arm low. Every few seconds she glances at the watch inside her wrist, or touches a canister. Minimal breathing motion.
 
 ## Damage
-- 66%: coat torn at the hem and one shoulder seam; a slat bent.
-- 33%: **left lens cracked**, spectacles crooked; hair escaping the bun; a dent across the front drum.
+- 66%: coat torn at the hem and one shoulder seam; one canister gone from the bandolier.
+- 33%: **left lens cracked**, spectacles crooked; hair escaping the bun; a dent across the launcher.
 
 ## Not to be confused with
-Magnetism masters in capes and helmets, and riot-shield police. No helmet, no cape, no badge; the shutters are city infrastructure, not armour.
-
+The famous caped night detective and his whole family of looks: **no cowl, no pointed ears, no cape, no chest emblem, no yellow utility belt, no grey-and-black suit, no gauntlet fins, no grapple *pistol*** (hers is a forearm drum). Also not a trench-coated noir private eye with a fedora. She is an engineer in an oilskin with a toolkit.
 ```json
 {
  "id": "the_curfew",
@@ -156,9 +158,9 @@ Magnetism masters in capes and helmets, and riot-shield police. No helmet, no ca
     "forearms",
     "legs"
    ],
-   "material": "cloth wool",
-   "color": "#5d6266",
-   "notes": "to mid-calf, stand collar to jaw, belted, rubberised shoulders, back vent"
+   "material": "cloth waxed cotton oilskin",
+   "color": "#2e3a3f",
+   "notes": "to mid-shin, stand collar to jaw, belted, deep split back vent, low sheen, many pockets"
   },
   {
    "piece": "turtleneck",
@@ -187,18 +189,18 @@ Magnetism masters in capes and helmets, and riot-shield police. No helmet, no ca
  ],
  "props": [
   {
-   "piece": "shutter drums x2",
+   "piece": "grapple launcher",
    "material": "metal steel",
    "color": "#9aa1a6",
    "size_cm": [
-    16,
-    16,
+    15,
+    15,
     30
    ],
-   "notes": "one per forearm, brushed, riveted, crank boss"
+   "notes": "right forearm, ex-shutter cable drum, riveted, crank boss, short muzzle; steel cable to a 3-prong folding grapple 12 cm (#c8b48a)"
   },
   {
-   "piece": "shutter gate",
+   "piece": "shutter shield",
    "material": "metal steel",
    "color": "#b5bcc1",
    "size_cm": [
@@ -206,7 +208,29 @@ Magnetism masters in capes and helmets, and riot-shield police. No helmet, no ca
     96,
     2
    ],
-   "notes": "6 cm slats, guide rails, hazard bottom bar #e0b020 with amber lamp"
+   "notes": "left forearm housing 15x15x30 that snaps open into 6 cm slats with guide rails"
+  },
+  {
+   "piece": "smoke bandolier",
+   "material": "leather",
+   "color": "#2b2e31",
+   "size_cm": [
+    6,
+    70,
+    3
+   ],
+   "notes": "right shoulder to left hip, 4 steel cans 5x9 cm #9aa1a6 with #ff6a14 caps"
+  },
+  {
+   "piece": "caltrops",
+   "material": "metal steel",
+   "color": "#6e7377",
+   "size_cm": [
+    5,
+    5,
+    5
+   ],
+   "notes": "thrown in a fan of 5"
   },
   {
    "piece": "key ring on lanyard",
@@ -220,17 +244,18 @@ Magnetism masters in capes and helmets, and riot-shield police. No helmet, no ca
   }
  ],
  "palette": [
-  "#5d6266",
+  "#2e3a3f",
   "#2b2e31",
   "#9aa1a6",
-  "#ffd21a",
+  "#ff6a14",
   "#e2c4b0",
-  "#e0b020"
+  "#c8b48a"
  ],
  "outline": [
-  "slatted shutter gate hanging from raised forearm",
-  "long straight coat with stand collar",
-  "drums on both forearms, tight bun"
- ]
+  "taut grapple line rising from the raised right forearm",
+  "long straight oilskin coat with stand collar and split vent",
+  "smoke bandolier across the chest, tight bun, round spectacles"
+ ],
+ "fx": "smoke: low heavy grey-white banks, flare-orange core for 2 frames on burst; grapple: ratchet flash at the muzzle, cable a 1 cm steel line; no magic glow"
 }
 ```

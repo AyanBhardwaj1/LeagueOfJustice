@@ -36,6 +36,7 @@ export const EFFORTS = [
   { id: 'unbind', len: 0.55, v: ['h', 'a', 'a', 'o'], p: [1.0, 1.35, 1.1], breath: 0.15, h: 0.03, amp: 1.0 },
   { id: 'taunt', len: 0.5, v: ['h', 'a', 'h', 'a'], p: [1.1, 1.2, 1.0], breath: 0.35, h: 0.02, amp: 0.6 },
   { id: 'guard', len: 0.22, v: ['n', 'o', 'o'], p: [1.05, 1.0, 0.85], breath: 0.15, h: 0.0, amp: 0.6 },
+  { id: 'armor', len: 0.26, v: ['m', 'm', 'uh'], p: [0.95, 0.92, 0.85], breath: 0.08, h: 0.0, amp: 0.55 }, // a low grunt as armour lands
 ];
 export const EFFORT_INDEX = {};
 EFFORTS.forEach((e, i) => { EFFORT_INDEX[e.id] = i; });
@@ -106,9 +107,20 @@ export function renderEffort(kind, vp, variant = 0, seed = 1) {
     const nh = e.h > 0 && t < e.h + 0.02 ? 1 : 0;
     noise[i] = (rnd(r) * 2 - 1) * (breath * 0.5 * off * (0.4 + 0.6 * on) + nh * 0.8 * Math.min(1, t / 0.006)) * (1 + rasp * 0.5 * (rnd(r) - 0.5));
   }
+  // An 'h' inside a path (not the first sound) stops the voice for a moment: "ha-ha-ha".
+  const path = e.v, segs = path.length - 1, fs = vp.tract;
+  if (path.indexOf('h', 1) > 0) {
+    let hs = 0;
+    const k = 1 - Math.exp(-1 / (0.006 * SR));
+    for (let i = 0; i < n; i++) {
+      const ni = Math.round((i / n) * segs);
+      hs += ((ni > 0 && path[ni] === 'h' ? 1 : 0) - hs) * k;
+      src[i] *= 1 - 0.9 * hs;
+      noise[i] += (rnd(r) * 2 - 1) * 0.5 * hs;
+    }
+  }
   // Formant bank with the vowel path moving over time.
   const out = new Float32Array(n);
-  const path = e.v, segs = path.length - 1, fs = vp.tract;
   for (let fi = 0; fi < 4; fi++) {
     let x1 = 0, x2 = 0, y1 = 0, y2 = 0, b0 = 0, b2 = 0, a1 = 0, a2 = 0, g = 0;
     for (let i = 0; i < n; i++) {

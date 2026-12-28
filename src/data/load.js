@@ -328,7 +328,7 @@ export const MV_KIND = f(), MV_FROM = f(), MV_STARTUP = f(), MV_ACTIVE = f(), MV
   MV_NHURT = f(), MV_P_ORIGIN = f(), MV_P_OWNERHIT = f(), MV_CONSUME = f(), MV_RESPAWN = f(), MV_COOLDOWN = f(),
   MV_USES = f(), MV_CANCEL_FROM = f(), MV_ONHIT = f(), MV_ONBLOCK = f(), MV_P_MAX = f(), MV_AIRMOVE = f(),
   MV_CROSSOVER = f(), MV_EXIT_AIR = f(), MV_EXIT_VX = f(), MV_EXIT_VY = f(), MV_AIRLOCK = f(), MV_THROW_DMG_AT = f(),
-  MV_LAST_HIT_AT = f(), MV_CLOSE = f(), MV_CHAIN_ONLY = f(), MV_UNTIL_LAND = f(), MV_REQ_VAR = f(), MV_REQ_MIN = f(),
+  MV_LAST_HIT_AT = f(), MV_CLOSE = f(), MV_CHAIN_ONLY = f(), MV_UNTIL_LAND = f(), MV_REQ_VAR = f(), MV_REQ_MIN = f(), MV_REQ_MAX = f(),
   MV_REQ_SPEND = f(), MV_P_GROUND = f(), MV_P_HITSMAX = f(), MV_P_HITEVERY = f(), MV_P_COUNT = f(), MV_P_SPREAD0 = f(),
   MV_P_BOTH = f(), MV_CARRY = f(), MV_SPENDS = f(), MV_VOW = f(), MV_FOLLOW = f(), MV_HAS_LANDING = f(), MV_HAS_HITS = f();
 export const MV_SIZE = 96;
@@ -373,12 +373,16 @@ function defaultStrength(kind, buttons) {
  * Compile a list of moves into flat tables. `extra` (optional) are stage actions appended after the
  * fighter moves (kind 'interact'), each { id, json }. traitVars maps trait var names to indices.
  */
-export function compileMoveTable(moves, rules, extra, traitVars) {
+// hidden: trait moves (never reachable by input; found by id), appended after the stage actions
+export function compileMoveTable(moves, rules, extra, traitVars, hidden) {
   const R = compileRules(rules);
   const tv = traitVars || {};
   const list = (moves || []).slice();
   const nFighter = list.length;
   if (extra) for (const e of extra) list.push(Object.assign({}, e.json, { kind: 'interact', input: 'I', from: ['stand'], id: e.id }));
+  if (hidden) for (const h of hidden) list.push(Object.assign({ kind: 'trait', input: '', from: ['any'] }, h));
+  const hitMove = [];
+  let curMove = 0;
   const n = list.length;
   const mv = new Int32Array(Math.max(1, n) * MV_SIZE);
   const hits = [], boxes = [], segs = [], chains = [], hurts = [], spreads = [];
@@ -419,12 +423,14 @@ export function compileMoveTable(moves, rules, extra, traitVars) {
     rec[HT_STR] = str;
     rec[HT_INDEX] = index;
     for (const v of rec) hits.push(v);
+    hitMove.push(curMove);
     return at;
   };
 
   for (let i = 0; i < n; i++) {
     const m = list[i] || {};
     const o = i * MV_SIZE;
+    curMove = i;
     let kind = kindCode(m.kind);
     const inp = parseInput(m.input || '');
     const from = m.from || (inp.air ? ['air'] : ['stand']);
@@ -573,6 +579,7 @@ export function compileMoveTable(moves, rules, extra, traitVars) {
     const rq = m.requires;
     mv[o + MV_REQ_VAR] = rq && tv[rq.var] !== undefined ? int(tv[rq.var], -1) : -1;
     mv[o + MV_REQ_MIN] = rq ? int(rq.min, 0) : 0;
+    mv[o + MV_REQ_MAX] = rq && rq.max !== undefined ? int(rq.max, 0x3fffffff) : 0x3fffffff;
     mv[o + MV_REQ_SPEND] = rq ? int(rq.spend, 0) : 0;
     mv[o + MV_VOW] = (m.vow || kind === KIND_VOW) ? 1 : 0;
     mv[o + MV_FOLLOW] = m.followOnHit ? 1 : 0;
@@ -590,13 +597,30 @@ export function compileMoveTable(moves, rules, extra, traitVars) {
   order.sort((a, b) => (mv[b * MV_SIZE + MV_PRIO] - mv[a * MV_SIZE + MV_PRIO]) || (a - b));
   return {
     n, nFighter,
-    mv, hits: Int32Array.from(hits), boxes: Int32Array.from(boxes), segs: Int32Array.from(segs),
+    mv, hits: Int32Array.from(hits), hitMove: Int32Array.from(hitMove), boxes: Int32Array.from(boxes), segs: Int32Array.from(segs),
     chains: Int32Array.from(chains), hurts: Int32Array.from(hurts), spreads: Int32Array.from(spreads),
     order: Int32Array.from(order), ids, names, anims, idIndex, warnings,
   };
 }
 
 // ---------------------------------------------------------------- fighters
+// trait.moves (hidden moves, ids like "~burst") plus each named hit record in trait.hits (or the older
+// trait.rules.lineHit / burst) as a one-hit hidden move "~hit:<name>", so traitApi.hitIndex can find it
+export function traitMoves(trait) {
+  const t = trait || {};
+  const out = Array.isArray(t.moves) ? t.moves.slice() : [];
+  const named = Object.assign({}, t.hits || {});
+  const r = t.rules || {};
+  for (const k of ['lineHit', 'burst']) if (r[k] && named[k] === undefined && typeof r[k] === 'object') named[k] = r[k];
+  for (const name of Object.keys(named)) {
+    const h = named[name];
+    if (!h || typeof h !== 'object') continue;
+    out.push({ id: '~hit:' + name, kind: 'trait', input: '', from: ['any'], startup: 1, active: 1, recovery: 0,
+      hits: [Object.assign({ at: 1, len: 1, box: [[-10, 0, 20, 20]] }, h)] });
+  }
+  return out;
+}
+
 function boxList(list, fallback) {
   const l = Array.isArray(list) && list.length ? (Array.isArray(list[0]) ? list : [list]) : fallback;
   const out = new Int32Array(l.length * 4);
@@ -616,7 +640,7 @@ export function compileFighter(json, rules) {
   const jh = num(jump.height, 150), jf = Math.max(8, int(jump.frames, 42));
   const trait = j.trait || {};
   const traitVars = trait.vars || {};
-  const table = compileMoveTable(j.moves || [], R, null, traitVars);
+  const table = compileMoveTable(j.moves || [], R, null, traitVars, traitMoves(trait));
   const pushStand = boxList(push.stand, [[-30, 0, 60, height * 0.9]]);
   const pushCrouch = boxList(push.crouch, [[-32, 0, 64, height * 0.55]]);
   const pushAir = boxList(push.air, [[-26, 30, 52, height * 0.6]]);

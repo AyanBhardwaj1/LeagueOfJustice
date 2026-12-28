@@ -6,14 +6,15 @@ import { SIM_MASK } from '../core/input-bits.js';
 
 const RESULTS_DELAY = 100;   // frames after matchEnd before the results screen (win pose plays)
 
-export function createVersus(game) {
+// name: 'versus', or 'ladder' (a versus match the UI strings into a ladder; results carry the name).
+export function createVersus(game, name) {
   const mode = {
-    name: 'versus',
+    name: name || 'versus',
     session: null,
     cpus: [null, null],
     matchEndAt: -1,
     resultsShown: false,
-    resultArgs: { winner: -1, fighters: ['', ''], names: ['', ''], wins: [0, 0], line: '', mode: 'versus', cpu: null },
+    resultArgs: { winner: -1, fighters: ['', ''], names: ['', ''], wins: [0, 0], line: '', mode: name || 'versus', cpu: null, teams: null },
 
     // setup: { fighters:[entryA, entryB], stage:{json, compiled}, cpu:[lvl, lvl], seed }
     begin(setup) {
@@ -24,7 +25,7 @@ export function createVersus(game) {
       for (let i = 0; i < 2; i++) {
         const lvl = setup.cpu[i] | 0;
         mode.cpus[i] = lvl > 0
-          ? ai.createCpu({ level: lvl, player: i, seed: (Math.imul(setup.seed | 0, 31) + i * 7919 + 1) | 0, fighter: setup.fighters[i].json, opponent: setup.fighters[1 - i].json })
+          ? ai.createCpu({ level: lvl, player: i, mode: 'versus', rules: game.rules, seed: (Math.imul(setup.seed | 0, 31) + i * 7919 + 1) | 0, fighter: setup.fighters[i].json, opponent: setup.fighters[1 - i].json })
           : null;
       }
       mode.matchEndAt = -1;

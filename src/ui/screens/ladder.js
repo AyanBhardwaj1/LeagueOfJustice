@@ -93,8 +93,8 @@ export function createLadder(ui) {
     progress.innerHTML = '';
     progress.append(
       h('span.ld-count', h('b', String(L.beaten.length)), ' of ', String(L.path.length), ' won'),
-      h('span.ld-bars', L.path.map((p, i) => h('i' + (L.beaten.includes(i) ? '.won' : i === L.index ? '.next' : !p.available ? '.soon' : '')))),
-      L.losses ? h('span.ld-losses', L.losses === 1 ? '1 loss' : L.losses + ' losses') : null);
+      h('span.ld-bars', L.path.map((p, i) => h('i' + (L.beaten.includes(i) ? '.won' : i === L.index ? '.next' : !p.available ? '.soon' : '')))));
+    if (L.losses) progress.append(h('span.ld-losses', L.losses === 1 ? '1 loss' : L.losses + ' losses'));
 
     track.innerHTML = '';
     L.path.forEach((p, i) => {

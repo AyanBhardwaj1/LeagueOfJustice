@@ -242,7 +242,7 @@
           "expression": "terrified"
         },
         {
-          "action": "A pair of old boxing boots hit the wet timber at a run. Dolores Quinn: a coat over a tracksuit, huge brass piston gloves hissing steam by themselves.",
+          "action": "A pair of old boxing boots hit the wet timber at a run. Dolores Quinn: her old velvet ring robe thrown on over her nightclothes, huge brass piston gloves hissing steam by themselves.",
           "camera": "low:dolores tilt-up",
           "place": {
             "dolores": [
@@ -378,7 +378,7 @@
           "duration": 4.0
         },
         {
-          "action": "Inside the crane's frame, where the cab should be: Hanne Solberg, the steel grown round her arms and shoulders like a harness, fighting it.",
+          "action": "Inside the crane's frame, where the cab should be: Hanne Solberg, the crane's lattice mast folded onto her back, the jib over her shoulder, the hook's chain in her fist, fighting it.",
           "camera": "close:hanne",
           "expression": "terrified",
           "duration": 2.5

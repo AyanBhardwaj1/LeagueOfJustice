@@ -11,6 +11,7 @@
 //   node tests/run.mjs --jobs 2        run two files at once (default 1: the machine is shared)
 //   node tests/run.mjs --timeout 300   seconds per file before it is killed (default 180)
 //   node tests/run.mjs --browser       also run tests that open a browser (QA_BROWSER=1)
+//   node tests/run.mjs --browser --soak  also the 10-minute browser soak (QA_SOAK=1)
 //   node tests/run.mjs --strict        a skipped test counts as a failure
 //   node tests/run.mjs -- --rounds 50  everything after -- is passed to every test file
 //
@@ -20,7 +21,7 @@
 // or never prints the summary line counts as one failure.
 
 import { spawn } from 'node:child_process';
-import { readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync, readFileSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -28,12 +29,13 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 
 const argv = process.argv.slice(2);
-const opts = { verbose: false, jobs: 1, timeout: 180, browser: false, strict: false, filters: [], pass: [] };
+const opts = { verbose: false, jobs: 1, timeout: 180, browser: false, soak: false, strict: false, filters: [], pass: [] };
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === '--') { opts.pass = argv.slice(i + 1); break; }
   else if (a === '--verbose' || a === '-v') opts.verbose = true;
   else if (a === '--jobs' || a === '-j') opts.jobs = Math.max(1, parseInt(argv[++i], 10) || 1);
+  else if (a === '--soak') opts.soak = true;
   else if (a === '--timeout') opts.timeout = Math.max(1, parseFloat(argv[++i]) || 180);
   else if (a === '--browser') opts.browser = true;
   else if (a === '--strict') opts.strict = true;
@@ -45,7 +47,7 @@ for (let i = 0; i < argv.length; i++) {
 
 function readHelp() {
   return [
-    'usage: node tests/run.mjs [filters...] [--verbose] [--jobs N] [--timeout S] [--browser] [--strict] [-- args for tests]',
+    'usage: node tests/run.mjs [filters...] [--verbose] [--jobs N] [--timeout S] [--browser] [--soak] [--strict] [-- args for tests]',
   ].join('\n');
 }
 
@@ -77,13 +79,19 @@ function runFile(file) {
     const t0 = Date.now();
     const env = { ...process.env };
     if (opts.browser) env.QA_BROWSER = '1';
+    if (opts.soak) env.QA_SOAK = '1';
     const child = spawn(process.execPath, ['--expose-gc', file, ...opts.pass], {
       cwd: root, env, stdio: ['ignore', 'pipe', 'pipe'],
     });
     let out = '';
     let err = '';
     let killed = false;
-    const timer = setTimeout(() => { killed = true; child.kill('SIGKILL'); }, opts.timeout * 1000);
+    // a file may ask for more time with a "// qa-timeout: <seconds>" line near its top (browser runs)
+    let limit = opts.timeout;
+    try { const m = readFileSync(file, 'utf8').slice(0, 3000).match(/\/\/\s*qa-timeout:\s*(\d+)/); if (m) limit = Math.max(limit, Number(m[1])); } catch { /* keep the default */ }
+    // SIGTERM first so a browser test can close its browser; SIGKILL if it is still there 15 s later
+    let hard = 0;
+    const timer = setTimeout(() => { killed = true; child.kill('SIGTERM'); hard = setTimeout(() => child.kill('SIGKILL'), 15000); }, limit * 1000);
     child.stdout.on('data', (d) => {
       out += d;
       if (opts.verbose) process.stdout.write(prefixLines(rel, String(d)));
@@ -93,8 +101,8 @@ function runFile(file) {
       if (opts.verbose) process.stderr.write(prefixLines(rel, String(d)));
     });
     child.on('close', (code, signal) => {
-      clearTimeout(timer);
-      resolve({ file: rel, code, signal, killed, out, err, ms: Date.now() - t0 });
+      clearTimeout(timer); clearTimeout(hard);
+      resolve({ file: rel, code, signal, killed, out, err, ms: Date.now() - t0, limit });
     });
   });
 }
@@ -114,7 +122,7 @@ function judge(r) {
   const fails = lines.filter((l) => /^\s*FAIL\b/.test(l));
   const skips = lines.filter((l) => /^\s*skip\b/.test(l));
   const problems = [];
-  if (r.killed) problems.push(`timed out after ${opts.timeout} s`);
+  if (r.killed) problems.push(`timed out after ${r.limit || opts.timeout} s`);
   if (!found) problems.push('no "N passed, M failed" summary as the last line');
   if (r.code !== 0 && found && failed === 0) problems.push(`exited with code ${r.code}${r.signal ? ' ' + r.signal : ''} but counted no failure`);
   if (r.code === 0 && found && failed > 0) problems.push(`counted ${failed} failure(s) but exited 0`);

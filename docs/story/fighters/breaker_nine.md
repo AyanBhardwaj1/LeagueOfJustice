@@ -6,19 +6,19 @@
 | **City** | Halogen (the Current) |
 | **Height / age** | 188 cm / 36 |
 | **Home stage** | Neon freight yard |
-| **Role** | High-voltage lineman who became part of the grid he fixes |
-| **Fights like** | Zoner; stores charge in pylons and fires between them |
+| **Role** | Lineman who pulls the city's steel to him like iron filings |
+| **Fights like** | Zoner; pulls and throws metal, magnetic fields, levitation |
 | **Story** | Opponent in chapter 5. Carries Halogen's strand in his chest. Speaks Halogen's line in chapter 12. |
 
 ## Bio
 Dev has climbed pylons in Halogen for fourteen years with Line Crew Nine, the crew that goes out in the storms. He is the safest man on any job (he gives safety briefings at birthday parties) and the first one up the tower when a line comes down. He has twin seven-year-olds, Asha and Kiran, who think the sky lights up because their dad switches it on. His wife, Priya, runs the depot's control room and tells him when he's being an idiot over the radio.
 
-On the night of the break he was halfway up a 400 kV pylon when Halogen's strand fell onto the line beside him. The Current went into him and he went into the grid. For a week he was a man made of electricity, trapped in the wires, and every time he tried to come out the whole city surged. Bea Castellano got him out by knocking him into a puddle.
+On the night of the break he was halfway up a 400 kV pylon when Halogen's strand fell onto the line beside him. The Current went into him, every amp in the city's grid at once, and turned him into the biggest **electromagnet** in nine cities. For a week he hung inside a storm of metal in the freight yard: rails torn up out of the ground, bolts, spikes, manhole covers and whole wheel sets orbiting him, every pylon in Halogen leaning towards him. Every time he tried to let go, the whole city surged. Bea Castellano got him out by knocking him into a puddle.
 
-Now he's solid again, mostly, with Halogen's strand lodged in his chest, glowing blue under his hi-vis. He pushes charge out into ceramic pylons he plants in the ground and arcs it between them. He trips breakers when he sneezes. The crew calls him Breaker Nine and he pretends to hate it.
+Now he has it under control, mostly, with Halogen's strand lodged in his chest, glowing blue under his hi-vis. He can **pull** any metal to him and **throw** it back, from a bolt to a freight car. He drives his insulators into the ground as magnetic anchors and runs **field lines** between them that bite anything steel. He can lift himself off the ground on his own field and float, which he does as little as possible because it is against every safety rule he has ever written. Watches stop near him. Keys fly out of pockets when he sneezes. The crew calls him Breaker Nine and he pretends to hate it.
 
 ## Look (for art)
-Tall, rangy, strong climber's shoulders. Insulated **yellow-and-black lineman's rig**: harness, hard hat with a visor, rubber gauntlets, tool belt, and a rack of white **ceramic insulator discs** across his back that he plants as pylons. A blue glow under the hi-vis at his chest. Neat moustache, a smile always nearly there. Hair stands up when he's charged.
+Tall, rangy, strong climber's shoulders. Insulated **yellow-and-black lineman's rig**: harness, hard hat with a visor, rubber gauntlets, tool belt, and a steel crossarm across his shoulders hung with strings of brown-glazed **ceramic insulator discs** that he plants as pylons. A blue glow under the hi-vis at his chest. Neat moustache, a smile always nearly there. Hair stands up when he's charged. In a fight, scrap orbits him in his field: bolts, rail spikes, a manhole cover, a length of rail, all turning slowly, with faint blue field lines between them. The hard hat stays on. No cape, no crested helmet, nothing red-and-purple.
 
 ## Voice
 Calm, cheerful, safety-briefing steady, a dad-joke machine. Says the boring sensible thing in a crisis and is right.
@@ -39,29 +39,33 @@ Calm, cheerful, safety-briefing steady, a dad-joke machine. Says the boring sens
 ## Intro lines
 - "Stand clear of the line, please."
 - "Safety briefing. You're in danger."
-- "This is going to be a shock. To you."
-- "Live line. Don't touch."
+- "Empty your pockets. Seriously. Now."
+- "Everything here's got iron in it. Including you."
 - **vs Redline:** "Bea. Get off my pylon."
-- **vs Ninefold:** "Let's talk wavelengths. After."
-- **vs The Regent:** "You're not on the grid, pal. You're off it."
+- **vs Ninefold:** "You lift with your head. I lift with the grid."
+- **vs Ledger:** "Steel door, is it? Lovely. Come here."
+- **vs The Regent:** "Nine iron moons. Iron, pal."
 
 ## Victory lines
 1. "Power's back on. You're welcome."
 2. "Watt did you expect?" *(He is very proud of this one.)*
 
 ## Taunts
-- (checks a meter at his belt, taps it) "You're reading low."
-- "That's not a spark. This is a spark."
+- (checks a meter at his belt; it spins and flies off into his hand) "You're reading low."
+- (a bolt floats up and orbits his finger) "That's not a pull. This is a pull."
 - "Current situation? Bad. For you."
 
 ## Effort and hurt words
 - **Light:** "Zap." "Hup."
-- **Medium:** "Live!" "Hah!"
+- **Medium:** "Pull!" "Push!"
 - **Heavy:** "Surge!" "Full load!"
-- **Trait (plant pylon):** "Pylon down." "Grounded."
-- **Arc between pylons:** "Closing the circuit!"
+- **Trait (drop an anchor):** "Anchor down." "Grounded."
+- **Field line:** "Live line!"
+- **Pull metal:** "Come here."
+- **Throw metal:** "Catch!"
+- **Levitate:** "Against regulations. Up."
 - **Throw:** "Earthing you!"
-- **Super:** "Stand clear! Rolling blackout!"
+- **Super:** "Stand clear! Scrapstorm!"
 - **Hurt light:** "Ow, static."
 - **Hurt heavy:** "Agh! Fuse!"
 - **Knocked down:** "Check the breakers. Get up."
@@ -69,7 +73,7 @@ Calm, cheerful, safety-briefing steady, a dad-joke machine. Says the boring sens
 - **Perfect Guard:** "Insulated."
 
 ## Finisher idea: "Rolling Blackout"
-Dev slams three pylons into the floor round the opponent. One by one, the stage's lights go out, section by section, until the screen is completely black. In the dark: a crackle, then a huge flash as lightning arcs between all three pylons and lights the scene for one frame (the opponent mid-jolt, hair on end). Black again. Then Dev flips a little switch on his chest, the lights come back on with a clunk, and the opponent is sitting on the ground, smoking gently, hair standing straight up. "Power restored."
+Dev slams three insulator anchors into the floor round the opponent, and every scrap of metal on the stage lifts and starts to turn. One by one, the stage's lights go out, section by section, until the screen is completely black. In the dark: a crackle, then a huge flash as the field snaps shut between all three anchors and every bolt, rail and manhole cover on the stage slams in round the opponent at once, lighting the scene for one frame in blue (the opponent mid-jolt, hair on end, boxed in a cage of scrap). Black again. Then Dev flips a little switch on his chest, the lights come back on with a clunk, and the opponent is sitting on the ground, smoking gently, hair standing straight up. "Power restored."
 
 ## Ladder ending: "Bring Your Dad to School"
 *Asha and Kiran's primary school, Halogen. A science fair. The twins stand proudly beside a cardboard pylon with a light bulb on top.*
@@ -88,4 +92,4 @@ Dev slams three pylons into the floor round the opponent. One by one, the stage'
 *Title: BREAKER NINE. Line Crew Nine, Halogen. Safety first.*
 
 ## Words for moves
-live line, earth, arc flash, insulator, step-down, surge, breaker, hot stick, lockout, short circuit
+live line, earth, field line, flux, lodestone, polarity, anchor, insulator, rail, rivet, girder, scrap, surge, repel, north and south

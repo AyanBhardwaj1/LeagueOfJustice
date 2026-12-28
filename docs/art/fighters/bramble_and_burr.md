@@ -3,7 +3,7 @@
 **Bramble: 140 cm · 14 · she/her · 6.6 heads · Burr: 82 cm at the shoulder · it (she calls it "he") · Spindle · home stage Slate Quarry**
 A runaway girl and the hound she built from bicycle parts.
 
-**At a glance:** a small, tough 14-year-old in a huge yellow raincoat and big boots, two puffs of curly hair, a pack loaded with a bedroll, mug and pan — and beside her a skinny, bright-eyed hound welded out of bicycle frames, with a spoked wheel for a rib cage, a headlamp nose and a bell.
+**At a glance:** a small, tough 14-year-old in a huge yellow raincoat and big boots, two puffs of curly hair, a pack loaded with a bedroll, mug and pan — and beside her a lanky hound welded out of bicycle frames, with a spoked wheel for a rib cage, a blunt saddle head with a headlamp eye, drop-handlebar ears and a bell.
 
 ## Bramble — build
 A child, not a small adult: 6.6 heads tall, a larger head for the body, narrow shoulders, thin arms and legs with knobbly knees and elbows, big hands and feet she hasn't grown into. Wiry from living rough; scraped knuckles and knees. About 34 kg. She never fights in a grown-up way: she ducks, throws, scrambles and points.
@@ -20,10 +20,10 @@ A child, not a small adult: 6.6 heads tall, a larger head for the body, narrow s
 - **Oversized patchwork raincoat**, sewn from scraps of a dozen other coats, mostly yellow (`#d8b02a`) with grey, green and red patches — an adult's size, sleeves rolled three times, hem below the knees, the hood down, pockets full of tools.
 - A striped jumper under it, short dungarees, mismatched socks, **big black rubber boots** two sizes too big.
 - **Pack** on her back: a canvas rucksack with a rolled **bedroll** on top, a tin **mug** and a small frying **pan** tied to the side, clattering.
-- Fingerless gloves, a bike-chain belt, a **giant adjustable wrench** she uses as a club (it hangs from the belt in idle), a pocket full of ball bearings.
+- Fingerless gloves, a bike-chain belt, a **giant adjustable wrench** she uses as a club (held loose in her back hand in idle, its jaw poking out behind the coat hem), a pocket full of ball bearings.
 
 ## Burr — construction
-Built from bicycle parts by Bramble, about 82 cm at the shoulder, 130 cm long: a **diamond bike frame** as the body (painted teal `#2f7a7a`, chipped), a **spoked front wheel** set in the chest as a rib cage, **front forks** as front legs, **pedal cranks** as the bent hind legs, a **saddle** as the skull with a **brake lever** for the jaw (it bites), a round **headlamp eye** in the front of the saddle (a warm dynamo glow that narrows when he's angry and flickers when he's tired), two **pricked triangular ears** made of bent handlebar tube, a **chain tail** ending in a small sprocket, and a **bell** on his collar that rings when he barks. Mudguard plates over the shoulders.
+Built from bicycle parts by Bramble, about 82 cm at the shoulder, 130 cm long: a **diamond bike frame** as the body (painted teal `#2f7a7a`, chipped), a **spoked front wheel** set in the chest as a rib cage, **front forks** as front legs, **pedal cranks** as the bent hind legs, a **saddle** as a broad, blunt skull (a hound's head, short muzzle — never a long pointed snout) with a **brake lever** for the jaw (it bites), a round **headlamp eye** mounted on the brow (a warm dynamo glow that narrows when he's angry and flickers when he's tired), **drop-handlebar ears** that hang down in a hook behind the skull, a **chain tail** ending in a small sprocket, and a **bell** on his collar that rings when he barks. Mudguard plates over the shoulders.
 
 ## Costume B — "Spindle market"
 Bramble: a red raincoat and green boots. Burr: painted bright red with white tyre-wall trim.
@@ -42,15 +42,15 @@ Bramble in a good wool coat that fits, hair in one big puff; Burr polished, new 
 | Skin | `#b07c58` | |
 
 ## Silhouette keys
-1. **Two figures**: a small girl and a lean bike-frame hound with a **spoked-wheel chest** and pricked ears.
+1. **Two figures**: a small girl and a lean bike-frame hound with a **spoked-wheel chest**, a blunt saddle head and hanging drop-bar ears.
 2. **A pack with bedroll, mug and pan** on a small body in an oversized coat and boots.
 3. **Two bumpy hair puffs.**
 
 ## Power
-A pair: either can act while the other recovers. Burr runs, bites (brake-lever jaw), and charges with its wheel spinning and headlamp beam flaring pale pink; Bramble throws ball bearings, mends Burr (a spanner spin), and calls commands. A faint pink trail links them when they combo.
+A pair: either can act while the other recovers. Burr runs, bites (brake-lever jaw), and charges with its wheel spinning and headlamp beam flaring pale pink; Bramble throws ball bearings, mends Burr (a wrench spin), and calls commands. A faint pink trail links them when they combo.
 
 ## Idle stance
-Bramble: standing with her feet apart in the big boots, one hand on Burr's head, the other on a pack strap; shifting impatiently. Burr: sitting beside her, front wheel ticking slowly, ears twitching, the chain tail swishing, headlamp blinking.
+Bramble: standing with her feet apart in the big boots, the front hand reaching out to Burr's back, the wrench hanging loose from the back hand; shifting impatiently. Burr: standing beside her, head low and forward, front wheel ticking slowly, ears swinging, the chain tail swishing, headlamp blinking.
 
 ## Damage
 - Bramble 66%: hood torn, the pan falls off and dangles; 33%: a bloody knee, one puff come loose.
@@ -230,7 +230,7 @@ Robot-dog sidekicks in metal armour, a boy-and-his-mech, and any famous kid-and-
     48,
     3
    ],
-   "notes": "her club; hangs from the chain belt in idle"
+   "notes": "her club; held loose in the back hand in idle, jaw poking out behind the coat hem"
   }
  ],
  "companion": {
@@ -280,13 +280,13 @@ Robot-dog sidekicks in metal armour, a boy-and-his-mech, and any famous kid-and-
     "piece": "headlamp eye",
     "material": "glass + metal",
     "color": "#ffe2a8",
-    "notes": "single round dynamo headlamp in the front of the saddle-skull; narrows when angry, flickers when tired; beam flares #f6c8f0 when charging"
+    "notes": "single round dynamo headlamp mounted on the brow of the saddle-skull; narrows when angry, flickers when tired; beam flares #f6c8f0 when charging"
    },
    {
     "piece": "ears",
     "material": "metal steel",
     "color": "#b8bcc0",
-    "notes": "two pricked triangles of bent handlebar tube"
+    "notes": "drop-handlebar curves hanging down in a hook behind the skull (drop ears; never pricked: avoids a jackal read)"
    },
    {
     "piece": "tail",
@@ -317,7 +317,7 @@ Robot-dog sidekicks in metal armour, a boy-and-his-mech, and any famous kid-and-
   "#b8bcc0"
  ],
  "outline": [
-  "a small girl plus a lean bike-frame hound with a spoked-wheel chest and pricked ears",
+  "a small girl plus a lean bike-frame hound with a spoked-wheel chest, blunt saddle head, hanging drop-bar ears",
   "pack with bedroll, mug and pan on a small body in an oversized coat and boots",
   "two bumpy hair puffs"
  ]

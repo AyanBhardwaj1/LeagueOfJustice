@@ -10,14 +10,14 @@ import { hint } from './mainmenu.js';
 
 export function createResults(ui) {
   const ctx = ui.ctx;
-  const sil = h('div.rs-sil'), name = h('div.rs-name'), verdict = h('div.rs-verdict'), line = h('blockquote.rs-line');
+  const sil = h('div.rs-sil'), mate = h('div.rs-mate'), name = h('div.rs-name'), verdict = h('div.rs-verdict'), line = h('blockquote.rs-line');
   const score = h('div.rs-score'), side = h('div.rs-side');
   let args = {};
   const rematch = () => { if (ctx.rematch) ctx.rematch(); else ui.show('fight'); };
   const toMenu = () => { if (ctx.toMenu) ctx.toMenu(); ui.show('menu'); };
   const versusItems = [
     { label: 'Rematch', onPick: rematch },
-    { label: 'Character select', onPick: () => { if (ctx.toSelect) ctx.toSelect(); ui.show('select', ui.selectArgs(args.mode, args.cpu)); } },
+    { label: 'Change fighters', onPick: () => { if (ctx.toSelect) ctx.toSelect(); ui.show('select', ui.selectArgs(args.mode, args.cpu)); } },
     { label: 'Main menu', onPick: toMenu },
   ];
   // ladder: a win moves up the path, a loss can be retried
@@ -40,7 +40,7 @@ export function createResults(ui) {
 
   const el = h('section',
     h('div.rs-ring', frag(oathRing({ glow: true }))),
-    sil,
+    mate, sil,
     h('div.rs-text', side, name, verdict, line, score, menuBox),
     h('div.hints', hint('ok', 'Choose')));
 
@@ -49,9 +49,17 @@ export function createResults(ui) {
     enter(a) {
       args = a || {};
       const w = args.winner;
-      const ids = args.fighters || [];
-      const names = args.names || ids.map((id) => ui.nameById.get(id) || id);
+      const raw = args.fighters || [];
+      const teams = args.teams || (Array.isArray(raw[0]) ? raw : null);
+      const ids = raw.map((x) => (Array.isArray(x) ? x[0] : x));
+      const tag = !!teams || args.mode === 'tag';
+      const nm = (id) => ui.nameById.get(id) || id;
+      const names = teams ? teams.map((t) => t.map(nm).join(' & ')) : args.names || ids.map(nm);
       const f = ui.roster.find((x) => x.id === ids[w]);
+      const mateId = teams && (w === 0 || w === 1) ? teams[w].find((x) => x !== ids[w]) : null;
+      const m = mateId ? ui.roster.find((x) => x.id === mateId) : null;
+      mate.innerHTML = m ? silhouette(m, { cls: 'big' }) : '';
+      el.classList.toggle('is-tag', tag);
       el.classList.toggle('draw', w !== 0 && w !== 1);
       el.classList.toggle('p2won', w === 1);
       if (f) { el.style.setProperty('--c1', f.look.c[0]); el.style.setProperty('--c2', f.look.c[1]); }
@@ -59,7 +67,7 @@ export function createResults(ui) {
       if (w === 0 || w === 1) {
         side.textContent = w === 0 ? 'Player 1 wins' : (args.cpu && args.cpu[1] ? 'The computer wins' : 'Player 2 wins');
         name.textContent = names[w] || '';
-        verdict.textContent = 'keeps the oath';
+        verdict.textContent = tag ? 'keep the oath' : 'keeps the oath';
       } else {
         side.textContent = 'No winner';
         name.textContent = 'Even';

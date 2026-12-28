@@ -443,6 +443,6 @@
  ],
  "built": {
   "tool": "tools/stagebuild",
-  "samples": 8
+  "samples": 20
  }
 }

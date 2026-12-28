@@ -40,7 +40,7 @@ export function createEnding(ui) {
   function portrait(name, castKey) {
     const fid = (cast && castKey && cast[castKey] && cast[castKey].fighter) || speakerFighter(name, ui.roster, cast);
     const f = fid && ui.roster.find((x) => x.id === fid);
-    return silhouette(f && f.look ? f : EXTRA, { crop: true });
+    return silhouette(f && f.look ? f : EXTRA, { portrait: true });
   }
 
   function show(k) {

@@ -1,0 +1,698 @@
+{
+  "format": "loj-story",
+  "version": 1,
+  "chapter": 3,
+  "id": "chapter03",
+  "title": "Curtain Fire",
+  "playAs": "staccato",
+  "city": "vesperine",
+  "minutes": 15,
+  "summary": "An opera house burns on opening night, and a session drummer finds the world keeps his time.",
+  "cast": {
+    "jun": {
+      "name": "Jun",
+      "fighter": "staccato"
+    },
+    "imani": {
+      "name": "Imani",
+      "fighter": "sable_choir"
+    },
+    "eli": {
+      "name": "Mirrorjack",
+      "fighter": "mirrorjack"
+    },
+    "yara": {
+      "name": "Glasswing",
+      "fighter": "glasswing"
+    },
+    "cassius": {
+      "name": "Ledger",
+      "fighter": "ledger"
+    },
+    "oboist": {
+      "name": "Oboist",
+      "fighter": null,
+      "extra": "woman"
+    }
+  },
+  "sequence": [
+    {
+      "type": "scene",
+      "id": "3.1",
+      "title": "Opening Night",
+      "stage": "opera_house",
+      "area": 1,
+      "view": "auditorium",
+      "setting": "INT. GRAND VESPERINE OPERA · NIGHT",
+      "sky": [
+        0.15,
+        1,
+        0.15,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "Down from the painted dome, a night sky of gold stars with a thread of violet light caught among them, past chandeliers to a packed house in evening dress.",
+          "camera": "wide crane-down slow",
+          "music": "start:ninth_lantern_overture",
+          "fx": "strand_glow",
+          "duration": 4.0
+        },
+        {
+          "action": "In the orchestra pit: Jun Park, copper jacket, taped hands, chewing gum, spinning a chrome stick between his fingers, bored.",
+          "camera": "med:jun",
+          "place": {
+            "jun": [
+              -300,
+              1
+            ]
+          },
+          "anim": {
+            "jun": "sit"
+          },
+          "duration": 2.5
+        },
+        {
+          "id": "3.1.01",
+          "speaker": "jun",
+          "line": "Forty bars rest. I could make a sandwich.",
+          "voice": "whisper",
+          "expression": "tired",
+          "camera": "med:jun"
+        },
+        {
+          "id": "3.1.02",
+          "speaker": "oboist",
+          "line": "Shh.",
+          "voice": "whisper",
+          "expression": "angry"
+        },
+        {
+          "action": "A box seat: Eli Strand in an evening suit, opera glasses aimed not at the stage but at the dome.",
+          "camera": "med:eli snap",
+          "duration": 2.0
+        },
+        {
+          "action": "On the stage, Imani Frost in a black gown with metal ribs, playing Wren on the mountain. She lifts her arms for the great aria.",
+          "camera": "wide:imani",
+          "place": {
+            "imani": [
+              150,
+              -1
+            ]
+          },
+          "anim": {
+            "imani": "intro"
+          },
+          "duration": 2.5
+        },
+        {
+          "id": "3.1.03",
+          "speaker": "imani",
+          "line": "♪ And I will speak the last word ♪",
+          "voice": "sung",
+          "expression": "determined",
+          "camera": "med:imani"
+        },
+        {
+          "action": "Her top note rises. And rises. The chandeliers sway. The note keeps going, far past breath. Imani's eyes widen: she isn't doing this.",
+          "camera": "close:imani push-in",
+          "sfx": "note_held",
+          "duration": 3.0
+        },
+        {
+          "action": "A crack runs across the painted sky. The violet thread flares.",
+          "camera": "ecu:strand",
+          "sfx": "crack",
+          "fx": "strand_glow",
+          "duration": 2.0
+        },
+        {
+          "action": "Chandeliers fall. Gas lamps burst along the balconies. Fire runs up the curtains. Screaming.",
+          "camera": "wide handheld",
+          "sfx": "chandelier_crash",
+          "fx": "fire",
+          "music": "stop",
+          "duration": 3.0
+        },
+        {
+          "action": "Imani keeps singing. Every note throws sparks. She's crying.",
+          "camera": "close:imani",
+          "expression": "crying",
+          "duration": 2.2
+        },
+        {
+          "action": "A chandelier falls towards the pit. Jun flinches and hits the snare by reflex. Crack. The chandelier lands on the beat, a metre to his left, exactly where he wanted it.",
+          "camera": "close:jun",
+          "sfx": "snare",
+          "duration": 3.0
+        },
+        {
+          "id": "3.1.04",
+          "speaker": "jun",
+          "line": "...Huh.",
+          "expression": "surprised",
+          "camera": "insert:jun"
+        },
+        {
+          "action": "He hits the snare again. A falling beam lands on the next beat, clear of the aisle.",
+          "camera": "wide",
+          "sfx": "snare",
+          "duration": 2.0
+        },
+        {
+          "id": "3.1.05",
+          "speaker": "jun",
+          "line": "Okay. Okay okay okay. Everybody move on four! One! Two!",
+          "voice": "shout",
+          "expression": "determined",
+          "camera": "track:jun",
+          "place": {
+            "jun": [
+              -150,
+              1
+            ]
+          },
+          "walk": true
+        },
+        {
+          "action": "He vaults onto the stage. Imani turns towards him, still singing, and the sound hits him like a wall.",
+          "camera": "2shot:jun,imani",
+          "sfx": "note_held",
+          "duration": 2.0
+        },
+        {
+          "id": "3.1.06",
+          "speaker": "jun",
+          "line": "Miss Frost! Big fan! Please stop!",
+          "voice": "shout",
+          "expression": "afraid",
+          "camera": "close:jun"
+        },
+        {
+          "action": "Imani's ribs ring. Sparks pour off the high note.",
+          "camera": "fight",
+          "place": {
+            "jun": [
+              -150,
+              1
+            ],
+            "imani": [
+              150,
+              -1
+            ]
+          },
+          "music": "start:curtain_fire"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "3.1",
+      "p1": "staccato",
+      "p2": "sable_choir",
+      "stage": "opera_house",
+      "area": 1,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": "Hits landed on the beat come faster and harder.",
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "3.2",
+      "title": "On Four",
+      "stage": "opera_house",
+      "area": 1,
+      "view": "stage_fire",
+      "setting": "INT. GRAND VESPERINE OPERA, THE STAGE · NIGHT · FIRE",
+      "sky": [
+        0.15,
+        1,
+        0.15,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "Imani on her knees, finally silent, coughing. Jun crouches beside her.",
+          "camera": "med:imani",
+          "anim": {
+            "imani": "kneel",
+            "jun": "kneel"
+          }
+        },
+        {
+          "id": "3.2.01",
+          "speaker": "imani",
+          "line": "Who are you?",
+          "expression": "pained",
+          "camera": "close:imani"
+        },
+        {
+          "id": "3.2.02",
+          "speaker": "jun",
+          "line": "Jun. Percussion. Session guy. I'm usually behind a curtain.",
+          "expression": "sheepish",
+          "camera": "2shot:jun,imani"
+        },
+        {
+          "id": "3.2.03",
+          "speaker": "imani",
+          "line": "The curtain's on fire.",
+          "expression": "tired"
+        },
+        {
+          "id": "3.2.04",
+          "speaker": "jun",
+          "line": "Yeah, that's why I came out.",
+          "expression": "grinning",
+          "camera": "close:jun"
+        },
+        {
+          "action": "Jun stands and drums a count on a burning stage rail. The audience moves on his beat, aisle by aisle, and every falling thing misses them. It's almost beautiful.",
+          "camera": "wide crane-up",
+          "anim": {
+            "jun": "taunt"
+          },
+          "sfx": "snare_count",
+          "duration": 4.0
+        },
+        {
+          "action": "The crack in the dome splits wide. The violet thread drops out of the painted sky, falls the full height of the house, and punches straight through the burning stage into the dark below.",
+          "camera": "wide:strand tilt-down snap",
+          "fx": "strand_fall",
+          "sfx": "boards_break",
+          "duration": 3.5
+        },
+        {
+          "action": "A silver figure vaults the orchestra rail and dives through the hole after it. Eli's scales ripple. As he falls he opens his mouth, and Imani's note comes out.",
+          "camera": "track:eli",
+          "place": {
+            "eli": [
+              0,
+              1
+            ]
+          },
+          "sfx": "note_held",
+          "fx": "mirror_copy",
+          "duration": 3.0
+        },
+        {
+          "id": "3.2.05",
+          "speaker": "imani",
+          "line": "That's my voice.",
+          "expression": "surprised",
+          "camera": "close:imani"
+        },
+        {
+          "id": "3.2.06",
+          "speaker": "jun",
+          "line": "I'll get it back. Go out on four.",
+          "expression": "determined",
+          "camera": "close:jun"
+        },
+        {
+          "action": "Down through the broken boards into the trap room: lifts, counterweights, ropes, smoke.",
+          "camera": "track:jun tilt-down",
+          "cut": {
+            "area": 2,
+            "view": "trap_room"
+          },
+          "duration": 2.5
+        },
+        {
+          "action": "Eli lands among the machinery and turns, smiling, scales full of firelight.",
+          "camera": "fight",
+          "place": {
+            "jun": [
+              -150,
+              1
+            ],
+            "eli": [
+              150,
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "3.2",
+      "p1": "staccato",
+      "p2": "mirrorjack",
+      "stage": "opera_house",
+      "area": 2,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": null,
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "3.3",
+      "title": "Wrong Guy",
+      "stage": "opera_house",
+      "area": 2,
+      "view": "trap_room",
+      "setting": "INT. GRAND VESPERINE OPERA, THE TRAP ROOM · NIGHT",
+      "sky": [
+        0.15,
+        1,
+        0.15,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "Among the stage machinery, Eli sprawls against a counterweight. A few feet away the violet strand lies on the boards, humming. Jun stands over Eli, breathing hard, sticks raised.",
+          "camera": "med:eli",
+          "anim": {
+            "eli": "knockdown"
+          },
+          "fx": "strand_glow",
+          "duration": 3.0
+        },
+        {
+          "action": "Down through the hole in the stage drops a young woman with wings of leaded church glass, a sea-green flight suit, goggles. Glasswing. She lands lightly.",
+          "camera": "wide:yara crane-down",
+          "place": {
+            "yara": [
+              250,
+              -1
+            ]
+          },
+          "sfx": "wings",
+          "duration": 3.0
+        },
+        {
+          "id": "3.3.01",
+          "speaker": "yara",
+          "line": "I followed that light all the way from Orison. Step away from him.",
+          "expression": "determined",
+          "camera": "med:yara"
+        },
+        {
+          "id": "3.3.02",
+          "speaker": "eli",
+          "line": "Oh, thank goodness. Help me. He's robbing me.",
+          "expression": "afraid",
+          "camera": "close:eli"
+        },
+        {
+          "id": "3.3.03",
+          "speaker": "jun",
+          "line": "He is— I am not—",
+          "expression": "confused",
+          "camera": "close:jun"
+        },
+        {
+          "id": "3.3.04",
+          "speaker": "yara",
+          "line": "You're holding weapons and he's on the floor.",
+          "expression": "contempt",
+          "camera": "2shot:yara,jun"
+        },
+        {
+          "id": "3.3.05",
+          "speaker": "jun",
+          "line": "These are drumsticks!",
+          "voice": "shout",
+          "expression": "furious",
+          "camera": "insert:jun"
+        },
+        {
+          "action": "Her wings fade to nothing for a second. She's gone. She's behind him.",
+          "camera": "fight",
+          "place": {
+            "jun": [
+              -150,
+              1
+            ],
+            "yara": [
+              150,
+              -1
+            ]
+          },
+          "fx": "fade_out"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "3.3",
+      "p1": "staccato",
+      "p2": "glasswing",
+      "stage": "opera_house",
+      "area": 2,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": "She fades from view for a moment. Listen for the wings.",
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "3.4",
+      "title": "The Pen",
+      "stage": "opera_house",
+      "area": 2,
+      "view": "trap_room",
+      "setting": "INT. THE TRAP ROOM, THEN EXT. OPERA STEPS · NIGHT",
+      "sky": [
+        0.15,
+        1,
+        0.15,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "Jun and Yara, both on the floor, panting. They look over. Where Eli was lying: nothing. Where the strand was: nothing.",
+          "camera": "2shot:jun,yara",
+          "anim": {
+            "jun": "sit",
+            "yara": "sit"
+          },
+          "duration": 3.0
+        },
+        {
+          "id": "3.4.01",
+          "speaker": "yara",
+          "line": "He was the thief.",
+          "expression": "surprised",
+          "camera": "close:yara"
+        },
+        {
+          "id": "3.4.02",
+          "speaker": "jun",
+          "line": "He was the thief.",
+          "expression": "tired",
+          "camera": "close:jun"
+        },
+        {
+          "id": "3.4.03",
+          "speaker": "yara",
+          "line": "...Oh, he's good.",
+          "expression": "sheepish",
+          "camera": "2shot:jun,yara"
+        },
+        {
+          "action": "The opera steps. Lamplighter Row is catching fire, house by house. Imani stands on the steps in her ruined gown, the audience around her in shock.",
+          "camera": "wide",
+          "cut": {
+            "area": 1,
+            "view": "opera_steps"
+          },
+          "place": {
+            "imani": [
+              0,
+              1
+            ],
+            "jun": [
+              -420,
+              1
+            ],
+            "yara": [
+              -480,
+              1
+            ]
+          },
+          "fx": "fire",
+          "sfx": "crowd_shock",
+          "duration": 3.5
+        },
+        {
+          "action": "Polished shoes up the steps. Ledger, his pen-nib cane tapping each step, ash falling round him.",
+          "camera": "track:cassius tilt-up",
+          "place": {
+            "cassius": [
+              150,
+              -1
+            ]
+          },
+          "walk": true,
+          "music": "start:ledger_theme",
+          "duration": 2.5
+        },
+        {
+          "id": "3.4.04",
+          "speaker": "cassius",
+          "line": "Miss Frost. You're Vesperine's Oathholder, aren't you?",
+          "expression": "tender",
+          "camera": "med:cassius"
+        },
+        {
+          "id": "3.4.05",
+          "speaker": "imani",
+          "line": "I sing a line once a year. That's all it is.",
+          "expression": "sad",
+          "camera": "close:imani"
+        },
+        {
+          "id": "3.4.06",
+          "speaker": "cassius",
+          "line": "Not tonight.",
+          "expression": "calm",
+          "camera": "close:cassius"
+        },
+        {
+          "action": "He opens the case: a Writ, a pen.",
+          "camera": "insert:writ"
+        },
+        {
+          "id": "3.4.07",
+          "speaker": "cassius",
+          "line": "The Crown can put it out. All of it. Right now.",
+          "expression": "fond",
+          "camera": "2shot:cassius,imani"
+        },
+        {
+          "action": "In the Writ's gold edge, a reflection of the street burning behind her.",
+          "camera": "close:imani push-in",
+          "duration": 2.5
+        },
+        {
+          "action": "She signs.",
+          "camera": "insert:writ",
+          "sfx": "pen_scratch",
+          "duration": 1.8
+        },
+        {
+          "action": "The fire goes out. Every flame on Lamplighter Row at once, as if a hand closed over it. Silence, smoke, people weeping with relief.",
+          "camera": "wide",
+          "fx": "fire_out",
+          "sfx": "silence",
+          "music": "stop",
+          "duration": 3.5
+        },
+        {
+          "action": "Gold ink rises in the whites of Imani's eyes.",
+          "camera": "ecu:imani",
+          "fx": "gold_eyes",
+          "expression": "empty",
+          "duration": 2.2
+        },
+        {
+          "id": "3.4.08",
+          "speaker": "jun",
+          "line": "Imani, don't—",
+          "voice": "shout",
+          "expression": "afraid",
+          "camera": "track:jun",
+          "place": {
+            "jun": [
+              -150,
+              1
+            ]
+          },
+          "walk": true
+        },
+        {
+          "action": "She turns to him. She doesn't seem to know him.",
+          "camera": "ots:jun,imani"
+        },
+        {
+          "id": "3.4.09",
+          "speaker": "imani",
+          "line": "Thank you for coming. The house is closed.",
+          "expression": "empty",
+          "camera": "close:imani"
+        },
+        {
+          "action": "High over Vesperine, the ring of nine lights: two bright, a third flickering half-lit.",
+          "camera": "high:sky tilt-up slow",
+          "sky": [
+            0.15,
+            1,
+            0.5,
+            1,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15
+          ],
+          "fx": "moons_brighten",
+          "music": "start:regent_motif",
+          "duration": 4.0
+        },
+        {
+          "id": "3.4.10",
+          "speaker": "yara",
+          "line": "There's a boxing club in Saltmarrow. People are saying everyone's going there.",
+          "expression": "calm",
+          "camera": "2shot:yara,jun",
+          "place": {
+            "yara": [
+              -90,
+              1
+            ]
+          }
+        },
+        {
+          "id": "3.4.11",
+          "speaker": "jun",
+          "line": "I don't box.",
+          "expression": "sad",
+          "camera": "close:jun"
+        },
+        {
+          "id": "3.4.12",
+          "speaker": "yara",
+          "line": "You do now.",
+          "expression": "grinning",
+          "camera": "close:yara"
+        },
+        {
+          "card": "CHAPTER 3 COMPLETE. Vesperine has signed.",
+          "duration": 3.0
+        }
+      ]
+    }
+  ],
+  "complete": "Vesperine has signed."
+}

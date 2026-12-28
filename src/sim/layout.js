@@ -158,13 +158,15 @@ export const P_KD_HARD = g();      // 1 hard knockdown in progress
 export const P_SUPER_MOVE = g();   // 1 if the current move is a super (SUPER_END)
 export const P_DASH_T = g();       // frames left of a dash
 export const P_LAST_MOVE = g();    // move index of the last move started (for lastStartup), -1 none
+export const P_MOVE_F0 = g();     // G_FRAME when the current move started (motions only count inputs after it in cancels)
+export const P_PCXL = g();       // frames left of the cancel window opened by this move's projectile connecting
 export const P_TRAIT = o; o += 16; // fighter-defined trait vars
 export const P_SIZE = o;
 
 // ---------- entities (projectiles, thrown objects) ----------
 o = 0;
 export const E_ACTIVE = g();
-export const E_KIND = g();     // 1 projectile, 2 stage object
+export const E_KIND = g();     // 1 projectile, 2 stage object, 3 ghost (a move's strike hits played from a fixed spot; traits)
 export const E_OWNER = g();
 export const E_MOVE = g();     // move index of the owner (projectile data)
 export const E_X = g();
@@ -183,6 +185,8 @@ export const E_HITS = g();     // hits landed so far (multi-hit projectiles)
 export const E_COOL = g();     // frames before it may hit again
 export const E_HITMAX = g();
 export const E_EVERY = g();
+export const E_PCT = g();      // ghost: damage percent
+export const E_MASK = g();     // ghost: hit indices already landed
 export const E_SIZE = o;
 export const N_ENTS = 16;
 

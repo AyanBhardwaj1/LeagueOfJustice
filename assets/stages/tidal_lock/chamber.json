@@ -3,9 +3,9 @@
  "stage": "tidal_lock",
  "area": "chamber",
  "bin": "chamber.bin",
- "vertexCount": 19074,
- "indexCount": 47484,
- "triangles": 15828,
+ "vertexCount": 18822,
+ "indexCount": 46320,
+ "triangles": 15440,
  "bounds": [
   [
    -6.5,
@@ -39,27 +39,27 @@
   {
    "name": "gate_face_casts",
    "first": 4824,
-   "count": 17928,
+   "count": 16764,
    "casts": true,
    "show": "always"
   },
   {
    "name": "walls",
-   "first": 22752,
+   "first": 21588,
    "count": 7560,
    "casts": true,
    "show": "always"
   },
   {
    "name": "lamp",
-   "first": 30312,
+   "first": 29148,
    "count": 822,
    "casts": true,
    "show": "always"
   },
   {
    "name": "obj:rung_ladder_l",
-   "first": 31134,
+   "first": 29970,
    "count": 2052,
    "casts": true,
    "show": "always",
@@ -72,7 +72,7 @@
   },
   {
    "name": "obj:rung_ladder_r",
-   "first": 33186,
+   "first": 32022,
    "count": 2052,
    "casts": true,
    "show": "always",
@@ -85,7 +85,7 @@
   },
   {
    "name": "obj:fish_crate_l",
-   "first": 35238,
+   "first": 34074,
    "count": 2160,
    "casts": true,
    "show": "always",
@@ -98,7 +98,7 @@
   },
   {
    "name": "obj:fish_crate_r",
-   "first": 37398,
+   "first": 36234,
    "count": 2160,
    "casts": true,
    "show": "always",
@@ -111,7 +111,7 @@
   },
   {
    "name": "obj:tide_valve",
-   "first": 39558,
+   "first": 38394,
    "count": 1386,
    "casts": true,
    "show": "always",
@@ -124,28 +124,28 @@
   },
   {
    "name": "water",
-   "first": 40944,
+   "first": 39780,
    "count": 1452,
    "casts": false,
    "show": "always"
   },
   {
    "name": "ceiling_hole",
-   "first": 42396,
+   "first": 41232,
    "count": 3276,
    "casts": false,
    "show": "always"
   },
   {
    "name": "sky_hole",
-   "first": 45672,
+   "first": 44508,
    "count": 12,
    "casts": false,
    "show": "always"
   },
   {
    "name": "life:strand",
-   "first": 45684,
+   "first": 44520,
    "count": 1800,
    "casts": false,
    "show": "always",
@@ -357,6 +357,6 @@
  ],
  "built": {
   "tool": "tools/stagebuild",
-  "samples": 8
+  "samples": 28
  }
 }

@@ -8,9 +8,10 @@
 
 import { createPerf, speedReport, intText, decText, isSoftwareRenderer } from './core/perf.js';
 import { createEventBuffer } from './core/pool.js';
-import * as stubs from './modes/stubs.js';
 import { createVersus } from './modes/versus.js';
 import { createTraining } from './modes/training.js';
+import { createWarmup } from './modes/warm.js';
+import { createTag } from './modes/tag.js';
 
 const BUILD = 'greybox-0.1';
 const STEP_MS = 1000 / 60;
@@ -18,28 +19,25 @@ const MAX_STEPS = 4;          // per rAF; beyond this we drop time instead of sp
 const T_START = performance.now();
 
 // ------------------------------------------------------------------ parts
-// real: true once the owner's file is in the tree. A part that fails to import falls back to its stub
-// (and logs a real console error, so the smoke test catches it). ?stub=render,ui forces stubs, ?real=x tries x.
+// Every part is real; there are no stand-ins. A part that fails to import stops the boot with a visible
+// error (and a console error, so the smoke test catches it). Imported in parallel so the progress line is real.
 const PARTS = {
-  sim:    { path: './sim/sim.js',          real: true },   // also view.js + events.js (one unit)
-  load:   { path: './data/load.js',        real: true },
-  input:  { path: './input/input.js',      real: true },
-  render: { path: './render/renderer.js',  real: true },
-  audio:  { path: './audio/audio.js',      real: true },
-  ui:     { path: './ui/ui.js',            real: true },
-  ai:     { path: './ai/cpu.js',           real: true },
+  sim:    './sim/sim.js',          // also view.js + events.js (one unit)
+  load:   './data/load.js',
+  input:  './input/input.js',
+  render: './render/renderer.js',
+  audio:  './audio/audio.js',
+  ui:     './ui/ui.js',
+  ai:     './ai/cpu.js',
 };
-// Data files known to exist. Fighters: ids with a file in data/fighters/. Stages: ids with a file in data/stages/.
+// Stages with a file in data/stages/ (the UI offers only these). Fighters come from the roster: those whose
+// status is playable or greybox have a file in data/fighters/.
 const DATA = {
-  fighters: new Set(['meridian', 'gravel_saint']),
-  stages: new Set(['greybox', 'tidal_lock']),
+  stages: new Set(['greybox', 'neon_freight_yard', 'opera_house', 'slate_quarry', 'tidal_lock']),
   defaultStage: 'greybox',
 };
 
 const Q = new URLSearchParams(location.search);
-const qList = (k) => (Q.get(k) || '').split(',').map((s) => s.trim()).filter(Boolean);
-for (const k of qList('stub')) if (PARTS[k]) PARTS[k].real = false;
-for (const k of qList('real')) if (PARTS[k]) PARTS[k].real = true;
 
 // ------------------------------------------------------------------ page bits
 const $ = (id) => document.getElementById(id);
@@ -68,6 +66,7 @@ const SETTINGS_KEY = 'loj.settings.v1';
 const settings = {
   frameCounter: false, reduceFlash: false, reduceShake: false, colorBlind: false, largeText: false, subtitles: true,
   quality: 'auto',
+  rumble: true, rumbleStrength: 0.8,
   volume: { master: 0.8, music: 0.7, sfx: 0.9, voice: 0.9 },
 };
 try {
@@ -84,7 +83,7 @@ if (Q.get('fc') === '1') settings.frameCounter = true;
 const game = {
   parts: null, rules: null, roster: null, stages: null,
   renderer: null, input: null, audio: null, ui: null,
-  settings, perf: createPerf(), stubs: [],
+  settings, perf: createPerf(),
   onMatchOver: null, resyncViews: null,
 };
 const state = {
@@ -106,7 +105,7 @@ const state = {
 let viewA = null, viewB = null, viewPrev = null, viewNow = null;
 const frameEvents = createEventBuffer(64 * MAX_STEPS);
 const IN = new Int32Array(2);
-let versus = null, training = null;
+let versus = null, ladder = null, tag = null, training = null, warm = null;
 
 // ------------------------------------------------------------------ loading
 async function loadParts() {
@@ -114,28 +113,16 @@ async function loadParts() {
   let done = 0;
   const out = {};
   const tasks = names.map(async (name) => {
-    const p = PARTS[name];
-    if (p.real) {
-      try {
-        const mod = await import(p.path);
-        if (name === 'sim') {
-          const [view, events] = await Promise.all([import('./sim/view.js'), import('./sim/events.js')]);
-          out.sim = { createMatch: mod.createMatch, step: mod.step, save: mod.save, restore: mod.restore, hash: mod.hash, snapshotSize: mod.snapshotSize, setOption: mod.setOption, resetPositions: mod.resetPositions, createView: view.createView, fillView: view.fillView };
-          out.events = events;
-        } else out[name] = mod;
-      } catch (e) {
-        console.error('[boot] ' + name + ' failed to load:', e);
-        report(e, 'loading ' + name);
-        p.real = false;
-      }
-    }
-    if (!p.real) {
-      game.stubs.push(name);
+    try {
+      const mod = await import(PARTS[name]);
       if (name === 'sim') {
-        out.sim = { createMatch: stubs.stubCreateMatch, step: stubs.stubStep, save: stubs.stubSave, restore: stubs.stubRestore, hash: stubs.stubHash, snapshotSize: stubs.stubSnapshotSize, setOption: stubs.stubSetOption, resetPositions: stubs.stubResetPositions, createView: stubs.stubCreateView, fillView: stubs.stubFillView };
-        out.events = stubs.stubEvents;
-      } else if (name === 'render') out.render = { createRenderer: stubs.stubCreateRenderer };
-      else throw new Error('The ' + name + ' part did not load, and it has no stand-in.');
+        const [view, events] = await Promise.all([import('./sim/view.js'), import('./sim/events.js')]);
+        out.sim = { createMatch: mod.createMatch, step: mod.step, save: mod.save, restore: mod.restore, hash: mod.hash, snapshotSize: mod.snapshotSize, setOption: mod.setOption, resetPositions: mod.resetPositions, createView: view.createView, fillView: view.fillView };
+        out.events = events;
+      } else out[name] = mod;
+    } catch (e) {
+      console.error('[boot] ' + name + ' failed to load:', e);
+      throw new Error('The ' + name + ' part did not load: ' + ((e && e.message) || e));
     }
     done++;
     progress('Loading the game (' + done + ' of ' + names.length + ' parts)', 0.05 + 0.45 * (done / names.length));
@@ -159,7 +146,7 @@ const stageCache = new Map();
 function getFighter(id) {
   if (!fighterCache.has(id)) {
     fighterCache.set(id, (async () => {
-      const json = DATA.fighters.has(id) ? await fetchJson('data/fighters/' + id + '.json') : stubs.stubFighter(id);
+      const json = await fetchJson('data/fighters/' + id + '.json');
       const compiled = game.parts.load.compileFighter(json, game.rules);
       return { id, json, compiled };
     })().catch((e) => { fighterCache.delete(id); throw e; }));
@@ -170,7 +157,7 @@ function getStage(id) {
   if (!DATA.stages.has(id)) id = DATA.defaultStage;
   if (!stageCache.has(id)) {
     stageCache.set(id, (async () => {
-      const json = DATA.stages.has(id) ? await fetchJson('data/stages/' + id + '.json') : stubs.stubStage(id);
+      const json = await fetchJson('data/stages/' + id + '.json');
       const L = game.parts.load;
       const compiled = L.compileStage ? L.compileStage(json, game.rules) : json;
       return { id, json, compiled };
@@ -180,35 +167,65 @@ function getStage(id) {
 }
 
 // ------------------------------------------------------------------ flow
+// 'random' (or an empty id) in a fighter slot: any playable fighter not already picked (if one is left).
+function resolveIds(list) {
+  const pool = playableIds();
+  const out = list.slice();
+  for (let i = 0; i < out.length; i++) {
+    if (out[i] && out[i] !== 'random') continue;
+    const free = pool.filter((id) => !out.includes(id));
+    const from = free.length ? free : pool;
+    out[i] = from[Math.floor(Math.random() * from.length)];
+  }
+  return out;
+}
+
+// opts: { mode: 'versus' | 'ladder' | 'tag' | 'training', fighters: [a, b] or (tag) [[a1, a2], [b1, b2]] point first,
+//         cpu: [lvl, lvl] (0 = human), stage, seed?, lesson? (training) }
 async function startMatch(opts) {
   if (state.loading) return;
   state.loading = true;
+  if (warm) warm.stop();
   const t0 = performance.now();
   try {
-    const ids = opts.fighters;
+    const kind = opts.mode === 'training' ? 'training' : opts.mode === 'tag' ? 'tag' : opts.mode === 'ladder' ? 'ladder' : 'versus';
+    const isTag = kind === 'tag';
+    if (isTag && !(Array.isArray(opts.fighters[0]) && Array.isArray(opts.fighters[1]))) throw new Error('Tag needs two fighters a side: fighters: [[a1, a2], [b1, b2]]');
+    // flat ids: 1v1 [a, b]; tag [a1, a2, b1, b2]
+    const flat = resolveIds(isTag ? [opts.fighters[0][0], opts.fighters[0][1], opts.fighters[1][0], opts.fighters[1][1]] : [opts.fighters[0], opts.fighters[1]]);
     const cpu = opts.cpu || [0, 0];
     const lt = state.loadTimes;
-    const [fa, fb, st] = await Promise.all([getFighter(ids[0]), getFighter(ids[1]), getStage(opts.stage || DATA.defaultStage)]);
+    const [st, ...ents] = await Promise.all([getStage(opts.stage || DATA.defaultStage), ...flat.map(getFighter)]);
+    const teams = isTag ? [[ents[0], ents[1]], [ents[2], ents[3]]] : null;
+    const fa = isTag ? teams[0][0] : ents[0], fb = isTag ? teams[1][0] : ents[1];   // the two on point
     let t1 = performance.now(); lt.data = t1 - t0;
     const R = game.renderer;
-    if (R.load) await R.load({ fighters: [fa.json, fb.json], stage: DATA.stages.has(st.id) ? st.json : null });
+    const stageJson = DATA.stages.has(st.id) ? st.json : null;
+    if (R.load) await R.load({ fighters: [fa.json, fb.json], partners: isTag ? [teams[0][1].json, teams[1][1].json] : null, stage: stageJson });
     let t2 = performance.now(); lt.render = t2 - t1;
-    if (game.audio.setFighters) game.audio.setFighters([fa.json.id, fb.json.id]);
-    if (game.audio.setStage) game.audio.setStage(DATA.stages.has(st.id) ? st.json : null);
+    if (game.audio.setFighters) game.audio.setFighters([fa.json.id, fb.json.id], [fa.json.name, fb.json.name]);
+    if (game.audio.setStage) game.audio.setStage(stageJson);
     t1 = performance.now(); lt.audio = t1 - t2;
     endSession();
-    const mode = opts.mode === 'training' ? training : versus;
+    const mode = kind === 'training' ? training : kind === 'tag' ? tag : kind === 'ladder' ? ladder : versus;
     const seed = opts.seed != null ? opts.seed | 0 : state.matchSeed++;
-    const setup = { mode: mode.name, fighters: [fa, fb], stage: st, cpu: [cpu[0] | 0, cpu[1] | 0], seed, ids: [fa.id, fb.id], stageId: st.id };
-    state.lastSetup = setup;
+    const setup = {
+      mode: mode.name, fighters: [fa, fb], teams, stage: st, cpu: [cpu[0] | 0, cpu[1] | 0], seed,
+      ids: [fa.id, fb.id], teamIds: isTag ? [[flat[0], flat[1]], [flat[2], flat[3]]] : null, stageId: st.id,
+      lesson: opts.lesson || null,
+    };
     mode.begin(setup);
+    state.lastSetup = setup;
     t2 = performance.now(); lt.begin = t2 - t1;
     state.mode = mode;
     resyncViews();
     state.paused = false;
     state.running = true;
     T[0] = 0;
-    game.ui.show('fight', { mode: mode.name, names: [fa.json.name, fb.json.name], ids: setup.ids, cpu: setup.cpu, stage: st.id });
+    game.ui.show('fight', {
+      mode: mode.name, names: [fa.json.name, fb.json.name], ids: setup.ids, cpu: setup.cpu, stage: st.id,
+      teams: setup.teamIds, lesson: setup.lesson,
+    });
     const music = (st.json && st.json.music) || st.id;
     t1 = performance.now();
     game.audio.music(music);
@@ -244,7 +261,7 @@ function endSession() {
 function rematch() {
   const s = state.lastSetup;
   if (!s) return Promise.resolve();
-  return startMatch({ mode: s.mode, fighters: s.ids, cpu: s.cpu, stage: s.stageId });
+  return startMatch({ mode: s.mode, fighters: s.teamIds || s.ids, cpu: s.cpu, stage: s.stageId, lesson: s.lesson });
 }
 
 game.onMatchOver = (results) => {
@@ -279,6 +296,7 @@ function setSetting(key, value) {
       if (game.renderer.setOptions) game.renderer.setOptions({ [key]: value });
     }
     if (key === 'largeText') document.documentElement.classList.toggle('large-text', !!value);
+    if ((key === 'rumble' || key === 'rumbleStrength') && game.input.setOptions) game.input.setOptions({ [key]: value });
     if (key === 'frameCounter') fcShow(!!value);
   }
   saveSettings();
@@ -314,7 +332,6 @@ function speedEnv() {
 function makeSpeedReport() {
   let t = speedReport(game.perf, speedEnv());
   t += '\nFirst playable: ' + (state.readyMs >= 0 ? (state.readyMs / 1000).toFixed(2) + ' s' : 'not yet') + ', title shown at ' + (state.titleMs >= 0 ? (state.titleMs / 1000).toFixed(2) + ' s' : '?') + ', last match load ' + (state.lastLoadMs >= 0 ? (state.lastLoadMs / 1000).toFixed(2) + ' s' : '?');
-  if (game.stubs.length) t += '\nStand-in parts (not real yet): ' + game.stubs.join(', ');
   return t;
 }
 
@@ -365,8 +382,9 @@ function fcUpdate() {
 }
 
 // ------------------------------------------------------------------ the loop
-const T = new Float64Array(2);     // 0 step accumulator ms, 1 last rAF time (-1 = none yet)
-T[1] = -1;
+// 0 step accumulator ms, 1 last rAF time (-1 = none yet), 2 smoothed frame interval ms
+const T = new Float64Array(3);
+T[1] = -1; T[2] = STEP_MS;
 const PIN = new Float64Array(3);   // this frame for perf: 0 frame ms, 1 script ms, 2 gpu ms (-1 unknown)
 let loopErrors = 0;
 function loop(now) {
@@ -374,7 +392,13 @@ function loop(now) {
   const t0 = performance.now();
   const dtRaw = T[1] < 0 ? STEP_MS : now - T[1];
   T[1] = now;
-  const dt = dtRaw > 250 ? 250 : dtRaw < 0 ? 0 : dtRaw;
+  let dt = dtRaw > 250 ? 250 : dtRaw < 0 ? 0 : dtRaw;
+  if (dtRaw < 100) T[2] += (dtRaw - T[2]) * 0.05;
+  // A display at about 60 Hz: snap each frame to exactly one step (rAF jitter would otherwise give
+  // 0 steps then 2, and a press in the 0-step frame waits a frame), and draw the newest step (alpha 1)
+  // instead of interpolating a step behind. Faster displays keep the accumulator and interpolation.
+  const lock60 = T[2] > 15.2 && T[2] < 18.2;
+  if (lock60 && dt > STEP_MS - 4 && dt < STEP_MS + 4) dt = STEP_MS;
   let acc = T[0];
   frameEvents.clear();
   const mode = state.mode;
@@ -405,13 +429,18 @@ function loop(now) {
         }
         if (acc >= STEP_MS) acc = acc % STEP_MS;   // too slow to catch up: drop the backlog, never spiral
         T[0] = acc;
+        // pad rumble from this frame's events; stopped between rounds
+        const ph = viewNow.phase;
+        if (ph === 'roundEnd' || ph === 'matchEnd' || ph === 'transition') inp.stopRumble();
+        else inp.rumble(frameEvents);
       }
     } else {
+      inp.stopRumble();   // paused, results or menus (does nothing unless a pad is still rumbling)
       U.tick(inp.menu(0), inp.menu(1));   // same frame's edges per player (input dedupes within 2 ms)
     }
     const live = state.mode && state.mode.session;
     if (live) {
-      R.frame(viewPrev, viewNow, state.running ? T[0] / STEP_MS : 1, frameEvents);
+      R.frame(viewPrev, viewNow, !state.running || lock60 ? 1 : T[0] / STEP_MS, frameEvents);
       state.mode.afterFrame(viewNow, frameEvents);
       if (game.audio.update) game.audio.update(viewNow);   // footsteps, pan, and music intensity from the view
     } else {
@@ -438,8 +467,8 @@ async function boot() {
   progress('Loading the game', 0.03);
   const [parts, rules, roster] = await Promise.all([
     loadParts(),
-    fetchJson('data/rules.json').catch((e) => { report(e, 'rules'); return stubs.stubRules; }),
-    fetchJson('data/roster.json').catch((e) => { report(e, 'roster'); return stubs.stubRoster; }),
+    fetchJson('data/rules.json'),
+    fetchJson('data/roster.json'),
   ]);
   game.parts = parts;
   game.rules = rules;
@@ -456,7 +485,7 @@ async function boot() {
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); report(new Error('WebGL context lost'), 'graphics'); });
 
   progress('Starting controls and sound', 0.65);
-  game.input = parts.input.createInput({});
+  game.input = parts.input.createInput({ rumble: settings.rumble, rumbleStrength: settings.rumbleStrength });
   game.audio = parts.audio.createAudio({ onSubtitle: (text) => { if (settings.subtitles && game.ui) game.ui.subtitles(text); } });
   for (const k in settings.volume) game.audio.setVolume(k, settings.volume[k]);
   const wake = () => { game.audio.resume(); window.removeEventListener('pointerdown', wake); window.removeEventListener('keydown', wake); };
@@ -467,6 +496,8 @@ async function boot() {
   viewB = parts.sim.createView();
   viewPrev = viewA; viewNow = viewB;
   versus = createVersus(game);
+  ladder = createVersus(game, 'ladder');
+  tag = createTag(game);
   training = createTraining(game);
 
   progress('Building the menus', 0.75);
@@ -475,6 +506,8 @@ async function boot() {
     get stats() { return game.renderer.stats; },
     start: (opts) => startMatch(opts),
     rematch, toSelect: () => { endSession(); game.ui.show('select'); game.audio.music(null); },
+    fighterData: (id) => getFighter(id).then((f) => f.json),
+    get inFight() { return !!state.mode; },   // a fight session exists (running or paused)
     toMenu: () => { endSession(); game.ui.show('menu'); game.audio.music(null); },
     pause, resume,
     set: setSetting,
@@ -510,27 +543,31 @@ async function boot() {
     get ready() { return state.ready; },
     get matches() { return state.matches; },
     get simFrames() { return state.simFrames; },
-    get stubs() { return game.stubs.slice(); },
+    stubs: [],   // no stand-in parts remain (kept so older test scripts still read it)
     errors,
     perf: game.perf,
     speedReport: makeSpeedReport,
     hash() { const s = state.mode && state.mode.session; return s ? game.parts.sim.hash(s.m) : 0; },
     state, ctx,
+    get warm() { return warm ? { frames: warm.frames, running: warm.running, done: warm.done, ms: Math.round(warm.ms), error: warm.error ? String(warm.error.message || warm.error) : null } : null; },
     timing() { return { titleMs: state.titleMs, readyMs: state.readyMs, lastLoadMs: state.lastLoadMs, steps: state.loadTimes }; },
   };
 
+  // perf's benchmark (src/modes/bench.js, owner perf) owns its own loop: one sim step per drawn frame
+  if (Q.get('mode') === 'bench') { const b = await import('./modes/bench.js'); return b.startBench(game, { getFighter, getStage, hideBoot, progress, report, Q, canvas, build: BUILD, stages: DATA.stages }); }
   requestAnimationFrame(loop);
 
   const mode = Q.get('mode');
-  if (state.test || mode === 'versus' || mode === 'training') {
+  if (state.test || mode === 'versus' || mode === 'training' || mode === 'tag') {
     const ids = playableIds();
     const p1 = Q.get('p1') || ids[0], p2 = Q.get('p2') || ids[1] || ids[0];
     const lvl = Q.get('level') ? Number(Q.get('level')) | 0 : 3;
-    const cpu = state.test ? [lvl, lvl] : [Number(Q.get('cpu1') || 0) | 0, Number(Q.get('cpu2') || (mode === 'versus' ? lvl : 0)) | 0];
+    const cpu = state.test ? [lvl, lvl] : [Number(Q.get('cpu1') || 0) | 0, Number(Q.get('cpu2') || (mode === 'versus' || mode === 'tag' ? lvl : 0)) | 0];
     if (Q.get('seed')) state.matchSeed = Number(Q.get('seed')) | 0 || 1;
     progress('Loading the fight', 0.85);
     state.titleMs = performance.now() - T_START;
-    await startMatch({ mode: mode === 'training' ? 'training' : 'versus', fighters: [p1, p2], cpu, stage: Q.get('stage') || DATA.defaultStage });
+    const fighters = mode === 'tag' ? [[p1, Q.get('p1b') || p2], [p2, Q.get('p2b') || p1]] : [p1, p2];
+    await startMatch({ mode: mode === 'training' ? 'training' : mode === 'tag' ? 'tag' : 'versus', fighters, cpu, stage: Q.get('stage') || DATA.defaultStage });
   } else {
     game.ui.show('title');
     state.titleMs = performance.now() - T_START;
@@ -538,6 +575,16 @@ async function boot() {
     state.readyMs = state.titleMs;
     progress('Ready', 1);
     hideBoot();
+    // While the title and menus are up: fetch and compile the first two fighters (so the first match
+    // loads faster) and run a throwaway headless match in 6 ms slices so the sim and CPU code is
+    // optimized before round 1 (see modes/warm.js). ?warm=0 turns it off.
+    if (Q.get('warm') !== '0') {
+      warm = createWarmup(game, () => performance.now(), (e) => { console.error('[warm-up] the throwaway match threw:', e); report(e, 'warm-up'); });
+      const ids = playableIds();
+      Promise.all([getFighter(ids[0]), getFighter(ids[1] || ids[0]), getStage(DATA.defaultStage)])
+        .then(([a, b, st]) => { if (!state.mode && !state.loading) warm.start([a, b], st); })
+        .catch((e) => console.warn('[warm-up] skipped:', e && e.message));
+    }
   }
 }
 

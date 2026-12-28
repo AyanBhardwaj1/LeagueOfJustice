@@ -1,0 +1,1292 @@
+{
+  "schema": 1,
+  "id": "opera_house",
+  "name": "Opera house",
+  "subtitle": "on fire",
+  "city": "Vesperine",
+  "home": [
+    "staccato",
+    "sable_choir"
+  ],
+  "status": "finished",
+  "music": "opera_house",
+  "ambience": "opera_house_fire",
+  "startArea": "stage",
+  "_note": "Opening night at the Grand Vesperine: the audience is gone, the fire has the fly tower, and two fighters finish the show under burning scenery. The boards give way into the trap room. Design: docs/stages/opera_house.md, art: docs/stages/opera_house_art.md. Owner: stages2.",
+  "areas": [
+    {
+      "id": "stage",
+      "name": "The stage",
+      "halfWidth": 620,
+      "walls": {
+        "left": {
+          "material": "timber_flats",
+          "splat": true
+        },
+        "right": {
+          "material": "timber_flats",
+          "splat": true
+        }
+      },
+      "spawn": [
+        -150,
+        150
+      ],
+      "layouts": {
+        "center": [
+          -150,
+          150
+        ],
+        "left": [
+          -580,
+          -480
+        ],
+        "right": [
+          480,
+          580
+        ]
+      },
+      "break": {
+        "id": "burning_boards",
+        "part": "floor",
+        "zone": [
+          -150,
+          150
+        ],
+        "hp": 4,
+        "points": [
+          0,
+          0,
+          1,
+          1,
+          2
+        ],
+        "countBlocked": false,
+        "breakOn": [
+          "hard",
+          "bounce"
+        ],
+        "superBreaks": true,
+        "persist": "match",
+        "transition": {
+          "to": "trap_room",
+          "frames": 150,
+          "damage": 1000,
+          "meter": [
+            100,
+            150
+          ],
+          "arrive": {
+            "attacker": {
+              "x": -220,
+              "state": "stand"
+            },
+            "defender": {
+              "x": 120,
+              "state": "knockdown",
+              "wakeup": 34
+            }
+          },
+          "cinematic": "opera_house_boards_fall"
+        }
+      },
+      "objects": [
+        {
+          "id": "fly_line_l",
+          "kind": "fly_line",
+          "name": "Fly line",
+          "x": -520,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "swing",
+              "startup": 16,
+              "active": 5,
+              "recovery": 19,
+              "air": [
+                6,
+                21
+              ],
+              "motion": [
+                [
+                  6,
+                  9,
+                  12.0,
+                  10.0
+                ],
+                [
+                  10,
+                  17,
+                  12.0,
+                  0
+                ],
+                [
+                  18,
+                  21,
+                  12.0,
+                  -10.0
+                ]
+              ],
+              "invuln": [
+                [
+                  6,
+                  14,
+                  "throw"
+                ]
+              ],
+              "hits": [
+                {
+                  "damage": 750,
+                  "chip": 56,
+                  "guard": "mid",
+                  "hitstun": 30,
+                  "blockstun": 14,
+                  "hitstop": 10,
+                  "push": [
+                    10,
+                    55
+                  ],
+                  "knock": "spin",
+                  "launch": [
+                    2.5,
+                    6.0
+                  ],
+                  "juggle": 1,
+                  "meter": [
+                    70,
+                    35
+                  ],
+                  "strength": 2,
+                  "box": [
+                    [
+                      10,
+                      10,
+                      85,
+                      100
+                    ]
+                  ],
+                  "at": 17,
+                  "len": 5
+                }
+              ],
+              "cooldown": 420,
+              "uses": 0,
+              "anim": "obj_rope_swing",
+              "_note": "Cut the fly line and swing across the stage feet first on the rope: about 2 m, mid, spinning knockdown, about -9 on block."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [
+                8,
+                31
+              ],
+              "crossOver": true,
+              "motion": [
+                [
+                  8,
+                  19,
+                  9.0,
+                  14.0
+                ],
+                [
+                  20,
+                  31,
+                  9.0,
+                  -14.0
+                ]
+              ],
+              "invuln": [
+                [
+                  8,
+                  28,
+                  "strike"
+                ]
+              ],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_counterweight_ride",
+              "_note": "Ride the sandbag counterweight up into the flies and drop over the opponent: the corner escape. Strike-invulnerable in the air, throwable on landing."
+            }
+          },
+          "z": -60,
+          "model": "oh_fly_line",
+          "anim": {
+            "idle": "rope_sway",
+            "used": "rope_cut"
+          }
+        },
+        {
+          "id": "fly_line_r",
+          "kind": "fly_line",
+          "name": "Fly line",
+          "x": 520,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "swing",
+              "startup": 16,
+              "active": 5,
+              "recovery": 19,
+              "air": [
+                6,
+                21
+              ],
+              "motion": [
+                [
+                  6,
+                  9,
+                  12.0,
+                  10.0
+                ],
+                [
+                  10,
+                  17,
+                  12.0,
+                  0
+                ],
+                [
+                  18,
+                  21,
+                  12.0,
+                  -10.0
+                ]
+              ],
+              "invuln": [
+                [
+                  6,
+                  14,
+                  "throw"
+                ]
+              ],
+              "hits": [
+                {
+                  "damage": 750,
+                  "chip": 56,
+                  "guard": "mid",
+                  "hitstun": 30,
+                  "blockstun": 14,
+                  "hitstop": 10,
+                  "push": [
+                    10,
+                    55
+                  ],
+                  "knock": "spin",
+                  "launch": [
+                    2.5,
+                    6.0
+                  ],
+                  "juggle": 1,
+                  "meter": [
+                    70,
+                    35
+                  ],
+                  "strength": 2,
+                  "box": [
+                    [
+                      10,
+                      10,
+                      85,
+                      100
+                    ]
+                  ],
+                  "at": 17,
+                  "len": 5
+                }
+              ],
+              "cooldown": 420,
+              "uses": 0,
+              "anim": "obj_rope_swing",
+              "_note": "Cut the fly line and swing across the stage feet first on the rope: about 2 m, mid, spinning knockdown, about -9 on block."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [
+                8,
+                31
+              ],
+              "crossOver": true,
+              "motion": [
+                [
+                  8,
+                  19,
+                  9.0,
+                  14.0
+                ],
+                [
+                  20,
+                  31,
+                  9.0,
+                  -14.0
+                ]
+              ],
+              "invuln": [
+                [
+                  8,
+                  28,
+                  "strike"
+                ]
+              ],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_counterweight_ride",
+              "_note": "Ride the sandbag counterweight up into the flies and drop over the opponent: the corner escape. Strike-invulnerable in the air, throwable on landing."
+            }
+          },
+          "z": -60,
+          "model": "oh_fly_line",
+          "anim": {
+            "idle": "rope_sway",
+            "used": "rope_cut"
+          }
+        },
+        {
+          "id": "founder_bust_l",
+          "kind": "founder_bust",
+          "name": "Founder's bust",
+          "x": -260,
+          "reach": 70,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 15,
+              "active": 1,
+              "recovery": 22,
+              "projectile": {
+                "spawnAt": 16,
+                "origin": "user",
+                "offset": [
+                  30,
+                  140
+                ],
+                "speed": 6.5,
+                "vy": 6.0,
+                "gravity": 0.32,
+                "life": 70,
+                "box": [
+                  [
+                    -28,
+                    -30,
+                    56,
+                    60
+                  ]
+                ],
+                "hit": {
+                  "damage": 600,
+                  "chip": 45,
+                  "guard": "mid",
+                  "hitstun": 26,
+                  "blockstun": 14,
+                  "hitstop": 9,
+                  "push": [
+                    30,
+                    45
+                  ],
+                  "knock": "down",
+                  "launch": [
+                    0,
+                    0
+                  ],
+                  "juggle": 1,
+                  "meter": [
+                    60,
+                    30
+                  ],
+                  "strength": 2
+                },
+                "hp": 1,
+                "hitsOwner": false
+              },
+              "consume": true,
+              "respawn": 720,
+              "cooldown": 0,
+              "uses": 0,
+              "anim": "obj_throw_overhead",
+              "_note": "Lob a plaster bust of one of the Grand's founders in a high arc; it bursts in plaster dust. Anti-air and approach cover, back in 12 s."
+            }
+          },
+          "z": -70,
+          "model": "oh_founder_bust",
+          "anim": {
+            "idle": "none",
+            "used": "bust_lift"
+          }
+        },
+        {
+          "id": "founder_bust_r",
+          "kind": "founder_bust",
+          "name": "Founder's bust",
+          "x": 260,
+          "reach": 70,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 15,
+              "active": 1,
+              "recovery": 22,
+              "projectile": {
+                "spawnAt": 16,
+                "origin": "user",
+                "offset": [
+                  30,
+                  140
+                ],
+                "speed": 6.5,
+                "vy": 6.0,
+                "gravity": 0.32,
+                "life": 70,
+                "box": [
+                  [
+                    -28,
+                    -30,
+                    56,
+                    60
+                  ]
+                ],
+                "hit": {
+                  "damage": 600,
+                  "chip": 45,
+                  "guard": "mid",
+                  "hitstun": 26,
+                  "blockstun": 14,
+                  "hitstop": 9,
+                  "push": [
+                    30,
+                    45
+                  ],
+                  "knock": "down",
+                  "launch": [
+                    0,
+                    0
+                  ],
+                  "juggle": 1,
+                  "meter": [
+                    60,
+                    30
+                  ],
+                  "strength": 2
+                },
+                "hp": 1,
+                "hitsOwner": false
+              },
+              "consume": true,
+              "respawn": 720,
+              "cooldown": 0,
+              "uses": 0,
+              "anim": "obj_throw_overhead",
+              "_note": "Lob a plaster bust of one of the Grand's founders in a high arc; it bursts in plaster dust. Anti-air and approach cover, back in 12 s."
+            }
+          },
+          "z": -70,
+          "model": "oh_founder_bust",
+          "anim": {
+            "idle": "none",
+            "used": "bust_lift"
+          }
+        },
+        {
+          "id": "stage_lift",
+          "kind": "stage_lift",
+          "name": "Stage lift",
+          "x": 0,
+          "reach": 90,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "hazard",
+              "startup": 20,
+              "active": 1,
+              "recovery": 27,
+              "projectile": {
+                "spawnAt": 24,
+                "origin": "object",
+                "offset": [
+                  120,
+                  0
+                ],
+                "speed": 0,
+                "life": 18,
+                "box": [
+                  [
+                    -60,
+                    0,
+                    120,
+                    120
+                  ]
+                ],
+                "hit": {
+                  "damage": 700,
+                  "chip": 52,
+                  "guard": "mid",
+                  "hitstun": 30,
+                  "blockstun": 12,
+                  "hitstop": 9,
+                  "push": [
+                    10,
+                    40
+                  ],
+                  "knock": "launch",
+                  "launch": [
+                    1.0,
+                    11.0
+                  ],
+                  "juggle": 1,
+                  "meter": [
+                    60,
+                    30
+                  ],
+                  "strength": 2
+                },
+                "hp": 99,
+                "hitsOwner": false
+              },
+              "cooldown": 900,
+              "uses": 0,
+              "anim": "obj_lever_kick",
+              "_note": "Kick the trap lever: the lift panel 1.2 m in front of you shoots up a metre and launches. Centre juggle starter, 15 s shared cooldown."
+            }
+          },
+          "z": -95,
+          "model": "oh_stage_lift",
+          "anim": {
+            "idle": "none",
+            "used": "lift_shoot"
+          }
+        }
+      ],
+      "pull": {
+        "kind": "draught",
+        "strength": 2
+      },
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "camera": {
+        "bounds": {
+          "x": [
+            -780,
+            780
+          ],
+          "y": [
+            -20,
+            540
+          ]
+        },
+        "fov": 30,
+        "distance": [
+          560,
+          820
+        ],
+        "height": 140,
+        "lookY": 112,
+        "pitch": -3,
+        "superDistance": 300
+      },
+      "light": {
+        "key": {
+          "dir": [
+            0.2,
+            0.6,
+            0.77
+          ],
+          "color": "#ffe2b0",
+          "intensity": 1.0,
+          "shadow": true
+        },
+        "rim": {
+          "dir": [
+            -0.3,
+            0.55,
+            -0.78
+          ],
+          "color": "#ff6a2a",
+          "intensity": 1.8
+        },
+        "ambient": {
+          "sky": "#2a0f0a",
+          "ground": "#120806",
+          "intensity": 0.35
+        },
+        "fog": {
+          "color": "#2a1410",
+          "near": 900,
+          "far": 5000
+        },
+        "exposure": 0.0,
+        "bloom": 0.75
+      },
+      "scene": "assets/stages/opera_house/stage.json",
+      "surface": "timber",
+      "musicPart": "a",
+      "life": [
+        {
+          "id": "backdrop_burn",
+          "where": "back",
+          "on": "loop",
+          "period": 5400,
+          "note": "the painted night-city backdrop burns from its top edge down over the round, then resets next round"
+        },
+        {
+          "id": "flats_flare",
+          "where": "back",
+          "on": "random",
+          "period": [
+            360,
+            840
+          ],
+          "note": "scenery flats in the wings flare and drop burning canvas"
+        },
+        {
+          "id": "embers",
+          "where": "front",
+          "on": "loop",
+          "period": 0,
+          "note": "embers and ash fall through the follow spot"
+        },
+        {
+          "id": "stagehand_hose",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "a stagehand in the wings sprays a hose at the fire"
+        },
+        {
+          "id": "chorus_run",
+          "where": "back",
+          "on": "round_start",
+          "note": "the last chorus member runs past in the wings with a costume rack"
+        },
+        {
+          "id": "fire_curtain",
+          "where": "back",
+          "on": "hit_heavy",
+          "note": "the iron fire curtain, stuck halfway, groans and drops 10 cm"
+        },
+        {
+          "id": "chandelier_jingle",
+          "where": "mid",
+          "on": "hit_heavy",
+          "note": "the fallen chandelier's crystals jingle on the boards"
+        },
+        {
+          "id": "curtain_sway",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "the half-burnt red curtains stir in the fire's draught"
+        },
+        {
+          "id": "audience_ghosts",
+          "where": "far",
+          "on": "loop",
+          "period": 0,
+          "note": "the empty stalls and boxes: velvet seats, tiers of gilt balconies glowing in the firelight"
+        },
+        {
+          "id": "footlight_pop",
+          "where": "front",
+          "on": "crack",
+          "note": "the footlights along the stage edge flicker, one pops"
+        },
+        {
+          "id": "seam_glow",
+          "where": "mid",
+          "on": "crack",
+          "note": "a seam between the boards opens, glowing, smoke curling up"
+        },
+        {
+          "id": "strand",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "Vesperine's strand: a glow through the fly tower where it fell on the dome"
+        },
+        {
+          "id": "fire_bell",
+          "where": "back",
+          "on": "time_low",
+          "note": "the fire curtain's emergency bell rings"
+        },
+        {
+          "id": "boards_fall",
+          "where": "mid",
+          "on": "break",
+          "note": "the burning boards collapse in a fountain of sparks; both fighters drop into the trap room"
+        }
+      ]
+    },
+    {
+      "id": "trap_room",
+      "name": "The trap room",
+      "halfWidth": 520,
+      "walls": {
+        "left": {
+          "material": "timber_post",
+          "splat": true
+        },
+        "right": {
+          "material": "timber_post",
+          "splat": true
+        }
+      },
+      "spawn": [
+        -150,
+        150
+      ],
+      "layouts": {
+        "center": [
+          -150,
+          150
+        ],
+        "left": [
+          -480,
+          -380
+        ],
+        "right": [
+          380,
+          480
+        ]
+      },
+      "break": null,
+      "objects": [
+        {
+          "id": "stored_flat_l",
+          "kind": "stored_flat",
+          "name": "Stored flat",
+          "x": -440,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "hazard",
+              "startup": 18,
+              "active": 1,
+              "recovery": 27,
+              "projectile": {
+                "spawnAt": 22,
+                "origin": "object",
+                "offset": [
+                  130,
+                  0
+                ],
+                "speed": 0,
+                "life": 16,
+                "box": [
+                  [
+                    -70,
+                    0,
+                    140,
+                    190
+                  ]
+                ],
+                "hit": {
+                  "damage": 650,
+                  "chip": 48,
+                  "guard": "overhead",
+                  "hitstun": 26,
+                  "blockstun": 13,
+                  "hitstop": 8,
+                  "push": [
+                    30,
+                    45
+                  ],
+                  "knock": "down",
+                  "launch": [
+                    0,
+                    0
+                  ],
+                  "juggle": 1,
+                  "meter": [
+                    55,
+                    28
+                  ],
+                  "strength": 2
+                },
+                "hp": 99,
+                "hitsOwner": false
+              },
+              "cooldown": 600,
+              "uses": 0,
+              "anim": "obj_flat_shove",
+              "_note": "Shove the stored flat so it slaps down 1.3 m in front of you. Overhead, knocks down; the flat is out for 10 s."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [
+                8,
+                31
+              ],
+              "crossOver": true,
+              "motion": [
+                [
+                  8,
+                  19,
+                  9.0,
+                  14.0
+                ],
+                [
+                  20,
+                  31,
+                  9.0,
+                  -14.0
+                ]
+              ],
+              "invuln": [
+                [
+                  8,
+                  28,
+                  "strike"
+                ]
+              ],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_flat_flip",
+              "_note": "Kick off the flat and flip over the opponent: the trap room's corner escape."
+            }
+          },
+          "z": -90,
+          "model": "oh_stored_flat",
+          "anim": {
+            "idle": "none",
+            "used": "flat_slap"
+          }
+        },
+        {
+          "id": "stored_flat_r",
+          "kind": "stored_flat",
+          "name": "Stored flat",
+          "x": 440,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "hazard",
+              "startup": 18,
+              "active": 1,
+              "recovery": 27,
+              "projectile": {
+                "spawnAt": 22,
+                "origin": "object",
+                "offset": [
+                  130,
+                  0
+                ],
+                "speed": 0,
+                "life": 16,
+                "box": [
+                  [
+                    -70,
+                    0,
+                    140,
+                    190
+                  ]
+                ],
+                "hit": {
+                  "damage": 650,
+                  "chip": 48,
+                  "guard": "overhead",
+                  "hitstun": 26,
+                  "blockstun": 13,
+                  "hitstop": 8,
+                  "push": [
+                    30,
+                    45
+                  ],
+                  "knock": "down",
+                  "launch": [
+                    0,
+                    0
+                  ],
+                  "juggle": 1,
+                  "meter": [
+                    55,
+                    28
+                  ],
+                  "strength": 2
+                },
+                "hp": 99,
+                "hitsOwner": false
+              },
+              "cooldown": 600,
+              "uses": 0,
+              "anim": "obj_flat_shove",
+              "_note": "Shove the stored flat so it slaps down 1.3 m in front of you. Overhead, knocks down; the flat is out for 10 s."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [
+                8,
+                31
+              ],
+              "crossOver": true,
+              "motion": [
+                [
+                  8,
+                  19,
+                  9.0,
+                  14.0
+                ],
+                [
+                  20,
+                  31,
+                  9.0,
+                  -14.0
+                ]
+              ],
+              "invuln": [
+                [
+                  8,
+                  28,
+                  "strike"
+                ]
+              ],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_flat_flip",
+              "_note": "Kick off the flat and flip over the opponent: the trap room's corner escape."
+            }
+          },
+          "z": -90,
+          "model": "oh_stored_flat",
+          "anim": {
+            "idle": "none",
+            "used": "flat_slap"
+          }
+        },
+        {
+          "id": "fire_bucket_l",
+          "kind": "fire_bucket",
+          "name": "Fire bucket",
+          "x": -220,
+          "reach": 70,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 14,
+              "active": 1,
+              "recovery": 21,
+              "projectile": {
+                "spawnAt": 15,
+                "origin": "user",
+                "offset": [
+                  35,
+                  110
+                ],
+                "speed": 9.0,
+                "vy": 1.2,
+                "gravity": 0.16,
+                "life": 50,
+                "box": [
+                  [
+                    -26,
+                    -24,
+                    52,
+                    48
+                  ]
+                ],
+                "hit": {
+                  "damage": 550,
+                  "chip": 40,
+                  "guard": "mid",
+                  "hitstun": 23,
+                  "blockstun": 12,
+                  "hitstop": 8,
+                  "push": [
+                    26,
+                    34
+                  ],
+                  "knock": "none",
+                  "launch": [
+                    0,
+                    0
+                  ],
+                  "juggle": 1,
+                  "meter": [
+                    50,
+                    25
+                  ],
+                  "strength": 1
+                },
+                "hp": 1,
+                "hitsOwner": false
+              },
+              "consume": true,
+              "respawn": 600,
+              "cooldown": 0,
+              "uses": 0,
+              "anim": "obj_throw_sidearm",
+              "_note": "Hurl a red fire bucket; it bursts in a cloud of sand. A quick poke, back in 10 s."
+            }
+          },
+          "z": -80,
+          "model": "oh_fire_bucket",
+          "anim": {
+            "idle": "bucket_swing",
+            "used": "bucket_throw"
+          }
+        },
+        {
+          "id": "fire_bucket_r",
+          "kind": "fire_bucket",
+          "name": "Fire bucket",
+          "x": 220,
+          "reach": 70,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 14,
+              "active": 1,
+              "recovery": 21,
+              "projectile": {
+                "spawnAt": 15,
+                "origin": "user",
+                "offset": [
+                  35,
+                  110
+                ],
+                "speed": 9.0,
+                "vy": 1.2,
+                "gravity": 0.16,
+                "life": 50,
+                "box": [
+                  [
+                    -26,
+                    -24,
+                    52,
+                    48
+                  ]
+                ],
+                "hit": {
+                  "damage": 550,
+                  "chip": 40,
+                  "guard": "mid",
+                  "hitstun": 23,
+                  "blockstun": 12,
+                  "hitstop": 8,
+                  "push": [
+                    26,
+                    34
+                  ],
+                  "knock": "none",
+                  "launch": [
+                    0,
+                    0
+                  ],
+                  "juggle": 1,
+                  "meter": [
+                    50,
+                    25
+                  ],
+                  "strength": 1
+                },
+                "hp": 1,
+                "hitsOwner": false
+              },
+              "consume": true,
+              "respawn": 600,
+              "cooldown": 0,
+              "uses": 0,
+              "anim": "obj_throw_sidearm",
+              "_note": "Hurl a red fire bucket; it bursts in a cloud of sand. A quick poke, back in 10 s."
+            }
+          },
+          "z": -80,
+          "model": "oh_fire_bucket",
+          "anim": {
+            "idle": "bucket_swing",
+            "used": "bucket_throw"
+          }
+        },
+        {
+          "id": "grave_trap",
+          "kind": "grave_trap",
+          "name": "Grave trap",
+          "x": 0,
+          "reach": 70,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "launch",
+              "startup": 5,
+              "active": 0,
+              "recovery": 0,
+              "exit": "air",
+              "exitVelocity": [
+                1.5,
+                12.5
+              ],
+              "airLock": 10,
+              "invuln": [
+                [
+                  1,
+                  5,
+                  "throw"
+                ]
+              ],
+              "cooldown": 300,
+              "uses": 0,
+              "anim": "obj_trap_launch",
+              "_note": "Step on the grave trap and pull the lever: it throws you straight up into a jump. Air attacks after 10 frames: a way over zoning."
+            }
+          },
+          "z": 0,
+          "model": "oh_grave_trap",
+          "anim": {
+            "idle": "none",
+            "used": "trap_rise"
+          }
+        }
+      ],
+      "pull": {
+        "kind": "draught",
+        "strength": 2
+      },
+      "origin": [
+        0,
+        -420,
+        0
+      ],
+      "camera": {
+        "bounds": {
+          "x": [
+            -680,
+            680
+          ],
+          "y": [
+            -20,
+            400
+          ]
+        },
+        "fov": 30,
+        "distance": [
+          540,
+          780
+        ],
+        "height": 130,
+        "lookY": 105,
+        "pitch": -1,
+        "superDistance": 300
+      },
+      "light": {
+        "key": {
+          "dir": [
+            0.1,
+            0.92,
+            0.36
+          ],
+          "color": "#ffb070",
+          "intensity": 0.95,
+          "shadow": true
+        },
+        "rim": {
+          "dir": [
+            0.5,
+            0.3,
+            -0.8
+          ],
+          "color": "#ff3a20",
+          "intensity": 1.3
+        },
+        "ambient": {
+          "sky": "#241008",
+          "ground": "#0a0604",
+          "intensity": 0.38
+        },
+        "fog": {
+          "color": "#1e0e0a",
+          "near": 700,
+          "far": 3600
+        },
+        "exposure": -0.05,
+        "bloom": 0.6
+      },
+      "scene": "assets/stages/opera_house/trap_room.json",
+      "surface": "timber",
+      "musicPart": "b",
+      "life": [
+        {
+          "id": "fire_shafts",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "orange light shafts fall through the burning holes in the stage above"
+        },
+        {
+          "id": "embers_fall",
+          "where": "front",
+          "on": "loop",
+          "period": 0,
+          "note": "embers drift down through the shafts"
+        },
+        {
+          "id": "sprinkler",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "a broken sprinkler pipe rains a thin curtain of water at the back"
+        },
+        {
+          "id": "winch_turn",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "the revolve's drum winch turns slowly, its chains clanking"
+        },
+        {
+          "id": "plank_fall",
+          "where": "mid",
+          "on": "random",
+          "period": [
+            420,
+            900
+          ],
+          "note": "a burning plank drops through from the stage above and sputters out"
+        },
+        {
+          "id": "emergency_lamps",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "red emergency lamps glow on the posts"
+        },
+        {
+          "id": "boards_groan",
+          "where": "back",
+          "on": "hit_heavy",
+          "note": "the boards overhead groan and shed dust and sparks"
+        },
+        {
+          "id": "fire_bell",
+          "where": "back",
+          "on": "time_low",
+          "note": "the emergency bell rings muffled through the boards"
+        }
+      ]
+    }
+  ],
+  "budget": {
+    "triangles": 175000,
+    "drawCalls": 24,
+    "textureMB": 12,
+    "lightmaps": 0
+  }
+}

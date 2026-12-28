@@ -42,7 +42,13 @@ if (!RUN) { console.log('skip smoke/flow opens a browser: run with QA_BROWSER=1 
     const ev = (fn, a) => page.evaluate(fn, a);
     const cdp = await context.newCDPSession(page);
     const snap = async (name) => { const c = await cdp.send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(OUT, name), Buffer.from(c.data, 'base64')); };
-    const hold = async (keys, ms) => { for (const k of keys) await page.keyboard.down(k); await page.waitForTimeout(ms); for (const k of keys) await page.keyboard.up(k); };
+    // Waits count sim frames, not wall time: on a busy machine with software GL the page can run far
+    // below 60 Hz, and a wall-clock wait would then test nothing.
+    const frames = async (n) => {
+      const f0 = await ev(() => window.__loj.simFrames);
+      await page.waitForFunction((t) => window.__loj.simFrames >= t, f0 + n, { timeout: 120000, polling: 100 });
+    };
+    const hold = async (keys, n) => { for (const k of keys) await page.keyboard.down(k); await frames(n); for (const k of keys) await page.keyboard.up(k); };
 
     await page.goto('http://127.0.0.1:' + port + '/index.html', { waitUntil: 'load' });
     await page.waitForFunction(() => window.__loj && window.__loj.ready, null, { timeout: 30000 });
@@ -51,71 +57,79 @@ if (!RUN) { console.log('skip smoke/flow opens a browser: run with QA_BROWSER=1 
     check(await ev(() => window.__loj.phase()) === 'title', 'starts on the title screen', await ev(() => window.__loj.phase()));
     await page.waitForTimeout(400);
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(500);
+    await page.waitForFunction(() => window.__loj.phase() === 'menu', null, { timeout: 30000, polling: 100 }).catch(() => {});
     const scr = await ev(() => window.__loj.phase());
     check(scr === 'menu', 'Enter on the title opens the main menu', 'screen ' + scr);
     await snap('flow-menu.png');
 
     // ---- training
     await ev(() => window.__loj.ctx.start({ mode: 'training', fighters: ['meridian', 'gravel_saint'], cpu: [0, 0], stage: 'greybox' }));
-    await page.waitForTimeout(300);
+    await page.waitForFunction(() => window.__loj.state.mode && window.__loj.state.running, null, { timeout: 60000, polling: 100 });
     check(await ev(() => window.__loj.state.mode && window.__loj.state.mode.name) === 'training', 'training starts');
+    await frames(10);
     const x0 = await ev(() => window.__loj.view.p[0].x);
-    await hold(['KeyD'], 700);
+    await hold(['KeyD'], 40);
     const x1 = await ev(() => window.__loj.view.p[0].x);
     check(x1 > x0 + 0.05, 'player 1 walks right on D', x0.toFixed(2) + ' -> ' + x1.toFixed(2) + ' m');
     await ev(() => window.__loj.ctx.trainingReset('left'));
-    await page.waitForTimeout(200);
+    await frames(3);
     const xl = await ev(() => window.__loj.view.p[0].x);
     check(xl < x0 - 0.5, 'reset to the left corner', 'x ' + xl.toFixed(2) + ' m');
     await page.keyboard.press('Digit8');   // reset middle (hotkey)
-    await page.waitForTimeout(200);
+    await frames(3);
     const xm = await ev(() => window.__loj.view.p[0].x);
     check(Math.abs(xm - x0) < 0.3, 'hotkey 8 resets to the middle', 'x ' + xm.toFixed(2) + ' m');
 
     await ev(() => window.__loj.ctx.record());
-    await page.waitForTimeout(700);          // lead-in
+    await page.waitForFunction(() => window.__loj.ctx.training.recording, null, { timeout: 60000, polling: 50 });   // after the lead-in
     const d0 = await ev(() => window.__loj.view.p[1].x);
-    await hold(['KeyA'], 700);               // player 1's keys drive the dummy while recording
+    await hold(['KeyA'], 40);                // player 1's keys drive the dummy while recording
     await ev(() => window.__loj.ctx.record());   // stop
     const info = await ev(() => ({ len: window.__loj.ctx.training.recLen, rec: window.__loj.ctx.training.recording }));
     const d1 = await ev(() => window.__loj.view.p[1].x);
-    check(info.len > 20 && !info.rec, 'record the dummy', info.len + ' frames recorded, dummy moved ' + (d1 - d0).toFixed(2) + ' m');
+    check(info.len >= 40 && info.len < 400 && !info.rec, 'record the dummy', info.len + ' frames recorded, dummy moved ' + (d1 - d0).toFixed(2) + ' m');
     await ev(() => window.__loj.ctx.trainingReset('center'));
     await ev(() => window.__loj.ctx.playback());
-    await page.waitForTimeout(800);
+    await frames(20);
     const pl = await ev(() => ({ playing: window.__loj.ctx.training.playing, pos: window.__loj.ctx.training.recPos, x: window.__loj.view.p[1].x }));
     check(pl.playing && pl.pos > 0, 'play the recording', 'at frame ' + pl.pos + ', dummy x ' + pl.x.toFixed(2));
     await ev(() => window.__loj.ctx.stopRecording());
 
     await page.keyboard.press('Escape');
-    await page.waitForTimeout(300);
+    await page.waitForFunction(() => window.__loj.state.paused, null, { timeout: 30000, polling: 50 }).catch(() => {});
     const paused = await ev(() => window.__loj.state.paused);
     const f0 = await ev(() => window.__loj.simFrames);
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(1000);
     const f1 = await ev(() => window.__loj.simFrames);
     check(paused && f1 === f0, 'Escape pauses and the sim stops', 'paused ' + paused + ', frames ' + f0 + ' -> ' + f1);
     await snap('flow-pause.png');
     await ev(() => window.__loj.ctx.resume());
-    await page.waitForTimeout(300);
+    await page.waitForFunction((t) => window.__loj.simFrames > t, f1, { timeout: 30000, polling: 50 }).catch(() => {});
     const f2 = await ev(() => window.__loj.simFrames);
     check(f2 > f1, 'resume runs the sim again', f1 + ' -> ' + f2);
 
     await ev(() => window.__loj.ctx.toSelect());
-    await page.waitForTimeout(300);
+    await page.waitForFunction(() => window.__loj.phase() === 'select', null, { timeout: 30000, polling: 100 }).catch(() => {});
     check(await ev(() => window.__loj.state.mode) === null && await ev(() => window.__loj.phase()) === 'select', 'back to character select', await ev(() => window.__loj.phase()));
 
     // ---- versus, two players on one keyboard
     await ev(() => window.__loj.ctx.start({ mode: 'versus', fighters: ['gravel_saint', 'meridian'], cpu: [0, 0], stage: 'greybox' }));
-    await page.waitForFunction(() => window.__loj.view.phase === 'fight', null, { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => window.__loj.state.running && window.__loj.view.phase === 'fight', null, { timeout: 120000, polling: 100 }).catch(() => {});
     check(await ev(() => window.__loj.view.phase) === 'fight', 'versus reaches the fight', await ev(() => window.__loj.view.phase));
     const a0 = await ev(() => [window.__loj.view.p[0].x, window.__loj.view.p[1].x]);
-    await hold(['KeyD', 'ArrowLeft'], 900);
+    await hold(['KeyD', 'ArrowLeft'], 50);
     const a1 = await ev(() => [window.__loj.view.p[0].x, window.__loj.view.p[1].x]);
     check(a1[0] > a0[0] && a1[1] < a0[1], 'both players walk with their own keys', 'p1 ' + a0[0].toFixed(2) + '->' + a1[0].toFixed(2) + ', p2 ' + a0[1].toFixed(2) + '->' + a1[1].toFixed(2));
     const h0 = await ev(() => window.__loj.view.p[1].health);
-    for (let i = 0; i < 12; i++) { await page.keyboard.down('KeyD'); await page.keyboard.press('KeyU'); await page.waitForTimeout(120); await page.keyboard.press('KeyI'); await page.waitForTimeout(160); await page.keyboard.up('KeyD'); }
-    const h1 = await ev(() => window.__loj.view.p[1].health);
+    // walk in and jab until something lands (at most 12 tries, each about 24 frames)
+    let h1 = h0;
+    await page.keyboard.down('KeyD');
+    for (let i = 0; i < 12 && h1 >= h0; i++) {
+      await page.keyboard.press('KeyU'); await frames(12);
+      await page.keyboard.press('KeyI'); await frames(12);
+      h1 = await ev(() => window.__loj.view.p[1].health);
+    }
+    await page.keyboard.up('KeyD');
     check(h1 < h0, 'player 1 can hit player 2', 'health ' + h0 + ' -> ' + h1);
     await snap('flow-versus.png');
     const errs = await ev(() => window.__loj.errors.map((e) => e.where + ': ' + e.msg.split('\n')[0]));

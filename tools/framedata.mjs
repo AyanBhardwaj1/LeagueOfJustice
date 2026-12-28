@@ -15,7 +15,7 @@
 //   normal get-up (no quick rise): the time to set up a meaty. Air moves: value when the hit lands just before landing
 //   (stun - landing recovery). Throws: advantage after the throw animation ends; onBlock is null (throws can't be blocked).
 //   Moves with no hits and no projectile (stances) get null.
-//   Exported: derive(move, rules) -> { onHit, onBlock } (same as computeAdvantage).
+//   Exported: derive(move, rules or fighter) -> { onHit, onBlock } (same as computeAdvantage).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -96,9 +96,38 @@ export function keyHit(mv) {
   return mv.projectile && mv.projectile.hit ? mv.projectile.hit : null;
 }
 
-/** Compute { onHit, onBlock } for one move from its data and the rules. */
-export function computeAdvantage(mv, rules = defaultRules()) {
+/**
+ * A ground move whose motion lifts the fighter and that is still airborne on its last frame: the fighter then falls
+ * (jump gravity, helpless) and plays the move's landing recovery. Returns those extra frames (0 if it lands in time).
+ * Mirrors the sim's integer physics: motion segments set velocity; after a rising segment ends vertical speed is 0;
+ * airborne and outside a segment, gravity pulls; touching the floor during the move ends the fall.
+ */
+export function airTail(mv, rules = defaultRules(), fighter = null) {
+  if (!mv.motion || !mv.motion.some((s) => s[3] > 0) || mv.until === 'land') return 0;
+  if (mv.from.includes('air') && !mv.from.includes('stand')) return 0;
+  const jh = (fighter && fighter.jump && fighter.jump.height) || 150, jf = (fighter && fighter.jump && fighter.jump.frames) || 42;
+  const g = Math.max(1, Math.round((800 * jh) / (jf * jf)));
+  const maxFall = Math.round(rules.gravity.maxFall * 100);
+  const segs = mv.motion.map((s) => [s[0], s[1], Math.round(s[3] * 100)]);
+  let y = 0, vy = 0, air = false;
   const total = totalOf(mv);
+  for (let t = 1; t <= total; t++) {
+    let seg = false, ended = false;
+    for (const [a, b, v] of segs) { if (t >= a && t <= b) { vy = v; seg = true; break; } if (t === b + 1) ended = true; }
+    if (!seg && !air) vy = 0; else if (!seg && ended && vy > 0) vy = 0;
+    if (air && !seg) { vy -= g; if (vy < -maxFall) vy = -maxFall; }
+    y += vy;
+    if (y > 0) air = true; else if (air || y < 0) { y = 0; if (vy <= 0) { air = false; vy = 0; } }
+  }
+  if (!air) return 0;
+  let n = 0;
+  while (air && n < 600) { vy -= g; if (vy < -maxFall) vy = -maxFall; y += vy; n++; if (y <= 0) air = false; }
+  return n + (mv.landing ?? rules.movement.landingRecovery);
+}
+
+/** Compute { onHit, onBlock } for one move from its data and the rules (fighter: for jump gravity, optional). */
+export function computeAdvantage(mv, rules = defaultRules(), fighter = null) {
+  const total = totalOf(mv) + airTail(mv, rules, fighter);
   const landing = mv.landing ?? rules.movement.landingRecoveryAfterAirAttack;
   const air = mv.from.includes('air') && !mv.from.includes('stand');
   if (mv.throw && mv.hits.length && mv.hits[0].guard === 'throw') {
@@ -120,8 +149,12 @@ export function computeAdvantage(mv, rules = defaultRules()) {
   const onBlock = hit.guard === 'unblockable' || hit.guard === 'throw' ? null : hit.blockstun - rem;
   return { onHit, onBlock };
 }
-/** derive(move[, rules]) -> { onHit, onBlock }: same as computeAdvantage, rules default to data/rules.json. */
-export const derive = (mv, rules) => computeAdvantage(mv, rules && rules.movement ? rules : defaultRules());
+/** derive(move[, rules or fighter[, fighter]]) -> { onHit, onBlock }: computeAdvantage with data/rules.json by default. */
+export const derive = (mv, a, b) => {
+  const rules = a && a.movement ? a : defaultRules();
+  const fighter = a && a.jump ? a : b && b.jump ? b : null;
+  return computeAdvantage(mv, rules, fighter);
+};
 
 export function borrowedIn(name) {
   const low = ' ' + name.toLowerCase().replace(/[^a-z0-9\- ]/g, ' ').replace(/\s+/g, ' ') + ' ';
@@ -186,6 +219,22 @@ export function validateFighter(f, rules, file = '') {
   const standTop = Math.max(...f.hurt.stand.map((b) => b[1] + b[3]));
   if (Math.abs(standTop - f.body.height) > 12) warnings.push(W(`standing hurtbox top ${standTop} cm vs height ${f.body.height} cm`));
   if (!f.trait.name || !f.trait.desc || typeof f.trait.vars !== 'object') errors.push(W('trait needs name, desc, vars'));
+  if (f.animNotes !== undefined && (typeof f.animNotes !== 'object' || Object.values(f.animNotes).some((v) => typeof v !== 'string' || !/[a-z]/i.test(v)))) errors.push(W('animNotes must map clip id to a motion description'));
+  {
+    const shared = sharedClips(), used = [...new Set(f.moves.map((m) => m.anim))];
+    const bare = used.filter((a) => !shared.has(a) && !(f.animNotes && f.animNotes[a]));
+    if (bare.length) warnings.push(W(`clips with no motion description (animNotes or docs/combat.md section 22): ${bare.join(', ')}`));
+  }
+  if (f.tag !== undefined) {
+    const ids = new Map(f.moves.map((m) => [m.id, m]));
+    for (const k of ['entry', 'assist']) {
+      const m = ids.get(f.tag && f.tag[k]);
+      if (!m) { errors.push(W(`tag.${k} "${f.tag && f.tag[k]}" is not a move id`)); continue; }
+      if (!m.hits.length && !(m.projectile && m.projectile.hit)) errors.push(W(`tag.${k} ${m.id} must hit`));
+      if (['throw', 'super', 'oath', 'trait'].includes(m.kind) || m.vow || m.cost) errors.push(W(`tag.${k} ${m.id} must be a free strike, special or projectile (no throw, oath, super, trait, vow or meter)`));
+      if (m.requires) errors.push(W(`tag.${k} ${m.id} needs a trait value; pick a move that always works`));
+    }
+  } else warnings.push(W('no tag block (tag.entry, tag.assist): needed for 2v2'));
   if (!Array.isArray(f.lines.intro) || !Array.isArray(f.lines.win)) errors.push(W('lines.intro and lines.win must be lists'));
 
   const ids = new Map();
@@ -221,6 +270,12 @@ export function validateFighter(f, rules, file = '') {
       if (typeof q.var !== 'string' || !(q.var in (f.trait.vars || {}))) errors.push(`${where}: requires.var "${q && q.var}" is not one of trait.vars`);
       for (const k of ['min', 'max', 'spend']) if (q[k] !== undefined && !isInt(q[k])) errors.push(`${where}: requires.${k} must be a whole number`);
     }
+    if (mv.counter) {
+      const c = mv.counter;
+      if (!Array.isArray(c.window) || c.window.length !== 2 || c.window[0] < 1 || c.window[1] < c.window[0] || c.window[1] > totalOf(mv)) errors.push(`${where}: counter.window [from, to] must sit inside the move`);
+      if (!isInt(c.delay) || c.delay < 0 || !isInt(c.recovery) || c.recovery < 0) errors.push(`${where}: counter.delay and counter.recovery are whole frames`);
+      if (!c.hit) errors.push(`${where}: counter.hit missing`); else validateHit(c.hit, `${where} counter hit`, mv, errors, { projectile: true });
+    }
     if (mv.feint) { const r = mv.feint; if (!Array.isArray(r) || r.length !== 2 || r[0] < 1 || r[1] < r[0] || r[1] > mv.startup) errors.push(`${where}: feint [from, to] must sit inside startup 1..${mv.startup}`); }
     if (mv.hurtExtra) for (const r of mv.hurtExtra) if (!Array.isArray(r) || r.length !== 6 || r[0] < 1 || r[1] < r[0] || r[1] > total || !isBox(r.slice(2))) errors.push(`${where}: hurtExtra ${JSON.stringify(r)} must be [from, to, x, y, w, h]`);
     const wantCost = mv.kind === 'oath' ? rules.meter.oathCost : mv.kind === 'super' ? rules.meter.superCost : 0;
@@ -246,7 +301,7 @@ export function validateFighter(f, rules, file = '') {
       else if (!p.hit) errors.push(`${where}: projectile.hit missing`); else validateHit(p.hit, `${where} projectile hit`, mv, errors, { projectile: true });
     }
     if (!mv.hits.length && !mv.projectile && !mv.hold && mv.kind !== 'trait') warnings.push(`${where}: no hits and no projectile`);
-    const adv = computeAdvantage(mv, rules);
+    const adv = computeAdvantage(mv, rules, f);
     if (mv.onHit !== adv.onHit || mv.onBlock !== adv.onBlock) errors.push(`${where}: onHit/onBlock stale (stored ${mv.onHit}/${mv.onBlock}, computed ${adv.onHit}/${adv.onBlock}); run node tools/framedata.mjs`);
     if ((mv.kind === 'normal' || mv.kind === 'command') && adv.onBlock !== null && adv.onBlock > 4) warnings.push(`${where}: +${adv.onBlock} on block is a lot for a normal`);
   }
@@ -331,15 +386,22 @@ export function validateRules(r) {
 }
 
 // ---------- writing back with stable, readable formatting ----------
+/** One-line JSON with a space after each comma and colon between values (never inside strings). */
+function inlineJson(v) {
+  if (Array.isArray(v)) return '[' + v.map(inlineJson).join(', ') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).map((k) => JSON.stringify(k) + ': ' + inlineJson(v[k])).join(', ') + '}';
+  return JSON.stringify(v);
+}
+
 export function formatJson(v, ind = '') {
   if (Array.isArray(v)) {
-    if (v.every((x) => typeof x !== 'object' || x === null || (Array.isArray(x) && x.every((y) => typeof y !== 'object' || y === null)))) return JSON.stringify(v).replace(/,/g, ', ');
+    if (v.every((x) => typeof x !== 'object' || x === null || (Array.isArray(x) && x.every((y) => typeof y !== 'object' || y === null)))) return inlineJson(v);
     return '[\n' + v.map((x) => ind + '  ' + formatJson(x, ind + '  ')).join(',\n') + '\n' + ind + ']';
   }
   if (v && typeof v === 'object') {
     const ks = Object.keys(v);
     const flat = JSON.stringify(v);
-    if (flat.length < 110 && !ks.some((k) => Array.isArray(v[k]) && v[k].some((x) => typeof x === 'object' && x !== null && !Array.isArray(x)))) return flat.replace(/,"/g, ', "').replace(/":/g, '": ').replace(/,(?=[-\d[])/g, ', ');
+    if (flat.length < 110 && !ks.some((k) => Array.isArray(v[k]) && v[k].some((x) => typeof x === 'object' && x !== null && !Array.isArray(x)))) return inlineJson(v);
     return '{\n' + ks.map((k) => ind + '  ' + JSON.stringify(k) + ': ' + formatJson(v[k], ind + '  ')).join(',\n') + '\n' + ind + '}';
   }
   return JSON.stringify(v);
@@ -369,6 +431,16 @@ export function frameTable(f) {
   return [`${f.name} (${f.id}), health ${f.health}, ${f.moves.length} moves. st = first active frame (startup + 1).`, line(rows[0]), w.map((n) => '-'.repeat(n)).join('  '), ...rows.slice(1).map(line)].join('\n');
 }
 
+/** Clip ids described in docs/combat.md section 22 (shared by every fighter). */
+export function sharedClips() {
+  try {
+    const doc = fs.readFileSync(path.join(ROOT, 'docs/combat.md'), 'utf8');
+    const i = doc.indexOf('## 22.'), j = doc.indexOf('\n## ', i + 5);
+    const sec = i < 0 ? '' : doc.slice(i, j < 0 ? undefined : j);
+    return new Map([...sec.matchAll(/^\| `([A-Za-z0-9]+)` \| ([^|\n]*[A-Za-z][^|\n]*) \|/gm)].map((m) => [m[1], m[2].trim()]));
+  } catch { return new Map(); }
+}
+
 /** Markdown move list and anim usage for docs/combat.md. */
 export function docTables(fighters) {
   const out = [];
@@ -386,7 +458,8 @@ export function docTables(fighters) {
       if (mv.closeWithin) notes.push(`close (<= ${mv.closeWithin} cm)`);
       if (mv.requires) notes.push(`needs ${mv.requires.var}${mv.requires.max !== undefined ? ' <= ' + mv.requires.max : ' >= ' + (mv.requires.min ?? 0)}${mv.requires.spend ? ', spends ' + mv.requires.spend : ''}`);
       if (mv.feint) notes.push(`feint with T on frames ${mv.feint[0]}-${mv.feint[1]}`);
-      if (mv.fake) notes.push('fake: deals nothing');
+      if (mv.projectile && mv.projectile.fake) notes.push(`fake: looks like ${mv.projectile.looksLike}, deals nothing`);
+      if (mv.counter) notes.push(`counter on frames ${mv.counter.window[0]}-${mv.counter.window[1]}: answers with ${mv.counter.hit.damage} (${mv.counter.hit.knock})`);
       if (mv.chainOnly) notes.push('string only');
       if (mv.cost) notes.push(`${mv.cost / 1000} bar${mv.cost > 1000 ? 's' : ''}`);
       for (const r of mv.invuln) notes.push(`${r[2]} invuln ${r[0]}-${r[1]}`);
@@ -401,10 +474,13 @@ export function docTables(fighters) {
     }
     out.push('');
   }
-  const use = new Map();
-  for (const f of fighters) for (const mv of f.moves) { if (!use.has(mv.anim)) use.set(mv.anim, []); use.get(mv.anim).push(`${f.id}:${mv.id}`); }
-  out.push(`### Animation clips used (${use.size})`, '', '| anim | used by |', '|---|---|');
-  for (const k of [...use.keys()].sort()) out.push(`| \`${k}\` | ${use.get(k).join(' ')} |`);
+  const use = new Map(), note = new Map(), shared = sharedClips();
+  for (const f of fighters) for (const mv of f.moves) {
+    if (!use.has(mv.anim)) use.set(mv.anim, []); use.get(mv.anim).push(`${f.id}:${mv.id}`);
+    const n = f.animNotes && f.animNotes[mv.anim]; if (n && !note.has(mv.anim)) note.set(mv.anim, n);
+  }
+  out.push(`### Animation clips used (${use.size})`, '', 'Motion: the fighter\'s own note (`animNotes` in its data file), or the shared description in section 22.', '', '| clip | used by | motion |', '|---|---|---|');
+  for (const k of [...use.keys()].sort()) out.push(`| \`${k}\` | ${use.get(k).join(' ')} | ${esc(note.get(k) || shared.get(k) || 'MISSING: no description')} |`);
   out.push('');
   return out.join('\n');
 }
@@ -426,7 +502,7 @@ export function main(argv = process.argv.slice(2), log = console.log) {
       let changed = false;
       for (const mv of f.moves) {
         if (!Array.isArray(mv.hits) || !Array.isArray(mv.from)) continue;
-        const adv = computeAdvantage(mv, rules);
+        const adv = computeAdvantage(mv, rules, f);
         if (mv.onHit !== adv.onHit || mv.onBlock !== adv.onBlock) { mv.onHit = adv.onHit; mv.onBlock = adv.onBlock; changed = true; }
       }
       if (changed) { fs.writeFileSync(file, formatJson(f) + '\n'); log(`wrote onHit/onBlock into ${path.relative(ROOT, file)}`); }

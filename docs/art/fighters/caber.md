@@ -1,9 +1,9 @@
 # Caber — Fergus Muir
 
 **215 cm · 48 · he/him · 7.6 heads · Cairnmoor · home stage Highland Bridge**
-Strongman and storyteller of the high glens.
+Rage giant: a storyteller of the high glens who grows bigger and stronger the angrier he gets.
 
-**At a glance:** a towering, bald Highland strongman with a huge dark-grey beard plaited into one long braid that ends in an iron ring, a tartan sash across a bare chest, a kilt, and his right forearm locked in an oak-and-iron brace, raised for the throw.
+**At a glance:** a towering, bald Highland strongman hunched forward in a roar, fists like anvils, a huge dark-grey beard plaited into one braid with an iron ring, a slate-and-brick tartan sash and kilt, his right forearm locked in an oak-and-iron brace.
 
 ## Build
 Giant and thick everywhere: a barrel chest and a big hard belly, enormous traps and shoulders, very thick arms (the right bigger, from 30 years of tossing), thick wrists, a heavy neck, legs like tree trunks with huge calves. Hairy chest and forearms, grey in the hair. About 165 kg. He moves slowly until he throws.
@@ -17,45 +17,44 @@ Giant and thick everywhere: a barrel chest and a big hard belly, enormous traps 
 - **Expressions:** *effort* — a roar that pulls the beard wide, every vein on the neck; *pain* — a bellow and a laugh after; *contempt* — he yawns; *triumph* — arms wide, he starts telling a story (mouth moving, eyes shut).
 
 ## Costume A — "The Games" (signature)
-- **Kilt** in Cairnmoor's own heavy wool tartan (moss green `#3e5a3a`, slate grey, heather purple), pleats at the back that swing, a broad leather belt with an iron buckle.
+- **Kilt** in Cairnmoor's own heavy wool tartan (slate grey `#4a5560` with a brick-red over-check `#8a2e22`), pleats at the back that swing, a broad leather belt with an iron buckle.
 - **Tartan sash** over the left shoulder across the bare chest to the right hip, ending in a long **fringe**.
-- **Oak-and-iron brace** on the right forearm, elbow to knuckles: two oak splints carved with knotwork, bound with three blackened iron bands, leather lining, laced; the knotwork glows faintly heather on a full charge; a real arm inside it (an old break that never set right). It is a brace, not a wooden limb.
+- **Oak-and-iron brace** on the right forearm, elbow to knuckles: two oak splints carved with knotwork, bound with three blackened iron bands, leather lining, laced; the knotwork glows ember-red as his rage builds; a real arm inside it (an old break that never set right). It is a brace, not a wooden limb.
 - Thick wool hose to the knee, heavy laced brogues; leather wrist strap on the left.
 
 ## Costume B — "Winter"
 Summer: a rough undyed wool jumper with the sleeves cut off, a grey tweed kilt, the sash in deep red tartan, bare feet.
 
 ## Costume C — "The Storyteller" (earned)
-A long dark green wool plaid worn over the shoulder and pinned with a big iron brooch, the beard braid wrapped with leather and bone beads.
+A long dark slate wool plaid worn over the shoulder and pinned with a big iron brooch, the beard braid wrapped with leather and bone beads.
 
 ## Palette (A)
 | Role | Hex | Where |
 |---|---|---|
-| Base | `#3e5a3a` | kilt and sash tartan (moss) |
+| Base | `#4a5560` | kilt and sash tartan (slate) |
 | Secondary | `#5c3a24` | belt, brace leather, brogues |
 | Accent | `#2a2826` | iron bands, ring, buckle |
-| Accent 2 | `#a06a3a` | oak |
-| Signal | `#8a6496` | heather: the dust and grit of his throws, the strain glow on a full charge |
+| Accent 2 | `#8a2e22` | brick over-check in the tartan |
+| Signal | `#a03c3c` | ember red: the strain glow in the brace, the dust and grit of his throws, the flush at full rage |
 | Skin | `#e0b09a` | |
 
 ## Silhouette keys
-1. **Raised right arm in a banded oak brace** — a thick, squared forearm above the head.
+1. **A forward hunch with the shoulders heaved up into a wall**, the head low between them, both fists hanging huge.
 2. **A huge beard with one long braid and a ring** hanging from a bald head.
-3. **Kilt and fringed sash** on the tallest human body in the game.
+3. **Kilt and fringed sash** on the tallest human body in the game; the banded oak brace on one forearm.
 
 ## Power
-Brute strength, no magic. He tears up pieces of the stage — a fence post, a slab, a beam of the bridge — and throws them end over end like a caber. Charged throws pull heather-tinted dust and grit up around his feet; walls crack early. When he lands a throw the iron ring on his beard swings and clacks.
+Brute strength that **grows with his rage**, in three clear steps through a fight: his skin flushes from ruddy to brick-red, veins rise along the arms and neck, the shoulders hunch higher, the fists swell (up to 1.3×), the brace's knotwork glows ember-red. No magic and no colour change past a flush. He tears up pieces of the stage (a fence post, a slab, a beam of the bridge) and throws them end over end like a caber. Charged throws pull ember-tinted dust and grit up around his feet; the floor cracks under his fists.
 
 ## Idle stance
-Feet wide, the right arm held up beside the head in the brace, fist closed, the left hand on the belt. He rolls the neck and breathes like bellows; the kilt pleats sway.
+Feet wide, knees bent, leaning forward, both fists low and loose, the braced arm a little ahead. He breathes like bellows, shoulders heaving; the beard ring swings. At full rage the idle tightens into a crouch with a low growl.
 
 ## Damage
 - 66%: the sash slips off the shoulder; one iron band on the brace splits.
 - 33%: the beard braid half-undone, the ring hanging; blood in the beard; a pleat torn out of the kilt.
 
 ## Not to be confused with
-The red-bearded, wooden-legged king of animated Highland films; red-haired barbarian warriors; any axe-wielding "Scotsman" mascot. **Beard dark grey, not red. No axe, no claymore, no wooden leg** — the oak is a brace on a real arm.
-
+The famous green rage giant: **never green skin, never torn purple trousers, never green-and-purple anywhere on him.** His tartan is slate and brick. Also not the red-bearded, wooden-legged king of animated Highland films, red-haired barbarians, or an axe-wielding "Scotsman" mascot. **Beard dark grey, not red. No axe, no claymore, no wooden leg** — the oak is a brace on a real arm.
 ```json
 {
  "id": "caber",
@@ -160,8 +159,8 @@ The red-bearded, wooden-legged king of animated Highland films; red-haired barba
     "legs"
    ],
    "material": "cloth wool",
-   "color": "#3e5a3a",
-   "notes": "Cairnmoor sett: slate grey #5a6066, heather purple #6a4a72, moss green; deep back pleats (lag 4)"
+   "color": "#4a5560",
+   "notes": "Cairnmoor sett: slate grey #4a5560 with a brick-red over-check #8a2e22; deep back pleats (lag 4)"
   },
   {
    "piece": "tartan sash",
@@ -169,7 +168,7 @@ The red-bearded, wooden-legged king of animated Highland films; red-haired barba
     "torso"
    ],
    "material": "cloth wool",
-   "color": "#3e5a3a",
+   "color": "#4a5560",
    "notes": "left shoulder to right hip over bare chest, long fringe"
   },
   {
@@ -185,7 +184,7 @@ The red-bearded, wooden-legged king of animated Highland films; red-haired barba
    ],
    "material": "wood oak + metal steel",
    "color": "#a06a3a",
-   "notes": "right arm only, elbow to knuckles, 2 carved splints, 3 blackened iron bands #2a2826, leather lining, laced; carved knotwork that glows faintly heather #8a6496 on a full charge"
+   "notes": "right arm only, elbow to knuckles, 2 carved splints, 3 blackened iron bands #2a2826, leather lining, laced; carved knotwork that glows ember-red #a03c3c as his rage builds"
   },
   {
    "piece": "wool hose",
@@ -224,17 +223,19 @@ The red-bearded, wooden-legged king of animated Highland films; red-haired barba
   }
  ],
  "palette": [
-  "#3e5a3a",
+  "#4a5560",
   "#5c3a24",
   "#2a2826",
-  "#8a6496",
+  "#a03c3c",
   "#e0b09a",
+  "#8a2e22",
   "#a06a3a"
  ],
  "outline": [
-  "raised right arm in a banded oak brace",
-  "huge beard with one long braid and a ring, bald head",
-  "kilt and fringed sash on the tallest human body"
- ]
+  "forward hunch, shoulders heaved into a wall, huge fists hanging",
+  "bald head, huge beard braided into one rope with an iron ring",
+  "kilt and fringed sash on the tallest human; banded oak brace on one forearm"
+ ],
+ "fx": "rage steps 1-3: skin flush #e0b09a -> #c8705a, veins, shoulders +6 cm, fists x1.3; brace knotwork glow #a03c3c; throw grit and dust tinted ember; floor cracks"
 }
 ```

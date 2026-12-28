@@ -49,7 +49,7 @@ for (const id of ids) {
   test(`${id}: lows hit low, overheads hit overhead (tags agree with guard)`, () => {
     const bad = [];
     for (const m of f.moves) {
-      const g = (m.hits.length ? m.hits : m.projectile ? [m.projectile.hit] : []).map((h) => h.guard);
+      const g = (m.hits.length ? m.hits : m.projectile ? [m.projectile.hit] : []).filter(Boolean).map((h) => h.guard);
       if ((m.tags || []).includes('low') && !g.includes('low')) bad.push(m.id);
       if ((m.tags || []).includes('overhead') && !g.includes('overhead')) bad.push(m.id);
     }

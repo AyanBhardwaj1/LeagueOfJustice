@@ -150,7 +150,21 @@ export function fillView(m, v) {
     ev.kind = S[eo + E_KIND]; ev.owner = owner; ev.move = T.ids[i];
     ev.x = S[eo + E_X] * U; ev.y = S[eo + E_Y] * U; ev.vx = S[eo + E_VX] * U; ev.vy = S[eo + E_VY] * U;
     ev.facing = S[eo + E_FACING]; ev.frame = S[eo + E_FRAME]; ev.life = S[eo + E_LIFE];
-    const mo = i * MV_SIZE, nb = Math.min(4, T.mv[mo + MV_P_NBOX]), b0 = T.mv[mo + MV_P_BOX0];
+    const mo = i * MV_SIZE;
+    if (ev.kind === 3) {
+      // ghost: the move's strike boxes active on its frame
+      let nb = 0;
+      const n = T.mv[mo + MV_NHIT], hb = T.mv[mo + MV_HIT0], HT = T.hits, t = ev.frame;
+      for (let k = 0; k < n; k++) {
+        const ho = (hb + k) * HT_SIZE;
+        if (t < HT[ho + HT_AT] || t >= HT[ho + HT_AT] + HT[ho + HT_LEN]) continue;
+        const c = HT[ho + HT_NBOX], b0 = HT[ho + HT_BOX0];
+        for (let j = 0; j < c && nb < 4; j++) box(ev.hit, (nb++) * 4, S[eo + E_X], S[eo + E_Y], ev.facing, T.boxes, (b0 + j) * 4);
+      }
+      ev.nHit = nb;
+      continue;
+    }
+    const nb = Math.min(4, T.mv[mo + MV_P_NBOX]), b0 = T.mv[mo + MV_P_BOX0];
     for (let k = 0; k < nb; k++) box(ev.hit, k * 4, S[eo + E_X], S[eo + E_Y], ev.facing, T.boxes, (b0 + k) * 4);
     ev.nHit = nb;
   }
@@ -176,7 +190,7 @@ function fillPlayer(m, p, pv) {
   } else {
     pv.move = ''; pv.moveName = ''; pv.moveIndex = -1; pv.moveKind = ''; pv.moveFrame = 0; pv.movePhase = ''; pv.moveLength = 0;
   }
-  pv.cancelable = S[o + P_CANCEL_OK] === 1 && S[o + P_CONTACT] !== 0;
+  pv.cancelable = internals.cancelOpen(m, p);
   pv.hitstun = S[o + P_HITSTUN]; pv.blockstun = S[o + P_BLOCKSTUN]; pv.hitstopSelf = S[o + P_HITSTOP];
   const crouch = internals.isCrouching(m, p);
   pv.crouching = crouch;

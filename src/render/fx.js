@@ -47,6 +47,23 @@ export function spawn(P, x, y, z, vx, vy, vz, size, grow, r, g, b, a, life, shap
   return o;
 }
 
+/**
+ * Allocation-free spawn for per-frame emitters: fill SQ (start from SQ.set(SQ_DEFAULT)), then spawnQ(pool).
+ * SQ layout = spawn() argument order: 0-2 pos, 3-5 vel, 6 size, 7 grow, 8-11 rgba, 12 life, 13 shape, 14 stretch,
+ * 15 gravity, 16 drag, 17 rot, 18 rotVel, 19 aspect, 20 fadePow.
+ */
+export const SQ = new Float64Array(21);
+export const SQ_DEFAULT = new Float64Array([0, 0, 0, 0, 0, 0, 0.1, 0, 1, 1, 1, 1, 0.3, 0, 0, 0, 0, 0, 0, 1, 1]);
+export function spawnQ(P) {
+  const i = P.next;
+  P.next = (P.next + 1) % P.max;
+  const d = P.d, o = i * PF, q = SQ;
+  d[o] = q[0]; d[o + 1] = q[1]; d[o + 2] = q[2]; d[o + 3] = q[3]; d[o + 4] = q[4]; d[o + 5] = q[5];
+  d[o + 6] = q[6]; d[o + 7] = q[7]; d[o + 8] = q[8]; d[o + 9] = q[9]; d[o + 10] = q[10]; d[o + 11] = q[11];
+  d[o + 12] = q[12]; d[o + 13] = q[12]; d[o + 14] = q[13]; d[o + 15] = q[17]; d[o + 16] = q[18];
+  d[o + 17] = q[14]; d[o + 18] = q[15]; d[o + 19] = q[16]; d[o + 20] = q[19] || 1; d[o + 21] = q[20] || 1;
+}
+
 function updatePool(P, dt, floorY) {
   const d = P.d;
   let n = 0;

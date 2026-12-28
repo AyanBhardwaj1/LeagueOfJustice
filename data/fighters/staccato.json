@@ -16,7 +16,7 @@
   "moves": [
     {
       "id": "c5L",
-      "name": "Ghost note",
+      "name": "Stick tap",
       "kind": "normal",
       "input": "5L",
       "from": ["stand"],
@@ -99,7 +99,7 @@
     },
     {
       "id": "5LL",
-      "name": "Double stroke",
+      "name": "Double tap",
       "kind": "normal",
       "input": "5L",
       "from": ["stand"],
@@ -141,7 +141,7 @@
     },
     {
       "id": "5LLL",
-      "name": "Flam",
+      "name": "Triple tap",
       "kind": "normal",
       "input": "5L",
       "from": ["stand"],
@@ -183,7 +183,7 @@
     },
     {
       "id": "c5M",
-      "name": "Snare elbow",
+      "name": "Stick elbow",
       "kind": "normal",
       "input": "5M",
       "from": ["stand"],
@@ -225,7 +225,7 @@
     },
     {
       "id": "f5M",
-      "name": "Ride reach",
+      "name": "Long stick",
       "kind": "normal",
       "input": "5M",
       "from": ["stand"],
@@ -266,7 +266,7 @@
     },
     {
       "id": "5MM",
-      "name": "Ride again",
+      "name": "Long stick again",
       "kind": "normal",
       "input": "5M",
       "from": ["stand"],
@@ -308,7 +308,7 @@
     },
     {
       "id": "5MMH",
-      "name": "Crash up",
+      "name": "Rising stick",
       "kind": "normal",
       "input": "5H",
       "from": ["stand"],
@@ -350,7 +350,7 @@
     },
     {
       "id": "c5H",
-      "name": "Floor tom",
+      "name": "Two-stick hammer",
       "kind": "normal",
       "input": "5H",
       "from": ["stand"],
@@ -433,7 +433,7 @@
     },
     {
       "id": "5HH",
-      "name": "Bass drop",
+      "name": "Cross strike",
       "kind": "normal",
       "input": "5H",
       "from": ["stand"],
@@ -454,7 +454,7 @@
           "hitstop": 10,
           "push": [18, 24],
           "knock": "down",
-          "launch": [-6, 6],
+          "launch": [6, 6],
           "juggle": 2,
           "meter": [60, 30],
           "strength": 2
@@ -475,7 +475,7 @@
     },
     {
       "id": "2L",
-      "name": "Hi-hat tick",
+      "name": "Ankle tap",
       "kind": "normal",
       "input": "2L",
       "from": ["crouch"],
@@ -516,7 +516,7 @@
     },
     {
       "id": "2LL",
-      "name": "Hi-hat tock",
+      "name": "Ankle tap twice",
       "kind": "normal",
       "input": "2L",
       "from": ["crouch"],
@@ -558,7 +558,7 @@
     },
     {
       "id": "2M",
-      "name": "Pedal kick",
+      "name": "Low stick",
       "kind": "normal",
       "input": "2M",
       "from": ["crouch"],
@@ -599,7 +599,7 @@
     },
     {
       "id": "2MM",
-      "name": "Off-beat knee",
+      "name": "Coiled knee",
       "kind": "normal",
       "input": "2M",
       "from": ["crouch"],
@@ -641,7 +641,7 @@
     },
     {
       "id": "2MH",
-      "name": "Rising crash",
+      "name": "Spring up",
       "kind": "normal",
       "input": "2H",
       "from": ["crouch"],
@@ -683,7 +683,7 @@
     },
     {
       "id": "2H",
-      "name": "Kick drum sweep",
+      "name": "Leg sweep",
       "kind": "normal",
       "input": "2H",
       "from": ["crouch"],
@@ -724,7 +724,7 @@
     },
     {
       "id": "dL",
-      "name": "Pickup note",
+      "name": "Running tap",
       "kind": "command",
       "input": "5L",
       "from": ["dash"],
@@ -765,7 +765,7 @@
     },
     {
       "id": "dM",
-      "name": "Push beat",
+      "name": "Running knee",
       "kind": "command",
       "input": "5M",
       "from": ["dash"],
@@ -806,7 +806,7 @@
     },
     {
       "id": "dH",
-      "name": "Downbeat shoulder",
+      "name": "Diving shoulder",
       "kind": "command",
       "input": "5H",
       "from": ["dash"],
@@ -847,7 +847,7 @@
     },
     {
       "id": "j.L",
-      "name": "Air tick",
+      "name": "Air tap",
       "kind": "air",
       "input": "j.L",
       "from": ["air"],
@@ -889,7 +889,7 @@
     },
     {
       "id": "j.LL",
-      "name": "Air tock",
+      "name": "Air tap twice",
       "kind": "air",
       "input": "j.L",
       "from": ["air"],
@@ -932,7 +932,7 @@
     },
     {
       "id": "j.M",
-      "name": "Cymbal choke",
+      "name": "Tuck elbow",
       "kind": "air",
       "input": "j.M",
       "from": ["air"],
@@ -974,7 +974,7 @@
     },
     {
       "id": "j.MM",
-      "name": "Choke and turn",
+      "name": "Tuck and turn",
       "kind": "air",
       "input": "j.M",
       "from": ["air"],
@@ -1017,7 +1017,7 @@
     },
     {
       "id": "j.H",
-      "name": "Overhead crash",
+      "name": "Overhead sticks",
       "kind": "air",
       "input": "j.H",
       "from": ["air"],
@@ -1058,7 +1058,7 @@
     },
     {
       "id": "j.HH",
-      "name": "Second crash",
+      "name": "Second overhead",
       "kind": "air",
       "input": "j.H",
       "from": ["air"],
@@ -1141,7 +1141,7 @@
     },
     {
       "id": "j.4H",
-      "name": "Back rim",
+      "name": "Back stick",
       "kind": "air",
       "input": "j.4H",
       "from": ["air"],
@@ -1241,7 +1241,7 @@
     },
     {
       "id": "5LLLL",
-      "name": "Four on the floor",
+      "name": "Four count",
       "kind": "normal",
       "input": "5L",
       "from": ["stand"],
@@ -1262,7 +1262,7 @@
           "hitstop": 7,
           "push": [20, 22],
           "knock": "down",
-          "launch": [-3, 5],
+          "launch": [3, 5],
           "juggle": 1,
           "meter": [40, 20],
           "strength": 1
@@ -1277,13 +1277,13 @@
       "projectile": null,
       "onHit": 52,
       "onBlock": -6,
-      "anim": "stickCrash",
+      "anim": "stickCross",
       "tags": ["combo", "ender"],
       "hurtExtra": [[7, 18, 13, 86, 41, 46]]
     },
     {
       "id": "2LLL",
-      "name": "Hi-hat roll",
+      "name": "Ankle roll",
       "kind": "normal",
       "input": "2L",
       "from": ["crouch"],
@@ -1325,7 +1325,7 @@
     },
     {
       "id": "6L",
-      "name": "Paradiddle",
+      "name": "Twin taps",
       "kind": "command",
       "input": "6L",
       "from": ["stand"],
@@ -1377,13 +1377,13 @@
       "projectile": null,
       "onHit": 3,
       "onBlock": -1,
-      "anim": "stickDouble",
+      "anim": "stickTwin",
       "tags": ["combo"],
       "hurtExtra": [[7, 17, 14, 110, 38, 30]]
     },
     {
       "id": "6LL",
-      "name": "Paradiddle fill",
+      "name": "Twin taps again",
       "kind": "command",
       "input": "6L",
       "from": ["stand"],
@@ -1419,7 +1419,7 @@
       "projectile": null,
       "onHit": 2,
       "onBlock": -3,
-      "anim": "stickDouble",
+      "anim": "stickTwin",
       "tags": ["combo"],
       "hurtExtra": [[7, 16, 14, 96, 44, 34]]
     },
@@ -1508,7 +1508,7 @@
     },
     {
       "id": "3L",
-      "name": "Kick pedal",
+      "name": "Low hook kick",
       "kind": "command",
       "input": "3L",
       "from": ["crouch"],
@@ -1549,7 +1549,7 @@
     },
     {
       "id": "3LL",
-      "name": "Double pedal",
+      "name": "Low hook twice",
       "kind": "command",
       "input": "3L",
       "from": ["crouch"],
@@ -1591,7 +1591,7 @@
     },
     {
       "id": "6M",
-      "name": "Accent",
+      "name": "Vault strike",
       "kind": "command",
       "input": "6M",
       "from": ["stand"],
@@ -1626,13 +1626,13 @@
       "projectile": null,
       "onHit": 2,
       "onBlock": -2,
-      "anim": "overheadStick",
+      "anim": "vaultStrike",
       "tags": ["overhead"],
       "hurtExtra": [[19, 28, 12, 96, 44, 70]]
     },
     {
       "id": "6MM",
-      "name": "Accent and roll",
+      "name": "Vault and roll",
       "kind": "command",
       "input": "6M",
       "from": ["stand"],
@@ -1670,7 +1670,7 @@
           "hitstop": 7,
           "push": [14, 18],
           "knock": "down",
-          "launch": [-4, 5],
+          "launch": [4, 5],
           "juggle": 1,
           "meter": [40, 20],
           "strength": 1
@@ -1685,13 +1685,13 @@
       "projectile": null,
       "onHit": 53,
       "onBlock": -5,
-      "anim": "stickRoll",
+      "anim": "stickFlurry",
       "tags": ["combo", "ender"],
       "hurtExtra": [[9, 24, 12, 80, 44, 50]]
     },
     {
       "id": "4M",
-      "name": "Press roll",
+      "name": "Flurry",
       "kind": "command",
       "input": "4M",
       "from": ["stand"],
@@ -1760,13 +1760,13 @@
       "projectile": null,
       "onHit": 2,
       "onBlock": -2,
-      "anim": "stickRoll",
+      "anim": "stickFlurry",
       "tags": ["combo", "pressure"],
       "hurtExtra": [[8, 23, 12, 100, 38, 40]]
     },
     {
       "id": "3M",
-      "name": "Ankle shuffle",
+      "name": "Cartwheel kick",
       "kind": "command",
       "input": "3M",
       "from": ["crouch"],
@@ -1818,13 +1818,13 @@
       "projectile": null,
       "onHit": 1,
       "onBlock": -4,
-      "anim": "shuffleKick",
+      "anim": "cartwheelKick",
       "tags": ["low", "combo"],
       "hurtExtra": [[9, 23, 16, 0, 52, 22]]
     },
     {
       "id": "6H",
-      "name": "Big finish",
+      "name": "Springboard knee",
       "kind": "command",
       "input": "6H",
       "from": ["stand"],
@@ -1859,13 +1859,13 @@
       "projectile": null,
       "onHit": 42,
       "onBlock": -6,
-      "anim": "stickCrash",
+      "anim": "springKnee",
       "tags": ["wallsplat"],
       "hurtExtra": [[15, 27, 14, 80, 54, 70]]
     },
     {
       "id": "4H",
-      "name": "Crash cymbal",
+      "name": "Rising sticks",
       "kind": "command",
       "input": "4H",
       "from": ["stand"],
@@ -1906,7 +1906,7 @@
     },
     {
       "id": "3H",
-      "name": "Up-tempo",
+      "name": "Launch kick",
       "kind": "command",
       "input": "3H",
       "from": ["stand"],
@@ -1941,13 +1941,13 @@
       "projectile": null,
       "onHit": 67,
       "onBlock": -10,
-      "anim": "uppercut",
+      "anim": "launchKick",
       "tags": ["launcher"],
       "hurtExtra": [[10, 24, 8, 70, 42, 100]]
     },
     {
       "id": "1H",
-      "name": "Kick drum drag",
+      "name": "Low spin sweep",
       "kind": "command",
       "input": "1H",
       "from": ["crouch"],
@@ -1967,7 +1967,7 @@
           "hitstop": 10,
           "push": [18, 24],
           "knock": "hard",
-          "launch": [-2, 2],
+          "launch": [2, 2],
           "juggle": 2,
           "meter": [60, 30],
           "strength": 2
@@ -1988,7 +1988,7 @@
     },
     {
       "id": "j.2H",
-      "name": "Downbeat stomp",
+      "name": "Somersault heel",
       "kind": "air",
       "input": "j.2H",
       "from": ["air"],
@@ -2025,16 +2025,16 @@
       "projectile": null,
       "onHit": 66,
       "onBlock": 2,
-      "anim": "stomp",
+      "anim": "somersaultHeel",
       "tags": ["overhead", "bounce"]
     },
     {
       "id": "236L",
-      "name": "Rimshot",
+      "name": "Stick lunge",
       "kind": "special",
       "input": "236L",
       "from": ["stand"],
-      "group": "rimshot",
+      "group": "lunge",
       "version": "L",
       "startup": 10,
       "active": 3,
@@ -2073,11 +2073,11 @@
     },
     {
       "id": "236M",
-      "name": "Rimshot",
+      "name": "Stick lunge",
       "kind": "special",
       "input": "236M",
       "from": ["stand"],
-      "group": "rimshot",
+      "group": "lunge",
       "version": "M",
       "startup": 13,
       "active": 3,
@@ -2116,11 +2116,11 @@
     },
     {
       "id": "236H",
-      "name": "Rimshot",
+      "name": "Stick lunge",
       "kind": "special",
       "input": "236H",
       "from": ["stand"],
-      "group": "rimshot",
+      "group": "lunge",
       "version": "H",
       "startup": 16,
       "active": 3,
@@ -2138,7 +2138,7 @@
           "hitstop": 11,
           "push": [20, 26],
           "knock": "down",
-          "launch": [-4, 5],
+          "launch": [4, 5],
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
@@ -2159,11 +2159,11 @@
     },
     {
       "id": "236LM",
-      "name": "Rimshot, oath",
+      "name": "Stick lunge, oath",
       "kind": "oath",
       "input": "236LM",
       "from": ["stand"],
-      "group": "rimshot",
+      "group": "lunge",
       "version": "oath",
       "startup": 9,
       "active": 10,
@@ -2219,11 +2219,11 @@
     },
     {
       "id": "214L",
-      "name": "Drum roll",
+      "name": "Stick flurry",
       "kind": "special",
       "input": "214L",
       "from": ["stand"],
-      "group": "roll",
+      "group": "flurry",
       "version": "L",
       "startup": 8,
       "active": 11,
@@ -2238,13 +2238,13 @@
           "guard": "mid",
           "hitstun": 14,
           "blockstun": 12,
-          "hitstop": 5,
+          "hitstop": 7,
           "push": [4, 6],
           "knock": "none",
           "launch": [0, 0],
           "juggle": 1,
-          "meter": [80, 40],
-          "strength": 3
+          "meter": [40, 20],
+          "strength": 1
         },
         {
           "at": 12,
@@ -2255,13 +2255,13 @@
           "guard": "mid",
           "hitstun": 14,
           "blockstun": 12,
-          "hitstop": 5,
+          "hitstop": 7,
           "push": [4, 6],
           "knock": "none",
           "launch": [0, 0],
           "juggle": 1,
-          "meter": [80, 40],
-          "strength": 3
+          "meter": [40, 20],
+          "strength": 1
         },
         {
           "at": 15,
@@ -2272,13 +2272,13 @@
           "guard": "mid",
           "hitstun": 14,
           "blockstun": 12,
-          "hitstop": 5,
+          "hitstop": 7,
           "push": [4, 6],
           "knock": "none",
           "launch": [0, 0],
           "juggle": 1,
-          "meter": [80, 40],
-          "strength": 3
+          "meter": [40, 20],
+          "strength": 1
         },
         {
           "at": 18,
@@ -2307,17 +2307,17 @@
       "projectile": null,
       "onHit": 2,
       "onBlock": -1,
-      "anim": "stickRoll",
+      "anim": "stickFlurry",
       "tags": ["pressure", "plus"],
       "hurtExtra": [[9, 24, 10, 70, 48, 70]]
     },
     {
       "id": "214M",
-      "name": "Drum roll",
+      "name": "Stick flurry",
       "kind": "special",
       "input": "214M",
       "from": ["stand"],
-      "group": "roll",
+      "group": "flurry",
       "version": "M",
       "startup": 8,
       "active": 14,
@@ -2332,13 +2332,13 @@
           "guard": "mid",
           "hitstun": 14,
           "blockstun": 12,
-          "hitstop": 5,
+          "hitstop": 7,
           "push": [4, 6],
           "knock": "none",
           "launch": [0, 0],
           "juggle": 1,
-          "meter": [80, 40],
-          "strength": 3
+          "meter": [40, 20],
+          "strength": 1
         },
         {
           "at": 12,
@@ -2349,13 +2349,13 @@
           "guard": "mid",
           "hitstun": 14,
           "blockstun": 12,
-          "hitstop": 5,
+          "hitstop": 7,
           "push": [4, 6],
           "knock": "none",
           "launch": [0, 0],
           "juggle": 1,
-          "meter": [80, 40],
-          "strength": 3
+          "meter": [40, 20],
+          "strength": 1
         },
         {
           "at": 15,
@@ -2366,13 +2366,13 @@
           "guard": "mid",
           "hitstun": 14,
           "blockstun": 12,
-          "hitstop": 5,
+          "hitstop": 7,
           "push": [4, 6],
           "knock": "none",
           "launch": [0, 0],
           "juggle": 1,
-          "meter": [80, 40],
-          "strength": 3
+          "meter": [40, 20],
+          "strength": 1
         },
         {
           "at": 18,
@@ -2383,13 +2383,13 @@
           "guard": "mid",
           "hitstun": 14,
           "blockstun": 12,
-          "hitstop": 5,
+          "hitstop": 7,
           "push": [4, 6],
           "knock": "none",
           "launch": [0, 0],
           "juggle": 1,
-          "meter": [80, 40],
-          "strength": 3
+          "meter": [40, 20],
+          "strength": 1
         },
         {
           "at": 21,
@@ -2418,17 +2418,17 @@
       "projectile": null,
       "onHit": 1,
       "onBlock": -3,
-      "anim": "stickRoll",
+      "anim": "stickFlurry",
       "tags": ["pressure"],
       "hurtExtra": [[9, 29, 10, 70, 48, 70]]
     },
     {
       "id": "214H",
-      "name": "Drum roll",
+      "name": "Stick flurry",
       "kind": "special",
       "input": "214H",
       "from": ["stand"],
-      "group": "roll",
+      "group": "flurry",
       "version": "H",
       "startup": 8,
       "active": 17,
@@ -2443,13 +2443,13 @@
           "guard": "mid",
           "hitstun": 14,
           "blockstun": 12,
-          "hitstop": 5,
+          "hitstop": 7,
           "push": [4, 6],
           "knock": "none",
           "launch": [0, 0],
           "juggle": 1,
-          "meter": [80, 40],
-          "strength": 3
+          "meter": [40, 20],
+          "strength": 1
         },
         {
           "at": 12,
@@ -2460,13 +2460,13 @@
           "guard": "mid",
           "hitstun": 14,
           "blockstun": 12,
-          "hitstop": 5,
+          "hitstop": 7,
           "push": [4, 6],
           "knock": "none",
           "launch": [0, 0],
           "juggle": 1,
-          "meter": [80, 40],
-          "strength": 3
+          "meter": [40, 20],
+          "strength": 1
         },
         {
           "at": 15,
@@ -2477,13 +2477,13 @@
           "guard": "mid",
           "hitstun": 14,
           "blockstun": 12,
-          "hitstop": 5,
+          "hitstop": 7,
           "push": [4, 6],
           "knock": "none",
           "launch": [0, 0],
           "juggle": 1,
-          "meter": [80, 40],
-          "strength": 3
+          "meter": [40, 20],
+          "strength": 1
         },
         {
           "at": 18,
@@ -2494,13 +2494,13 @@
           "guard": "mid",
           "hitstun": 14,
           "blockstun": 12,
-          "hitstop": 5,
+          "hitstop": 7,
           "push": [4, 6],
           "knock": "none",
           "launch": [0, 0],
           "juggle": 1,
-          "meter": [80, 40],
-          "strength": 3
+          "meter": [40, 20],
+          "strength": 1
         },
         {
           "at": 21,
@@ -2511,13 +2511,13 @@
           "guard": "mid",
           "hitstun": 14,
           "blockstun": 12,
-          "hitstop": 5,
+          "hitstop": 7,
           "push": [4, 6],
           "knock": "none",
           "launch": [0, 0],
           "juggle": 1,
-          "meter": [80, 40],
-          "strength": 3
+          "meter": [40, 20],
+          "strength": 1
         },
         {
           "at": 24,
@@ -2531,7 +2531,7 @@
           "hitstop": 10,
           "push": [16, 20],
           "knock": "down",
-          "launch": [-3, 5],
+          "launch": [3, 5],
           "juggle": 1,
           "meter": [80, 40],
           "strength": 3
@@ -2546,17 +2546,17 @@
       "projectile": null,
       "onHit": 54,
       "onBlock": -5,
-      "anim": "stickRoll",
+      "anim": "stickFlurry",
       "tags": ["pressure"],
       "hurtExtra": [[9, 33, 10, 70, 48, 70]]
     },
     {
       "id": "214LM",
-      "name": "Drum roll, oath",
+      "name": "Stick flurry, oath",
       "kind": "oath",
       "input": "214LM",
       "from": ["stand"],
-      "group": "roll",
+      "group": "flurry",
       "version": "oath",
       "startup": 8,
       "active": 23,
@@ -2571,13 +2571,13 @@
           "guard": "mid",
           "hitstun": 14,
           "blockstun": 12,
-          "hitstop": 5,
+          "hitstop": 7,
           "push": [4, 6],
           "knock": "none",
           "launch": [0, 0],
           "juggle": 0,
-          "meter": [80, 40],
-          "strength": 3
+          "meter": [40, 20],
+          "strength": 1
         },
         {
           "at": 12,
@@ -2588,13 +2588,13 @@
           "guard": "mid",
           "hitstun": 14,
           "blockstun": 12,
-          "hitstop": 5,
+          "hitstop": 7,
           "push": [4, 6],
           "knock": "none",
           "launch": [0, 0],
           "juggle": 0,
-          "meter": [80, 40],
-          "strength": 3
+          "meter": [40, 20],
+          "strength": 1
         },
         {
           "at": 15,
@@ -2605,13 +2605,13 @@
           "guard": "mid",
           "hitstun": 14,
           "blockstun": 12,
-          "hitstop": 5,
+          "hitstop": 7,
           "push": [4, 6],
           "knock": "none",
           "launch": [0, 0],
           "juggle": 0,
-          "meter": [80, 40],
-          "strength": 3
+          "meter": [40, 20],
+          "strength": 1
         },
         {
           "at": 18,
@@ -2622,13 +2622,13 @@
           "guard": "mid",
           "hitstun": 14,
           "blockstun": 12,
-          "hitstop": 5,
+          "hitstop": 7,
           "push": [4, 6],
           "knock": "none",
           "launch": [0, 0],
           "juggle": 0,
-          "meter": [80, 40],
-          "strength": 3
+          "meter": [40, 20],
+          "strength": 1
         },
         {
           "at": 21,
@@ -2639,13 +2639,13 @@
           "guard": "mid",
           "hitstun": 14,
           "blockstun": 12,
-          "hitstop": 5,
+          "hitstop": 7,
           "push": [4, 6],
           "knock": "none",
           "launch": [0, 0],
           "juggle": 0,
-          "meter": [80, 40],
-          "strength": 3
+          "meter": [40, 20],
+          "strength": 1
         },
         {
           "at": 24,
@@ -2656,13 +2656,13 @@
           "guard": "mid",
           "hitstun": 14,
           "blockstun": 12,
-          "hitstop": 5,
+          "hitstop": 7,
           "push": [4, 6],
           "knock": "none",
           "launch": [0, 0],
           "juggle": 0,
-          "meter": [80, 40],
-          "strength": 3
+          "meter": [40, 20],
+          "strength": 1
         },
         {
           "at": 27,
@@ -2673,13 +2673,13 @@
           "guard": "mid",
           "hitstun": 14,
           "blockstun": 12,
-          "hitstop": 5,
+          "hitstop": 7,
           "push": [4, 6],
           "knock": "none",
           "launch": [0, 0],
           "juggle": 0,
-          "meter": [80, 40],
-          "strength": 3
+          "meter": [40, 20],
+          "strength": 1
         },
         {
           "at": 30,
@@ -2708,17 +2708,17 @@
       "projectile": null,
       "onHit": 74,
       "onBlock": -2,
-      "anim": "stickRoll",
+      "anim": "stickFlurry",
       "tags": ["pressure"],
       "hurtExtra": [[9, 38, 10, 70, 48, 70]]
     },
     {
       "id": "623L",
-      "name": "Crash upward",
+      "name": "Backflip kick",
       "kind": "special",
       "input": "623L",
       "from": ["stand"],
-      "group": "crash",
+      "group": "backflip",
       "version": "L",
       "startup": 4,
       "active": 9,
@@ -2752,17 +2752,17 @@
       "projectile": null,
       "onHit": 52,
       "onBlock": -15,
-      "anim": "risingCrash",
+      "anim": "backflipKick",
       "tags": ["antiair"],
       "hurtExtra": [[5, 26, 4, 60, 36, 120]]
     },
     {
       "id": "623M",
-      "name": "Crash upward",
+      "name": "Backflip kick",
       "kind": "special",
       "input": "623M",
       "from": ["stand"],
-      "group": "crash",
+      "group": "backflip",
       "version": "M",
       "startup": 5,
       "active": 9,
@@ -2796,17 +2796,17 @@
       "projectile": null,
       "onHit": 53,
       "onBlock": -18,
-      "anim": "risingCrash",
+      "anim": "backflipKick",
       "tags": ["reversal", "antiair"],
       "hurtExtra": [[6, 28, 4, 60, 36, 120]]
     },
     {
       "id": "623H",
-      "name": "Crash upward",
+      "name": "Backflip kick",
       "kind": "special",
       "input": "623H",
       "from": ["stand"],
-      "group": "crash",
+      "group": "backflip",
       "version": "H",
       "startup": 6,
       "active": 9,
@@ -2840,17 +2840,17 @@
       "projectile": null,
       "onHit": 53,
       "onBlock": -21,
-      "anim": "risingCrash",
+      "anim": "backflipKick",
       "tags": ["reversal", "antiair"],
       "hurtExtra": [[7, 31, 4, 60, 36, 120]]
     },
     {
       "id": "623MH",
-      "name": "Crash upward, oath",
+      "name": "Backflip kick, oath",
       "kind": "oath",
       "input": "623MH",
       "from": ["stand"],
-      "group": "crash",
+      "group": "backflip",
       "version": "oath",
       "startup": 4,
       "active": 16,
@@ -2916,19 +2916,20 @@
       "armor": [],
       "cost": 1000,
       "projectile": null,
+      "followOnHit": true,
       "onHit": 59,
-      "onBlock": -19,
-      "anim": "risingCrash",
+      "onBlock": -29,
+      "anim": "backflipKick",
       "tags": ["reversal", "antiair", "launcher"],
       "hurtExtra": [[5, 36, 4, 60, 38, 110]]
     },
     {
       "id": "22L",
-      "name": "Clicktrack",
+      "name": "Spinning guard",
       "kind": "special",
       "input": "22L",
       "from": ["stand"],
-      "group": "click",
+      "group": "spin",
       "version": "L",
       "startup": 9,
       "active": 4,
@@ -2961,16 +2962,16 @@
       "projectile": null,
       "onHit": 3,
       "onBlock": -1,
-      "anim": "pulseRing",
+      "anim": "spinningSticks",
       "tags": ["pressure", "reset"]
     },
     {
       "id": "22M",
-      "name": "Clicktrack",
+      "name": "Spinning guard",
       "kind": "special",
       "input": "22M",
       "from": ["stand"],
-      "group": "click",
+      "group": "spin",
       "version": "M",
       "startup": 11,
       "active": 4,
@@ -3003,16 +3004,16 @@
       "projectile": null,
       "onHit": 3,
       "onBlock": -1,
-      "anim": "pulseRing",
+      "anim": "spinningSticks",
       "tags": ["pressure", "reset"]
     },
     {
       "id": "22H",
-      "name": "Clicktrack",
+      "name": "Spinning guard",
       "kind": "special",
       "input": "22H",
       "from": ["stand"],
-      "group": "click",
+      "group": "spin",
       "version": "H",
       "startup": 13,
       "active": 4,
@@ -3045,16 +3046,16 @@
       "projectile": null,
       "onHit": 3,
       "onBlock": -1,
-      "anim": "pulseRing",
+      "anim": "spinningSticks",
       "tags": ["pressure", "reset"]
     },
     {
       "id": "22LM",
-      "name": "Clicktrack, oath",
+      "name": "Spinning guard, oath",
       "kind": "oath",
       "input": "22LM",
       "from": ["stand"],
-      "group": "click",
+      "group": "spin",
       "version": "oath",
       "startup": 8,
       "active": 14,
@@ -3104,16 +3105,16 @@
       "projectile": null,
       "onHit": 68,
       "onBlock": 3,
-      "anim": "pulseRing",
+      "anim": "spinningSticks",
       "tags": ["pressure", "reset"]
     },
     {
       "id": "j.214L",
-      "name": "Cymbal toss",
+      "name": "Stick throw",
       "kind": "special",
       "input": "j.214L",
       "from": ["air"],
-      "group": "cymbal",
+      "group": "throw",
       "version": "L",
       "startup": 9,
       "active": 2,
@@ -3154,16 +3155,16 @@
       },
       "onHit": 12,
       "onBlock": 4,
-      "anim": "airThrow",
+      "anim": "airStickThrow",
       "tags": ["projectile", "air"]
     },
     {
       "id": "j.214M",
-      "name": "Cymbal toss",
+      "name": "Stick throw",
       "kind": "special",
       "input": "j.214M",
       "from": ["air"],
-      "group": "cymbal",
+      "group": "throw",
       "version": "M",
       "startup": 9,
       "active": 2,
@@ -3204,16 +3205,16 @@
       },
       "onHit": 12,
       "onBlock": 4,
-      "anim": "airThrow",
+      "anim": "airStickThrow",
       "tags": ["projectile", "air"]
     },
     {
       "id": "j.214H",
-      "name": "Cymbal toss",
+      "name": "Stick throw",
       "kind": "special",
       "input": "j.214H",
       "from": ["air"],
-      "group": "cymbal",
+      "group": "throw",
       "version": "H",
       "startup": 9,
       "active": 2,
@@ -3254,16 +3255,16 @@
       },
       "onHit": 12,
       "onBlock": 4,
-      "anim": "airThrow",
+      "anim": "airStickThrow",
       "tags": ["projectile", "air"]
     },
     {
       "id": "j.214LM",
-      "name": "Cymbal toss, oath",
+      "name": "Stick throw, oath",
       "kind": "oath",
       "input": "j.214LM",
       "from": ["air"],
-      "group": "cymbal",
+      "group": "throw",
       "version": "oath",
       "startup": 7,
       "active": 2,
@@ -3306,16 +3307,16 @@
       },
       "onHit": 59,
       "onBlock": 6,
-      "anim": "airThrow",
+      "anim": "airStickThrow",
       "tags": ["projectile", "air"]
     },
     {
       "id": "63214L",
-      "name": "Syncopate",
+      "name": "Handspring",
       "kind": "special",
       "input": "63214L",
       "from": ["stand"],
-      "group": "sync",
+      "group": "handspring",
       "version": "L",
       "startup": 14,
       "active": 3,
@@ -3348,17 +3349,17 @@
       "projectile": null,
       "onHit": 0,
       "onBlock": -2,
-      "anim": "runStrike",
+      "anim": "handspringStrike",
       "tags": ["rush", "mixup"],
       "hurtExtra": [[15, 23, 12, 100, 38, 30]]
     },
     {
       "id": "63214M",
-      "name": "Syncopate",
+      "name": "Handspring",
       "kind": "special",
       "input": "63214M",
       "from": ["stand"],
-      "group": "sync",
+      "group": "handspring",
       "version": "M",
       "startup": 18,
       "active": 3,
@@ -3391,17 +3392,17 @@
       "projectile": null,
       "onHit": -2,
       "onBlock": -8,
-      "anim": "runSlide",
+      "anim": "handspringSlide",
       "tags": ["rush", "mixup"],
       "hurtExtra": [[19, 31, 12, 0, 48, 22]]
     },
     {
       "id": "63214H",
-      "name": "Syncopate",
+      "name": "Handspring",
       "kind": "special",
       "input": "63214H",
       "from": ["stand"],
-      "group": "sync",
+      "group": "handspring",
       "version": "H",
       "startup": 22,
       "active": 3,
@@ -3410,7 +3411,7 @@
         {
           "at": 23,
           "len": 3,
-          "box": [[12, 70, 58, 80]],
+          "box": [[12, 40, 58, 80]],
           "damage": 600,
           "chip": 40,
           "guard": "overhead",
@@ -3427,24 +3428,24 @@
       ],
       "cancel": ["super"],
       "chain": [],
-      "motion": [[2, 22, 9, 2]],
+      "motion": [[2, 11, 9, 5], [12, 22, 9, -5]],
       "invuln": [[2, 18, "projectile"]],
       "armor": [],
       "cost": 0,
       "projectile": null,
       "onHit": -2,
       "onBlock": -8,
-      "anim": "runOverhead",
+      "anim": "handspringOverhead",
       "tags": ["rush", "mixup"],
-      "hurtExtra": [[23, 35, 12, 70, 46, 80]]
+      "hurtExtra": [[23, 35, 12, 40, 46, 80]]
     },
     {
       "id": "63214LM",
-      "name": "Syncopate, oath",
+      "name": "Handspring, oath",
       "kind": "oath",
       "input": "63214LM",
       "from": ["stand"],
-      "group": "sync",
+      "group": "handspring",
       "version": "oath",
       "startup": 12,
       "active": 14,
@@ -3496,7 +3497,7 @@
           "hitstop": 11,
           "push": [20, 26],
           "knock": "down",
-          "launch": [-4, 6],
+          "launch": [4, 6],
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
@@ -3511,13 +3512,13 @@
       "projectile": null,
       "onHit": 56,
       "onBlock": 0,
-      "anim": "runStrike",
+      "anim": "handspring",
       "tags": ["rush", "mixup"],
       "hurtExtra": [[13, 34, 10, 0, 44, 24]]
     },
     {
       "id": "236236H",
-      "name": "Encore",
+      "name": "Curtain call",
       "kind": "super",
       "input": "236236H",
       "from": ["stand"],
@@ -3671,10 +3672,10 @@
       "projectile": null,
       "onHit": 79,
       "onBlock": -9,
-      "anim": "superSolo",
+      "anim": "superCurtainCall",
       "tags": ["super", "reversal"],
       "hurtExtra": [[8, 53, 10, 0, 68, 170]],
-      "note": "Eight strokes, one per beat at double time, the last a crash. Super flash 40 frames before frame 1."
+      "note": "Eight strikes from every side, one per beat at double time, bouncing off the walls, then a crash down. Super flash 40 frames before frame 1."
     },
     {
       "id": "T",
@@ -3697,7 +3698,7 @@
       "onBlock": null,
       "anim": "traitCount",
       "tags": ["trait"],
-      "note": "Clicks four sticks: the beat restarts so the next beat falls 6 frames after this move ends. If he is not hit during it he gains 1 groove."
+      "note": "Clicks his sticks four times: the beat restarts so the next beat falls 6 frames after this move ends. If he is not hit during it he gains 1 groove."
     },
     {
       "id": "2T",
@@ -3725,7 +3726,7 @@
     },
     {
       "id": "IX",
-      "name": "Downbeat vow",
+      "name": "Partner's vow",
       "kind": "vow",
       "input": "IX",
       "from": ["stand"],
@@ -3767,7 +3768,7 @@
     },
     {
       "id": "X",
-      "name": "Count off",
+      "name": "Flip over",
       "kind": "throw",
       "input": "X",
       "from": ["stand"],
@@ -3808,7 +3809,7 @@
     },
     {
       "id": "4X",
-      "name": "Backbeat",
+      "name": "Rolling throw",
       "kind": "throw",
       "input": "4X",
       "from": ["stand"],
@@ -3850,7 +3851,7 @@
   ],
   "trait": {
     "name": "Tempo",
-    "desc": "A beat runs under the fight. Land or get blocked on the beat to build groove: each groove makes you faster and hit harder. Miss two beats and it fades.",
+    "desc": "He fights to a beat. Land or get blocked on the beat to build groove: each groove makes you faster and hit harder. Miss two beats and it fades. Jump toward a wall and press up-away to spring off it.",
     "vars": {"groove": 0, "beatT": 1, "doubleT": 2},
     "start": {"groove": 0, "beatT": 0, "doubleT": 0},
     "max": {"groove": 4},
@@ -3861,20 +3862,22 @@
       "pocketGroove": 4,
       "pocketBlockstun": 1,
       "countInLead": 6,
+      "wallJump": {"within": 40, "vx": 6, "vy": 9, "perJump": 1},
       "bound": {"damagePercent": 12}
     }
   },
+  "tag": {"entry": "dH", "assist": "214M"},
   "lines": {
-    "intro": ["Everybody move on four!", "Forty bars rest. I could make a sandwich.", "Okay. Okay okay okay.", "Count me in."],
-    "win": ["You just did.", "Go out on four."],
+    "intro": ["Count me in.", "Okay. Okay okay okay. Let's go.", "One, two, one two three four!", "You're off the beat. I can hear it."],
+    "win": ["And... cut. That's a take.", "Session's over. Tip the drummer."],
     "versus": {
-      "sable_choir": "Miss Frost! Big fan! Please stop!",
-      "mirrorjack": "I'll get it back.",
-      "glasswing": "These are drumsticks!",
-      "velvet_hammer": "I don't box.",
-      "staccato": "Who booked two drummers?"
+      "the_curfew": "Hi, boss. Still closing doors?",
+      "sable_choir": "Miss Frost. Big fan. Sorry about this.",
+      "mirrorjack": "Give her voice back.",
+      "glasswing": "Drumsticks! They're drumsticks!",
+      "the_regent": "Hope you can keep up."
     },
-    "super": ["One! Two! Three! Four!"],
-    "source": "docs/story/chapters.md (chapter 3); placeholders until docs/story/fighters/staccato.md exists"
+    "super": ["Drum solo! Everybody down!"],
+    "source": "docs/story/fighters/staccato.md"
   }
 }

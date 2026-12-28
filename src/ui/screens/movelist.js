@@ -17,8 +17,8 @@ function chipEl(c) {
   switch (c.k) {
     case 'dir': return h('i.mc.dir', { style: { '--rot': ROT[c.d] + 'deg' }, title: String(c.d), html: ARROW });
     case 'charge': return h('i.mc.charge', { style: { '--rot': ROT[c.d] + 'deg' }, title: 'Hold', html: ARROW });
-    case 'btn': return h('i.mc.btn.b' + c.b, c.b);
-    case 'hold': return h('i.mc.btn.hold.b' + c.b, c.b);
+    case 'btn': return h('i.mc.key.b' + c.b, c.b);
+    case 'hold': return h('i.mc.key.hold.b' + c.b, { title: 'Hold' }, c.b);
     case 'pair': return h('i.mc.pill.pair', 'Any 2');
     case 'any': return h('i.mc.pill.any', h('b.bL', 'L'), h('b.bM', 'M'), h('b.bH', 'H'));
     case 'air': return h('i.mc.pill.air', 'Air');
@@ -42,6 +42,7 @@ export function createMoveList(ui) {
     h('div.ml-main', status, list),
     h('div.hints', hint('move', 'Scroll'), h('span.hint.ml-hint-lr', h('kbd', '\u2190 \u2192'), ' Fighter'), hint('back', 'Back')));
 
+  const owner = [];          // owner[k]: which player fighter k belongs to
   let fighters = [], side = 0, rows = [], focus = 0, token = 0, showFrames = false, args = {};
   const secLinks = [];
 
@@ -50,7 +51,7 @@ export function createMoveList(ui) {
     const id = fighters[side];
     const f = ui.roster.find((x) => x.id === id) || { id, name: id, look: null };
     name.textContent = f.name || id;
-    sub.textContent = f.realName ? f.realName + (f.style ? ' · ' + f.style : '') : '';
+    sub.textContent = f.realName || '';
     sil.innerHTML = f.look ? silhouette(f, { cls: 'big' }) : '';
     el.style.setProperty('--c1', f.look ? f.look.c[0] : '#555');
     el.style.setProperty('--c2', f.look ? f.look.c[1] : '#999');
@@ -59,7 +60,7 @@ export function createMoveList(ui) {
       fighters.forEach((fid, k) => {
         const ff = ui.roster.find((x) => x.id === fid);
         tabs.appendChild(h('button.ml-tab' + (k === side ? '.on' : ''), { type: 'button', onclick: () => { ui.sound('move'); setFighter(k); } },
-          h('span.ml-tab-p', k === 0 ? 'Player 1' : 'Player 2'), (ff && ff.name) || fid));
+          h('span.ml-tab-p', owner[k] === 1 ? 'Player 2' : 'Player 1'), (ff && ff.name) || fid));
       });
     }
     list.innerHTML = ''; nav.innerHTML = ''; rows = []; secLinks.length = 0;
@@ -76,7 +77,8 @@ export function createMoveList(ui) {
   function render(json) {
     const sections = moveList(json, ui.ctx && ui.ctx.rules);
     status.className = 'ml-status';
-    sub.textContent = (sub.textContent ? sub.textContent + ' · ' : '') + countMoves(sections) + ' moves';
+    const f = ui.roster.find((x) => x.id === fighters[side]);
+    sub.textContent = (f && f.realName ? f.realName + ' · ' : '') + countMoves(sections) + ' moves';
     for (const s of sections) {
       const head = h('div.ml-sec', { id: 'ml-' + s.id }, h('h3', s.title), s.blurb ? h('p.ml-blurb', s.blurb) : null);
       list.appendChild(head);
@@ -109,7 +111,7 @@ export function createMoveList(ui) {
         h('div.ml-in', h('span.ml-chips', e.chips.map(chipEl)), h('code.ml-num', e.input)),
         h('div.ml-words', e.words),
         frames.length ? h('div.ml-frames', frames) : null,
-        e.follow.length ? h('div.ml-follow', 'Then ', e.follow.map((f, i) => h('span', (i ? ', or ' : '') + f.words.replace(/^./, (c) => c.toLowerCase()) + ': ', h('b', f.name)))) : null,
+        e.follow.length ? h('div.ml-follow', 'Then ', e.follow.map((f, i) => h('span', (i ? (f.depth > e.follow[i - 1].depth ? ', then ' : ', or ') : '') + f.words.replace(/^./, (c) => c.toLowerCase()) + ': ', h('b', f.name)))) : null,
         e.oath ? h('div.ml-oath', h('span.ml-oath-k', 'Oath version'), h('span.ml-chips', e.oath.chips.map(chipEl)), h('span.ml-oath-w', e.oath.words + ' · ' + e.oath.costText)) : null));
     return row;
   }
@@ -135,7 +137,10 @@ export function createMoveList(ui) {
       args = a;
       if (a.keepStack && fighters.length) return;
       const ids = a.fighters || ui.fightIds || (ui.lastStart && ui.lastStart.fighters) || [ui.roster.find((f) => f.selectable)?.id || ui.roster[0].id];
-      fighters = ids[0] === ids[1] ? [ids[0]] : ids.filter(Boolean);
+      // 1v1 [a, b] or tag [[a1, a2], [b1, b2]]: one tab per distinct fighter, Player 1's first
+      owner.length = 0;
+      fighters = [];
+      ids.forEach((x, p) => (Array.isArray(x) ? x : [x]).forEach((id) => { if (id && !fighters.includes(id)) { fighters.push(id); owner.push(p); } }));
       showFrames = a.mode === 'training' || !!a.frames;
       el.classList.toggle('frames', showFrames);
       el.classList.toggle('over-game', !!a.overGame);
@@ -146,7 +151,7 @@ export function createMoveList(ui) {
       if (e.back || e.start) { close(); return; }
       if (e.up) { setFocus(focus - 1, true); ui.sound('tick'); }
       else if (e.down) { setFocus(focus + 1, true); ui.sound('tick'); }
-      else if ((e.left || e.right) && fighters.length > 1) { ui.sound('move'); setFighter(side === 0 ? 1 : 0); }
+      else if ((e.left || e.right) && fighters.length > 1) { ui.sound('move'); setFighter((side + (e.left ? fighters.length - 1 : 1)) % fighters.length); }
     },
   };
 }

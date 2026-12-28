@@ -69,7 +69,7 @@ export class Mesh {
   get triangles() { let n = 0; for (const r of this.ranges.values()) n += r.tris.length / 3; return n; }
   range(name, opt = {}) {
     if (!this.ranges.has(name)) {
-      this.ranges.set(name, { name, tris: [], casts: opt.casts !== false, show: opt.show || 'always', side: opt.side || 0, object: opt.object, pivot: opt.pivot, bakeOnly: !!opt.bakeOnly });
+      this.ranges.set(name, { name, tris: [], casts: opt.casts !== false, show: opt.show || 'always', side: opt.side || 0, object: opt.object, pivot: opt.pivot, bakeOnly: !!opt.bakeOnly, far: !!opt.far });
     }
     this.cur = this.ranges.get(name);
     return this;
@@ -92,6 +92,37 @@ export class Mesh {
       const a = i / nu, b = j / nv;
       const p = [o0[0] + u[0] * a + v[0] * b, o0[1] + u[1] * a + v[1] * b, o0[2] + u[2] * a + v[2] * b];
       this.vert(p, n, colAt(o, p, n), o.mat || 0, o.seed || 0, swayAt(o, p));
+    }
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
+      const a = base + j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1;
+      this.tri(a, b, d); this.tri(a, d, c);
+    }
+    return this;
+  }
+
+  /**
+   * Displaced grid: like quad (corner o0, edges u, v, normal u x v) but every vertex moves along the normal by
+   * o.disp(p) metres, and normals come from the displaced neighbours. For rock faces, rubble floors, roofs.
+   * o.color(p, n, d) gets the displaced point, its normal and the displacement.
+   */
+  grid(o0, u, v, o = {}) {
+    const n0 = norm(cross(u, v));
+    const lu = Math.hypot(...u), lv = Math.hypot(...v);
+    const sub = o.sub || 0.4, cap = o.maxSeg || 128;
+    const nu = Math.max(1, Math.min(cap, Math.ceil(lu / sub - 1e-6))), nv = Math.max(1, Math.min(cap, Math.ceil(lv / sub - 1e-6)));
+    const at = (a, b) => {
+      const p = [o0[0] + u[0] * a + v[0] * b, o0[1] + u[1] * a + v[1] * b, o0[2] + u[2] * a + v[2] * b];
+      const d = o.disp ? o.disp(p) : 0;
+      return [p[0] + n0[0] * d, p[1] + n0[1] * d, p[2] + n0[2] * d, d];
+    };
+    const base = this.vertexCount, ea = 0.5 / nu, eb = 0.5 / nv;
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+      const a = i / nu, b = j / nv, p = at(a, b);
+      const pa = at(a + ea, b), ma = at(a - ea, b), pb = at(a, b + eb), mb = at(a, b - eb);
+      let n = norm(cross([pa[0] - ma[0], pa[1] - ma[1], pa[2] - ma[2]], [pb[0] - mb[0], pb[1] - mb[1], pb[2] - mb[2]]));
+      if (n[0] * n0[0] + n[1] * n0[1] + n[2] * n0[2] < 0) n = [-n[0], -n[1], -n[2]];
+      const q = [p[0], p[1], p[2]];
+      this.vert(q, n, colAt(o, q, n, p[3]), o.mat || 0, o.seed || 0, swayAt(o, q));
     }
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
       const a = base + j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1;

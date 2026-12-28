@@ -27,6 +27,7 @@ import { readSetting, applyAccessibility } from './prefs.js';
 import { rosterOf, stagesOf } from './catalog.js';
 import { createTitle } from './screens/title.js';
 import { createMainMenu } from './screens/mainmenu.js';
+import { createSetup } from './screens/setup.js';
 import { createSelect } from './screens/select.js';
 import { createStageSelect } from './screens/stage.js';
 import { createVs } from './screens/vs.js';
@@ -39,7 +40,11 @@ import { createEnding } from './screens/ending.js';
 import { createLessons, createLessonBar } from './screens/lessons.js';
 import { parseEnding, sceneBeats } from './story.js';
 
-const STYLES = ['ui.css', 'hud.css', 'screens.css', 'training.css', 'modes.css'];
+const STYLES = ['ui.css', 'hud.css', 'screens.css', 'training.css', 'modes.css', 'fight.css'];
+const UI_SFX = {
+  move: ['ui_move', 0.55], tick: ['ui_move', 0.4], ok: ['ui_ok', 0.9], lock: ['ui_ok', 1], back: ['ui_back', 0.8],
+  deny: ['ui_back', 0.5], start: ['ui_start', 1], random: ['ui_move', 0.8], vs: ['announce_riser', 0.7], slam: ['super_flash', 0.35],
+};
 const BANNER_LINES = new Set(['round_1', 'round_2', 'round_3', 'final_round', 'fight', 'ko', 'double_ko', 'time', 'draw', 'win', 'vow', 'vow_won']);
 
 export function createUI(root, ctx = {}) {
@@ -59,7 +64,8 @@ export function createUI(root, ctx = {}) {
   const toastLayer = h('div.layer.toast-layer');
   root.append(backdrop.el, hudLayer, trainLayer, screenLayer, subLayer, toastLayer);
 
-  const hud = createHud(hudLayer, { nameOf: (id) => nameById.get(id) || id });
+  const byId = new Map(roster.map((f) => [f.id, f]));
+  const hud = createHud(hudLayer, { nameOf: (id) => nameById.get(id) || id, fighterOf: (id) => byId.get(id) || null });
   const train = createTrainingOverlay(trainLayer, { ctx });
 
   // subtitles
@@ -91,8 +97,9 @@ export function createUI(root, ctx = {}) {
       const ls = ui.lastStart;
       const m = (ls && ls.mode) || mode || 'versus';
       const c = ls ? ls.cpu : cpu;
-      return { mode: m, cpu: m === 'training' || !!(c && c[1]) };
+      return { mode: m, cpu: m === 'training' || !!(c && c[1]), level: (c && c[1]) || (ui.setup && ui.setup.level) || 3 };
     },
+    setup: null,            // the fight setup (screens/setup.js): { format, opponent, level }
     fightIds: null,         // fighter ids of the match on screen (from show('fight', { ids }))
     ladder: null,           // ladder progress (screens/ladder.js)
     // fighter files for the move list and the ladder: main's loader if it offers one, else same-site fetch
@@ -133,6 +140,7 @@ export function createUI(root, ctx = {}) {
     title: createTitle, menu: createMainMenu, select: createSelect, stage: createStageSelect,
     vs: createVs, pause: createPause, results: createResults, settings: createSettings,
     moves: createMoveList, ladder: createLadder, ending: createEnding, lessons: createLessons,
+    setup: createSetup,
   };
   const built = {};
   let current = null;       // screen object or null (fight)
@@ -161,7 +169,7 @@ export function createUI(root, ctx = {}) {
     ui.screen = name;
     ui.args = args || null;
     root.dataset.screen = name;
-    if (name === 'fight' && args && args.ids) ui.fightIds = args.ids;
+    if (name === 'fight' && args && (args.teams || args.ids)) ui.fightIds = args.teams || args.ids;
     // a lesson lasts while its match does: fight, pause and what pause opens
     if (lessonOn && !(name === 'fight' || name === 'pause' || name === 'settings' || name === 'moves' || (name === 'vs' && args && args.lesson))) ui.endLesson();
     if (name === 'fight') {
@@ -183,7 +191,7 @@ export function createUI(root, ctx = {}) {
   function back() {
     const top = stack.pop();
     if (top) show(top[0], Object.assign({}, top[1] || {}, { keepStack: true, push: false }));
-    else if (ui.screen === 'select' || ui.screen === 'stage' || (ui.screen === 'settings' && !(ui.args && ui.args.overGame))) { show('menu'); return true; }
+    else if (ui.screen === 'select' || ui.screen === 'stage' || ui.screen === 'setup' || (ui.screen === 'settings' && !(ui.args && ui.args.overGame))) { show('menu'); return true; }
     return !!top;
   }
 
@@ -250,9 +258,13 @@ export function createUI(root, ctx = {}) {
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
   }
 
+  // UI cues through the audio module's own UI sounds (src/audio: ui_move, ui_ok, ui_back, ui_start)
   function sound(name) {
     const a = ctx.audio;
-    if (a && a.ui) a.ui(name);
+    if (!a) return;
+    if (a.ui) { a.ui(name); return; }
+    const s = UI_SFX[name];
+    if (s && a.play) a.play(s[0], s[1]);
   }
 
   function applySettings() { applyAccessibility(root, ctx); }

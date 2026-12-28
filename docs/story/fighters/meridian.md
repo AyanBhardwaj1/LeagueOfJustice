@@ -20,7 +20,7 @@ On the night of the three-hundredth Weighing she was forty metres down in the Ti
 She is the first person in the game to choose what to do with what the break gave her, and she chooses the same thing she always has: go back in for whoever is still down there.
 
 ## Look (for art)
-Broad swimmer's shoulders, strong arms, short natural hair under a dive cap she never quite takes off. Pearl-and-rust diving harness, worn and repaired many times, with rescue clips and a cutting knife she only uses on rope. Water hangs in the air around her in rings and drops that move with her. Scars on her hands from fourteen years of net and wire.
+Broad swimmer's shoulders, strong arms, bare 4C coils with faded sides. Pearl-and-rust diving harness, worn and repaired many times, with rescue clips and a cutting knife she only uses on rope. Water hangs in the air around her in rings and drops that move with her. Scars on her hands from fourteen years of net and wire.
 
 ## Voice
 Warm, quick, practical, Saltmarrow-loud. Talks while she works, mostly to the person she's rescuing ("Nearly there. Breathe. Nearly there."). Calls everyone *love* or *mate* depending on how much they annoy her. Never makes speeches; when she has something important to say, it comes out short. Swears like a docker under her breath, never on the mic.
@@ -90,7 +90,7 @@ She pulls the whole stage's water to her in one long breath: puddles, rain, spra
 **ADAEZE:** I don't know how I do it.
 **DOLORES:** Then teach them that. Teach them you go in anyway.
 
-*Adaeze looks at the queue a long time. She puts the mug down, stands, and pulls on her dive cap.*
+*Adaeze looks at the queue a long time. She puts the mug down, stands, and buckles on her harness.*
 
 **ADAEZE:** Right. Who can swim?
 

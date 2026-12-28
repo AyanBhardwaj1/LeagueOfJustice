@@ -104,11 +104,17 @@ function entryOf(m, byId) {
     versions: '', oath: null, follow: [],
     close: typeof m.closeWithin === 'number',
   };
-  // follow-ups: chain targets that can only be reached from this move
-  for (const t of m.chain || []) {
-    const c = byId.get(t);
-    if (c && c.chainOnly) e.follow.push({ id: c.id, name: c.name, input: c.input, words: inputWords(c.input, c.kind) });
-  }
+  // follow-ups: chain targets that can only be reached from this move, and their own follow-ups
+  // (depth 1 = straight after this move, 2 = after that one, ...)
+  const walk = (mv, depth) => {
+    for (const t of mv.chain || []) {
+      const c = byId.get(t);
+      if (!c || !c.chainOnly || e.follow.some((f) => f.id === c.id) || depth > 4) continue;
+      e.follow.push({ id: c.id, name: c.name, input: c.input, words: inputWords(c.input, c.kind), depth });
+      walk(c, depth + 1);
+    }
+  };
+  walk(m, 1);
   return e;
 }
 

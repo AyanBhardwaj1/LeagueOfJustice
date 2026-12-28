@@ -45,7 +45,8 @@ for (const id of fighterIds()) {
     return bad.length ? bad.map((m) => m.id).join(',') : true;
   });
   test(`every ${id} anim clip is described for render`, () => {
-    const missing = [...new Set(f.moves.map((m) => m.anim))].filter((a) => !doc.includes('| `' + a + '` | ') || !new RegExp('\\| `' + a + '` \\| [a-zA-Z]').test(doc));
+    // a real motion description: the shared table in section 22, or the fighter's own animNotes (the generated index does not count)
+    const missing = [...new Set(f.moves.map((m) => m.anim))].filter((a) => !SHARED.has(a) && !(f.animNotes && /[a-z]/i.test(f.animNotes[a] || '')));
     return missing.length ? missing.join(',') : true;
   });
 }

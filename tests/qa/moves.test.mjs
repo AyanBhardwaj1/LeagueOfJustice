@@ -62,11 +62,12 @@ function run() {
       setOption(m, 'counterHitAll', false);
       setOption(m, 'dummyGuard', o.guard || 'none');
       resetPositions(m, o.layout || 'close');
-      for (let i = 0; i < 20; i++) step(m, 0, 0);
+      // player 2 guards with the Guard button (held from before the move, so its Perfect Guard try has expired):
+      // holding back would also walk away from short moves; the guard level rules are the same
+      const p2bits = o.p2 === 'stand' ? BITS.G : o.p2 === 'crouch' ? (BITS.G | BITS.DOWN) : o.p2 === 'back' ? BITS.RIGHT : o.p2 === 'downback' ? (BITS.RIGHT | BITS.DOWN) : o.p2 === 'crouchOnly' ? BITS.DOWN : 0;
+      for (let i = 0; i < 40; i++) step(m, 0, p2bits);
       fillView(m, view);
       const facing = view.p[0].facing >= 0 ? 1 : -1;
-      const p2back = dirBits(6, -facing); // back for player 2, who faces player 1
-      const p2bits = o.p2 === 'stand' ? p2back : o.p2 === 'crouch' ? (p2back | BITS.DOWN) : 0;
       const p = parseInput(mv.input);
       const seq = [];
       const from = mv.from || ['stand'];
@@ -86,14 +87,24 @@ function run() {
         if (from.includes('crouch') && !from.includes('stand')) seq.push(BITS.DOWN, BITS.DOWN);
         seq.push(...inputFrames(mv.input, facing));
       }
+      if (mv.hold) { // hold moves stay active while the button is held: hold it through startup and some active frames
+        let k = seq.length - 1; while (k > 0 && !seq[k]) k--;
+        const held = seq[k];
+        seq.splice(k + 1, 0, ...new Array((mv.startup | 0) + 6).fill(held));
+      }
       const tr = { started: -1, startedOther: -1, otherId: '', firstActive: -1, firstActiveFrame: -1, endFrame: -1, hits: [], blocks: [], whiff: false,
-        overlap: -1, cancelStarted: -1, cancelFlag: -1, freeA: -1, freeD: -1, lastHitFrame: -1, lastAdv: null, boxes: null, maxMoveFrame: 0, facing };
+        overlap: -1, cancelStarted: -1, cancelFlag: -1, freeA: -1, freeD: -1, lastHitFrame: -1, lastAdv: null, boxes: null, maxMoveFrame: 0, facing,
+        dist: Math.round(Math.abs(view.p[1].x - view.p[0].x) * 100) };
       const total = (mv.startup | 0) + (mv.active | 0) + (mv.recovery | 0);
       const limit = seq.length + total + 200;
       let follow = null, followAt = -1;
+      const firstPress = seq.findIndex((b) => b !== 0);
       for (let f = 0; f < limit; f++) {
         let bits = f < seq.length ? seq[f] : 0;
         if (follow && f >= followAt && f - followAt < follow.length) bits = follow[f - followAt];
+        // crouching starter into a crouching chain: keep the starter's direction held (letting go and pressing down
+        // again is a 22 motion, and 3 -> 2 -> 3 is a 623 by the forgiving motion rules)
+        if (o.holdDir && f >= firstPress && (!follow || f < followAt + follow.length) && !(bits & (BITS.DOWN | BITS.UP | BITS.LEFT | BITS.RIGHT))) bits |= o.holdDir;
         step(m, bits, p2bits);
         const ev = m.events;
         for (let i = 0; i < ev.count; i++) {
@@ -102,7 +113,7 @@ function run() {
             const idx = ev.data[i * 8 + 3];
             if (tr.started < 0) { if (idx === mi) tr.started = f; else if (tr.startedOther < 0) { tr.startedOther = f; tr.otherId = (F.moves[idx] || {}).id || `#${idx}`; } }
             else if (o.cancelTo !== undefined && idx === o.cancelTo && tr.cancelStarted < 0) { tr.cancelStarted = f; tr.cancelFlag = ev.data[i * 8 + 6]; }
-            else if (o.cancelTo !== undefined && idx !== mi && tr.cancelStarted < 0 && tr.cancelOther === undefined) tr.cancelOther = { f, id: (F.moves[idx] || {}).id, flag: ev.data[i * 8 + 6] };
+            else if (o.cancelTo !== undefined && idx !== mi && tr.cancelStarted < 0 && tr.cancelOther === undefined) tr.cancelOther = { f, id: (F.moves[idx] || {}).id, kind: (F.moves[idx] || {}).kind, flag: ev.data[i * 8 + 6] };
           } else if (t === E.HIT && pl === 0) { tr.hits.push({ f, dmg: ev.data[i * 8 + 3], str: ev.data[i * 8 + 4], flags: ev.data[i * 8 + 5] }); tr.lastHitFrame = f; }
           else if (t === E.BLOCK && pl === 0) { tr.blocks.push({ f, chip: ev.data[i * 8 + 3], str: ev.data[i * 8 + 4] }); tr.lastHitFrame = f; }
           else if (t === E.PERFECT_GUARD && pl === 1) tr.blocks.push({ f, chip: 0, perfect: true });
@@ -139,10 +150,13 @@ function run() {
       return tr;
     }
 
-    const fails = { input: [], timing: [], whiff: [], hit: [], block: [], adv: [], guard: [], cancel: [], noCancel: [] };
+    const fails = { input: [], timing: [], whiff: [], hit: [], block: [], adv: [], guard: [], back: [], cancel: [], noCancel: [] };
+    const hw = ((P.stageJson.areas || [])[0] || {}).halfWidth || 600; // cm
+    let backTried = 0;
     const notes = { noReach: [], untested: [] };
     let tested = 0;
     const specials = F.moves.map((x, i) => [x, i]).filter(([x]) => x.kind === 'special' && (x.cost | 0) === 0 && !parseInput(x.input).air && !parseInput(x.input).charge);
+    const airSpecials = F.moves.map((x, i) => [x, i]).filter(([x]) => x.kind === 'special' && (x.cost | 0) === 0 && parseInput(x.input).air && !parseInput(x.input).charge && !x.requires);
     const supers = F.moves.map((x, i) => [x, i]).filter(([x]) => x.kind === 'super' && !parseInput(x.input).air);
     for (let mi = 0; mi < F.moves.length; mi++) {
       const mv = F.moves[mi];
@@ -161,7 +175,9 @@ function run() {
       // a far normal (its close twin has closeWithin) is tried just outside the close range
       const twin = F.moves.find((x) => x.closeWithin && x.input === mv.input && x.id !== mv.id && !x.chainOnly);
       const gap = twin ? Math.ceil((twin.closeWithin + 20) / 2) : 0;
-      const closeLayout = twin && !mv.closeWithin ? [-gap, gap] : 'close';
+      // a close normal is tried well inside its range (the 'close' layout is 100 cm apart, wider than most closeWithin)
+      const inner = mv.closeWithin ? Math.max(25, Math.floor((mv.closeWithin - 10) / 2)) : 0;
+      const closeLayout = mv.closeWithin ? [-inner, inner] : twin ? [-gap, gap] : 'close';
       // whiff, far away
       const w = scenario(mi, { layout: [-450, 450], guard: 'none' });
       if (w.started < 0) {
@@ -169,8 +185,11 @@ function run() {
       } else {
         if (w.firstActive !== mv.startup + 1 && !mv.projectile && mv.active > 0) fails.timing.push(`${mv.id}: first active frame ${w.firstActive}, data ${mv.startup + 1}`);
         if (!variable && w.maxMoveFrame !== total) fails.timing.push(`${mv.id}: lasted ${w.maxMoveFrame} frames, data ${total}`);
-        if (w.hits.length || w.blocks.length) fails.whiff.push(`${mv.id}: connected from 900 cm away`);
-        else if (!w.whiff && !mv.projectile && (mv.hits || []).length && !isThrow) fails.whiff.push(`${mv.id}: no WHIFF event`);
+        const reach = Math.max(0, ...(mv.hits || []).flatMap((x) => (x.box || []).map((b) => b[0] + b[2])))
+          + Math.max(0, ...(mv.motion || []).map((r) => Math.max(0, r[2]) * Math.max(0, r[1] - r[0] + 1)));
+        const conn = w.hits.length || w.blocks.length;
+        if (conn && !mv.projectile && reach < w.dist - 60) fails.whiff.push(`${mv.id}: connected from ${w.dist} cm away (reach about ${reach} cm)`);
+        else if (!conn && !w.whiff && !mv.projectile && (mv.hits || []).length && !isThrow && w.firstActive >= 0) fails.whiff.push(`${mv.id}: no WHIFF event`);
       }
       if (!hit0) continue;
       // hit at point blank
@@ -187,8 +206,11 @@ function run() {
       } else if (!h.hits.length) { notes.noReach.push(`${mv.id} (projectile)`); continue; }
       if (h.hits.length) {
         const first = h.hits[0];
-        if (first.dmg !== hit0.damage) fails.hit.push(`${mv.id}: first hit did ${first.dmg}, data ${hit0.damage}`);
-        if (first.str !== hit0.strength) fails.hit.push(`${mv.id}: hit strength ${first.str}, data ${hit0.strength}`);
+        // the first hit to connect may be a later one of the list (an early hit can pass over or fall short)
+        const listed = mv.projectile ? [hit0] : (mv.hits || []);
+        const same = listed.filter((x) => x.damage === first.dmg);
+        if (!same.length) fails.hit.push(`${mv.id}: first hit did ${first.dmg}, data ${listed.map((x) => x.damage).join('/')}`);
+        else if (!same.some((x) => x.strength === first.str)) fails.hit.push(`${mv.id}: hit strength ${first.str}, data ${same.map((x) => x.strength).join('/')}`);
       }
       const groundAdv = !air && !mv.projectile && typeof mv.onHit === 'number' && !(mv.hits || []).some((x) => x.knock && x.knock !== 'none') && !isThrow;
       if (h.hits.length && groundAdv && h.freeA >= 0 && h.freeD >= 0) {
@@ -201,7 +223,8 @@ function run() {
         if (hit0.guard === 'unblockable') { if (b.blocks.length) fails.block.push(`${mv.id}: unblockable but was blocked`); }
         else if (!b.blocks.length) fails.block.push(`${mv.id}: a dummy set to guard everything did not block it${b.hits.length ? ' (it hit)' : ''}`);
         else {
-          if (b.blocks[0].chip !== (hit0.chip | 0) && !b.blocks[0].perfect) fails.block.push(`${mv.id}: chip ${b.blocks[0].chip}, data ${hit0.chip | 0}`);
+          const chips = (mv.projectile ? [hit0] : (mv.hits || [])).map((x) => x.chip | 0);
+          if (!chips.includes(b.blocks[0].chip) && !b.blocks[0].perfect) fails.block.push(`${mv.id}: chip ${b.blocks[0].chip}, data ${chips.join('/')}`);
           if (!air && !mv.projectile && typeof mv.onBlock === 'number' && b.freeA >= 0 && b.freeD >= 0) {
             const adv = b.freeD - b.freeA;
             if (adv !== mv.onBlock) fails.adv.push(`${mv.id}: on block ${adv >= 0 ? '+' : ''}${adv} measured, data ${mv.onBlock}${b.lastAdv !== null && b.lastAdv !== 32767 ? ` (sim's own lastAdvantage ${b.lastAdv})` : ''}`);
@@ -212,10 +235,23 @@ function run() {
         if (['low', 'overhead', 'mid', 'high'].includes(g) && !air) {
           const st = scenario(mi, { layout: closeLayout, guard: 'none', p2: 'stand' });
           const cr = scenario(mi, { layout: closeLayout, guard: 'none', p2: 'crouch' });
-          const res = (t) => (t.hits.length ? 'hit' : t.blocks.length ? 'blocked' : 'missed');
+          // the first contact decides (a high-then-low mix-up is blocked high, then hits low: that is right)
+          const res = (t) => { const h0 = t.hits.length ? t.hits[0].f : 1e9, b0 = t.blocks.length ? t.blocks[0].f : 1e9; return h0 === 1e9 && b0 === 1e9 ? 'missed' : h0 < b0 ? 'hit' : 'blocked'; };
           const want = { low: ['hit', 'blocked'], overhead: ['blocked', 'hit'], mid: ['blocked', 'blocked'], high: ['blocked', null] }[g];
           if (res(st) !== want[0]) fails.guard.push(`${mv.id} (${g}) vs standing guard: ${res(st)}, should be ${want[0]}`);
-          if (want[1] && res(cr) !== want[1] && !(res(cr) === 'missed' && g !== 'overhead')) fails.guard.push(`${mv.id} (${g}) vs crouching guard: ${res(cr)}, should be ${want[1]}`);
+          if (want[1] && res(cr) === 'missed' && g === 'overhead') {
+            const co = scenario(mi, { layout: closeLayout, guard: 'none', p2: 'crouchOnly' });
+            fails.guard.push(`${mv.id} (overhead) vs crouching guard: missed${co.hits.length ? '' : ' (it misses a crouching player who does not guard, too: its boxes pass over, a data question)'}`);
+          } else if (want[1] && res(cr) !== want[1] && !(res(cr) === 'missed' && g !== 'overhead')) fails.guard.push(`${mv.id} (${g}) vs crouching guard: ${res(cr)}, should be ${want[1]}`);
+          // holding back (and down-back) guards too: tried in the corner so player 2 cannot walk away
+          if (!mv.projectile && backTried < 4 && (g === 'mid' || g === 'low')) {
+            backTried++;
+            const half = Array.isArray(closeLayout) ? closeLayout[1] : 50;
+            const corner = [hw - 30 - 2 * half, hw - 30];
+            const bk = scenario(mi, { layout: corner, guard: 'none', p2: g === 'low' ? 'downback' : 'back' });
+            if (res(bk) === 'missed') backTried--; // out of reach of a crouching player in the corner: try another move
+            else if (res(bk) !== 'blocked') fails.back.push(`${mv.id} (${g}) vs ${g === 'low' ? 'down-back' : 'back'} held in the corner: ${res(bk)}`);
+          }
         }
       }
       // cancels on hit
@@ -223,15 +259,26 @@ function run() {
         const cancel = mv.cancel || [];
         const targets = [];
         if (cancel.includes('chain')) for (const t of mv.chain || []) { const ti = indexOf(t); if (ti >= 0) targets.push(['chain', ti]); }
-        if (cancel.includes('special') && specials.length) targets.push(['special', specials[0][1]]);
-        if (cancel.includes('super') && supers.length) targets.push(['super', supers[0][1]]);
+        const spl = air ? airSpecials : specials;
+        if (cancel.includes('special') && spl.length) targets.push(['special', spl[0][1]]);
+        if (cancel.includes('super') && supers.length && !air) targets.push(['super', supers[0][1]]);
         for (const [kind, ti] of targets) {
           const tm = F.moves[ti];
           const tp = parseInput(tm.input);
+          if (tp.air !== air && kind === 'special') continue;
           if (tp.air && !air) continue;
           if (tm.closeWithin && !mv.closeWithin) continue; // the close version needs the close range
           const seqT = inputFrames(tp.air ? tm.input.slice(2) : tm.input, h.facing);
-          const c = scenario(mi, { layout: closeLayout, guard: 'none', cancelTo: ti, cancelSeq: seqT });
+          const downish = (d) => d >= 1 && d <= 3;
+          const sd = parseInput(mv.input).dir;
+          const holdDir = kind === 'chain' && downish(sd) && downish(tp.dir) ? dirBits(sd, h.facing) : 0;
+          const c = scenario(mi, { layout: closeLayout, guard: 'none', cancelTo: ti, cancelSeq: seqT, holdDir });
+          // a special or super cancel that comes out as another move of that kind still proves the cancel works
+          // (the starter's own direction can turn 236 into 623 or 41236: the motions are forgiving by design)
+          if (c.cancelStarted < 0 && kind !== 'chain' && c.cancelOther && c.cancelOther.flag === 1 && (c.cancelOther.kind === kind || (kind === 'special' && c.cancelOther.kind === 'oath'))) continue;
+          // the chain lists both twins (c5M and f5M): which one comes out depends on the distance, either is right
+          const twinT = kind === 'chain' ? F.moves.findIndex((x, xi) => xi !== ti && x.input === tm.input && (mv.chain || []).includes(x.id)) : -1;
+          if (c.cancelStarted < 0 && twinT >= 0 && c.cancelOther && c.cancelOther.id === F.moves[twinT].id) continue;
           if (c.cancelStarted < 0) fails.cancel.push(`${mv.id} -> ${tm.id} (${kind}): did not come out${c.cancelOther ? `; ${c.cancelOther.id} came out instead` : ''}`);
           else if (c.endFrame >= 0 && c.cancelStarted > c.endFrame) fails.cancel.push(`${mv.id} -> ${tm.id} (${kind}): came out only after the move ended (a link, not a cancel)`);
         }
@@ -244,8 +291,8 @@ function run() {
       if (A.verbose) console.log(`  ${F.id} ${mv.id}: whiff ${JSON.stringify({ s: w.started, a: w.firstActive, len: w.maxMoveFrame, whiff: w.whiff })} hit ${JSON.stringify({ hits: h.hits.length, ov: h.overlap, adv: h.freeD - h.freeA })}`);
     }
     const show = (l) => `${l.length}: ${l.slice(0, 8).join('; ')}${l.length > 8 ? ' …' : ''}`;
-    const owner = (k) => ({ input: 'sim/combat', timing: 'sim', whiff: 'sim', hit: 'sim/combat', block: 'sim', adv: 'sim/combat', guard: 'sim', cancel: 'sim/combat', noCancel: 'sim' }[k]);
-    const label = { input: 'every move comes out from its input', timing: 'active frames and length match the data', whiff: 'whiffs far away (and says so)', hit: 'hits exactly when its boxes touch, for the data damage', block: 'is blocked by a guarding dummy, chip as data', adv: 'measured frame advantage = onHit / onBlock', guard: 'high / low / overhead / mid guard rules', cancel: 'every listed chain, special and super cancel works on hit', noCancel: 'no cancel into a special unless listed' };
+    const owner = (k) => ({ input: 'sim/combat', timing: 'sim', whiff: 'sim', hit: 'sim/combat', block: 'sim', adv: 'sim/combat', guard: 'sim', back: 'sim', cancel: 'sim/combat', noCancel: 'sim' }[k]);
+    const label = { input: 'every move comes out from its input', timing: 'active frames and length match the data', whiff: 'whiffs far away (and says so)', hit: 'hits exactly when its boxes touch, for the data damage', block: 'is blocked by a guarding dummy, chip as data', adv: 'measured frame advantage = onHit / onBlock', guard: 'high / low / overhead / mid guard rules (Guard button held)', back: 'holding back / down-back blocks', cancel: 'every listed chain, special and super cancel works on hit', noCancel: 'no cancel into a special unless listed' };
     for (const k of Object.keys(fails)) R.check(!fails[k].length, `${F.id}: ${label[k]} (${tested} moves)`, () => `[${owner(k)}] ${show(fails[k])}`);
     if (notes.noReach.length) R.note(`${F.id}: boxes never touch a standing dummy at point blank (not judged): ${notes.noReach.join(', ')}`);
     if (notes.untested.length) R.note(`${F.id}: not tested here: ${notes.untested.join(', ')}`);

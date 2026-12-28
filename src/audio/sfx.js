@@ -14,7 +14,7 @@ const BODY_A = [0.55, 0.7, 0.85, 0.95, 1.0];
 const ROOM_MIX = [0.10, 0.14, 0.2, 0.27, 0.36];
 const ROOM_SIZE = [0.22, 0.3, 0.42, 0.52, 0.66];
 const ROOM_TAIL = [0.16, 0.22, 0.34, 0.48, 0.75];
-const DRIVE = [1.3, 1.6, 2.1, 2.6, 3.2];
+const DRIVE = [1.4, 1.8, 2.4, 2.9, 3.4];
 const PEAK = [0.62, 0.72, 0.82, 0.9, 0.95];
 
 export const VARIANTS = { impact: 3, block: 2, step: 4, whiff: 2 };
@@ -37,6 +37,14 @@ function body(out, s, r, t = 0) {
     addNoise(out, { t: t + 0.001, dur: 0.07, amp: 0.25 + s * 0.05, d: 0.012 + s * 0.003, bp: 1700 - s * 150, q: 0.8 }, r);
   if (s >= 3) // Sub: felt more than heard.
     addTone(out, { t, dur: 0.6 + (s - 3) * 0.3, f0: 70, f1: 38 + (4 - s) * 6, glide: 0.06, amp: 0.55 + (s - 3) * 0.2, a: 0.003, d: 0.12 + (s - 3) * 0.1 });
+  else if (s === 2) // a shorter sub kick under heavies
+    addTone(out, { t, dur: 0.3, f0: 75, f1: 46, glide: 0.03, amp: 0.45, a: 0.002, d: 0.07 });
+  if (s >= 2) { // Crunch: a dense burst in the upper mids, the sound of it really connecting
+    addGrains(out, { t: t + 0.002, dur: 0.035 + s * 0.008, rate: 2600, rateEnd: 900, amp: 0.22 + s * 0.04, grainDur: 0.0015, fade: true }, r);
+    addNoise(out, { t, dur: 0.05, amp: 0.25 + s * 0.05, d: 0.009, bp: 1150 - s * 80, q: 1.6 }, r);
+  }
+  if (s >= 3) // Air crack: a hard first edge
+    addNoise(out, { t, dur: 0.006, amp: 0.7, d: 0.0012, hp: 7000 }, r);
 }
 function cloth(out, s, r, t = 0) {
   // Fabric snap/flap around the hit (sleeve, coat, cape).
@@ -455,9 +463,84 @@ R.chip = (seed) => {
   addFM(b, { f: 1800, f1: 900, glide: 0.04, ratio: 2.7, index: 3, dur: 0.15, amp: 0.15, d: 0.04 });
   return finish(b, 0, { pk: 0.4, roomMix: 0.1 });
 };
-R.ui_move = () => { const b = buf(0.12); addTone(b, { f0: 1320, dur: 0.1, amp: 0.4, d: 0.02, type: 'tri' }); return finish(b, 0, { pk: 0.25, roomMix: 0.05, driveAmt: 1 }); };
-R.ui_ok = () => { const b = buf(0.3); addTone(b, { f0: 880, dur: 0.12, amp: 0.4, d: 0.04, type: 'tri' }); addTone(b, { t: 0.06, f0: 1320, dur: 0.2, amp: 0.4, d: 0.06, type: 'tri' }); return finish(b, 0, { pk: 0.32, roomMix: 0.1, driveAmt: 1 }); };
-R.ui_back = () => { const b = buf(0.3); addTone(b, { f0: 990, dur: 0.1, amp: 0.4, d: 0.04, type: 'tri' }); addTone(b, { t: 0.06, f0: 660, dur: 0.2, amp: 0.4, d: 0.05, type: 'tri' }); return finish(b, 0, { pk: 0.28, roomMix: 0.1, driveAmt: 1 }); };
+// ---- menus and select screens ---------------------------------------------
+// Short, warm and expensive-feeling: a soft mallet on glass, a felt thud for weight, a breath
+// of air. ui_move / ui_hover: cursor; ui_ok, ui_back; ui_tab: page; ui_toggle; ui_tick: a
+// slider step; ui_error; ui_lock: a fighter locked in; ui_ready: both sides ready; ui_vs: the
+// VS screen slam; ui_stage: a stage chosen; ui_pause / ui_resume; ui_start: the title's start.
+function mallet(b, t, f, amp, len = 0.25) {
+  addPartials(b, { t, f, dur: len, amp, d: len * 0.35, partials: [[1, 1], [2.01, 0.25, 0.6], [3.99, 0.08, 0.35]] });
+  addTone(b, { t, f0: f * 0.5, dur: 0.04, amp: amp * 0.4, d: 0.008 }); // the felt
+}
+R.ui_move = () => { const b = buf(0.22); mallet(b, 0, 1568, 0.35, 0.18); return finish(b, 0, { pk: 0.22, roomMix: 0.12, roomSize: 0.3, roomTail: 0.25, driveAmt: 1 }); };
+R.ui_hover = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.25);
+  mallet(b, 0, 1175, 0.3, 0.2);
+  addNoise(b, { dur: 0.08, amp: 0.08, a: 0.01, d: 0.02, hp: 6000 }, r);
+  return finish(b, 0, { pk: 0.2, roomMix: 0.14, roomSize: 0.32, roomTail: 0.25, driveAmt: 1 });
+};
+R.ui_ok = () => {
+  const b = buf(0.5);
+  mallet(b, 0, 1046.5, 0.35, 0.3); mallet(b, 0.055, 1568, 0.35, 0.35);
+  addTone(b, { f0: 130.8, f1: 98, glide: 0.04, dur: 0.15, amp: 0.3, d: 0.04 });
+  return finish(b, 0, { pk: 0.34, roomMix: 0.16, roomSize: 0.4, roomTail: 0.35, driveAmt: 1.05 });
+};
+R.ui_back = () => {
+  const b = buf(0.45);
+  mallet(b, 0, 1318.5, 0.3, 0.25); mallet(b, 0.06, 880, 0.3, 0.3);
+  return finish(b, 0, { pk: 0.28, roomMix: 0.14, roomSize: 0.35, roomTail: 0.3, driveAmt: 1 });
+};
+R.ui_tab = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.3);
+  addNoise(b, { dur: 0.14, amp: 0.4, a: 0.03, d: 0.04, bp: 2500, bpEnd: 900, q: 1.2, sweep: 0.06 }, r);
+  mallet(b, 0.03, 987.8, 0.2, 0.18);
+  return finish(b, 0, { pk: 0.26, roomMix: 0.12, roomSize: 0.3, roomTail: 0.25, driveAmt: 1 });
+};
+R.ui_toggle = () => { const b = buf(0.18); addTone(b, { f0: 2200, dur: 0.03, amp: 0.4, d: 0.006 }); addTone(b, { t: 0.035, f0: 1650, dur: 0.04, amp: 0.3, d: 0.008 }); return finish(b, 0, { pk: 0.22, roomMix: 0.08, driveAmt: 1 }); };
+R.ui_tick = () => { const b = buf(0.08); addTone(b, { f0: 2637, dur: 0.03, amp: 0.4, d: 0.005 }); return finish(b, 0, { pk: 0.16, roomMix: 0.05, driveAmt: 1 }); };
+R.ui_error = () => {
+  const b = buf(0.35);
+  addTone(b, { f0: 233, dur: 0.12, amp: 0.4, d: 0.05, type: 'square', pw: 0.4 });
+  addTone(b, { t: 0.11, f0: 220, dur: 0.16, amp: 0.4, d: 0.06, type: 'square', pw: 0.4 });
+  filter(b, 'lp', 1500, 1500, 0.7);
+  return finish(b, 0, { pk: 0.22, roomMix: 0.08, driveAmt: 1 });
+};
+R.ui_lock = (seed) => { // a fighter locked in: a felt-wrapped thud, a metal shimmer, a breath in reverse
+  const r = makeRng(seed);
+  const b = buf(1.3);
+  addNoise(b, { dur: 0.25, amp: 0.4, a: 0.2, d: 0.02, hp: 3000, hpEnd: 900 }, r);                       // breath in
+  addTone(b, { t: 0.2, f0: 150, f1: 52, glide: 0.04, dur: 0.6, amp: 0.9, a: 0.001, d: 0.16 });             // thud
+  addNoise(b, { t: 0.2, dur: 0.05, amp: 0.5, d: 0.01, bp: 900, q: 1 }, r);
+  addPartials(b, { t: 0.2, f: 523.25, dur: 1.0, amp: 0.2, d: 0.35, partials: [[1, 1], [1.5, 0.6], [2, 0.5], [3.01, 0.25], [4.2, 0.12]] }); // shimmer
+  return finish(b, 3, { pk: 0.62, roomMix: 0.3, roomSize: 0.6, roomTail: 0.6, driveAmt: 1.4 });
+};
+R.ui_ready = () => {
+  const b = buf(1.0);
+  for (const [t, m] of [[0, 64], [0.07, 69], [0.14, 76]]) mallet(b, t, 440 * Math.pow(2, (m - 69) / 12), 0.3, 0.6);
+  return finish(b, 1, { pk: 0.4, roomMix: 0.25, roomSize: 0.5, roomTail: 0.5, driveAmt: 1.05 });
+};
+R.ui_vs = (seed) => { // the VS screen: two plates slammed together, a long low ring
+  const r = makeRng(seed);
+  const b = buf(2.2);
+  addNoise(b, { dur: 0.35, amp: 0.5, a: 0.3, d: 0.02, lp: 800, lpEnd: 6000 }, r);                         // the rush in
+  const t = 0.32;
+  addTone(b, { t, f0: 120, f1: 36, glide: 0.1, dur: 1.6, amp: 1, a: 0.001, d: 0.4 });
+  addNoise(b, { t, dur: 0.08, amp: 0.8, d: 0.012, hp: 1800 }, r);
+  addPartials(b, { t, f: 196, dur: 1.8, amp: 0.25, d: 0.6, partials: [[1, 1], [2.38, 0.5, 0.6], [3.71, 0.3, 0.4], [5.2, 0.15, 0.3]] });
+  addNoise(b, { t, dur: 1.2, amp: 0.3, a: 0.002, d: 0.3, lp: 4000, lpEnd: 300, sweep: 0.3 }, r);
+  return finish(b, 4, { pk: 0.85, roomMix: 0.32, roomSize: 0.75, roomTail: 0.9, driveAmt: 2.2 });
+};
+R.ui_stage = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.0);
+  whoosh(b, r, { dur: 0.45, f0: 500, f1: 3500, amp: 0.35 });
+  mallet(b, 0.38, 784, 0.3, 0.5); mallet(b, 0.38, 1174.7, 0.2, 0.5);
+  return finish(b, 1, { pk: 0.42, roomMix: 0.25, roomSize: 0.5, roomTail: 0.5, driveAmt: 1.1 });
+};
+R.ui_pause = () => { const b = buf(0.5); mallet(b, 0, 783.99, 0.3, 0.35); mallet(b, 0.08, 587.33, 0.3, 0.4); filter(b, 'lp', 2500, 2500, 0.7); return finish(b, 0, { pk: 0.3, roomMix: 0.2, roomSize: 0.4, roomTail: 0.4, driveAmt: 1 }); };
+R.ui_resume = () => { const b = buf(0.5); mallet(b, 0, 587.33, 0.3, 0.3); mallet(b, 0.07, 880, 0.3, 0.35); return finish(b, 0, { pk: 0.3, roomMix: 0.18, roomSize: 0.4, roomTail: 0.35, driveAmt: 1 }); };
 R.ui_start = (seed) => {
   const r = makeRng(seed);
   const b = buf(1.4);
@@ -465,6 +548,262 @@ R.ui_start = (seed) => {
   addPartials(b, { f: 262, dur: 1.2, amp: 0.25, d: 0.4, partials: [[1, 1], [2, 0.6], [3, 0.4], [4.01, 0.2]] });
   whoosh(b, r, { dur: 0.4, f0: 3000, f1: 600, amp: 0.3 });
   return finish(b, 2, { pk: 0.7, roomMix: 0.28, roomSize: 0.6, roomTail: 0.7, driveAmt: 1.3 });
+};
+
+// ---- fighter traits ------------------------------------------------------
+// Meridian's Undertow. tide_draw: the tide gathering as she starts to pull (a deep suck of
+// water drawn back over stones). tide_loop: the pull itself, a seamless loop held as long as
+// the tide drains. tide_ebb: the Ebb push (a wave thrown out, with a bright glint).
+R.tide_draw = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.1);
+  addNoise(b, { dur: 0.9, amp: 0.8, a: 0.25, d: 0.25, lp: 300, lpEnd: 1800, sweep: 0.35 }, r);            // water rushing in
+  addTone(b, { f0: 55, f1: 110, glide: 0.3, dur: 0.8, amp: 0.5, a: 0.15, d: 0.25 });                        // the swell
+  addGrains(b, { t: 0.1, dur: 0.8, rate: 40, rateEnd: 160, amp: 0.12, tonal: true, fMin: 300, fMax: 900, bend: 0.55, grainDur: 0.03, fade: false }, r); // pebbles dragged
+  return finish(b, 2, { pk: 0.6, roomMix: 0.25, roomSize: 0.6, roomTail: 0.5, driveAmt: 1.2 });
+};
+R.tide_loop = (seed) => {
+  const r = makeRng(seed);
+  const LOOP = 2.4, F = 0.4, n = Math.round(LOOP * SR), f = Math.round(F * SR);
+  const b = buf(LOOP + F);
+  const sea = new Float32Array(b.length); for (let i = 0; i < sea.length; i++) sea[i] = rnd(r) * 2 - 1;
+  filter(sea, 'bp', 420, 420, 0.8, 0, SR);
+  const hiss = new Float32Array(b.length); for (let i = 0; i < hiss.length; i++) hiss[i] = rnd(r) * 2 - 1;
+  filter(hiss, 'bp', 2400, 2400, 1.5, 0, SR);
+  for (let i = 0; i < b.length; i++) {
+    const t = i / SR, w = 0.6 + 0.4 * Math.sin(2 * Math.PI * t / 1.2); // two surges a loop
+    b[i] = sea[i] * 0.6 * w + hiss[i] * 0.12 * (1.2 - w) + 0.25 * Math.sin(2 * Math.PI * 50 * t) * w; // 50 Hz: whole cycles in the loop
+  }
+  addGrains(b, { dur: LOOP + F - 0.05, rate: 60, rateEnd: 60, amp: 0.1, tonal: true, fMin: 250, fMax: 700, bend: 0.6, grainDur: 0.03, fade: false }, r);
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = b[i];
+  for (let i = 0; i < f; i++) { const k = i / f; out[i] = b[n + i] * (1 - k) + b[i] * k; }
+  dcBlock(out); normalize(out, 0.5);
+  return out;
+};
+R.tide_ebb = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.2);
+  addNoise(b, { dur: 0.7, amp: 0.9, a: 0.01, d: 0.2, lp: 3500, lpEnd: 400, sweep: 0.25 }, r);   // the wave thrown out
+  addTone(b, { f0: 140, f1: 60, glide: 0.08, dur: 0.4, amp: 0.5, d: 0.1 });
+  addFM(b, { t: 0.04, f: 1760, ratio: 1.5, index: 1.2, dur: 0.7, amp: 0.12, d: 0.25 });             // the glint: her next shot is fast
+  addFM(b, { t: 0.09, f: 2637, ratio: 1.5, index: 1, dur: 0.6, amp: 0.08, d: 0.2 });
+  return finish(b, 2, { pk: 0.65, roomMix: 0.25, roomSize: 0.55, roomTail: 0.5, driveAmt: 1.2 });
+};
+// Gravel Saint's Slate layers. slate_gain: a plate of slate settles onto his skin (stone
+// crackle and a dull knock; played faster for each plate he already has). slate_crack: a plate
+// breaks off as it soaks up a hit. slate_quake: a throw spends every plate (the bigger the
+// stack, the longer the rumble).
+R.slate_gain = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.8);
+  addGrains(b, { dur: 0.3, rate: 700, rateEnd: 60, amp: 0.4, lp: 4500, grainDur: 0.004 }, r);      // crackle
+  addTone(b, { t: 0.02, f0: 260, f1: 170, glide: 0.02, dur: 0.18, amp: 0.55, d: 0.04 });             // the plate settling
+  addPartials(b, { t: 0.02, f: 820, dur: 0.3, amp: 0.12, d: 0.06, partials: [[1, 1], [2.3, 0.6], [3.9, 0.3]] }); // slate rings a little
+  addNoise(b, { t: 0.02, dur: 0.08, amp: 0.3, d: 0.015, bp: 1300, q: 1.2 }, r);
+  return finish(b, 1, { pk: 0.6, roomMix: 0.15, roomSize: 0.4, roomTail: 0.3, driveAmt: 1.3 });
+};
+R.slate_crack = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.0);
+  addNoise(b, { dur: 0.03, amp: 1, d: 0.006, hp: 2000 }, r);                                       // the snap
+  addTone(b, { f0: 420, f1: 200, glide: 0.015, dur: 0.12, amp: 0.5, d: 0.03, type: 'tri' });
+  addGrains(b, { t: 0.02, dur: 0.5, rate: 220, rateEnd: 20, amp: 0.35, lp: 5000, grainDur: 0.006 }, r); // chips falling
+  addGrains(b, { t: 0.15, dur: 0.5, rate: 18, rateEnd: 6, amp: 0.25, tonal: true, fMin: 700, fMax: 1500, grainDur: 0.02 }, r); // chips landing
+  return finish(b, 3, { pk: 0.7, roomMix: 0.2, roomSize: 0.45, roomTail: 0.35, driveAmt: 1.5 });
+};
+R.slate_quake = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(2.2);
+  addTone(b, { f0: 70, f1: 34, glide: 0.4, dur: 1.8, amp: 0.8, a: 0.01, d: 0.5 });
+  addNoise(b, { dur: 1.8, amp: 0.7, a: 0.02, d: 0.5, lp: 600, lpEnd: 120, sweep: 0.6 }, r);
+  addGrains(b, { dur: 1.6, rate: 500, rateEnd: 30, amp: 0.4, lp: 3500, grainDur: 0.008 }, r);           // the stone coming off all at once
+  addGrains(b, { t: 0.2, dur: 1.4, rate: 25, rateEnd: 5, amp: 0.3, tonal: true, fMin: 500, fMax: 1100, grainDur: 0.025 }, r);
+  return finish(b, 4, { pk: 0.85, roomMix: 0.3, roomSize: 0.7, roomTail: 0.8, driveAmt: 1.7 });
+};
+
+// Re-cast slots 3 to 8 (docs/RECAST.md): each type's trait has its own sound.
+// The Curfew, night detective: a grapple line fired and reeled, smoke, a trap snapping shut.
+R.gadget_grapple = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.9);
+  addNoise(b, { dur: 0.05, amp: 0.8, d: 0.01, bp: 2500, q: 1 }, r);                                      // the launcher
+  addNoise(b, { t: 0.01, dur: 0.3, amp: 0.5, a: 0.005, d: 0.1, bp: 3500, bpEnd: 1200, q: 3, sweep: 0.12 }, r); // line whipping out
+  addPartials(b, { t: 0.3, f: 1900, dur: 0.3, amp: 0.25, d: 0.05, partials: [[1, 1], [2.7, 0.6], [4.1, 0.3]] }); // the hook bites
+  for (let k = 0; k < 7; k++) addNoise(b, { t: 0.4 + k * 0.045, dur: 0.012, amp: 0.25, d: 0.003, bp: 4200, q: 3 }, r); // reel clicks
+  return finish(b, 1, { pk: 0.6, roomMix: 0.18, roomSize: 0.45, roomTail: 0.35, driveAmt: 1.2 });
+};
+R.gadget_snap = (seed) => { // a trap or caltrops going off
+  const r = makeRng(seed);
+  const b = buf(0.7);
+  addNoise(b, { dur: 0.02, amp: 1, d: 0.004, hp: 2500 }, r);
+  addGrains(b, { t: 0.01, dur: 0.35, rate: 120, rateEnd: 20, amp: 0.3, tonal: true, fMin: 2500, fMax: 5200, grainDur: 0.02 }, r); // scattering metal
+  addNoise(b, { t: 0.02, dur: 0.4, amp: 0.35, a: 0.02, d: 0.12, lp: 1800, lpEnd: 500, sweep: 0.2 }, r);  // a puff of smoke
+  return finish(b, 2, { pk: 0.6, roomMix: 0.16, roomSize: 0.4, roomTail: 0.3, driveAmt: 1.3 });
+};
+// Staccato, stick acrobat: both sticks twirled, then knocked together.
+R.sticks_twirl = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.7);
+  for (let k = 0; k < 5; k++) addNoise(b, { t: k * 0.06, dur: 0.07, amp: 0.25 + k * 0.04, a: 0.02, d: 0.02, bp: 900 + k * 180, q: 2.5 }, r); // whirr
+  for (const t of [0.32, 0.4]) {
+    addTone(b, { t, f0: 1250, f1: 1100, glide: 0.01, dur: 0.06, amp: 0.4, d: 0.012 });
+    addNoise(b, { t, dur: 0.03, amp: 0.4, d: 0.005, bp: 3000, q: 1.5 }, r);
+  }
+  return finish(b, 1, { pk: 0.55, roomMix: 0.15, roomSize: 0.35, roomTail: 0.3, driveAmt: 1.1 });
+};
+R.tempo_tick = (seed) => { // a click on the beat
+  const b = buf(0.25);
+  addTone(b, { f0: 2093, dur: 0.06, amp: 0.4, d: 0.012 });
+  addTone(b, { f0: 1046.5, dur: 0.08, amp: 0.25, d: 0.02 });
+  return finish(b, 0, { pk: 0.4, roomMix: 0.1, roomSize: 0.3, roomTail: 0.2, driveAmt: 1 });
+};
+// Kiln, golden hero with a dark half: radiant (a bright major swell rising) and void (the
+// light sucked out: a falling sub and a reversed rush).
+R.radiant_rise = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.4);
+  for (const [k, m] of [[0, 72], [1, 76], [2, 79], [3, 84]]) addFM(b, { t: k * 0.06, f: 440 * Math.pow(2, (m - 69) / 12), ratio: 2.0, index: 0.8, indexDecay: 0.4, dur: 1.0, amp: 0.16, a: 0.12, d: 0.35 });
+  addNoise(b, { dur: 0.9, amp: 0.25, a: 0.3, d: 0.25, hp: 5000, hpEnd: 9000 }, r);
+  addTone(b, { f0: 130.8, f1: 261.6, glide: 0.3, dur: 0.8, amp: 0.25, a: 0.1, d: 0.3 });
+  return finish(b, 2, { pk: 0.6, roomMix: 0.32, roomSize: 0.65, roomTail: 0.7, driveAmt: 1.05 });
+};
+R.void_pull = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.4);
+  addNoise(b, { dur: 1.0, amp: 0.7, a: 0.7, d: 0.1, lp: 300, lpEnd: 3000, sweep: 0 }, r); // a rush that swells to a stop (reversed)
+  addTone(b, { f0: 110, f1: 36, glide: 0.4, dur: 1.2, amp: 0.6, a: 0.05, d: 0.45 });
+  addTone(b, { f0: 116.5, f1: 38, glide: 0.4, dur: 1.2, amp: 0.3, a: 0.05, d: 0.45 });     // a beating second voice: dread
+  addFM(b, { t: 0.05, f: 233, ratio: 1.414, index: 2, dur: 0.9, amp: 0.1, a: 0.3, d: 0.3 });
+  return finish(b, 3, { pk: 0.65, roomMix: 0.28, roomSize: 0.7, roomTail: 0.7, driveAmt: 1.4 });
+};
+// Breaker Nine, magnetism master: the field hums up, loose metal rattles toward him.
+R.magnet_hum = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.2);
+  addTone(b, { f0: 55, dur: 1.0, amp: 0.5, a: 0.25, d: 0.35, type: 'square', pw: 0.3 });
+  addTone(b, { f0: 110, f1: 330, glide: 0.5, dur: 1.0, amp: 0.15, a: 0.2, d: 0.3, type: 'saw' });  // the whine rising
+  addGrains(b, { t: 0.15, dur: 0.8, rate: 30, rateEnd: 180, amp: 0.2, tonal: true, fMin: 1800, fMax: 4500, grainDur: 0.015, fade: false }, r); // scrap metal rattling
+  filter(b, 'lp', 4000, 4000, 0.7);
+  return finish(b, 2, { pk: 0.6, roomMix: 0.2, roomSize: 0.5, roomTail: 0.45, driveAmt: 1.6 });
+};
+R.field_pulse = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.6);
+  addTone(b, { f0: 220, f1: 60, glide: 0.06, dur: 0.4, amp: 0.5, d: 0.1, type: 'square', pw: 0.4 });
+  addNoise(b, { dur: 0.15, amp: 0.3, d: 0.03, bp: 1500, q: 2 }, r);
+  return finish(b, 2, { pk: 0.55, roomMix: 0.2, roomSize: 0.4, roomTail: 0.35, driveAmt: 1.5 });
+};
+// Understory, plant controller: vines creak as they grow; spores puff out.
+R.vine_creak = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.0);
+  // creak: a slow train of friction pulses through a woody resonance
+  let t = 0.02;
+  while (t < 0.7) { addNoise(b, { t, dur: 0.012, amp: 0.5, d: 0.004, bp: 700, q: 6 }, r); t += 0.012 + 0.02 * t; }
+  addNoise(b, { t: 0.1, dur: 0.6, amp: 0.25, a: 0.1, d: 0.2, bp: 5000, q: 0.8 }, r);                  // leaves
+  addTone(b, { f0: 90, f1: 70, dur: 0.6, amp: 0.3, a: 0.05, d: 0.2 });
+  return finish(b, 1, { pk: 0.55, roomMix: 0.18, roomSize: 0.45, roomTail: 0.4, driveAmt: 1.1 });
+};
+R.spore_puff = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.8);
+  addNoise(b, { dur: 0.5, amp: 0.6, a: 0.01, d: 0.15, lp: 2500, lpEnd: 600, sweep: 0.2 }, r);
+  addGrains(b, { t: 0.05, dur: 0.6, rate: 60, rateEnd: 10, amp: 0.08, tonal: true, fMin: 3000, fMax: 6000, grainDur: 0.01 }, r); // drifting sparkle
+  return finish(b, 1, { pk: 0.45, roomMix: 0.2, roomSize: 0.45, roomTail: 0.4, driveAmt: 1 });
+};
+// Paper Tiger, chaos trickster: a gag popping open with a slide whistle and a hiss of gas.
+R.gag_pop = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.0);
+  addTone(b, { f0: 900, f1: 300, glide: 0.006, dur: 0.05, amp: 0.6, d: 0.015 });                     // pop
+  addNoise(b, { dur: 0.03, amp: 0.5, d: 0.006, bp: 1800, q: 1 }, r);
+  addTone(b, { t: 0.05, f0: 600, f1: 1800, dur: 0.35, amp: 0.25, a: 0.02, d: 0.2, vib: 0.02, vibRate: 7 }); // slide whistle up
+  addNoise(b, { t: 0.1, dur: 0.7, amp: 0.3, a: 0.05, d: 0.25, hp: 3000 }, r);                          // gas
+  return finish(b, 1, { pk: 0.55, roomMix: 0.15, roomSize: 0.4, roomTail: 0.35, driveAmt: 1.1 });
+};
+R.decoy_pop = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.6);
+  addTone(b, { f0: 520, f1: 180, glide: 0.01, dur: 0.1, amp: 0.5, d: 0.03 });
+  addNoise(b, { dur: 0.3, amp: 0.35, a: 0.005, d: 0.08, bp: 2500, bpEnd: 6000, q: 0.8, sweep: 0.1 }, r);
+  addGrains(b, { t: 0.02, dur: 0.3, rate: 200, rateEnd: 30, amp: 0.15, lp: 6000, grainDur: 0.004 }, r); // confetti
+  return finish(b, 1, { pk: 0.5, roomMix: 0.15, roomSize: 0.35, roomTail: 0.3, driveAmt: 1 });
+};
+
+// ---- tag team (2v2, docs/CONTRACT.md section 11) ----------------------------------
+// tag_out: a hand slap and the outgoing fighter's rush away; tag_in: the partner's run-in and a
+// landing hit; assist_in / assist_out: a quicker call and leap; partner_ko: a deep fall and a
+// low, sad bell under it.
+R.tag_out = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.7);
+  addNoise(b, { dur: 0.03, amp: 0.9, d: 0.006, bp: 1600, q: 0.8 }, r);                 // the slap of hands
+  addTone(b, { f0: 300, f1: 180, glide: 0.01, dur: 0.06, amp: 0.4, d: 0.015 });
+  whoosh(b, r, { t: 0.03, dur: 0.35, f0: 1800, f1: 400, amp: 0.4 });
+  return finish(b, 2, { pk: 0.6, roomMix: 0.15, roomSize: 0.4, roomTail: 0.3, driveAmt: 1.4 });
+};
+R.tag_in = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(1.2);
+  whoosh(b, r, { dur: 0.3, f0: 400, f1: 2600, amp: 0.45 });
+  addFM(b, { t: 0.02, f: 659.25, ratio: 2, index: 1, dur: 0.4, amp: 0.12, d: 0.12 });   // a bright call
+  const t = 0.28;                                                                           // the landing
+  addTone(b, { t, f0: 140, f1: 48, glide: 0.03, dur: 0.5, amp: 0.9, d: 0.11 });
+  addNoise(b, { t, dur: 0.12, amp: 0.5, d: 0.025, lp: 1200 }, r);
+  addGrains(b, { t: t + 0.01, dur: 0.3, rate: 300, rateEnd: 30, amp: 0.15, lp: 4000, grainDur: 0.005 }, r); // grit kicked up
+  return finish(b, 3, { pk: 0.75, roomMix: 0.22, roomSize: 0.5, roomTail: 0.45, driveAmt: 1.8 });
+};
+R.assist_in = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.7);
+  addFM(b, { f: 987.77, ratio: 2, index: 1.2, dur: 0.25, amp: 0.15, d: 0.07 });
+  addFM(b, { t: 0.05, f: 1318.5, ratio: 2, index: 1, dur: 0.3, amp: 0.12, d: 0.08 });
+  whoosh(b, r, { t: 0.02, dur: 0.3, f0: 600, f1: 3200, amp: 0.35 });
+  return finish(b, 1, { pk: 0.5, roomMix: 0.18, roomSize: 0.4, roomTail: 0.35, driveAmt: 1.2 });
+};
+R.assist_out = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(0.5);
+  whoosh(b, r, { dur: 0.3, f0: 2500, f1: 500, amp: 0.3 });
+  return finish(b, 1, { pk: 0.38, roomMix: 0.12, roomSize: 0.35, roomTail: 0.3, driveAmt: 1.1 });
+};
+R.partner_ko = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(2.6);
+  addTone(b, { f0: 90, f1: 30, glide: 0.25, dur: 1.6, amp: 0.9, d: 0.4 });
+  addNoise(b, { dur: 0.8, amp: 0.5, d: 0.2, lp: 700, lpEnd: 150, sweep: 0.3 }, r);
+  addPartials(b, { t: 0.1, f: 146.83, dur: 2.4, amp: 0.3, d: 0.9, partials: [[0.5, 0.4, 1.2], [1, 1], [1.19, 0.4, 0.6], [1.5, 0.3, 0.7], [2.0, 0.2, 0.5]] }); // the low bell
+  return finish(b, 4, { pk: 0.8, roomMix: 0.32, roomSize: 0.75, roomTail: 1.0, driveAmt: 1.6 });
+};
+
+// ---- best of 3: the end of a round -------------------------------------------------
+// round_sting: a round won (a low hit and two bells rising a fifth). match_sting: the match
+// won: the oath motif (root, fifth, minor sixth, fourth; long-short-short-long) rung out on
+// bells over a slam and a long swell.
+function bell(b, t, f, amp, len) {
+  addPartials(b, { t, f, dur: len, amp, d: len * 0.3, partials: [[0.5, 0.35, 1.4], [1, 1], [1.19, 0.45, 0.8], [1.5, 0.3, 0.7], [2.0, 0.35, 0.6], [2.74, 0.18, 0.4], [3.76, 0.1, 0.3]] });
+}
+R.round_sting = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(2.2);
+  addTone(b, { f0: 110, f1: 45, glide: 0.05, dur: 0.9, amp: 0.9, d: 0.22 });
+  addNoise(b, { dur: 0.6, amp: 0.35, d: 0.15, lp: 3000, lpEnd: 300, sweep: 0.25 }, r);
+  bell(b, 0.02, 261.63, 0.3, 1.8); bell(b, 0.2, 392.0, 0.28, 1.8);
+  return finish(b, 3, { pk: 0.7, roomMix: 0.3, roomSize: 0.7, roomTail: 0.9, driveAmt: 1.3 });
+};
+R.match_sting = (seed) => {
+  const r = makeRng(seed);
+  const b = buf(3.6);
+  addNoise(b, { dur: 0.5, amp: 0.4, a: 0.45, d: 0.02, lp: 600, lpEnd: 7000 }, r); // the swell in
+  const t0 = 0.48;
+  addTone(b, { t: t0, f0: 130, f1: 34, glide: 0.12, dur: 2.0, amp: 1, a: 0.001, d: 0.5 });
+  addNoise(b, { t: t0, dur: 0.1, amp: 0.7, d: 0.015, hp: 1500 }, r);
+  addNoise(b, { t: t0, dur: 2.5, amp: 0.25, a: 0.002, d: 0.7, lp: 5000, lpEnd: 400, sweep: 0.8 }, r);
+  const C = 261.63, motif = [[0, 0], [0.42, 7], [0.6, 8], [0.78, 5]]; // long, short, short, long
+  for (const [t, st] of motif) bell(b, t0 + t, C * Math.pow(2, st / 12), st === 5 ? 0.34 : 0.27, st === 5 ? 2.3 : 1.4);
+  addPartials(b, { t: t0 + 0.78, f: C / 2, dur: 2.3, amp: 0.2, a: 0.05, d: 0.9, partials: [[1, 1], [1.5, 0.5], [2, 0.4], [3, 0.2]] }); // the floor under the last note
+  return finish(b, 4, { pk: 0.85, roomMix: 0.34, roomSize: 0.8, roomTail: 0.9, driveAmt: 1.5 });
 };
 
 export const SFX_NAMES = Object.keys(R);

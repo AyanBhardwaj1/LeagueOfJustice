@@ -110,6 +110,20 @@ const scenes = {
   training: () => trainingScene(),
   subtitle: () => { hudMid(); ui.subtitles('The harbour keeps what the sea gives back.', 'meridian', 4000, 'intro'); },
   demo: () => demo(),
+  setup: () => { if (q.has('tag')) localStorage.setItem('loj.fightSetup', JSON.stringify({ format: 'tag', opponent: 'cpu', level: 4 })); else localStorage.removeItem('loj.fightSetup'); ui.show('setup', {}); if (q.has('lv')) { ui.tick({ down: true, any: true }, null); ui.tick({ down: true, any: true }, null); } },
+  selecttag: () => { ui.show('select', { mode: 'tag', cpu: true, level: 4 }); const ok = { ok: true, any: true }; ui.tick(ok, null); ui.tick({ right: true, any: true }, null); ui.tick(ok, null); ui.tick({ right: true, any: true }, null); },
+  selecttagpvp: () => { ui.show('select', { mode: 'tag', cpu: false }); ui.tick({ ok: true, any: true }, { right: true, any: true }); ui.tick(null, { ok: true, any: true }); },
+  selectrandom: () => { ui.show('select', { mode: 'versus', cpu: true, level: 2 }); ui.tick({ ok: true, any: true }, null); for (let i = 0; i < 5; i++) ui.tick({ right: true, any: true }, null); ui.tick({ down: true, any: true }, null); ui.tick({ down: true, any: true }, null); ui.tick({ down: true, any: true }, null); },
+  vstag: () => { ctx.start = undefined; ui.show('vs', { mode: 'tag', fighters: [['meridian', 'gravel_saint'], ['gravel_saint', 'meridian']], cpu: [0, 4], stage: 'tidal_lock' }); },
+  hudtag: () => { hudMid(); view.team = [
+      { point: 0, partner: { id: 'gravel_saint', health: 7200, red: 1600, present: false, assistCooldown: 0 } },
+      { point: 0, partner: { id: 'meridian', health: 4100, red: 2300, present: true, assistCooldown: 260 } }];
+    frames(1); view.team[1].partner.assistCooldown = 140; frames(2); },
+  hudtagout: () => { hudMid(); view.team = [
+      { point: 0, partner: { id: 'gravel_saint', health: 0, red: 0, present: false, assistCooldown: 0 } },
+      { point: 0, partner: { id: 'meridian', health: 9000, red: 600, present: false, assistCooldown: 0 } }];
+    frames(2); },
+  resultstag: () => ui.show('results', { winner: 1, fighters: ['gravel_saint', 'meridian'], teams: [['meridian', 'gravel_saint'], ['gravel_saint', 'meridian']], wins: [1, 2], line: 'Stone remembers every blow.', mode: 'tag', cpu: [0, 4] }),
   moves: () => ui.show('moves', { fighters: ['meridian', 'gravel_saint'] }),
   movestrain: async () => { trainingScene(); ui.show('fight', { ids: ['meridian', 'gravel_saint'] }); ui.show('pause', { mode: 'training' }); ui.show('moves', { push: true, overGame: true, mode: 'training', fighters: ['gravel_saint', 'meridian'] }); await sleep(400); for (let i = 0; i < 9; i++) ui.tick({ down: true, any: true }, null); },
   ladder: async () => { ui.show('ladder', { fighter: q.get('f') || 'meridian', fresh: true }); await sleep(300); },

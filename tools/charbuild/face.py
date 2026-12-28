@@ -106,7 +106,10 @@ class Face:
         sc = X(union(cone((60*n, -38, -30), (40*n, -110, -8), 9, 8.5*m), cone((40*n, -110, -8), (11, -203, 8), 8.5*m, 6*m), k=8)); tr = X(union(cone((24, -40, -62), (42*n, -150, -56), 18, 20), cone((42*n, -150, -56), (120, -205, -58), 20, 22), k=20))
         lar = union(ellipsoid((0, -146, 14*n+c['adam']), (10, 13, 9)), cone((0, -118, 8), (0, -200, -2), 14, 13), k=10); clav = X(cone((10, -207, 6), (150, -192, -30), 7.5, 7)); return union(col, sc, tr, lar, clav, ellipsoid((0, -290, -45), (150, 100, 66)), k=14.)
     def build(F):
-        c = F.c; nose = local(F.nose(), (-26, -54, 55), (26, 16, 115)); ears = [local(F.ear(s), (min(s*60, s*105), -50, -48), (max(s*60, s*105), 34, 12)) for s in (1, -1)]; neck = local(F.neckf(), (-210, -400, -130), (210, -18, 60), 30.)
+        c = F.c; nf = F.nose()
+        if c.get('_nosebend'):                                     # broken nose: the lower two thirds pushed to one side, the bridge flattened
+            bd = c['_nosebend']; nf0 = nf; nf = lambda p, nf0=nf0, bd=bd: nf0(p-np.stack([bd*3.2*ss(-6, -26, p[..., 1])*ss(70, 92, p[..., 2]), 0*p[..., 1], 0*p[..., 1]], -1))
+        nose = local(nf, (-26, -54, 55), (26, 16, 115)); ears = [local(F.ear(s), (min(s*60, s*105), -50, -48), (max(s*60, s*105), 34, 12)) for s in (1, -1)]; neck = local(F.neckf(), (-210, -400, -130), (210, -18, 60), 30.)
         def f(p):
             x, y, z = np.abs(p[..., 0]), p[..., 1], p[..., 2]; front = ss(20, 50, z); d = F.base(p); X = x-F.E[0]; Y = y-F.E[1]
             # soft modelling as a height over the surface: tear trough, folds, philtrum, chin

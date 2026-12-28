@@ -13,7 +13,7 @@ import anatomy, rig, qem, uv as UV, bake as BK, pack, costume as CO, headparts a
 from sdf import V, length, nrm, ss, gs, Fn
 from mesher import band_mesh, keep_big, vnormals, compact
 from bodypaint import Painter, lin
-from costume import SKIN, EYE, MOUTH, HAIRCAP, STRAND, TEAR, CLOTH, LEATHER, METAL, NACRE, ROPE, RUBBER
+from costume import SKIN, EYE, MOUTH, HAIRCAP, STRAND, TEAR, CLOTH, LEATHER, METAL, NACRE, ROPE, RUBBER, STONE, FABRIC, GLOW
 from PIL import Image
 
 T0 = time.time()
@@ -25,21 +25,44 @@ def load_spec(fid):
 def face_params(spec):
     """Fighter sheet face block -> face.py parameters."""
     fc = spec.get('face', {}); n = fc.get('nose', {}); l = fc.get('lips', {}); e = fc.get('eyes', {}); fem = spec.get('sex') == 'female'
-    shape = fc.get('shape', 'oval'); long_ = 'long' in shape
-    p = dict(width=.96 if long_ else 1., height=1.04 if long_ else 1., cheekout=4.*fc.get('cheekbones', .5)-.2, cheek=2.*fc.get('cheekbones', .5)-.3, jaw=4.*fc.get('jaw', 0)-.5, chin=2.*fc.get('chin', 0),
+    shape = fc.get('shape', 'oval'); long_ = 'long' in shape; sq = 'square' in shape or 'block' in shape; rnd = 'round' in shape; age = float(spec.get('age', 28))
+    p = dict(width=.96 if long_ else 1.05 if sq else 1.02 if rnd else 1., height=1.04 if long_ else .99 if sq else 1., cheekout=4.*fc.get('cheekbones', .5)-.2, cheek=2.*fc.get('cheekbones', .5)-.3, jaw=4.*fc.get('jaw', 0)-.5, chin=2.*fc.get('chin', 0),
              brow=3.*fc.get('brow_ridge', 0), orbit=2.*e.get('depth', .5)-.2, full=-.6, nose=.96, nosew=n.get('width', 1.), flare=1+.6*(n.get('width', 1.)-1), nosel=3*(n.get('length', 1.)-1),
-             bridge=-3*(.5-n.get('bridge', .5)), bridgew=1+.6*(n.get('width', 1.)-1), tipr=n.get('tip', 1.), mouthw=24.5*l.get('width', 1.), upper=1.0+.95*(l.get('full', 1.)-1)+.08, lower=1.0+1.15*(l.get('full', 1.)-1)+.10,
-             lipz=1+.55*(l.get('full', 1.)-1), eyew=1.02*e.get('size', 1.), eyeh=1.0*e.get('size', 1.), tilt=e.get('tilt_deg', 1.8), crease=1. if e.get('lids', 'crease') == 'crease' else .5, ear=fc.get('ears', 1.),
+             bridge=-3*(.5-n.get('bridge', .5)), bridgew=1+.6*(n.get('width', 1.)-1), tipr=n.get('tip', 1.), mouthw=25.6*l.get('width', 1.), upper=1.0+1.6*(l.get('full', 1.)-1)+.08, lower=1.0+1.9*(l.get('full', 1.)-1)+.10,
+             lipz=1+.9*(l.get('full', 1.)-1), eyew=1.02*e.get('size', 1.), eyeh=1.03*e.get('size', 1.), lid=-.5, tilt=e.get('tilt_deg', 1.8), crease=1. if e.get('lids', 'crease') == 'crease' else .5, ear=fc.get('ears', 1.),
              neck=1.0*spec.get('build', {}).get('neck', 1.)**.5, scm=1.1, adam=0. if fem else 1.5)
+    lids = str(e.get('lids', '')).lower()
+    if 'hood' in lids: p.update(hood=1.0, lid=.1, crease=.5)
+    if 'heavy' in lids: p.update(lid=.35)
+    if 'mono' in lids or 'epicanth' in lids: p.update(epi=1.0, crease=.2)
+    if not fem: p.update(brow=p['brow']+1.0, jaw=p['jaw']+.6, chinw=.6)
+    if age > 40: p.update(bag=min((age-40)/20, 1.)*.8, fold=min((age-40)/20, 1.)*.8, soft=1.+min((age-40)/40, .5))
+    bend = str(n.get('bend', '')).lower()
+    if bend: p['_nosebend'] = 1. if 'left' in bend else -1.
     return p
 
 def paint_params(spec, F):
     sk = spec.get('skin', {}); tone = lin(sk.get('tone', '#6b4330')); lum = tone@V(.3, .6, .1)
-    t = tone*1.18                                              # the sheet gives the lit cheek; albedo sits a little above it
+    t = tone*1.0                                               # the sheet's cheek colour is the albedo
     br = spec.get('face', {}).get('brows', {})
-    return dict(tone=tuple(t), red=.75 if sk.get('undertone') == 'warm' else .5, age=sk.get('age_lines', .15), lip=tuple(t*V(.66, .52, .52)), lipa=.9,
-                brow=dict(th=3.6+1.6*br.get('thickness', .5), arch=1.5+8*br.get('arch', .4), y=.5), liner=.45, gloss=.85 if sk.get('spec') == 'high' else .6,
-                moles=())
+    return dict(tone=tuple(t), red=.45 if sk.get('undertone') == 'warm' else .3, age=sk.get('age_lines', .15), lip=tuple(lin('#4a2824')), lipa=.9,
+                brow=dict(th=4.2+3.0*br.get('thickness', .5), arch=1.0+6*br.get('arch', .4), y=.3, slope=.6, drop=2.0), liner=.45, gloss=.62 if sk.get('spec') == 'high' else .45,
+                moles=(), stubble=hair_look(spec)['stubble'], hair=tuple(lin(hair_look(spec)['facial_color'])))
+
+def hair_look(spec):
+    """Sheet hair block -> how the cap is built. Coils (4C, afro) stand off the head; straight or wavy short hair lies down."""
+    h = spec.get('hair', {}); st = (str(h.get('style', ''))+' '+str(h.get('texture', ''))).lower(); L = 10.*float(h.get('length_cm', 3.))
+    coils = any(w in st for w in ('4c', 'coil', 'afro', 'kink', 'tight curl')); rec = 'reced' in st
+    fac = h.get('facial') or {}; fst = str(fac.get('style', '') if isinstance(fac, dict) else fac).lower()
+    look = dict(coils=coils, front=-7. if rec else -2., recede=10. if rec else 1.5, grey=float(h.get('grey', 0.)), color=h.get('color', '#140e0c'),
+                moustache=('moustache' in fst or 'mustache' in fst), walrus='walrus' in fst, beard='beard' in fst and 'no beard' not in fst,
+                stubble=.75 if 'stubble' in fst else 0., facial_color=(fac.get('color') if isinstance(fac, dict) else None) or h.get('color', '#140e0c'),
+                facial_len=10.*float(fac.get('length_cm', 1.5)) if isinstance(fac, dict) else 15.)
+    if coils: look.update(top=23., side=6.8, base=2.2)
+    else:
+        top = float(np.clip(L*.30, 2.5, 13.)); side = 2.2 if any(w in st for w in ('crop', 'fade', 'short', 'buzz', 'clipped')) else top*.7
+        look.update(top=top-side, side=side-1.2, base=1.2)
+    return look
 
 def to_head(hd, p): return hd.to_head(p)
 def to_body(hd, q): return hd.o+np.asarray(q)*hd.s/1000.
@@ -54,7 +77,7 @@ def strip_mesh(Sd, place):
     return place(q), tr, np.repeat(nn.reshape(-1, 3), 2, 0), np.repeat(T.reshape(-1, 3), 2, 0), uvv, sh, np.repeat(P.reshape(-1, 3), 2, 0)
 
 def main(fid, fast=False):
-    spec = load_spec(fid); log('spec', fid, spec.get('height_cm'))
+    spec = load_spec(fid); spec['id'] = fid; log('spec', fid, spec.get('height_cm'))
     spec['_face'] = face_params(spec); rng = np.random.default_rng(sum(map(ord, fid)))
     B = anatomy.build(spec); F = B['face']; hd = B['head']; body = B['field']; J = B['J']
     S = rig.build_skeleton(B); log('skeleton', len(S.names), 'bones')
@@ -66,7 +89,7 @@ def main(fid, fast=False):
     parts, regions, info = CO.build(B, S, spec); log('costume fields')
     hidden = lambda p, m: np.minimum.reduce([r(p) for r in regions.values()]) < -m
     # ------------------------------------------------------------ head
-    hairc = dict(hairline=dict(front=-2., recede=1.5))
+    HL = hair_look(spec); hairc = dict(hairline=dict(front=HL['front'], recede=HL['recede']))
     line = HG.scalp(hairc, **hairc['hairline'])
     v, t = band_mesh(Fn(fh), (-104, -240, -122), (104, 128, 122), 1.3 if fast else 1.1); log('head mc', len(t))
     X = np.abs(v[:, 0]); y, z = v[:, 1], v[:, 2]; sc = line(v)
@@ -103,24 +126,27 @@ def main(fid, fast=False):
     strands = []
     br = paint_params(spec, F)['brow']
     for s_ in (1, -1):
-        qb = HG.brows(F, dict(br, y=.5, x0=13, len=40), rng, 260); gap = None
+        qb = HG.brows(F, dict(br, x0=13, len=41), rng, 430); qb['w'] = qb['w']*1.45; gap = None
         if s_ > 0 and 'scar' in json.dumps(spec.get('face', {}).get('brows', {})).lower() or 'left tail' in str(spec.get('face', {}).get('brows', {}).get('gap', '')):
             if s_ > 0: keepb = ~((qb['p'][:, 0, 0] > 41) & (qb['p'][:, 0, 0] < 45.5)); qb = {k_: (v_[keepb] if isinstance(v_, np.ndarray) and len(v_) == len(keepb) else v_) for k_, v_ in qb.items()}
         qb = {**qb, 'p': qb['p']*V(s_, 1, 1), 'up': qb['up']*V(s_, 1, 1)}; strands.append(('brow', s_, qb))
         for u_ in (True, False):
             ql = HG.lashes(F, rng, u_, L=(6.8 if u_ else 3.4)); ql = {**ql, 'p': ql['p']*V(s_, 1, 1), 'up': ql['up']*V(s_, 1, 1), 'shade': ql['shade']*.02}; strands.append(('lashU' if u_ else 'lashL', s_, ql))
     # ------------------------------------------------------------ hair: a cap of tight coils, faded at the sides and back, fuzz at the hairline
-    sc6 = HG.scalp(hairc, **hairc['hairline'], soft=(-1., 6.))
-    def hair_h(p):
-        x, y, z = np.abs(p[..., 0]), p[..., 1], p[..., 2]; top = ss(25, 75, y)*ss(-90, -20, z)*0+ss(20, 70, y+.25*z)
-        th = 7.5+20.*top; c = sc6(p)
-        bump = 2.2*FP.noise(p, 7.)+1.2*FP.noise(p, 3.2, 2)
-        return (th+bump*(.4+.6*top))*ss(.0, 1., c)-1.2
+    sc6 = HG.scalp(hairc, **hairc['hairline'], soft=(-1., 8.))
+    def hair_h(p):                                             # 3-4 cm on top, 1 cm at the sides and back over a 3 cm fade, flat-ish top
+        x, y, z = np.abs(p[..., 0]), p[..., 1], p[..., 2]; top = ss(40, 74, y+.15*z); side = ss(-12, 26, y+.10*z)
+        th = HL['base']+HL['side']*side+HL['top']*top; c = sc6(p)
+        bump = (.9*FP.noise(p, 2.6)+.6*FP.noise(p, 1.3, 2)) if HL['coils'] else (.35*FP.noise(p*V(1, 1, .35), 2.0)+.15*FP.noise(p, 1.0, 2))
+        return (th+bump*(.35+.65*top))*c-.9
     capf = lambda p: F.base(p)-hair_h(p)
     hv_, ht_ = band_mesh(Fn(capf), (-104, -96, -140), (104, 158, 112), 1.6 if fast else 1.3); keepc = F.base(hv_)[ht_].max(1) > -.6; ht_ = ht_[keepc]
     hv_, ht_ = compact(hv_, ht_); hv_, ht_, _ = qem.simplify(hv_, ht_, 2600, klen=1e-3); hv_ = fit_to(capf, hv_, 1.); hairn = sgrad(capf, hv_, 1.2)
     edge = ss(-.1, .75, F.base(hv_)); hair = dict(q=hv_, t=ht_, n=hairn, edge=edge); log('hair cap', len(ht_))
-    fz = HG.fringe_fuzz(F, rng, line, 520, up=.6, L=(2.5, 5.)); strands.append(('fuzz', 0, fz))
+    fz = HG.fringe_fuzz(F, rng, line, 520, up=.6 if HL['coils'] else .25, L=(2.5, 5.) if HL['coils'] else (3., 7.)); strands.append(('fuzz', 0, fz))
+    if HL['moustache']:
+        mo = HG.moustache(F, rng, 1100 if HL['walrus'] else 600, L=(.75*HL['facial_len'], 1.05*HL['facial_len']) if HL['walrus'] else (6, 10), walrus=HL['walrus']); strands.append(('moustache', 0, mo))
+    if HL['beard']: strands.append(('beard', 0, HG.beard(F, rng, 1900, L=(.5*HL['facial_len'], HL['facial_len']))))
     # ------------------------------------------------------------ costume meshes
     cmesh = []
     for P_ in parts:
@@ -153,7 +179,8 @@ def main(fid, fast=False):
     HF, HB = 1000, 1001; cen_q = hq(sk_v[sk_t].mean(1)); front_tri = cen_q[:, 2] > -15
     tn = np.cross(sk_v[sk_t[:, 1]]-sk_v[sk_t[:, 0]], sk_v[sk_t[:, 2]]-sk_v[sk_t[:, 0]]); tn = nrm(tn); rad = nrm(np.c_[cen_q[:, 0], cen_q[:, 1]*0, cen_q[:, 2]+12.])
     radial = (tn*rad).sum(1) > .35; ear = (np.abs(cen_q[:, 0]) > 60) & (cen_q[:, 1] > -55) & (cen_q[:, 1] < 30) & (cen_q[:, 2] < 30) & (cen_q[:, 2] > -45)
-    wrap = tri_head & radial & ~ear; reg[wrap & front_tri] = HF; reg[wrap & ~front_tri] = HB; frames[HF] = frames[HB] = np.eye(3); dens[HF] = 2.3; dens[HB] = 1.2
+    wrap = tri_head & radial & ~ear; reg[wrap & front_tri] = HF; reg[wrap & ~front_tri] = HB;
+    HS = 1002; under_hair = tri_head & (line(cen_q) > .75); reg[under_hair] = HS; frames[HS] = np.eye(3); dens[HS] = .30; frames[HF] = frames[HB] = np.eye(3); dens[HF] = 3.6; dens[HB] = 1.2
     ch, charts = UV.make_charts(sk_v, sk_t, reg, frames, dens, min_tris=30)
     # head charts: replace by the face's own wrap so the face is one piece
     for c in charts:
@@ -185,16 +212,23 @@ def main(fid, fast=False):
     for i, c in enumerate(cmesh):
         m = CPv == i
         if c['rigid']: CW_[np.where(m)[0], S[c['rigid']]] = 1
-        else: CW_[m] = transfer(CV[m])
+        else:
+            Wc, _ = rig.weights(S, B, CV[m]); CW_[m] = Wc
     # ------------------------------------------------------------ hair cap texture (coils)
     log('hair'); HV = hm(hair['q']); hch, hcharts = UV.make_charts(HV, hair['t'], np.zeros(len(hair['t']), int), {0: np.eye(3)}, {0: 1.}, min_tris=20)
     HWsz = 256 if fast else 512; hsrc, huv, hnt, hscale, _ = UV.unwrap(HV, hair['t'], hch, hcharts, (HWsz, HWsz), pad=3)
     HVv = HV[hsrc]; HN = hair['n'][hsrc]; htan, hsgn = BK.tangents(HVv, HN, huv, hnt); hcol = lin(spec.get('hair', {}).get('color', '#140e0c'))
     capm = Fn(lambda p: capf(hq(p))*mm2m)
     def hpaint(P, N, tri):
-        q = hq(P); c1 = FP.noise(q, 1.6, 1); c2 = FP.noise(q, .8, 2); c3 = FP.fbm(q, 6.); coil = np.clip(.5+.5*c1+.35*c2, 0, 1); dep = ss(0., 1., HG.scalp(hairc, **hairc['hairline'], soft=(-1, 10))(q))
+        q = hq(P); dep = ss(0., 1., HG.scalp(hairc, **hairc['hairline'], soft=(-1, 10))(q))
+        if HL['coils']: c1 = FP.noise(q, .95, 1); c2 = FP.noise(q, .5, 2); c3 = FP.fbm(q, 6.)
+        else:                                                   # lying hair: streaks combed back on top, down at the sides
+            fl = q*V(1.0, 1.0, .22)*(q[:, 1:2] > 30)+q*V(.6, .25, 1.0)*(q[:, 1:2] <= 30); c1 = FP.noise(fl, .55, 1); c2 = FP.noise(fl, .30, 2); c3 = FP.fbm(q*V(1, 1, .3), 6.)
+        coil = np.clip(.5+.5*c1+.35*c2, 0, 1)
         col = hcol*(.75+.6*coil[:, None])*(1+.25*c3[:, None]); col = col*dep[:, None]+(1-dep[:, None])*col*.85
-        return dict(albedo=np.clip(col, 0, 1), height=(coil*.9e-3+.25e-3*c2)*mm2m, rough=.62-.25*np.clip(c3, 0, 1)*spec.get('hair', {}).get('wet', .5), ao=.55+.45*coil)
+        if HL['grey'] > 0:                                      # grey hair is white hairs among the dark ones: the dark ones show as flecks
+            dk = ss(.45, .75, FP.noise(q, .22, 5))*(1-HL['grey']*.75); col = col*(1-dk[:, None])+lin('#2a2420')*dk[:, None]
+        return dict(albedo=np.clip(col, 0, 1), height=(coil*.7e-3+.2e-3*c2)*mm2m, rough=.82-.30*np.clip(c3-.3, 0, 1)*spec.get('hair', {}).get('wet', .5), ao=.45+.55*coil)
     HA, HB_, _ = BK.bake(capm, HVv, HN, htan, hsgn, huv, hnt, (HWsz, HWsz), hpaint, chunk=60000)
     Image.fromarray(HA, 'RGBA').save(os.path.join(out_dir, 'hair_a.png')); Image.fromarray(HB_, 'RGBA').save(os.path.join(out_dir, 'hair_b.png'))
     HWt = transfer(HVv)*0; HWt[:, S['head']] = 1
@@ -228,6 +262,9 @@ def main(fid, fast=False):
         elif kind.startswith('lash'):
             L_ = np.abs(np.clip(rig.lid_weight(F, P0), -1, 1)); lid = S[('lidU_' if kind == 'lashU' else 'lidL_')+sd]
             wl = np.clip(L_ if kind == 'lashU' else L_*4, 0, 1); wl = np.maximum(wl, .85); bi = np.c_[np.full(k, lid), np.full(k, hb_)]; bw = np.c_[wl, 1-wl]; kk = .3
+        elif kind in ('moustache', 'beard'):
+            jw = rig.jaw_weight(F, P0/mm2m*0+hq(P0)) if kind == 'beard' else np.zeros(k); lu = .55*(1-jw) if kind == 'moustache' else 0*jw
+            bi = np.c_[np.full(k, S['jaw']), np.full(k, S['lipU']), np.full(k, hb_)]; bw = np.c_[jw, lu, 1-jw-lu]; kk = .45
         else: bi = np.full((k, 1), hb_); bw = np.ones((k, 1)); kk = .6
         L0.add(STRAND, v_, t_, n_, bi, bw, uv_, T_, np.ones(k), extra=np.c_[sh_, np.full(k, kk), np.zeros(k), np.zeros(k)])
     log('LOD0 triangles', L0.tris())
@@ -237,7 +274,7 @@ def main(fid, fast=False):
         mt = p_['mat']; k = len(p_['t'])
         if mt in (STRAND, TEAR): continue
         if mt == MOUTH and k < 300: continue
-        target = dict({SKIN: 5200, HAIRCAP: 700, EYE: 140, MOUTH: 120, CLOTH: 1600, LEATHER: 900, METAL: 900, NACRE: 120, ROPE: 400, RUBBER: 500}).get(mt, k//4)
+        target = dict({SKIN: 5200, HAIRCAP: 700, EYE: 140, MOUTH: 120, CLOTH: 1600, LEATHER: 900, METAL: 900, NACRE: 120, ROPE: 400, RUBBER: 500, STONE: 700, FABRIC: 1600, GLOW: 300}).get(mt, k//4)
         if mt == EYE: target = 160
         if k <= target: L1.parts.append(p_); continue
         lock = None; v_, t_, mp = qem.simplify(p_['v'], p_['t'], target, klen=1e-3)
@@ -253,7 +290,9 @@ def main(fid, fast=False):
             dict(id=STRAND, name='strand', shader='strand', color=spec.get('hair', {}).get('color'), blend=True),
             dict(id=CLOTH, name='neoprene', shader='gear', maps=['gear_a', 'gear_b'], sheen=.35), dict(id=LEATHER, name='leather', shader='gear', maps=['gear_a', 'gear_b']),
             dict(id=METAL, name='metal', shader='gear', maps=['gear_a', 'gear_b'], metal=1), dict(id=NACRE, name='nacre', shader='gear', maps=['gear_a', 'gear_b'], iridescent=1),
-            dict(id=ROPE, name='rope', shader='gear', maps=['gear_a', 'gear_b']), dict(id=RUBBER, name='rubber', shader='gear', maps=['gear_a', 'gear_b'])]
+            dict(id=ROPE, name='rope', shader='gear', maps=['gear_a', 'gear_b']), dict(id=RUBBER, name='rubber', shader='gear', maps=['gear_a', 'gear_b']),
+            dict(id=STONE, name='stone', shader='gear', maps=['gear_a', 'gear_b']), dict(id=FABRIC, name='fabric', shader='gear', maps=['gear_a', 'gear_b']),
+            dict(id=GLOW, name='glow', shader='gear', maps=['gear_a', 'gear_b'], emissive=1)]
     expr = expressions(S)
     meta = dict(name=spec.get('name', fid), height=spec.get('height_cm', 175)/100, eyes=dict(L=S.P('eye_L').tolist(), R=S.P('eye_R').tolist(), radius=F_EYER(F)*mm2m),
                 expressions=expr, poses=poses(S), slots=dict(head=S['head'], handL=S['hand_L'], handR=S['hand_R'], jaw=S['jaw']), skin=dict(tone=spec.get('skin', {}).get('tone')),
@@ -313,21 +352,20 @@ def expressions(S):
     return {k: loc(v) for k, v in E.items()}
 
 def poses(S):
-    """A few body poses (degrees about bone-local x, y, z), for the viewer and as a reference for animation."""
-    fist = {}
-    for sd in 'LR':
-        for f_ in ('index', 'middle', 'ring', 'pinky'):
-            fist[f'{f_}1_'+sd] = dict(r=(0, 0, 80)); fist[f'{f_}2_'+sd] = dict(r=(0, 0, 95)); fist[f'{f_}3_'+sd] = dict(r=(0, 0, 60))
-        fist['thumb1_'+sd] = dict(r=(0, 0, 25)); fist['thumb2_'+sd] = dict(r=(0, 0, 40)); fist['thumb3_'+sd] = dict(r=(0, 0, 40))
-    P = {}
-    P['bind'] = {}
-    P['relaxed'] = dict(upperarm_L=dict(r=(0, -8, -38)), upperarm_R=dict(r=(0, 8, -38)), forearm_L=dict(r=(0, 0, 12)), forearm_R=dict(r=(0, 0, 12)),
-                        **{f'{f_}{i}_{sd}': dict(r=(0, 0, 14+6*i)) for f_ in ('index', 'middle', 'ring', 'pinky') for i in (1, 2, 3) for sd in 'LR'})
-    guard = dict(spine1=dict(r=(0, 8, 4)), spine2=dict(r=(0, 8, 4)), neck=dict(r=(0, -10, -4)), head=dict(r=(0, -6, -4)),
-                 upperarm_L=dict(r=(-20, -40, -55)), forearm_L=dict(r=(0, 0, 105)), hand_L=dict(r=(0, 0, -10)), upperarm_R=dict(r=(20, 45, -62)), forearm_R=dict(r=(0, 0, 120)), hand_R=dict(r=(0, 0, -10)),
-                 thigh_L=dict(r=(0, -12, -18)), calf_L=dict(r=(0, 0, 30)), foot_L=dict(r=(0, 0, -12)), thigh_R=dict(r=(0, 14, 12)), calf_R=dict(r=(0, 0, 28)), foot_R=dict(r=(0, 0, -10)), pelvis=dict(r=(0, 14, 0)))
-    P['guard'] = {**guard, **fist}
-    P['punch'] = {**guard, **fist, 'spine2': dict(r=(0, -22, 2)), 'spine1': dict(r=(0, -12, 2)), 'upperarm_R': dict(r=(0, 80, -80)), 'forearm_R': dict(r=(0, 0, 8)), 'clavicle_R': dict(r=(0, 12, 0))}
+    """A few body poses: degrees about bone-local x, y, z. Local z flexes (elbow, knee, finger, spine forward; thigh forward
+    is -z); local y swings the upper arm in and out (left arm down = -y, right arm down = +y); pelvis/spine x twists."""
+    P = {'bind': {}}
+    curl = lambda a, b, c: {f'{f_}{i}_{sd}': dict(r=(0, 0, (a, b, c)[i-1])) for f_ in ('index', 'middle', 'ring', 'pinky') for i in (1, 2, 3) for sd in 'LR'}
+    P['relaxed'] = dict(upperarm_L=dict(r=(0, -37, 6)), upperarm_R=dict(r=(0, 37, 6)), forearm_L=dict(r=(0, 0, 12)), forearm_R=dict(r=(0, 0, 12)), **curl(14, 20, 12),
+                        thumb1_L=dict(r=(0, 0, 8)), thumb1_R=dict(r=(0, 0, 8)))
+    guard = dict(pelvis=dict(r=(14, 0, 0)), spine1=dict(r=(-4, 0, 6)), spine2=dict(r=(-6, 0, 6)), spine3=dict(r=(-2, 0, 2)), neck=dict(r=(-2, 0, -6)), head=dict(r=(0, 0, -6)),
+                 clavicle_L=dict(r=(0, -6, 4)), clavicle_R=dict(r=(0, 6, 4)),
+                 upperarm_L=dict(r=(0, -26, 62)), forearm_L=dict(r=(0, 0, 108)), hand_L=dict(r=(0, 0, 8)),
+                 upperarm_R=dict(r=(0, 30, 46)), forearm_R=dict(r=(0, 0, 122)), hand_R=dict(r=(0, 0, 8)),
+                 thigh_L=dict(r=(0, 0, -24)), calf_L=dict(r=(0, 0, 30)), foot_L=dict(r=(0, 0, -8)), thigh_R=dict(r=(0, 0, 10)), calf_R=dict(r=(0, 0, 26)), foot_R=dict(r=(0, 0, 6)))
+    P['guard'] = guard
+    P['punch'] = {**guard, 'pelvis': dict(r=(-6, 0, 0)), 'spine2': dict(r=(-22, 0, 8)), 'spine1': dict(r=(-10, 0, 4)), 'clavicle_R': dict(r=(0, -10, 8)),
+                  'upperarm_R': dict(r=(0, -4, 88)), 'forearm_R': dict(r=(0, 0, 6)), 'hand_R': dict(r=(0, 0, 0))}
     return P
 
 if __name__ == '__main__':

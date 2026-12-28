@@ -175,7 +175,7 @@
         "exposure": 0.0,
         "bloom": 0.2
       },
-      "scene": "procedural:greybox_room",
+      "scene": "assets/stages/greybox/room.json",
       "surface": "rubber_deck",
       "musicPart": "a",
       "life": [
@@ -298,7 +298,7 @@
         "exposure": -0.2,
         "bloom": 0.2
       },
-      "scene": "procedural:greybox_basement",
+      "scene": "assets/stages/greybox/basement.json",
       "surface": "stone",
       "musicPart": "b",
       "life": [

@@ -5,14 +5,15 @@
 import { h, frag } from '../dom.js';
 import { oathRing } from '../emblem.js';
 import { silhouette } from '../silhouette.js';
+import { CPU_LEVELS } from '../catalog.js';
 
 export function createVs(ui) {
   // slabs, then figures, then words: the two sides overlap in the middle
   const sides = [0, 1].map((i) => {
-    const sil = h('div.vs-sil'), name = h('div.vs-name'), real = h('div.vs-real'), who = h('div.vs-who');
-    const el = h('div.vs-side.p' + (i + 1), h('div.vs-slab'), sil);
-    const text = h('div.vs-text.p' + (i + 1), who, name, real);
-    return { el, sil, name, real, who, text };
+    const sil = h('div.vs-sil'), mate = h('div.vs-mate'), name = h('div.vs-name'), real = h('div.vs-real'), who = h('div.vs-who'), with_ = h('div.vs-with');
+    const el = h('div.vs-side.p' + (i + 1), h('div.vs-slab'), mate, sil);
+    const text = h('div.vs-text.p' + (i + 1), who, name, real, with_);
+    return { el, sil, mate, name, real, who, with_, text };
   });
   const stageName = h('div.vs-stage'), state = h('div.vs-state');
   const el = h('section', sides[0].el, sides[1].el,
@@ -27,9 +28,18 @@ export function createVs(ui) {
     enter(a) {
       const my = ++token;
       const ids = a.fighters || [];
+      const tag = a.mode === 'tag' || Array.isArray(ids[0]);
+      el.classList.toggle('is-tag', tag);
+      ui.sound('vs');
       for (let i = 0; i < 2; i++) {
-        const f = ui.roster.find((x) => x.id === ids[i]) || ui.roster[i] || {};
+        const team = Array.isArray(ids[i]) ? ids[i] : [ids[i]];
+        const f = ui.roster.find((x) => x.id === team[0]) || ui.roster[i] || {};
+        const m = team[1] ? ui.roster.find((x) => x.id === team[1]) : null;
         const s = sides[i];
+        s.mate.innerHTML = m && m.look ? silhouette(m, { cls: 'big' }) : '';
+        s.with_.textContent = m ? 'with ' + m.name : '';
+        s.with_.style.display = m ? '' : 'none';
+        if (m) s.mate.style.setProperty('--c2', m.look.c[1]);
         for (const node of [s.el, s.text]) {
           node.style.setProperty('--c1', f.look ? f.look.c[0] : '#444');
           node.style.setProperty('--c2', f.look ? f.look.c[1] : '#888');
@@ -38,7 +48,8 @@ export function createVs(ui) {
         s.name.textContent = f.name || '';
         s.real.textContent = f.realName || '';
         const cpu = a.cpu && a.cpu[i];
-        s.who.textContent = i === 0 ? 'Player 1' : a.mode === 'training' ? 'Training dummy' : cpu ? 'Computer · level ' + cpu : 'Player 2';
+        const L = cpu ? CPU_LEVELS[Math.max(1, Math.min(6, cpu)) - 1] : null;
+        s.who.textContent = i === 0 ? (a.cpu && a.cpu[0] ? 'Computer' : 'Player 1') : a.mode === 'training' ? 'Training dummy' : L ? 'Computer \u00b7 level ' + L.n + ' ' + L.name : 'Player 2';
       }
       const st = ui.stages.find((x) => x.id === a.stage);
       stageName.textContent = st ? st.name + (st.city ? ' · ' + st.city : '') : '';

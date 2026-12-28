@@ -6,19 +6,19 @@
 | **City** | Hollowglass (the Ember) |
 | **Height / age** | 174 cm / 44 |
 | **Home stage** | Forest of glass |
-| **Role** | Forest ranger who speaks for the glass forest's living floor |
-| **Fights like** | Traps; plants spores and moves between them |
+| **Role** | Forest ranger who commands the glass forest's living floor |
+| **Fights like** | Traps; vines, spores, and pollen that charms |
 | **Story** | Opponent in chapter 4. Keeps Hollowglass's strand. Brings it to the Corner in chapter 11. |
 
 ## Bio
 Ngaire has been ranger of the Forest of Glass for twenty years, and her mother before her, and her grandfather before that. She knows every tree in the Ringing Grove by its note. The forest turned to glass in the Regent's fire three hundred years ago and kept living, slowly, with moss and pale fungus growing on its branches and light running in its trunks like sap. Most of Hollowglass thinks of it as scenery, or as raw material. Ngaire thinks of it as a patient who has been recovering for three centuries and is nearly there.
 
-On the night of the break Hollowglass's strand fell into the heart of the grove, and the forest began to sing. The Ember came into Ngaire as the forest's own way of healing: regrowth. Spores drift around her. Moss grows where she steps. Fungus blooms in a line down her spine and glows. She can plant a patch of spores anywhere on the ground and step from one patch to another through the forest floor, and anything that blunders into a ripe patch gets a face full of very sleepy dust.
+On the night of the break Hollowglass's strand fell into the heart of the grove, and the forest began to sing. The Ember came into Ngaire as the forest's own way of healing: regrowth. Spores drift around her. Moss grows where she steps. Fungus blooms in a line down her spine and glows. She can plant a patch of spores anywhere on the ground and step from one patch to another through the forest floor, and anything that blunders into a ripe patch gets a face full of very sleepy dust. **Vines** come up out of any floor when she plants her hand, glass-green and thorned, to lash, snare and drag. And the grove's **pollen** answers her: a gold cloud of it, breathed in, makes you briefly and completely fond of her, turned round and walking the wrong way, smiling. She uses that one rarely, and apologises after.
 
 She is calm, patient, and almost impossible to provoke, except by Marisol Vega, who has been provoking her successfully for ten years.
 
 ## Look (for art)
-Tall and wiry, weathered brown skin, long grey-streaked black hair in a thick plait. A heavy **moss cloak** that's actually growing, with ferns at the hem. Ranger's hat, battered boots, a carved wooden staff with a seed-pod rattle. A line of **pale fungus** grows along her spine, glowing softly through gaps in the cloak.
+Tall and wiry, weathered brown skin, long grey-streaked black hair in a thick plait. A heavy **moss cloak** that's actually growing, with ferns at the hem. Ranger's hat, battered boots, a carved wooden staff with a seed-pod rattle. A line of **pale fungus** grows along her spine, glowing softly through gaps in the cloak. In a fight, **vines** of glass-green rise out of the floor around her planted hand, and **gold pollen** drifts round her in slow motes. Skin and hair her own; no leaf costume, no green skin.
 
 ## Voice
 Low, calm, few words, very dry. Long pauses that feel deliberate. Talks to the forest the way you'd talk to a dog you trust.
@@ -60,6 +60,8 @@ Low, calm, few words, very dry. Long pauses that feel deliberate. Talks to the f
 - **Medium:** "Root." "Down."
 - **Heavy:** "Deadfall!" "Bloom!"
 - **Trait (plant spores):** "Seed." "Wait."
+- **Vines:** "Rise." "Hold them."
+- **Charm pollen:** "Breathe in. Sorry."
 - **Step between patches:** "Under." "Through."
 - **Throw:** "Lie down."
 - **Super:** "Wake up, forest."
@@ -89,4 +91,4 @@ Ngaire taps her staff on the ground. Every spore patch on the stage bursts at on
 *Title: UNDERSTORY. Ranger, the Forest of Glass. The forest is healing.*
 
 ## Words for moves
-mycelium, fruiting body, spore drift, leaf litter, deadfall, canopy, root graft, nurse log, seed pod, frond
+mycelium, fruiting body, spore drift, leaf litter, deadfall, canopy, root graft, nurse log, seed pod, frond, vine, thorn, snare, pollen, charm, bloom

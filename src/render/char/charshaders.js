@@ -152,8 +152,9 @@ void main() {
   vec3 col = alb * (ambient(N) * lid + uKeyColor.rgb * clamp((ndl + 0.3) / 1.3, 0.0, 1.0) * sh * lid * 0.85);
   // cornea: sharp highlight and a reflection of the stage
   vec3 Hh = normalize(L + V); float ndh = max(dot(N, Hh), 0.0); float ndv = max(dot(N, V), 0.0);
-  float F = 0.03 + 0.97 * pow(1.0 - ndv, 5.0);
-  col += uKeyColor.rgb * pow(ndh, 900.0) * 9.0 * sh + uKeyColor.rgb * pow(ndh, 90.0) * 0.12 * sh;
+  // the lids hide the grazing edge of the ball, so no Fresnel ring there: reflections only on the open middle
+  float F = (0.03 + 0.25 * pow(1.0 - ndv, 5.0)) * smoothstep(0.85, 0.45, r0);
+  col += (uKeyColor.rgb * pow(ndh, 900.0) * 9.0 + uKeyColor.rgb * pow(ndh, 90.0) * 0.10) * sh * smoothstep(0.8, 0.4, r0) * mix(1.0, 0.5, smoothstep(0.1, 0.5, d.y));
   col += envSpec(reflect(-V, N), 0.05) * F * lid * 1.2;
   col += rim(N, V, 0.4);
   fragColor = vec4(lojFinish(col, vP), 1.0);
@@ -185,7 +186,7 @@ void main() {
   float r1 = rough * rough;
   col += uKeyColor.rgb * D_GGX(ndh, r1) * V_SmithJ(ndv, max(ndl, 0.0), r1) * 0.05 * max(ndl, 0.0) * sh * ao;
   col += uKeyColor.rgb * pow(ndh, 400.0) * 1.5 * sh * smoothstep(0.45, 0.25, rough) * ao;   // water caught in the coils
-  col += rim(N, V, 0.6) * ao;
+  col += rim(N, V, 0.22) * ao;
   fragColor = vec4(lojFinish(col, vP), 1.0);
 }
 `;
@@ -212,7 +213,7 @@ void main() {
   vec4 a = texture(uMapA, vUV), b = texture(uMapB, vUV);
   vec3 alb = a.rgb; float rough = clamp(b.z, 0.05, 1.0); float ao = b.w;
   uint m = vMat;
-  bool metal = m == 8u; bool nacre = m == 9u; bool cloth = m == 6u || m == 11u;
+  bool metal = m == 8u; bool nacre = m == 9u; bool cloth = m == 6u || m == 11u; bool woven = m == 13u; bool glow = m == 14u;
   vec3 N = tbn(sampleN(b)); vec3 V = normalize(uCamPos.xyz - vP); vec3 L = uKeyDir.xyz; vec3 H = normalize(L + V);
   float sh = lojShadow(vP, normalize(vN));
   float ndl = dot(N, L), ndv = max(dot(N, V), 1e-3), ndh = max(dot(N, H), 0.0), vh = max(dot(V, H), 0.0);
@@ -228,6 +229,8 @@ void main() {
   vec3 Fe = f0 + (max(vec3(1.0 - rough), f0) - f0) * pow(1.0 - ndv, 5.0);
   col += envSpec(reflect(-V, N), rough) * Fe * ao * (metal ? 1.4 : 1.0);
   if (cloth) col += alb * ambient(N) * pow(1.0 - ndv, 3.0) * 0.6 * ao;   // soft sheen of stretched neoprene
+  if (woven) col += alb * (ambient(N) + uKeyColor.rgb * max(ndl, 0.0) * sh) * pow(1.0 - ndv, 4.0) * 0.35 * ao;   // fibres catch the light at grazing angles
+  if (glow) col = alb * 2.2 + col * 0.25;                                 // self-lit: lamps, runes, screens
   col += rim(N, V, metal ? 1.2 : 0.8) * (metal ? alb * 1.5 + 0.1 : vec3(0.5 + 0.5 * (1.0 - rough)));
   fragColor = vec4(lojFinish(col, vP), 1.0);
 }

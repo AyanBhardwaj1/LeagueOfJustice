@@ -26,14 +26,16 @@ const labels = [];
 for (const { f, F } of figs) {
   const w = F.maxX - F.minX;
   const ox = x - F.minX * SCALE;
-  parts.push(`<g transform="translate(${ox.toFixed(1)} ${ground}) scale(${SCALE} ${-SCALE})" fill="#0b0b0d">${F.svg()}</g>`);
+  const lift = f.lift || 0; // hovering fighters: drawn standing, raised off the floor
+  if (lift) parts.push(`<ellipse cx="${ox.toFixed(1)}" cy="${ground - 1}" rx="${(26 * SCALE).toFixed(1)}" ry="${(3 * SCALE).toFixed(1)}" fill="#b9b2a6" opacity="0.7"/>`);
+  parts.push(`<g transform="translate(${ox.toFixed(1)} ${(ground - lift * SCALE).toFixed(1)}) scale(${SCALE} ${-SCALE})" fill="#0b0b0d">${F.svg()}</g>`);
   const cx = ox + ((F.minX + F.maxX) / 2) * SCALE;
   const footX = ox; // origin = between feet
-  const hy = ground - f.H * SCALE;
+  const hy = ground - (f.H + lift) * SCALE;
   labels.push(`<line x1="${(footX - 22).toFixed(1)}" x2="${(footX + 22).toFixed(1)}" y1="${hy.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#d2402f" stroke-width="2"/>`);
   labels.push(`<text x="${(footX + 25).toFixed(1)}" y="${(hy + 4).toFixed(1)}" font-size="11" fill="#d2402f" font-family="Helvetica, Arial, sans-serif">${f.H}</text>`);
   labels.push(`<text x="${cx.toFixed(1)}" y="${ground + 26}" font-size="13" font-weight="700" text-anchor="middle" fill="#1a1a1f" font-family="Helvetica, Arial, sans-serif" letter-spacing="0.5">${f.name.toUpperCase()}</text>`);
-  labels.push(`<text x="${cx.toFixed(1)}" y="${ground + 42}" font-size="11" text-anchor="middle" fill="#55555c" font-family="Helvetica, Arial, sans-serif">${f.H} cm</text>`);
+  labels.push(`<text x="${cx.toFixed(1)}" y="${ground + 42}" font-size="11" text-anchor="middle" fill="#55555c" font-family="Helvetica, Arial, sans-serif">${f.H} cm${lift ? ` · hovers ${lift} cm` : ''}</text>`);
   x += w * SCALE + GAP * SCALE;
 }
 const W = Math.ceil(x + 40);

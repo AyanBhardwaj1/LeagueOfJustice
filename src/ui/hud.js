@@ -11,6 +11,7 @@
 import { buildTables, SCALE_X, numStr, groupedStr, permille } from './tables.js';
 import { h, txt, frag } from './dom.js';
 import { oathRing, sealMarkup } from './emblem.js';
+import { silhouette } from './silhouette.js';
 import * as SIM_EVENTS from '../sim/events.js';
 
 const BAR = 1000;            // meter per Oath bar (contract: 1 bar = 1000)
@@ -24,7 +25,7 @@ const LOW_HEALTH = 250;      // permille: bar turns ember below 25 %
 const MAX_SEALS = 2;         // best of three
 
 // Event type ids; filled from src/sim/events.js when it loads (setEventTypes).
-const EV = { HIT: -1, PERFECT_GUARD: -1, BREAKAWAY: -1, THROW_ESCAPE: -1, KO: -1 };
+const EV = { HIT: -1, PERFECT_GUARD: -1, BREAKAWAY: -1, THROW_ESCAPE: -1, KO: -1, TAG_IN: -1, ASSIST_IN: -1, PARTNER_KO: -1 };
 const F_COUNTER = 1, F_PUNISH = 2;
 setEventTypes(SIM_EVENTS);
 
@@ -35,12 +36,33 @@ const S = {
   time: "Time's up", even: 'Even', vow: 'A vow is sworn', vowSub: 'Stake your meter',
   firstTo: 'First to two', empty: '', inf: '\u221e',
   pg: 'Perfect guard', ba: 'Unbind', te: 'Throw escaped', perfect: 'Not a scratch',
+  tagIn: 'Tag in', assist: 'Assist', partnerKo: 'Partner down',
+  mateOn: 'hud-mate show', mateIn: 'hud-mate show in', mateOut: 'hud-mate show out', mateOff: 'hud-mate',
   bannerA: 'hud-banner show pop-a', bannerB: 'hud-banner show pop-b', bannerOff: 'hud-banner',
 };
 
 export function createHud(parent, opts = {}) {
   buildTables();
   const nameOf = opts.nameOf || ((id) => id);
+  const fighterOf = opts.fighterOf || (() => null);
+  // per-fighter strings and portraits, made the first time a fighter is seen (match start), then reused
+  const strCache = new Map();
+  const faceCache = new Map();
+  function stringsOf(id, name) {
+    let c = strCache.get(id);
+    if (!c) { c = { name, win: name + ' keeps the oath', vow: name + ' keeps the vow' }; strCache.set(id, c); }
+    return c;
+  }
+  function faceOf(id) {
+    let n = faceCache.get(id);
+    if (!n) {
+      const f = fighterOf(id);
+      n = h('div.mate-sil');
+      if (f && f.look) n.innerHTML = silhouette(f, { portrait: true });
+      faceCache.set(id, n);
+    }
+    return n;
+  }
 
   const el = h('div.hud');
   el.setAttribute('aria-hidden', 'true');
@@ -65,7 +87,7 @@ export function createHud(parent, opts = {}) {
   parent.appendChild(el);
 
   // ---- state (numbers only; nothing is created in update)
-  const st = { perfect: false, phase: '', timer: -99, frame: -1, bannerFlip: false, bannerOn: false, bannerLeft: 0, vowWinner: -2, lowTime: false };
+  const st = { perfect: false, phase: '', timer: -99, frame: -1, bannerFlip: false, bannerOn: false, bannerLeft: 0, vowWinner: -2, lowTime: false, tag: false };
   const winText = ['', ''];
   const vowText = ['', ''];
   let eventsSeen = false;
@@ -79,7 +101,15 @@ export function createHud(parent, opts = {}) {
     const sealWrap = h('div.hud-seals');
     for (let k = 0; k < MAX_SEALS; k++) { const s = frag(`<i class="seal">${sealMarkup()}</i>`); seals.push(s); sealWrap.appendChild(s); }
     const under = h('div.hud-under', h('div.hud-name', nameText), sealWrap);
-    const root = h('div.hud-side.' + side, h('div.hud-plate'), bar, under);
+    // tag: the partner waiting off screen (portrait, health with its red part, assist cooldown)
+    const mateFace = h('div.mate-face');
+    const mateName = txt('');
+    const mateFill = h('div.mate-fill'), mateRed = h('div.mate-red');
+    const mateBar = h('div.mate-bar', h('div.mate-track'), mateRed, mateFill);
+    const assistFill = h('div.assist-fill');
+    const assist = h('div.mate-assist', h('div.assist-track', assistFill), h('span.assist-k', 'Assist'), h('span.assist-ready', 'Ready'));
+    const mate = h('div.hud-mate', mateFace, h('div.mate-body', h('div.mate-name', mateName), mateBar, assist), h('div.mate-outtag', 'Out'));
+    const root = h('div.hud-side.' + side, h('div.hud-plate'), bar, under, mate);
 
     const hitsText = txt('0'), dmgText = txt('0');
     const tagCounter = h('span.tag.t-counter', 'Counter');
@@ -108,6 +138,9 @@ export function createHud(parent, opts = {}) {
 
     return {
       i, root, fill, red, trail, nameText, seals, combo, hitsText, dmgText, tagCounter, tagPunish,
+      mate, mateFace, mateName, mateFill, mateRed, assist, assistFill,
+      mateId: null, mateHp: -1, mateRedP: -1, mateState: 0, cd: -1, cdMax: 1, cdP: -1, ready: false,
+      teamA: null, teamB: null, teamWin: '', teamVow: '', faceNode: null,
       callout, calloutText, cells, cellFill, mk1, mk2, mk4, meterNum, meterRoot,
       id: null, hp: -1, redP: -1, trailP: -1, trailVal: 1000, trailHold: 0, low: false,
       wins: -1, cellP: [-1, -1, -1, -1], cellFull: [false, false, false, false], bars: -1,
@@ -166,12 +199,11 @@ export function createHud(parent, opts = {}) {
   }
 
   function updateSide(p, v, dt, beingComboed) {
-    if (v.id !== p.id) {           // a new fighter: only at the start of a match
+    if (v.id !== p.id) {           // a new fighter: the start of a match, or a tag
       p.id = v.id;
-      const name = v.name || nameOf(v.id) || '';
-      p.nameText.nodeValue = name;
-      winText[p.i] = name + ' keeps the oath';
-      vowText[p.i] = name + ' keeps the vow';
+      const c = stringsOf(v.id, v.name || nameOf(v.id) || '');
+      p.nameText.nodeValue = c.name;
+      if (!p.teamWin) { winText[p.i] = c.win; vowText[p.i] = c.vow; }
       p.trailVal = 1000; p.trailP = -1; p.hp = -1; p.redP = -1;
     }
 
@@ -256,6 +288,49 @@ export function createHud(parent, opts = {}) {
     if (p.calloutLeft > 0) { p.calloutLeft -= dt; if (p.calloutLeft <= 0) p.callout.className = c.calloutOff; }
   }
 
+  function updateMate(p, t, pointMax) {
+    const m = t ? t.partner : null;
+    if (!m || !m.id) {
+      if (p.mateId !== null) { p.mateId = null; p.mateState = 0; p.mate.className = S.mateOff; }
+      return;
+    }
+    if (m.id !== p.mateId) {
+      p.mateId = m.id;
+      p.mateName.nodeValue = stringsOf(m.id, nameOf(m.id) || '').name;
+      if (p.faceNode) p.mateFace.removeChild(p.faceNode);
+      p.faceNode = faceOf(m.id);
+      p.mateFace.appendChild(p.faceNode);
+      p.mateHp = -1; p.mateRedP = -1; p.cd = -1; p.cdP = -1;
+      // the team's banner lines, once per new pair (a tag swaps point and partner: same pair)
+      if (!((p.teamA === p.id && p.teamB === m.id) || (p.teamA === m.id && p.teamB === p.id))) {
+        p.teamA = p.id; p.teamB = m.id;
+        const a = stringsOf(p.id, nameOf(p.id) || '').name, b = stringsOf(m.id, nameOf(m.id) || '').name;
+        p.teamWin = a + ' & ' + b + ' keep the oath';
+        p.teamVow = a + ' & ' + b + ' keep the vow';
+        winText[p.i] = p.teamWin; vowText[p.i] = p.teamVow;
+      }
+    }
+    const max = m.healthMax > 0 ? m.healthMax : pointMax;
+    const hp = permille(m.health > 0 ? m.health : 0, max);
+    if (hp !== p.mateHp) { p.mateHp = hp; p.mateFill.style.transform = SCALE_X[hp]; }
+    const rp = permille((m.health > 0 ? m.health : 0) + (m.red > 0 ? m.red : 0), max);
+    if (rp !== p.mateRedP) { p.mateRedP = rp; p.mateRed.style.transform = SCALE_X[rp]; }
+    // 1 waiting, 2 on screen (assist or entering), 3 out
+    const state = m.health <= 0 ? 3 : m.present ? 2 : 1;
+    if (state !== p.mateState) { p.mateState = state; p.mate.className = state === 3 ? S.mateOut : state === 2 ? S.mateIn : S.mateOn; }
+    // assist cooldown: the bar fills back up; the longest wait seen this cycle is the full bar
+    const cd = m.assistCooldown > 0 ? m.assistCooldown | 0 : 0;
+    if (cd !== p.cd) {
+      if (cd > p.cd && p.cd <= 0) p.cdMax = cd > 0 ? cd : 1;
+      if (cd > p.cdMax) p.cdMax = cd;
+      p.cd = cd;
+      const fp = 1000 - permille(cd, p.cdMax);
+      if (fp !== p.cdP) { p.cdP = fp; p.assistFill.style.transform = SCALE_X[fp]; }
+      const ready = cd === 0 && state !== 3;
+      if (ready !== p.ready) { p.ready = ready; p.assist.classList.toggle('ready', ready); }
+    }
+  }
+
   function readEvents(events) {
     if (!events || EV.HIT < 0) return;
     eventsSeen = true;
@@ -272,6 +347,8 @@ export function createHud(parent, opts = {}) {
       else if (type === EV.BREAKAWAY) callout(sides[pl], S.ba);
       else if (type === EV.THROW_ESCAPE) callout(sides[pl], S.te);
       else if (type === EV.KO) st.perfect = d[b + 4] === 1;
+      else if (type === EV.TAG_IN) callout(sides[pl], S.tagIn);
+      else if (type === EV.PARTNER_KO) callout(sides[pl], S.partnerKo);
     }
   }
 
@@ -285,6 +362,13 @@ export function createHud(parent, opts = {}) {
     const p0 = view.p[0], p1 = view.p[1];
     updateSide(sides[0], p0, dt, (p1.combo | 0) > 0);
     updateSide(sides[1], p1, dt, (p0.combo | 0) > 0);
+    const team = view.team;
+    const isTag = !!team;
+    if (isTag !== st.tag) { st.tag = isTag; el.classList.toggle('tag', isTag); }
+    if (isTag) {
+      updateMate(sides[0], team[0], p0.healthMax > 0 ? p0.healthMax : 10000);
+      updateMate(sides[1], team[1], p1.healthMax > 0 ? p1.healthMax : 10000);
+    } else if (sides[0].mateId !== null || sides[1].mateId !== null) { updateMate(sides[0], null, 1); updateMate(sides[1], null, 1); }
 
     // round marks
     for (let i = 0; i < 2; i++) {
@@ -346,6 +430,7 @@ export function createHud(parent, opts = {}) {
     eventsSeen = false;
     for (const p of sides) {
       p.id = null; p.hp = -1; p.redP = -1; p.trailP = -1; p.trailVal = 1000; p.wins = -1; p.bars = -1;
+      p.mateId = null; p.mateState = 0; p.mate.className = S.mateOff; p.teamA = p.teamB = null; p.teamWin = ''; p.cd = -1; p.cdP = -1;
       p.comboPrev = 0; p.comboShown = false; p.comboDisplayed = -1; p.comboDmg = -1;
       p.cellP.fill(-1); p.calloutLeft = 0; p.tagLeftC = 0; p.tagLeftP = 0;
       p.combo.className = CLS[p.i].comboOff; p.callout.className = CLS[p.i].calloutOff;

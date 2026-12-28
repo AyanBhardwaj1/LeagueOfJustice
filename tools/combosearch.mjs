@@ -8,8 +8,8 @@
 // make every branch cheap: each node of the search is a saved sim state taken on the frame a hit
 // of the combo connected.
 //
-// A combo is only counted while it is real: the training dummy is set to guard after the first hit
-// ('after-first'), so any gap is blocked and ends that branch. Moves that cost meter are never
+// A combo is only counted while it is real: the training dummy is set to guard everything once the first
+// hit lands, so any gap is blocked and ends that branch. Moves that cost meter are never
 // pressed, and a branch dies if any move started by the attacker spent meter.
 //
 // Fails (exit 1) when any combo does more than --limit percent (default 55) of the opponent's health,
@@ -78,13 +78,17 @@ export function searchPair(ctx, a, d, opts = {}) {
   const results = [];
   const t0 = now();
   let sims = 0, steps = 0;
+  const why = o.why || null; // optional tally of why branches end (debugging)
 
   for (const startName of o.starts) for (const ch of o.counter === 'both' ? [false, true] : [o.counter === 'on']) {
     const m = createMatch({ fighters: [compiled[a], compiled[d]], rules, stage, seed: 1, mode: 'training' });
     const size = snapshotSize(m);
     setOption(m, 'infiniteHealth', false);
     setOption(m, 'infiniteMeter', false);
-    setOption(m, 'dummyGuard', 'after-first');
+    // The dummy does not guard until the first hit lands, then guards everything it can (any gap is blocked).
+    // ('after-first' would do this, but the sim clears the idle timer before it reads it, so it guards the
+    // first hit too; reported to sim.)
+    setOption(m, 'dummyGuard', 'none');
     setOption(m, 'counterHitAll', ch);
     // get to the fight
     for (let i = 0; i < 600; i++) { fillView(m, view); if (view.phase === 'fight') break; step(m, 0, 0); }
@@ -105,8 +109,7 @@ export function searchPair(ctx, a, d, opts = {}) {
       restore(m, fromBuf);
       sims++;
       fillView(m, view);
-      const cancelled = view.p[0].move !== '';
-      let started = false, frame = 0;
+      let cancelled = false, started = false, frame = 0;
       const total = delay + act.seq.length + 70;
       for (frame = 0; frame < total; frame++) {
         const k = frame - delay;
@@ -118,23 +121,25 @@ export function searchPair(ctx, a, d, opts = {}) {
           const t = ev.data[i * 8], pl = ev.data[i * 8 + 2];
           if (t === E.MOVE_START && pl === 0) {
             if (ev.data[i * 8 + 7]) dead = true; // spent meter
-            if (ev.data[i * 8 + 3] === act.index) started = true;
+            if (ev.data[i * 8 + 3] === act.index) { started = true; cancelled = ev.data[i * 8 + 6] === 1; }
             else if (k >= 0 && !started) dead = true; // a different move came out
           } else if (t === E.BLOCK && pl === 0) dead = true;
           else if (t === E.PERFECT_GUARD && pl === 1) dead = true;
           else if (t === E.HIT && pl === 0 && started) hit = true;
         }
-        if (dead) return null;
+        if (dead) { if (why) why.dead = (why.dead || 0) + 1; return null; }
         fillView(m, view);
-        if (baseHits > 0 && view.p[0].combo === 0) return null; // combo dropped
+        if (baseHits > 0 && view.p[0].combo === 0) { if (why) why.drop = (why.drop || 0) + 1; return null; } // combo dropped
         if (hit) {
-          if (view.p[0].combo <= baseHits) return null;
+          if (view.p[0].combo <= baseHits) { if (why) why.reset = (why.reset || 0) + 1; return null; }
+          if (baseHits === 0) setOption(m, 'dummyGuard', 'all'); // from the first hit on, every gap is blocked
           let buf = null;
           if (keep) { buf = new Int32Array(size); save(m, buf); }
           return { buf, hits: view.p[0].combo, dmg: healthMax - view.p[1].health, cancelled, delay, act, key: keyOf(view) };
         }
-        if (!started && k > act.seq.length + 10) return null; // never came out
+        if (!started && k > act.seq.length + 10) { if (why) why.never = (why.never || 0) + 1; return null; } // never came out
       }
+      if (why) why.nohit = (why.nohit || 0) + 1;
       return null;
     }
     // Lets the current node play out with no more input; returns the final damage.
@@ -186,10 +191,21 @@ export function searchPair(ctx, a, d, opts = {}) {
       }
       if (!next.length) break;
       // rank by damage so far; rebuild the saved state only for the ones we keep, then settle them
+      // Half the beam goes to the most damage so far, half to the longest combos (a big ender such as a
+      // knockdown special scores well but cannot be extended; long strings keep the search going).
       next.sort((x, y) => y.dmg - x.dmg || y.hits - x.hits);
+      const byDmg = next.slice(0, Math.ceil(o.beam / 2));
+      // the other half: longest first, normals and commands (still cancellable) before specials, and at most
+      // two nodes per last move so one ender cannot fill it
+      const open = (n) => { const k = fighters[a].moves[n.act.index].kind; return k === 'normal' || k === 'command' || k === 'air' ? 1 : 0; };
+      const rest = next.slice(byDmg.length).sort((x, y) => y.hits - x.hits || open(y) - open(x) || y.dmg - x.dmg);
+      const perMove = new Map();
+      const varied = [];
+      for (const n of rest) { const c = perMove.get(n.act.id) || 0; if (c < 2) { varied.push(n); perMove.set(n.act.id, c + 1); } }
+      const pick = byDmg.concat(varied);
       const parents = beam;
       beam = [];
-      for (const n of next) {
+      for (const n of pick) {
         if (beam.length >= o.beam) break;
         const again = tryAction(n.parent.buf, n.act, n.delay, n.parent.hits, true);
         if (!again) continue;

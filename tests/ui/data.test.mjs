@@ -7,7 +7,7 @@
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { rosterOf, stagesOf, FIGHTER_LOOK, STAGE_LOOK } from '../../src/ui/catalog.js';
+import { rosterOf, stagesOf, FIGHTER_LOOK, SLOT_LOOK, STAGE_LOOK } from '../../src/ui/catalog.js';
 import { silhouette } from '../../src/ui/silhouette.js';
 import { readSetting, PALETTES, DEFAULTS } from '../../src/ui/prefs.js';
 import { oathRing } from '../../src/ui/emblem.js';
@@ -40,6 +40,22 @@ const tall = roster.reduce((a, b) => (b.height > a.height ? b : a));
 const short = roster.reduce((a, b) => (b.height < a.height ? b : a));
 const topOf = (svg) => Math.min(...[...svg.matchAll(/[ML]\s*[-\d.]+[ ,]([-\d.]+)/g)].map((m) => +m[1]));
 check('silhouettes: height follows the roster (tallest stands higher than shortest)', topOf(silhouette(tall)) < topOf(silhouette(short)), tall.id + ' vs ' + short.id);
+
+// re-cast (docs/RECAST.md): every slot reads as its hero type, by its look even if its id changes
+const recast = readFileSync(join(ROOT, 'docs/RECAST.md'), 'utf8');
+const recastTypes = [...recast.matchAll(/^\|\s*(\d+)\s*\|\s*([a-z_]+)\s*\|\s*\*{0,2}([^|*]+)[^|]*\|/gm)].map((m) => ({ slot: +m[1], id: m[2], type: m[3].trim() }));
+check('recast: table read (24 slots)', recastTypes.length === 24, 'got ' + recastTypes.length);
+const typeMiss = recastTypes.filter((r) => { const l = SLOT_LOOK[r.slot - 1]; return !l || l.id !== r.id || !r.type.toLowerCase().startsWith(l.type.toLowerCase().split(' ')[0]); });
+check('recast: each slot\'s look carries its hero type', typeMiss.length === 0, typeMiss.map((r) => r.slot + ' ' + r.id).join(','));
+check('recast: every fighter shows a type line', roster.every((f) => f.type && /^[A-Z]/.test(f.type)), roster.filter((f) => !f.type).map((f) => f.id).join(','));
+const extras = SLOT_LOOK.map((l) => l.extra);
+check('recast: no two fighters share an outline shape', new Set(extras).size === extras.length && extras.every(Boolean));
+const plain = silhouette({ height: 180, look: { build: 'average', extra: '' } });
+check('recast: every outline shape adds to the body', roster.every((f) => silhouette(f).length > silhouette({ height: f.height, look: { build: f.look.build, extra: '' } }).length) && plain.length > 0);
+const renamed = rosterOf({ fighters: json.fighters.map((f, i) => (i === 14 ? { ...f, id: 'new_slot_15' } : f)) });
+check('recast: a slot keeps its look when story gives it a new id', renamed[14].look.extra === SLOT_LOOK[14].extra && renamed[14].type === SLOT_LOOK[14].type);
+const withType = rosterOf({ fighters: json.fighters.map((f, i) => (i === 2 ? { ...f, archetype: 'Grim detective' } : f)) });
+check('recast: the roster\'s own type line wins when story adds one', withType[2].type === 'Grim detective');
 
 const stagesNone = stagesOf(json, []);
 check('stages: all 12 listed', stagesNone.length === 12, 'got ' + stagesNone.length);

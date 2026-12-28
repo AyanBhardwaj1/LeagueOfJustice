@@ -31,6 +31,10 @@ export function pack(mesh, light, extra) {
   for (const r of order) { ni += r.tris.length; for (const v of r.tris) if (remap[v] < 0) { remap[v] = keep.length; keep.push(v); } }
   const nv = keep.length;
   const buf = Buffer.alloc(nv * VERTEX_BYTES + ni * 4);
+  // far ranges: no live key (extra.w = 255, render's key mask) and, until render reads that byte, normals
+  // tilted up after the bake so the key's specular does not glaze distant silhouettes
+  const far = new Uint8Array(mesh.vertexCount);
+  for (const r of order) if (r.far) for (const v of r.tris) far[v] = 1;
   const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
   for (let w = 0; w < nv; w++) {
     const v = keep[w], o = w * VERTEX_BYTES;
@@ -39,13 +43,15 @@ export function pack(mesh, light, extra) {
       buf.writeFloatLE(p, o + q * 4);
       if (mesh.M[v] !== 3) { if (p < min[q]) min[q] = p; if (p > max[q]) max[q] = p; }
     }
-    for (let q = 0; q < 3; q++) buf.writeInt8(Math.max(-127, Math.min(127, Math.round(mesh.N[v * 3 + q] * 127))), o + 12 + q);
+    let n0 = mesh.N[v * 3], n1 = mesh.N[v * 3 + 1], n2 = mesh.N[v * 3 + 2];
+    if (far[v]) { n1 += 2.5; const l = Math.hypot(n0, n1, n2); n0 /= l; n1 /= l; n2 /= l; }
+    for (const [q, nn] of [[0, n0], [1, n1], [2, n2]]) buf.writeInt8(Math.max(-127, Math.min(127, Math.round(nn * 127))), o + 12 + q);
     buf.writeInt8(0, o + 15);
     for (let q = 0; q < 3; q++) buf.writeUInt8(Math.round(Math.min(1, Math.max(0, linearToSrgb(mesh.C[v * 3 + q]))) * 255), o + 16 + q);
     buf.writeUInt8(mesh.M[v], o + 19);
     const e = rgbm(light[v * 3], light[v * 3 + 1], light[v * 3 + 2]);
     for (let q = 0; q < 4; q++) buf.writeUInt8(e[q], o + 20 + q);
-    buf.writeUInt8(mesh.M[v], o + 24); buf.writeUInt8(mesh.S[v], o + 25); buf.writeUInt8(mesh.W[v], o + 26); buf.writeUInt8(0, o + 27);
+    buf.writeUInt8(mesh.M[v], o + 24); buf.writeUInt8(mesh.S[v], o + 25); buf.writeUInt8(mesh.W[v], o + 26); buf.writeUInt8(far[v] ? 255 : 0, o + 27);
   }
   let at = nv * VERTEX_BYTES, first = 0;
   const outRanges = [];

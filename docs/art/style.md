@@ -174,6 +174,35 @@ Every fighter must be named from a black outline at 64 px tall. Each sheet lists
 
 Before any look is final, it is checked against: costume shape, colour scheme, emblem, head shape, weapon and power effect of known heroes and villains, and of fighting-game characters. Every sheet has a **"Not to be confused with"** line naming what we steered away from and how. Things we never use: capes as a default, chest emblems, domino masks, pointed cowls, tridents, glowing-eye helmets, skull faces, lightning-bolt motifs, a flaming head, a bowler hat with a grey suit, a red beard on a giant Scot with a wooden limb.
 
+**The re-cast (`docs/RECAST.md`).** Since the founder's re-cast, each slot plays like a famous hero *type*. We take the class of power, the fighting style and the temperament, and nothing you can see. The type is carried by **pose, prop class and effect**, never by a costume layout, colour scheme, emblem or a signature weapon's design. Rules that apply to every re-cast sheet:
+
+| Type | Read it from | Never |
+|---|---|---|
+| Night detective | long coat, grapple line, smoke, a craggy face | pointed-ear cowl, cape, chest or belt emblem, yellow utility belt, grey-and-black suit |
+| Stick acrobat | two sticks, crouched spring pose, flips | domino mask, chest V or bird emblem, black-and-blue suit |
+| Golden hero | hovering, gold light | blond man in a gold-and-blue suit, chest emblem |
+| Magnetism master | floating scrap metal, raised open hands | crested helmet, cape, red-and-purple |
+| Plant controller | vines from the floor, spores | leaf bodysuit, red hair with green skin |
+| Chaos trickster | gag weapon, grin, decoys | purple suit with green hair, white face paint, diamond motley, a mallet |
+| Psychic | hovering, floating debris, a hand to the temple | bald man in a wheelchair, red hair with a bird emblem |
+| Hellfire rider | burning chain, a heavy rider's build | flaming skull, spiked leather jacket, orange flames |
+| Warrior princess | spear, bracers, war skirt, leap | tiara with a star, eagle emblem, red-blue-gold, golden lasso |
+| Shield soldier | a big shield worn on the arm, military bearing | round shield with concentric rings or a star, winged helmet, red-white-blue |
+| Sorcerer | portals, spell frames, floating shards | red high-collared cloak, eye amulet, orange circular mandalas |
+| Rage giant | hunched mass, huge fists, veins | green skin, torn purple trousers |
+| Wall-crawler | crouch, a taut line from the wrist, wall cling | web pattern, spider emblem, big white eye lenses, red-and-blue |
+| Thunder god | long-hafted hammer, storm light | short square-headed hammer, winged helmet, red cape |
+| Flying powerhouse | flight, a fist forward, heroic build | chest shield emblem, cape, kiss curl, red-and-blue |
+| Frost | ice forming on the body and floor | white hair with blue skin, an ice-queen gown |
+| Shape-shifter | a limb stretched or mid-change | blue skin with red hair, stretchy blue suit |
+| Armoured genius | a powered suit, palm blasts, modules | red-gold faceplate, round chest light |
+| Clawed berserker | claws, a feral crouch, wild hair | three metal blades from the knuckles, yellow-blue suit, hair in two horns |
+| Speedster | afterimages, a running crouch | lightning emblem, ears with lightning wings, red cowl with yellow |
+| Trick archer | bow, quiver of odd arrows, a bird | hood with a goatee, a Robin Hood hat, purple with a sunglasses look |
+| Cosmic tyrant | scale, a crown of moons, a calm pose | jewelled gauntlet, purple skin with a ridged chin, stone-grey face |
+
+**Lightning.** We never use lightning-bolt *motifs* (zigzag icons, emblems, costume prints). Lightning as a *power effect* is allowed for the thunder god and the speedster's dash. It is drawn as real discharge: branching, thin, white-hot core, gone in 2–4 frames, never a cartoon zigzag shape.
+
 ---
 
 ## 9. What the sheets give `chartech`

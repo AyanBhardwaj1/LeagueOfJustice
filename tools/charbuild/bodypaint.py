@@ -76,6 +76,10 @@ class Painter:
         q = s.hd.to_head(p); wh = ss(-175, -140, q[:, 1])*ss(-160, -110, q[:, 1]+.0*q[:, 2]); C, H, rough, ao = s.body(p, n)
         m = wh > 0
         if m.any():
-            Cf, Hf, gl, pore, _ = facepaint.paint(s.F, q[m], s.hk); rf = np.clip(.62-.40*gl, .18, .8)
+            Cf, Hf, gl, pore, _ = facepaint.paint(s.F, q[m], s.hk); qq = q[m]; X = np.abs(qq[:, 0]); Y = qq[:, 1]; Z = qq[:, 2]
+            fore = ss(12, 30, Y)*ss(40, 70, Z); nose = gs(np.hypot(X/14, (Y+20)/24), 1)*ss(70, 85, Z); cheek = gs(np.hypot((X-40)/20, (Y+28)/18), 1); jaw = ss(-60, -95, Y)+ss(55, 70, X)*ss(-20, -50, Y)
+            lips = gs(np.hypot(X/24, (Y-s.F.mouthline(qq[:, 0]))/7), 1)*ss(65, 80, Z)
+            rf = .50+.05*np.clip(jaw, 0, 1)-.15*np.maximum(fore, nose)-.05*cheek; rf = rf*(1-lips)+.30*lips; rf = np.clip(rf-.04*pore if np.ndim(pore) else rf, .25, .7)
+            Cf = Cf*(1-.10)+(Cf@V(.3, .6, .1))[:, None]*.10                  # a touch less saturated: warmth comes from the light
             w = wh[m][:, None]; C[m] = C[m]*(1-w)+Cf*w; H[m] = H[m]*(1-w[:, 0])+Hf*1e-3*s.hd.s*w[:, 0]; rough[m] = rough[m]*(1-w[:, 0])+rf*w[:, 0]
         return dict(albedo=C, height=H, rough=rough, ao=ao)

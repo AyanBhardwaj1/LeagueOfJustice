@@ -101,8 +101,9 @@ await test('unknown fighter ids still get a stable voice', () => {
 await test('songs compile: every layer pattern fits the bar count', () => {
   for (const id of Object.keys(SONGS)) {
     const c = compileSong(SONGS[id]);
-    assert(c.total === SONGS[id].bars * 16);
-    for (const L of c.layers) for (const p of L.pats) assert(p.start[c.total] === p.count, `${id}/${L.id}`);
+    assert(c.total === SONGS[id].bars * (SONGS[id].spb || 16));
+    for (const L of c.layers) for (const p of L.pats) assert(p.start[L.total] === p.count, `${id}/${L.id}`);
+    for (const st of c.stems) assert(st.steps * st.stepDur > 0.5, `${id}/${st.id} loop length`);
     assert(c.layers.some(L => L.on === 0), `${id} has an always-on layer`);
     assert(c.layers.filter(L => L.on > 0.5).length >= 3, `${id} grows with intensity`);
   }
@@ -118,6 +119,25 @@ await test('song samples render without NaN or clipping', () => {
 });
 await test('stage ids map to songs (training -> grey box, tidal_lock -> its own)', () => {
   assert(STAGE_SONG.training === 'greybox' && STAGE_SONG.tidal_lock === 'tidal_lock');
+  for (const id of ['slate_quarry', 'forest_of_glass', 'neon_freight_yard']) assert(STAGE_SONG[id] === id && SONGS[id], id);
+});
+await test('every stage theme carries the oath motif (0, +7, +8, +5) in some layer', () => {
+  for (const id of Object.keys(SONGS)) {
+    const c = compileSong(SONGS[id]);
+    let found = '';
+    for (const L of c.layers) {
+      if (L.kind !== 'mono') continue;
+      const p = L.pats[0], midis = [];
+      for (let e = 0; e < p.count; e++) { const key = c.samples[p.flat[e * 4 + 1]].key; midis.push(+key.split(':')[1]); }
+      for (let i = 0; i + 3 < midis.length; i++) {
+        const r = midis[i];
+        if (midis[i + 1] - r === 7 && midis[i + 2] - r === 8 && midis[i + 3] - r === 5) { found = L.id; break; }
+      }
+      if (found) break;
+    }
+    assert(found, `${id}: no oath motif`);
+    console.log(`  info ${id}: oath motif in ${found}`);
+  }
 });
 
 // ---- intensity ------------------------------------------------------------------------
@@ -146,6 +166,11 @@ await test('announcer lines are our own (no stock fighting-game calls)', () => {
     }
   }
   for (const need of ['round_1', 'round_2', 'final_round', 'fight', 'ko', 'double_ko', 'time', 'draw', 'win', 'perfect_round', 'perfect_guard', 'unbind', 'super', 'vow']) assert(announcerData.lines[need], `missing ${need}`);
+  const lines = JSON.parse(readFileSync(join(root, 'data/audio/lines.json'), 'utf8'));
+  for (const [id, f] of Object.entries(lines.fighters)) for (const [sit, list] of Object.entries(f.lines)) for (const t of list) {
+    const low = t.toLowerCase().trim();
+    for (const b of BORROWED) assert(low !== b && low !== b.replace('!', ''), `${id}/${sit}: "${t}"`);
+  }
 });
 
 // ---- the module with a mock context ------------------------------------------------------
@@ -344,6 +369,127 @@ await test('ambience beds loop without a seam and are quiet under the fight', as
       assert(Math.abs(c[0] - c[c.length - 1]) <= maxStep * 1.01, `${id} seam`);
     }
   }
+});
+
+await test('traits: Gravel Saint gains, spends and quakes; Meridian ebbs and her pull loops while the tide drains', () => {
+  const { ctx, audio, nameOf } = makeAudio({ mock: { record: true } });
+  audio.setFighters(['meridian', 'gravel_saint']);
+  const played = (recs) => { ctx.starts.length = 0; ctx.currentTime += 3; audio.events(ring(recs)); return ctx.starts.map(x => nameOf.get(x.buffer)).filter(Boolean); };
+  assert(played([rec(EV.TRAIT, 1, 1, 2)]).includes('slate_gain'), 'plate gained');
+  assert(played([rec(EV.TRAIT, 1, 2, 1)]).includes('slate_crack'), 'plate spent by armour');
+  assert(played([rec(EV.TRAIT, 1, 3, 0, 3)]).includes('slate_quake'), 'throw spends plates');
+  assert(played([rec(EV.TRAIT, 0, 3, 1000)]).includes('tide_ebb'), 'ebb');
+  // the pull: tide (trait var 0) drains frame by frame
+  const v = fakeView(9000, 9000); v.stage = { area: 0 };
+  v.p[0].trait = new Int32Array(16); v.p[1].trait = new Int32Array(16);
+  v.p[0].trait[0] = 1000;
+  ctx.starts.length = 0;
+  for (let i = 0; i < 30; i++) { v.p[0].trait[0] -= 10; ctx.currentTime += 1 / 60; audio.update(v); }
+  const names = ctx.starts.map(x => nameOf.get(x.buffer));
+  assert(names.includes('tide_draw') && names.includes('tide_loop'), `pull start: ${names.join(',')}`);
+});
+await test('re-cast slots 3 to 8: each type has its own trait sound (and Kiln switches radiant and void)', () => {
+  const { ctx, audio, nameOf } = makeAudio({ mock: { record: true } });
+  const want = { the_curfew: ['gadget_grapple', 'gadget_snap'], staccato: ['sticks_twirl', 'tempo_tick'], kiln: ['void_pull', 'radiant_rise'],
+    breaker_nine: ['magnet_hum', 'field_pulse'], understory: ['vine_creak', 'spore_puff'], paper_tiger: ['gag_pop', 'decoy_pop'] };
+  const play = (r) => { ctx.starts.length = 0; ctx.currentTime += 10; audio.events(ring([r])); return ctx.starts.map(x => nameOf.get(x.buffer)).filter(Boolean); };
+  for (const [id, [press, effect]] of Object.entries(want)) {
+    audio.setFighters([id, 'meridian']);
+    const a = play(rec(EV.MOVE_START, 0, 3, 0, EV.KIND_TRAIT));
+    assert(a.includes(press), `${id} trait press: ${a.join(',')}`);
+    const b = play(rec(EV.TRAIT, 0, id === 'kiln' ? 1 : 1, 0));
+    assert(b.includes(effect), `${id} trait event: ${b.join(',')}`);
+  }
+});
+await test('best of 3: a round win and the match win sound and read differently', () => {
+  const { ctx, audio, subs, nameOf } = makeAudio({ mock: { record: true } });
+  audio.setFighters(['meridian', 'gravel_saint'], ['Meridian', 'Gravel Saint']);
+  const play = (recs) => { ctx.currentTime += 10; ctx.starts.length = 0; subs.length = 0; audio.events(ring(recs)); return ctx.starts.map(x => nameOf.get(x.buffer)).filter(Boolean); };
+  play([rec(EV.ROUND_START, -1, 1)]);
+  let n = play([rec(EV.ROUND_END, -1, 0, 0, 0, 0), rec(EV.ANNOUNCE, 0, EV.ANN_WINS, 0)]);
+  assert(n.includes('round_sting') && !n.includes('match_sting'), n.join(','));
+  assert(subs.some(x => x[0] === 'Meridian takes the round'), JSON.stringify(subs));
+  play([rec(EV.ROUND_START, -1, 2)]);
+  n = play([rec(EV.ROUND_END, -1, 1, 0, 0, 0), rec(EV.ANNOUNCE, 1, EV.ANN_WINS, 1)]);
+  assert(n.includes('round_sting') && subs.some(x => x[0] === 'Gravel Saint takes the round'), n.join(',') + JSON.stringify(subs));
+  play([rec(EV.ROUND_START, -1, 3), rec(EV.ANNOUNCE, -1, EV.ANN_FINAL_ROUND, 3)]);
+  n = play([rec(EV.ROUND_END, -1, 0, 0, 0, 0), rec(EV.ANNOUNCE, 0, EV.ANN_WINS, 0)]);
+  assert(n.includes('match_sting') && subs.some(x => x[0] === 'Meridian keeps the oath'), n.join(',') + JSON.stringify(subs));
+  assert(audio.team.wins.join() === '2,1', audio.team.wins.join());
+});
+await test('tag team: tag in swaps voice, traits and lines; partner KO and the team win', () => {
+  const { ctx, audio, subs, nameOf } = makeAudio({ mock: { record: true } });
+  audio.setFighters([['meridian', 'kiln'], ['gravel_saint', 'staccato']], [['Meridian', 'Kiln'], ['Gravel Saint', 'Staccato']]);
+  const T = audio._T;
+  const tagEv = (type, p, a) => { ctx.currentTime += 10; ctx.starts.length = 0; subs.length = 0; audio._tagEvent(type, p, a); return ctx.starts.map(x => nameOf.get(x.buffer) || 'voice'); };
+  assert(audio.team.tag && audio.team.fighters.join() === 'meridian,gravel_saint', JSON.stringify(audio.team));
+  let n = tagEv(T.TAG_OUT, 0, 0);
+  assert(n.includes('tag_out'), n.join(','));
+  n = tagEv(T.TAG_IN, 0, 1);
+  assert(n.includes('tag_in') && audio.team.fighters[0] === 'kiln', n.join(',') + JSON.stringify(audio.team));
+  // Kiln's trait sound now plays for side 0
+  ctx.currentTime += 10; ctx.starts.length = 0;
+  audio.events(ring([rec(EV.MOVE_START, 0, 3, 0, EV.KIND_TRAIT)]));
+  const t = ctx.starts.map(x => nameOf.get(x.buffer)).filter(Boolean);
+  assert(t.includes('radiant_rise') || t.includes('void_pull'), t.join(','));
+  // the view can say who is on point too
+  const v = { phase: 'fight', round: 1, timer: 60, wins: [0, 0], stage: { area: 0 }, team: [{ point: 1 }, { point: 1 }],
+    p: [0, 1].map(i => ({ x: i ? 1 : -1, health: 9000, healthMax: 10000, combo: 0, meter: 0, airborne: false, hitstun: 0, blockstun: 0, knockdown: 0, move: '' })) };
+  audio.update(v);
+  assert(audio.team.fighters.join() === 'kiln,staccato', JSON.stringify(audio.team));
+  ctx.currentTime += 10; subs.length = 0;
+  audio.events(ring([rec(EV.THROW, 1, 0)]));
+  assert(subs.every(x => !/^Gravel Saint:/.test(x[0])), JSON.stringify(subs));
+  n = tagEv(T.PARTNER_KO, 1, 0);
+  assert(n.includes('partner_ko') && subs.some(x => x[0] === 'One left standing'), n.join(',') + JSON.stringify(subs));
+  n = tagEv(T.ASSIST_IN, 0, 0);
+  assert(n.includes('assist_in'), n.join(','));
+  ctx.currentTime += 10; subs.length = 0;
+  audio.events(ring([rec(EV.ANNOUNCE, 0, EV.ANN_WINS, 0)]));
+  assert(subs.some(x => x[0] === 'Meridian and Kiln keep the oath'), JSON.stringify(subs));
+});
+await test('menu cues: every ui cue plays its own sound', () => {
+  const { ctx, audio, nameOf } = makeAudio({ mock: { record: true } });
+  const seen = new Set();
+  for (const cue of audio.uiCues()) {
+    ctx.currentTime += 1; ctx.starts.length = 0;
+    assert(audio.ui(cue) === true, cue);
+    const n = ctx.starts.map(x => nameOf.get(x.buffer)).filter(Boolean);
+    assert(n.length === 1 && n[0].startsWith('ui_'), `${cue}: ${n.join(',')}`);
+    seen.add(n[0]);
+  }
+  assert(seen.size >= 14, `${seen.size} distinct menu sounds`);
+  assert(audio.ui('nope') === false);
+});
+await test('fighter lines: from the story docs, subtitled with the speaker, never spammed', async () => {
+  const lines = JSON.parse(readFileSync(join(root, 'data/audio/lines.json'), 'utf8'));
+  const { buildLinesFile } = await import('./lines-from-docs.mjs');
+  const fresh = buildLinesFile();
+  for (const id of ['meridian', 'gravel_saint', 'the_curfew', 'staccato', 'kiln', 'breaker_nine', 'understory', 'paper_tiger']) {
+    const f = lines.fighters[id];
+    assert(f && f.lines.super && f.lines.ko && f.voice, `${id} has lines`);
+  }
+  // The story docs are being rewritten for the re-cast (docs/RECAST.md): report, do not fail.
+  const stale = Object.keys(fresh.fighters).filter(id => JSON.stringify(fresh.fighters[id]) !== JSON.stringify(lines.fighters[id]));
+  console.log(stale.length ? `  info lines.json is behind the story docs for ${stale.join(', ')} (run node tests/audio/lines-from-docs.mjs)` : '  info lines.json matches the story docs');
+  const subs = [];
+  const { ctx, audio } = makeAudio({ lines, onSubtitle: (t) => subs.push(t), mock: { record: true } });
+  audio.setFighters(['staccato', 'kiln'], ['Staccato', 'Kiln']);
+  ctx.currentTime += 1;
+  audio.events(ring([rec(EV.SUPER_FLASH, 0, 3, 40)]));
+  assert(subs.includes(`Staccato: ${lines.fighters.staccato.lines.super[0]}`), JSON.stringify(subs));
+  subs.length = 0;
+  for (let i = 0; i < 60; i++) { ctx.currentTime += 0.1; audio.events(ring([rec(EV.THROW, 1, 4, 7)])); }
+  assert(subs.length >= 1 && subs.length <= 2, `throw lines in 6 s: ${subs.length}`);
+  subs.length = 0;
+  ctx.currentTime += 20;
+  audio.events(ring([rec(EV.KO, 1, 0)]));
+  assert(!subs.some(t => t.startsWith('Kiln:')), 'the KO line waits for the announcer');
+  const v = fakeView(9000, 0); v.stage = { area: 0 };
+  for (let i = 0; i < 120; i++) { ctx.currentTime += 1 / 60; audio.update(v); }
+  assert(subs.includes(`Kiln: ${lines.fighters.kiln.lines.ko[0]}`), JSON.stringify(subs));
+  ctx.currentTime += 5;
+  assert(audio.sayLine(0, 'taunt'), 'taunt on request');
 });
 
 console.log(`${passed} passed, ${failed} failed`);

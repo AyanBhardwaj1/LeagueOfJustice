@@ -1,0 +1,337 @@
+{
+  "note": "Owner: audio. Made by tests/audio/lines-from-docs.mjs from docs/story/fighters/<id>.md (word for word from \"Effort and hurt words\" and \"Taunts\"); rerun it when the story docs change. Spoken through the browser's speech voice where there is one (gender picks a voice when the browser names it; pitch and rate shape it; no voice imitates any actor or character) and always sent as a subtitle. Situations: super, trait, trait_spend, throw, heavy, counter, hurt_heavy, knockdown, ko, perfect_guard, taunt. One-syllable grunts stay synthesized (voices.json words).",
+  "fighters": {
+    "meridian": {
+      "voice": {"gender":"f","pitch":1.05,"rate":1.1},
+      "lines": {
+        "heavy": ["Pull!","Come here!","Under!"],
+        "trait": ["To me!","Tide's mine."],
+        "throw": ["Got you.","In you go."],
+        "super": ["Nobody stays down there!"],
+        "hurt_heavy": ["Ngh, that's going to bruise.","Augh!"],
+        "knockdown": ["Up. Get up, Daze."],
+        "ko": ["Not... yet..."],
+        "perfect_guard": ["Nope."],
+        "taunt": ["Water's lovely. Come on in.","Is that it? I've had worse from a jellyfish.","Keep your head up. No, really.","Anybody else down there?"]
+      }
+    },
+    "gravel_saint": {
+      "voice": {"gender":"m","pitch":0.6,"rate":0.8},
+      "lines": {
+        "heavy": ["Hrrrah!","Down you go!"],
+        "throw": ["Got you.","Let's go.","Over!"],
+        "trait_spend": ["Whole quarry's coming down!"],
+        "super": ["Everybody out! I've got it!"],
+        "hurt_heavy": ["Oof.","Ngh, that's a good one."],
+        "knockdown": ["Ach, my back."],
+        "ko": ["...Tell Pilar... I'm late."],
+        "perfect_guard": ["No."],
+        "taunt": ["Go on, then.","I've had harder mornings.","That's not how you lift.","I'll wait."]
+      }
+    },
+    "the_curfew": {
+      "voice": {"gender":"f","pitch":0.8,"rate":0.9},
+      "lines": {
+        "heavy": ["Section down!","Bar it!"],
+        "trait": ["Closing.","Lock."],
+        "throw": ["Inside.","Contained."],
+        "super": ["Lockdown. All sections."],
+        "hurt_heavy": ["Ah. Structural."],
+        "knockdown": ["Get up. Count. Get up."],
+        "ko": ["Ragna... I closed it... too late..."],
+        "perfect_guard": ["Sealed."],
+        "taunt": ["Curfew is in nine seconds.","You're standing in a closed section.","I've seen storms with better footwork."]
+      }
+    },
+    "staccato": {
+      "voice": {"gender":"m","pitch":1.1,"rate":1.3},
+      "lines": {
+        "heavy": ["Four!","Crash!"],
+        "counter": ["In the pocket!"],
+        "trait": ["Click on.","Tempo up!"],
+        "throw": ["Fill!","Gotcha, gotcha."],
+        "super": ["Drum solo! Everybody down!"],
+        "hurt_heavy": ["Augh! Off the beat!"],
+        "knockdown": ["Okay. Okay. Count it back in."],
+        "ko": ["...lost... the click..."],
+        "perfect_guard": ["Ghost note."],
+        "taunt": ["Meant that.","Ba-dum-tss.","You're rushing.","Feel that? That's you losing."]
+      }
+    },
+    "kiln": {
+      "voice": {"gender":"f","pitch":1.15,"rate":1.15},
+      "lines": {
+        "heavy": ["Molten!","Shatter!"],
+        "trait": ["Heat it up!","Set!"],
+        "throw": ["Into the fire!"],
+        "super": ["Open the furnace!"],
+        "hurt_heavy": ["Ay, ay! That cracked something!"],
+        "knockdown": ["Okay! Okay. Ow."],
+        "ko": ["...annealing... give me... a minute..."],
+        "perfect_guard": ["Nope! Glass!"],
+        "taunt": ["That's you.","Hot! Hot hot hot!","Do you need a minute? I can wait. I'm a furnace, I don't cool."]
+      }
+    },
+    "breaker_nine": {
+      "voice": {"gender":"m","pitch":0.85,"rate":0.95},
+      "lines": {
+        "heavy": ["Surge!","Full load!"],
+        "trait": ["Pylon down.","Grounded.","Closing the circuit!"],
+        "throw": ["Earthing you!"],
+        "super": ["Stand clear! Rolling blackout!"],
+        "hurt_heavy": ["Agh! Fuse!"],
+        "knockdown": ["Check the breakers. Get up."],
+        "ko": ["...power... out..."],
+        "perfect_guard": ["Insulated."],
+        "taunt": ["You're reading low.","That's not a spark. This is a spark.","Current situation? Bad. For you."]
+      }
+    },
+    "understory": {
+      "voice": {"gender":"f","pitch":0.8,"rate":0.8},
+      "lines": {
+        "heavy": ["Deadfall!","Bloom!"],
+        "trait": ["Seed.","Wait.","Under.","Through."],
+        "throw": ["Lie down."],
+        "super": ["Wake up, forest."],
+        "hurt_heavy": ["Ah. That'll scar."],
+        "knockdown": ["Breathe. Up."],
+        "ko": ["...leaf litter... me..."],
+        "perfect_guard": ["Bark."],
+        "taunt": ["Grow.","I've seen mushrooms move faster.","Take your time. Really."]
+      }
+    },
+    "paper_tiger": {
+      "voice": {"gender":"f","pitch":1.25,"rate":1.2},
+      "lines": {
+        "heavy": ["Origami!","Tear!"],
+        "trait": ["Copy.","Duplicate.","Real? Not real?"],
+        "throw": ["Envelope!"],
+        "super": ["Fine print!"],
+        "hurt_heavy": ["Ah! Torn!"],
+        "knockdown": ["Unfold. Unfold."],
+        "ko": ["...crumpled..."],
+        "perfect_guard": ["Paper thin."],
+        "taunt": ["Oops.","I could do your signature. Want to see?","Is it real? Is it paper? Guess!"]
+      }
+    },
+    "ninefold": {
+      "voice": {"gender":"m","pitch":0.94,"rate":1},
+      "lines": {
+        "heavy": ["Nine!","Interval!"],
+        "trait": ["Again.","Repeat."],
+        "throw": ["Offset."],
+        "super": ["All nine at once!"],
+        "hurt_heavy": ["Oh. Oh, that's... nine beats of that."],
+        "knockdown": ["Count. Count to nine."],
+        "ko": ["...out of... time..."],
+        "perfect_guard": ["Saw it coming."],
+        "taunt": ["You're late. All of you.","I already saw that."]
+      }
+    },
+    "drydock": {
+      "voice": {"gender":"f","pitch":0.84,"rate":1},
+      "lines": {
+        "heavy": ["Haul!","Mind your heads!"],
+        "trait": ["Come here.","Reeling in."],
+        "throw": ["Over the side!"],
+        "super": ["Big Ingrid! Full lift!"],
+        "hurt_heavy": ["Agh, my rivets."],
+        "knockdown": ["Up. Girls are watching."],
+        "ko": ["...Liv... Maja... sorry..."],
+        "perfect_guard": ["Braced."],
+        "taunt": ["Whenever you're ready.","My seven-year-old hits harder.","Lunch break's in five."]
+      }
+    },
+    "sable_choir": {
+      "voice": {"gender":"f","pitch":1.19,"rate":1},
+      "lines": {
+        "heavy": ["Forte!","Hold!"],
+        "trait": ["One.","Two.","Three. Chord!"],
+        "throw": ["Exit, stage left."],
+        "super": ["Finale!"],
+        "hurt_heavy": ["Ah! My voice!"],
+        "knockdown": ["Breathe from the stomach. Up."],
+        "ko": ["...curtain..."],
+        "perfect_guard": ["Rest."],
+        "taunt": ["Mm?","Was that a cough? In my house?","Bravo."]
+      }
+    },
+    "ledger": {
+      "voice": {"gender":"m","pitch":0.83,"rate":1},
+      "lines": {
+        "heavy": ["Collect!","Foreclose!"],
+        "trait": ["A loan.","On account.","Repayment.","Time's up."],
+        "throw": ["Sign here."],
+        "super": ["Every debt comes due!"],
+        "hurt_heavy": ["Ah. That will cost you."],
+        "knockdown": ["A setback. Only a setback."],
+        "ko": ["...Pip... I'm sorry..."],
+        "perfect_guard": ["Declined."],
+        "taunt": ["Noted.","Would you like an extension?","That's one."]
+      }
+    },
+    "tangent": {
+      "voice": {"gender":"f","pitch":1.02,"rate":1},
+      "lines": {
+        "heavy": ["Square!","Cantilever!"],
+        "trait": ["Door.","Open."],
+        "throw": ["Out you go."],
+        "super": ["Every door at once!"],
+        "hurt_heavy": ["Ah! Off plumb!"],
+        "knockdown": ["Redraw it. Redraw it."],
+        "ko": ["...no way... out..."],
+        "perfect_guard": ["Closed."],
+        "taunt": ["No. Not that way either.","Do you want a diagram?","Hm. Off by a degree."]
+      }
+    },
+    "caber": {
+      "voice": {"gender":"m","pitch":0.7,"rate":1},
+      "lines": {
+        "heavy": ["Timber!","Up she goes!"],
+        "trait": ["That'll do.","Here's a good one!"],
+        "throw": ["Catch!"],
+        "super": ["Ishbel! Give me strength!"],
+        "hurt_heavy": ["Oof! That's going in the story!"],
+        "knockdown": ["Not the end. Not the end."],
+        "ko": ["...and that's... how it... goes..."],
+        "perfect_guard": ["Nope!"],
+        "taunt": ["Too light.","Have I told you about my great-great-great—","Oak and Muir. Both stubborn."]
+      }
+    },
+    "glasswing": {
+      "voice": {"gender":"f","pitch":1.16,"rate":1},
+      "lines": {
+        "heavy": ["Stall turn!","Down!"],
+        "trait": ["Gone.","Blink."],
+        "throw": ["Going up!"],
+        "super": ["Seven spires!"],
+        "hurt_heavy": ["Agh! My wing!"],
+        "knockdown": ["Bad landing. Again."],
+        "ko": ["...grounded..."],
+        "perfect_guard": ["Too slow."],
+        "taunt": ["Miss me?","You fight like you've never left the ground.","Up here!"]
+      }
+    },
+    "velvet_hammer": {
+      "voice": {"gender":"f","pitch":0.86,"rate":1},
+      "lines": {
+        "heavy": ["Hammer!","Over the top!"],
+        "throw": ["Clinch. In you come."],
+        "super": ["One more round!"],
+        "hurt_heavy": ["Oof! Good one!"],
+        "knockdown": ["Eight. Nine. Up."],
+        "ko": ["...ring the bell... Joe..."],
+        "perfect_guard": ["Not today, love."],
+        "taunt": ["Go on, then.","I've got a class at six.","Oh. Was that a punch?"]
+      }
+    },
+    "tremolo": {
+      "voice": {"gender":"m","pitch":0.99,"rate":1},
+      "lines": {
+        "heavy": ["Resonate!","Breaking note!"],
+        "trait": ["Found it.","Listen."],
+        "throw": ["Load test!"],
+        "super": ["Every stone, one note!"],
+        "hurt_heavy": ["Ow! That's out of tolerance!"],
+        "knockdown": ["Still standing. Structurally."],
+        "ko": ["...collapse... noted..."],
+        "perfect_guard": ["Damped."],
+        "taunt": ["...Oh dear.","Structural concern. Noted.","You're resonating. Badly."]
+      }
+    },
+    "svalla": {
+      "voice": {"gender":"f","pitch":1,"rate":1},
+      "lines": {
+        "heavy": ["Glacier!","Calve!"],
+        "trait": ["Ice.","Spread."],
+        "throw": ["Down you go."],
+        "super": ["Whiteout!"],
+        "hurt_heavy": ["Agh. That's cold."],
+        "knockdown": ["Get up. It's warmer standing."],
+        "ko": ["...Mum... cold..."],
+        "perfect_guard": ["Frozen."],
+        "taunt": ["Come on, then.","Hm. Losing heat.","Careful. It's slippery."]
+      }
+    },
+    "mirrorjack": {
+      "voice": {"gender":"m","pitch":0.93,"rate":1},
+      "lines": {
+        "heavy": ["Sleight of hand!","Voilà!"],
+        "trait": ["Ooh, I'll have that.","Mirror!"],
+        "throw": ["Pickpocket!"],
+        "super": ["Hall of mirrors!"],
+        "hurt_heavy": ["Ah! Not the face!"],
+        "knockdown": ["Fine. I meant to do that."],
+        "ko": ["...worth it... mostly..."],
+        "perfect_guard": ["Reflected."],
+        "taunt": ["Still got it.","Applause is fine. Cash is better."]
+      }
+    },
+    "tin_prophet": {
+      "voice": {"gender":"","pitch":0.64,"rate":1},
+      "lines": {
+        "heavy": ["The hour!","Ring!"],
+        "throw": ["Carry."],
+        "super": ["Every bell in Orison!"],
+        "hurt_heavy": ["Crack. My glass."],
+        "knockdown": ["Rewinding."],
+        "ko": ["...I remember... I... re..."],
+        "perfect_guard": ["Bronze."],
+        "taunt": ["That was a joke.","No.","I have seen forty thousand people try that."]
+      }
+    },
+    "ossuary": {
+      "voice": {"gender":"f","pitch":0.93,"rate":1},
+      "lines": {
+        "heavy": ["Rattle!","Down, down!"],
+        "trait": ["Go on, Ash.","Fetch."],
+        "throw": ["Into the water."],
+        "super": ["Wake, all of you!"],
+        "hurt_heavy": ["Ooh, my hip!"],
+        "knockdown": ["Not yet, not yet."],
+        "ko": ["...I'll be... joining you..."],
+        "perfect_guard": ["Nice try."],
+        "taunt": ["He likes you.","Shall I start carving your name?","I've seen livelier bones."]
+      }
+    },
+    "redline": {
+      "voice": {"gender":"f","pitch":1.1,"rate":1},
+      "lines": {
+        "heavy": ["Redline!","Flat out!"],
+        "trait": ["Hotter!","Rev it!"],
+        "throw": ["Burnout!"],
+        "super": ["Full throttle!"],
+        "hurt_heavy": ["Agh, my gearbox!"],
+        "knockdown": ["Restart. Restart."],
+        "ko": ["...stalled..."],
+        "perfect_guard": ["Too slow!"],
+        "taunt": ["Vroom.","Hm. Bit hot. Anyway.","You're in my mirrors. Way back."]
+      }
+    },
+    "bramble_and_burr": {
+      "voice": {"gender":"f","pitch":1.31,"rate":1},
+      "lines": {
+        "trait": ["Burr, go!","My turn!"],
+        "throw": ["Over!"],
+        "super": ["Ninth line, Burr! Everything!"],
+        "knockdown": ["Get up, get up, he's watching."],
+        "ko": ["...Burr... run..."],
+        "perfect_guard": ["Nope!"],
+        "taunt": ["He likes that.","Is that it? Burr's not even awake."]
+      }
+    },
+    "the_regent": {
+      "voice": {"gender":"m","pitch":0.67,"rate":1},
+      "lines": {
+        "heavy": ["Enough.","Bow."],
+        "throw": ["Come here, child."],
+        "super": ["Nine moons. Nine cities. One crown."],
+        "hurt_heavy": ["...How rude."],
+        "knockdown": ["Interesting. Get up, Anselm. No. Regent."],
+        "ko": ["...not yet... not..."],
+        "perfect_guard": ["I allowed that."],
+        "taunt": ["Hush.","Take your time. I have plenty.","Do you know, the last nine who came up here were exactly as ordinary?"]
+      }
+    }
+  }
+}

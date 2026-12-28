@@ -50,7 +50,8 @@ if (!fs.existsSync(simPath)) {
       const v = look();
       if (!v) break;
       const dist = Math.abs(v.p[1].x - v.p[0].x) * 100;
-      if (dist < Math.min(reach + 10, (mv.closeWithin ?? 999) - 5)) break;
+      // stop well inside the reach: the hitbox must overlap the body, and a back-direction input walks back a little first
+      if (dist < Math.min(Math.max(reach - 15, 20), (mv.closeWithin ?? 999) - 5)) break;
       sim.step(m, v.p[0].facing > 0 ? bits.RIGHT : bits.LEFT, 0);
     }
     for (let i = 0; i < 12; i++) sim.step(m, 0, 0); // settle

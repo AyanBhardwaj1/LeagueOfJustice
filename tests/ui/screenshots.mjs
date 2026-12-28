@@ -17,7 +17,9 @@ try { playwright = require('playwright'); } catch { playwright = require('/opt/n
 
 const args = process.argv.slice(2);
 const out = args[0] || '/tmp/claude-0/s/053304691192/scratchpad/ui/shots';
-const ALL = ['title', 'menu', 'select', 'selectcpu', 'stage', 'vs', 'hud', 'intro', 'ko', 'training', 'trainpause', 'pause', 'results', 'settings', 'settings&tab=video', 'settings&tab=controls', 'settings&tab=access', 'subtitle', 'hud&palette=redgreen', 'hud&large'];
+const ALL = ['title', 'menu', 'select', 'selectcpu', 'stage', 'vs', 'hud', 'intro', 'ko', 'training', 'trainpause', 'pause', 'results', 'settings', 'settings&tab=video', 'settings&tab=controls', 'settings&tab=access', 'subtitle', 'hud&palette=redgreen', 'hud&large',
+  'moves', 'movestrain', 'ladder', 'ladderwon', 'ladderresult', 'ending', 'ending&f=gravel_saint&beat=3', 'lessons', 'lesson', 'settings&tab=controls&pads',
+  'setup', 'setup&tag&lv', 'selecttag', 'selecttagpvp', 'selectrandom', 'vstag', 'hudtag', 'hudtagout', 'resultstag'];
 const scenes = args.length > 1 ? args.slice(1) : ALL;
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -39,16 +41,22 @@ try {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text() + ' ' + (m.location() && m.location().url || '')); });
   page.on('pageerror', (e) => errors.push(String(e)));
   for (const s of scenes) {
-    await page.goto(`http://127.0.0.1:${port}/src/ui/dev.html?shot&scene=${s}`);
-    await page.waitForFunction(() => window.__ready === true, null, { timeout: 8000 });
-    await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(s.startsWith('vs') ? 450 : 700);
-    const file = join(out, s.replace(/[&=]/g, '_') + '.png');
-    await page.screenshot({ path: file });
-    console.log('shot', file);
+    const before = errors.length;
+    try {
+      await page.goto(`http://127.0.0.1:${port}/src/ui/dev.html?shot&scene=${s}`);
+      await page.waitForFunction(() => window.__ready === true, null, { timeout: 8000 });
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(s.startsWith('vs') ? 450 : 700);
+      const file = join(out, s.replace(/[&=]/g, '_') + '.png');
+      await page.screenshot({ path: file });
+      console.log('shot', file);
+    } catch (e) {
+      console.log('FAILED scene ' + s + ': ' + String(e.message || e).split('\n')[0]);
+    }
+    for (const e of errors.slice(before)) console.log('  error in ' + s + ': ' + e);
   }
 } finally {
   await browser.close();
   server.close();
 }
-if (errors.length) { console.log('console errors:'); for (const e of errors) console.log('  ' + e); }
+if (errors.length) console.log(errors.length + ' console errors (listed above by scene)');

@@ -54,7 +54,7 @@ export function createPause(ui) {
     if (mode !== 'training') items.push({ label: 'Restart match', onPick: () => { if (ctx.rematch) ctx.rematch(); else ui.show('fight'); } });
     if (lesson) items.push({ label: 'Lesson list', onPick: () => { if (ctx.toMenu) ctx.toMenu(); ui.show('lessons'); } });
     else if (ladder) items.push({ label: 'Back to the ladder', hint: 'This fight counts as a loss', onPick: () => { if (ctx.toMenu) ctx.toMenu(); ui.show('ladder', { result: 'lose' }); } });
-    else items.push({ label: 'Character select', onPick: () => { if (ctx.toSelect) ctx.toSelect(); ui.show('select', ui.selectArgs(mode)); } });
+    else items.push({ label: 'Change fighters', onPick: () => { if (ctx.toSelect) ctx.toSelect(); ui.show('select', ui.selectArgs(mode)); } });
     items.push({ label: 'Main menu', onPick: () => { if (ctx.toMenu) ctx.toMenu(); ui.show('menu'); } });
     return items;
   }

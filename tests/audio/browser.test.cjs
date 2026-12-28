@@ -97,29 +97,37 @@ const db = (x) => (x > 0 ? (20 * Math.log10(x)).toFixed(1) : '-inf');
     // 3. Music: each song at low and at full intensity, sequenced with suspend/resume.
     const music = await page.evaluate(async () => {
       const { createAudio } = await import('/src/audio/audio.js');
-      const SR = 48000, SEC = 16;
+      const SR = 48000, SEC = 12;
       const res = {};
-      for (const stage of ['training', 'tidal_lock']) {
-        for (const lvl of [0.1, 1]) {
+      const pv = (area) => ({ phase: 'fight', round: 1, timer: 60, wins: [0, 0], stage: { area },
+        p: [0, 1].map(i => ({ x: i ? 1 : -1, health: 9000, healthMax: 10000, combo: 0, meter: 0, airborne: false, hitstun: 0, blockstun: 0, knockdown: 0, move: '' })) });
+      for (const stage of ['training', 'tidal_lock', 'slate_quarry', 'forest_of_glass', 'neon_freight_yard']) {
+        for (const lvl of [0.1, 1, 'b', 'amb']) {
+          if (lvl === 'b' && stage === 'training') continue;
           const oac = new OfflineAudioContext(2, SEC * SR, SR);
-          const audio = createAudio({ context: oac, sync: true, songs: ['greybox', 'tidal_lock'], noFetch: true });
-          audio.intensity(lvl);
+          const audio = createAudio({ context: oac, sync: true, songs: [], noFetch: true });
+          // music alone (the stage's ambience bed is on the effects bus), or the ambience alone
+          if (lvl === 'amb') audio.setVolume('music', 0); else audio.setVolume('sfx', 0);
+          audio.intensity(lvl === 'b' ? 0.6 : lvl === 'amb' ? 0.5 : lvl);
           audio.music(stage);
+          if (lvl === 'b') for (let k = 0; k < 16; k++) audio.update(pv(1)); // the second area: part b
           for (let t = 0.05; t < SEC; t += 0.05) oac.suspend(Math.round(t * SR) / SR).then(() => { audio._musicTick(); oac.resume(); });
           const out = await oac.startRendering();
           const L = out.getChannelData(0), R = out.getChannelData(1);
-          let pk = 0, sum = 0; const s0 = 8 * SR; // after the intensity has settled
+          let pk = 0, sum = 0; const s0 = 6 * SR; // after the intensity has settled
           for (let k = s0; k < L.length; k++) { const a = Math.max(Math.abs(L[k]), Math.abs(R[k])); if (a > pk) pk = a; sum += L[k] * L[k] + R[k] * R[k]; }
-          res[stage + '@' + lvl] = { title: audio.musicState.title, pk, rms: Math.sqrt(sum / (2 * (L.length - s0))) };
+          res[stage + '@' + lvl] = { title: audio.musicState.title, part: audio.musicState.part, pk, rms: Math.sqrt(sum / (2 * (L.length - s0))) };
         }
       }
       return res;
     });
-    for (const [k, v] of Object.entries(music)) console.log(`  music ${k.padEnd(16)} "${v.title}" peak ${db(v.pk)} dBFS, rms ${db(v.rms)} dBFS`);
-    for (const st of ['training', 'tidal_lock']) {
-      const q = music[st + '@0.1'], l = music[st + '@1'];
+    for (const [k, v] of Object.entries(music)) console.log(`  music ${k.padEnd(22)} "${v.title}"${v.part ? ' part b' : ''} peak ${db(v.pk)} dBFS, rms ${db(v.rms)} dBFS`);
+    for (const st of ['training', 'tidal_lock', 'slate_quarry', 'forest_of_glass', 'neon_freight_yard']) {
+      const q = music[st + '@0.1'], l = music[st + '@1'], b = music[st + '@b'], am = music[st + '@amb'];
+      if (am && am.rms > 1e-4) (am.rms < l.rms) ? ok(`${st} ambience sits under the music`) : fail(`${st} ambience sits under the music`, `ambience ${db(am.rms)} vs music ${db(l.rms)}`);
       (q.rms > 0.003 && l.rms > q.rms * 1.6) ? ok(`${st} music is audible and grows with intensity`) : fail(`${st} music is audible and grows with intensity`, `${db(q.rms)} -> ${db(l.rms)}`);
       (l.pk < 0.999) ? ok(`${st} music does not clip at full intensity`) : fail(`${st} music does not clip at full intensity`, db(l.pk));
+      if (b) (b.part === 1 && b.rms > 0.003 && b.pk < 0.999) ? ok(`${st} part b plays (second area)`) : fail(`${st} part b plays (second area)`, `part ${b.part} rms ${db(b.rms)} peak ${db(b.pk)}`);
     }
 
     // 4. The real-time path: create, resume, music, a few events, no page errors.
@@ -133,12 +141,14 @@ const db = (x) => (x > 0 ? (20 * Math.log10(x)).toFixed(1) : '-inf');
       audio.music('tidal_lock');
       const data = new Int32Array(8 * 64);
       const put = (i, type, p, a, b) => { data[i * 8] = type; data[i * 8 + 2] = p; data[i * 8 + 3] = a; data[i * 8 + 4] = b; };
-      await new Promise(r => setTimeout(r, 3000)); // let the slices finish
+      const t0 = performance.now();
+      while (!audio.musicState.playing && performance.now() - t0 < 12000) await new Promise(r => setTimeout(r, 100)); // the slices finish
+      const musicMs = Math.round(performance.now() - t0);
       put(0, EV.HIT, 0, 900, 2); put(1, EV.ANNOUNCE, -1, EV.ANN_FIGHT, 0);
       audio.events({ count: 2, data });
       await new Promise(r => setTimeout(r, 800));
       const voices = typeof speechSynthesis !== 'undefined' ? speechSynthesis.getVoices().length : -1;
-      return { resumed, state: audio.context.state, ready: audio.ready, music: audio.musicState, subs, played: audio.stats.played, voices, voiceName: audio.announcer.voiceName };
+      return { resumed, state: audio.context.state, ready: audio.ready, music: audio.musicState, musicMs, subs, played: audio.stats.played, voices, voiceName: audio.announcer.voiceName };
     });
     console.log(`  info live: ${JSON.stringify(live)}`);
     (live.ready && live.music.playing && live.played > 0) ? ok('real AudioContext path runs (bank ready, music playing, events play)') : fail('real AudioContext path runs', JSON.stringify(live));

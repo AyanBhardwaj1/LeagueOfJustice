@@ -3,18 +3,18 @@
  "stage": "tidal_lock",
  "area": "gate_walk",
  "bin": "gate_walk.bin",
- "vertexCount": 33190,
- "indexCount": 114720,
- "triangles": 38240,
+ "vertexCount": 31221,
+ "indexCount": 109014,
+ "triangles": 36338,
  "bounds": [
   [
-   -300,
+   -140,
    -3.63,
    -232
   ],
   [
-   300,
-   86.95,
+   148.56,
+   29,
    1.76
   ]
  ],
@@ -24,7 +24,7 @@
    0.14,
    -0.94
   ],
-  "size": 1.6,
+  "size": 0.8,
   "color": "#dfe8ff",
   "light": [
    0.55,
@@ -44,20 +44,20 @@
   {
    "name": "structure_casts",
    "first": 8604,
-   "count": 21894,
+   "count": 18822,
    "casts": true,
    "show": "always"
   },
   {
    "name": "gantry",
-   "first": 30498,
+   "first": 27426,
    "count": 12882,
    "casts": true,
    "show": "always"
   },
   {
    "name": "mitre_deck",
-   "first": 43380,
+   "first": 40308,
    "count": 2844,
    "casts": true,
    "show": "intact",
@@ -65,7 +65,7 @@
   },
   {
    "name": "obj:buoy_post_l",
-   "first": 46224,
+   "first": 43152,
    "count": 1194,
    "casts": true,
    "show": "always",
@@ -78,7 +78,7 @@
   },
   {
    "name": "obj:buoy_post_r",
-   "first": 47418,
+   "first": 44346,
    "count": 1194,
    "casts": true,
    "show": "always",
@@ -91,7 +91,7 @@
   },
   {
    "name": "obj:cargo_hook_l",
-   "first": 48612,
+   "first": 45540,
    "count": 4644,
    "casts": true,
    "show": "always",
@@ -104,7 +104,7 @@
   },
   {
    "name": "obj:cargo_hook_r",
-   "first": 53256,
+   "first": 50184,
    "count": 4644,
    "casts": true,
    "show": "always",
@@ -117,7 +117,7 @@
   },
   {
    "name": "obj:sluice_wheel",
-   "first": 57900,
+   "first": 54828,
    "count": 1722,
    "casts": true,
    "show": "always",
@@ -130,48 +130,48 @@
   },
   {
    "name": "gate_face",
-   "first": 59622,
+   "first": 56550,
    "count": 3384,
    "casts": false,
    "show": "always"
   },
   {
    "name": "sea",
-   "first": 63006,
+   "first": 59934,
    "count": 25380,
    "casts": false,
    "show": "always"
   },
   {
    "name": "backdrop",
-   "first": 88386,
-   "count": 21558,
+   "first": 85314,
+   "count": 17940,
    "casts": false,
    "show": "always"
   },
   {
    "name": "life:tide_clock",
-   "first": 109944,
+   "first": 103254,
    "count": 96,
    "casts": false,
    "show": "always",
    "pivot": [
-    -22,
-    10.5,
+    -15,
+    8.2,
     -40.3
    ]
   },
   {
    "name": "sky",
-   "first": 110040,
+   "first": 103350,
    "count": 2160,
    "casts": false,
    "show": "always"
   },
   {
    "name": "mitre_hole",
-   "first": 112200,
-   "count": 2520,
+   "first": 105510,
+   "count": 3504,
    "casts": true,
    "show": "broken",
    "side": 0
@@ -543,8 +543,8 @@
    "id": "tide_clock",
    "emitter": "clock",
    "pos": [
-    -22,
-    10.5,
+    -15,
+    8.2,
     -40.3
    ],
    "params": {
@@ -555,8 +555,8 @@
    "id": "tide_clock_bell",
    "emitter": "clock",
    "pos": [
-    -22,
-    15.5,
+    -15,
+    13,
     -42
    ],
    "params": {
@@ -647,7 +647,7 @@
    "emitter": "lights",
    "pos": [
     -11,
-    3.5,
+    2.3,
     -41.4
    ],
    "params": {}
@@ -681,8 +681,8 @@
    "id": "beacon",
    "emitter": "beacon",
    "pos": [
-    -22,
-    17.2,
+    -15,
+    14.7,
     -42
    ],
    "params": {
@@ -756,6 +756,6 @@
  ],
  "built": {
   "tool": "tools/stagebuild",
-  "samples": 8
+  "samples": 28
  }
 }

@@ -1,0 +1,739 @@
+{
+  "format": "loj-story",
+  "version": 1,
+  "chapter": 4,
+  "id": "chapter04",
+  "title": "The Glass Is Singing",
+  "playAs": "kiln",
+  "city": "hollowglass",
+  "minutes": 15,
+  "summary": "A glass artist goes up to cut down a singing forest, and ends up defending it from fire, ice and steel.",
+  "cast": {
+    "marisol": {
+      "name": "Marisol",
+      "fighter": "kiln"
+    },
+    "ngaire": {
+      "name": "Ngaire",
+      "fighter": "understory"
+    },
+    "svala": {
+      "name": "Svala",
+      "fighter": "svalla"
+    },
+    "ilse": {
+      "name": "Ilse",
+      "fighter": "the_curfew"
+    },
+    "dolores": {
+      "name": "Dolores",
+      "fighter": "velvet_hammer"
+    },
+    "neighbour": {
+      "name": "Neighbour",
+      "fighter": null,
+      "extra": "man"
+    },
+    "crowd": {
+      "name": "Axe crowd",
+      "fighter": null,
+      "extra": "crowd"
+    }
+  },
+  "sequence": [
+    {
+      "type": "scene",
+      "id": "4.1",
+      "title": "Furnace Street",
+      "stage": "forest_of_glass",
+      "area": 1,
+      "view": "furnace_street",
+      "setting": "EXT. HOLLOWGLASS, FURNACE STREET · DAY, THEN THE RINGING GROVE",
+      "sky": [
+        0.15,
+        1,
+        0.5,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "A street of glowing chimneys and coloured windows. Everyone has dark circles under their eyes. From the valley, a high, endless ringing.",
+          "camera": "track",
+          "sfx": "glass_ringing",
+          "music": "start:hollowglass",
+          "duration": 3.5
+        },
+        {
+          "action": "Marisol Vega at an open furnace, apron of fused glass, scarred forearms. Her blowpipe hangs from her shoulder, barely needed now: molten glass runs out of her bare hands and she shapes it in the air, swearing cheerfully.",
+          "camera": "med:marisol",
+          "place": {
+            "marisol": [
+              -150,
+              1
+            ]
+          },
+          "fx": "molten",
+          "duration": 3.0
+        },
+        {
+          "id": "4.1.01",
+          "speaker": "marisol",
+          "line": "Five days! Five days that forest has been singing and I've slept for six minutes!",
+          "voice": "shout",
+          "expression": "furious",
+          "camera": "med:marisol"
+        },
+        {
+          "id": "4.1.02",
+          "speaker": "neighbour",
+          "line": "We're going up to cut the grove. You coming?",
+          "expression": "tired",
+          "camera": "med:neighbour",
+          "place": {
+            "neighbour": [
+              100,
+              -1
+            ]
+          }
+        },
+        {
+          "id": "4.1.03",
+          "speaker": "marisol",
+          "line": "Singing glass? Are you joking? I'd kill for a piece of that.",
+          "expression": "grinning",
+          "camera": "close:marisol",
+          "fx": "glass_set"
+        },
+        {
+          "action": "The Forest of Glass. Glass trees tall as houses, light running through their trunks like sap, moss and pale fungus on every branch. Here the ringing is a chord, huge.",
+          "camera": "wide crane-down slow",
+          "cut": {
+            "view": "ringing_grove"
+          },
+          "place": {
+            "marisol": [
+              -300,
+              1
+            ],
+            "neighbour": [
+              -380,
+              1
+            ],
+            "crowd": [
+              -460,
+              1
+            ]
+          },
+          "sfx": "glass_chord",
+          "duration": 4.0
+        },
+        {
+          "action": "The crowd stops. In the path stands Ngaire Cole: moss cloak, ranger's hat, a line of pale fungus glowing down her spine. Spores drift around her like slow snow.",
+          "camera": "wide:ngaire",
+          "place": {
+            "ngaire": [
+              150,
+              -1
+            ]
+          },
+          "fx": "spores",
+          "duration": 3.0
+        },
+        {
+          "id": "4.1.04",
+          "speaker": "ngaire",
+          "line": "No one cuts a living thing in my forest.",
+          "expression": "calm",
+          "camera": "med:ngaire"
+        },
+        {
+          "id": "4.1.05",
+          "speaker": "marisol",
+          "line": "It's glass, Ngaire.",
+          "expression": "angry",
+          "camera": "close:marisol"
+        },
+        {
+          "id": "4.1.06",
+          "speaker": "ngaire",
+          "line": "So's your temper. And that's alive.",
+          "expression": "grim",
+          "camera": "close:ngaire"
+        },
+        {
+          "action": "The crowd hesitates. Marisol rolls up her sleeves. Her forearms glow orange.",
+          "camera": "insert:marisol",
+          "fx": "molten",
+          "duration": 2.0
+        },
+        {
+          "id": "4.1.07",
+          "speaker": "marisol",
+          "line": "Fine. I'll go first.",
+          "expression": "determined",
+          "camera": "close:marisol",
+          "place": {
+            "marisol": [
+              -150,
+              1
+            ]
+          },
+          "walk": true
+        },
+        {
+          "action": "Spores lift off Ngaire's cloak. The glass overhead rings louder.",
+          "camera": "fight",
+          "place": {
+            "marisol": [
+              -150,
+              1
+            ],
+            "ngaire": [
+              150,
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "4.1",
+      "p1": "kiln",
+      "p2": "understory",
+      "stage": "forest_of_glass",
+      "area": 1,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": "Molten stance reaches far. Cooled stance shatters on contact.",
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "4.2",
+      "title": "Safekeeping",
+      "stage": "forest_of_glass",
+      "area": 1,
+      "view": "ringing_grove",
+      "setting": "EXT. FOREST OF GLASS, THE RINGING GROVE · DAY",
+      "sky": [
+        0.15,
+        1,
+        0.5,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "Ngaire sits against a glass trunk, moss torn. Marisol stands over her, hands steaming, and stops. She tilts her head.",
+          "camera": "med:marisol",
+          "anim": {
+            "ngaire": "sit"
+          }
+        },
+        {
+          "id": "4.2.01",
+          "speaker": "marisol",
+          "line": "...It's not one note.",
+          "voice": "whisper",
+          "expression": "confused",
+          "camera": "close:marisol"
+        },
+        {
+          "id": "4.2.02",
+          "speaker": "ngaire",
+          "line": "No.",
+          "expression": "calm",
+          "camera": "med:ngaire"
+        },
+        {
+          "id": "4.2.03",
+          "speaker": "marisol",
+          "line": "It's a hundred. It's... healing. The old burn. It's singing the burn closed.",
+          "expression": "surprised",
+          "camera": "close:marisol"
+        },
+        {
+          "id": "4.2.04",
+          "speaker": "ngaire",
+          "line": "Since the night the light fell in the grove. Took you long enough.",
+          "expression": "fond",
+          "camera": "2shot:marisol,ngaire"
+        },
+        {
+          "action": "A deep engine noise. Everyone turns.",
+          "camera": "wide",
+          "sfx": "trucks",
+          "duration": 1.8
+        },
+        {
+          "action": "A column of grey trucks rolls up the valley road, each loaded with folded steel walls. On the lead cab stands Ilse Brandt, long grey coat, steel shutters strapped along both arms. Beside her, Svala, rust parka with a fur ruff, frost in her auburn braid, holding a humming ice-core reader.",
+          "camera": "wide:ilse",
+          "place": {
+            "ilse": [
+              420,
+              -1
+            ],
+            "svala": [
+              360,
+              -1
+            ]
+          },
+          "music": "start:rimeholt",
+          "duration": 4.0
+        },
+        {
+          "id": "4.2.05",
+          "speaker": "ilse",
+          "line": "People of Hollowglass. Your strand is a target. The Crown will come for it.",
+          "voice": "radio",
+          "expression": "grim",
+          "camera": "med:ilse"
+        },
+        {
+          "id": "4.2.06",
+          "speaker": "ilse",
+          "line": "Rimeholt will hold it in a sealed vault where no one, including you, can reach it. This is for your safety.",
+          "voice": "radio",
+          "expression": "calm"
+        },
+        {
+          "id": "4.2.07",
+          "speaker": "marisol",
+          "line": "Who is this woman?",
+          "expression": "contempt",
+          "camera": "close:marisol"
+        },
+        {
+          "id": "4.2.08",
+          "speaker": "ngaire",
+          "line": "Rimeholt.",
+          "expression": "grim",
+          "camera": "close:ngaire"
+        },
+        {
+          "id": "4.2.09",
+          "speaker": "ilse",
+          "line": "Svala. Locate it.",
+          "expression": "neutral",
+          "camera": "close:ilse"
+        },
+        {
+          "action": "Svala jumps down, reading the frost forming on her instrument, and walks straight for the grove's heart.",
+          "camera": "track:svala",
+          "place": {
+            "svala": [
+              150,
+              -1
+            ]
+          },
+          "walk": true,
+          "fx": "frost",
+          "duration": 2.5
+        },
+        {
+          "id": "4.2.10",
+          "speaker": "marisol",
+          "line": "Hey. Snow queen. You're not taking anything out of my valley.",
+          "expression": "angry",
+          "camera": "2shot:marisol,svala",
+          "place": {
+            "marisol": [
+              -150,
+              1
+            ]
+          },
+          "walk": true,
+          "fx": "molten"
+        },
+        {
+          "id": "4.2.11",
+          "speaker": "svala",
+          "line": "Glaciologist. And I'm not asking.",
+          "expression": "calm",
+          "camera": "close:svala"
+        },
+        {
+          "action": "Ice crawls out from Svala's boots across the glass floor.",
+          "camera": "fight",
+          "place": {
+            "marisol": [
+              -150,
+              1
+            ],
+            "svala": [
+              150,
+              -1
+            ]
+          },
+          "fx": "frost"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "4.2",
+      "p1": "kiln",
+      "p2": "svalla",
+      "stage": "forest_of_glass",
+      "area": 1,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": null,
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "4.3",
+      "title": "Listen",
+      "stage": "forest_of_glass",
+      "area": 1,
+      "view": "ringing_grove",
+      "setting": "EXT. FOREST OF GLASS, THE RINGING GROVE · DAY",
+      "sky": [
+        0.15,
+        1,
+        0.5,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "Steam rises where fire and ice met. Svala on one knee, her instrument cracked. She puts her bare palm flat on the glass floor and goes still.",
+          "camera": "med:svala",
+          "anim": {
+            "svala": "kneel"
+          },
+          "fx": "steam",
+          "duration": 3.0
+        },
+        {
+          "id": "4.3.01",
+          "speaker": "svala",
+          "line": "...Oh.",
+          "voice": "whisper",
+          "expression": "surprised",
+          "camera": "close:svala"
+        },
+        {
+          "id": "4.3.02",
+          "speaker": "svala",
+          "line": "Ilse. Stop. The forest is using it. It's grown round the strand. If we pull it out, the whole grove dies.",
+          "voice": "shout",
+          "expression": "afraid",
+          "camera": "med:svala"
+        },
+        {
+          "id": "4.3.03",
+          "speaker": "ilse",
+          "line": "Then the grove dies. A dead forest can't be used against us.",
+          "expression": "grim",
+          "camera": "close:ilse"
+        },
+        {
+          "id": "4.3.04",
+          "speaker": "svala",
+          "line": "That's not what we came here to—",
+          "expression": "angry",
+          "camera": "close:svala"
+        },
+        {
+          "id": "4.3.05",
+          "speaker": "ilse",
+          "line": "It's exactly what we came here to do. Shutters.",
+          "expression": "calm",
+          "camera": "close:ilse"
+        },
+        {
+          "action": "Steel walls unfold off the trucks and slam down around the grove in a ring, closing everyone inside. Ilse steps down into the ring. Her arm-shutters unfold with a sound like a city locking.",
+          "camera": "wide orbit",
+          "place": {
+            "ilse": [
+              150,
+              -1
+            ]
+          },
+          "walk": true,
+          "sfx": "shutters_slam",
+          "duration": 4.0
+        },
+        {
+          "id": "4.3.06",
+          "speaker": "ilse",
+          "line": "Move.",
+          "expression": "grim",
+          "camera": "med:ilse"
+        },
+        {
+          "id": "4.3.07",
+          "speaker": "marisol",
+          "line": "Lady. I make walls out of sand for a living.",
+          "expression": "grinning",
+          "camera": "close:marisol"
+        },
+        {
+          "action": "Marisol slams her molten fist into the glass floor. It melts. They drop through it, down into the glowing roots.",
+          "camera": "track:marisol tilt-down",
+          "fx": "molten",
+          "sfx": "glass_melt",
+          "duration": 3.0
+        },
+        {
+          "action": "Among the roots, lit amber from below, Ilse's shutters fold out into walls.",
+          "camera": "fight",
+          "place": {
+            "marisol": [
+              -150,
+              1
+            ],
+            "ilse": [
+              150,
+              -1
+            ]
+          },
+          "cut": {
+            "area": 2,
+            "view": "roots"
+          },
+          "music": "start:fight_hollowglass"
+        }
+      ]
+    },
+    {
+      "type": "fight",
+      "id": "4.3",
+      "p1": "kiln",
+      "p2": "the_curfew",
+      "stage": "forest_of_glass",
+      "area": 2,
+      "writBound": false,
+      "mirror": false,
+      "rules": null,
+      "hint": "Shutters close off parts of the floor. Break them or go round.",
+      "forceAreaChange": null,
+      "onLose": "retry"
+    },
+    {
+      "type": "scene",
+      "id": "4.4",
+      "title": "Then Don't Come Home",
+      "stage": "forest_of_glass",
+      "area": 2,
+      "view": "roots",
+      "setting": "EXT. FOREST OF GLASS, THE ROOTS, THEN INT. THE CORNER · NIGHT",
+      "sky": [
+        0.15,
+        1,
+        0.5,
+        1,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "beats": [
+        {
+          "action": "In the roots, lit by the strand's amber glow at the grove's heart. Ilse gets up slowly, folding her shutters closed.",
+          "camera": "med:ilse",
+          "anim": {
+            "ilse": "getup"
+          },
+          "fx": "strand_glow",
+          "place": {
+            "svala": [
+              -300,
+              1
+            ],
+            "ngaire": [
+              -380,
+              1
+            ]
+          }
+        },
+        {
+          "id": "4.4.01",
+          "speaker": "ilse",
+          "line": "You're all fools. When he comes for it, and he will, I won't open the door.",
+          "expression": "grim",
+          "camera": "med:ilse"
+        },
+        {
+          "id": "4.4.02",
+          "speaker": "svala",
+          "line": "I'm staying, Ilse.",
+          "expression": "determined",
+          "camera": "close:svala",
+          "place": {
+            "svala": [
+              -230,
+              1
+            ]
+          },
+          "walk": true
+        },
+        {
+          "action": "Ilse stops. She doesn't turn round.",
+          "camera": "close:ilse",
+          "expression": "sad",
+          "duration": 2.2
+        },
+        {
+          "id": "4.4.03",
+          "speaker": "ilse",
+          "line": "Then don't come home.",
+          "expression": "empty",
+          "camera": "close:ilse"
+        },
+        {
+          "action": "She climbs out. The steel ring around the grove folds itself up and rolls away down the valley with the trucks.",
+          "camera": "wide tilt-up",
+          "place": {
+            "ilse": [
+              700,
+              1
+            ]
+          },
+          "walk": true,
+          "sfx": "trucks",
+          "duration": 3.0
+        },
+        {
+          "id": "4.4.04",
+          "speaker": "marisol",
+          "line": "Family?",
+          "expression": "sheepish",
+          "camera": "2shot:marisol,svala"
+        },
+        {
+          "id": "4.4.05",
+          "speaker": "svala",
+          "line": "She raised me.",
+          "expression": "sad",
+          "camera": "close:svala"
+        },
+        {
+          "action": "Ngaire puts a hand on the strand-heart of the grove. It brightens. The singing changes key, softer.",
+          "camera": "insert:strand",
+          "fx": "strand_glow",
+          "sfx": "glass_chord_soft",
+          "duration": 3.0
+        },
+        {
+          "id": "4.4.06",
+          "speaker": "ngaire",
+          "line": "It stays here. With me.",
+          "expression": "tender",
+          "camera": "close:ngaire"
+        },
+        {
+          "action": "The Corner, Quinn's Harbour Boxing Club, Saltmarrow. A crowded gym: Tomás asleep sitting up, Bramble asleep against him, Burr asleep on both; Hanne's daughters skipping rope; Jun drumming on a speed bag; Yara asleep upside down from the rafters. A map of the nine cities chalked on the wall.",
+          "camera": "wide push-in slow",
+          "cut": {
+            "stage": "tidal_lock",
+            "area": 1,
+            "view": "the_corner"
+          },
+          "place": {
+            "dolores": [
+              150,
+              -1
+            ],
+            "marisol": [
+              -200,
+              1
+            ],
+            "svala": [
+              -260,
+              1
+            ]
+          },
+          "music": "start:kettle_theme",
+          "duration": 5.0
+        },
+        {
+          "action": "Dolores presses bottle caps onto the map with putty. Green on Saltmarrow. Red on Cairnmoor, Vellum, Vesperine. She holds a fifth cap and looks at Marisol and Svala in the doorway, snow and soot on them.",
+          "camera": "insert:dolores",
+          "duration": 4.0
+        },
+        {
+          "id": "4.4.07",
+          "speaker": "marisol",
+          "line": "Hollowglass is holding.",
+          "expression": "tired",
+          "camera": "med:marisol"
+        },
+        {
+          "action": "Dolores presses a green cap onto Hollowglass.",
+          "camera": "insert:dolores"
+        },
+        {
+          "id": "4.4.08",
+          "speaker": "dolores",
+          "line": "Tea or something stronger?",
+          "expression": "fond",
+          "camera": "med:dolores"
+        },
+        {
+          "id": "4.4.09",
+          "speaker": "marisol",
+          "line": "Stronger.",
+          "expression": "tired",
+          "camera": "2shot:marisol,svala"
+        },
+        {
+          "id": "4.4.10",
+          "speaker": "svala",
+          "line": "Stronger.",
+          "expression": "tired"
+        },
+        {
+          "id": "4.4.11",
+          "speaker": "dolores",
+          "line": "Tea, then.",
+          "expression": "grinning",
+          "camera": "close:dolores"
+        },
+        {
+          "action": "Outside the window, high over the harbour, the ring of nine lights. Vesperine's flickers, then burns full.",
+          "camera": "wide:sky tilt-up slow",
+          "sky": [
+            0.15,
+            1,
+            1,
+            1,
+            0.15,
+            0.15,
+            0.15,
+            0.15,
+            0.15
+          ],
+          "fx": "moons_brighten",
+          "duration": 3.5
+        },
+        {
+          "card": "CHAPTER 4 COMPLETE. Hollowglass holds.",
+          "duration": 3.0
+        }
+      ]
+    }
+  ],
+  "complete": "Hollowglass holds."
+}

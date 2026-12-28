@@ -1,0 +1,1206 @@
+{
+  "schema": 1,
+  "id": "neon_freight_yard",
+  "name": "Neon freight yard",
+  "subtitle": "at two in the morning",
+  "city": "Halogen",
+  "home": [
+    "breaker_nine",
+    "redline"
+  ],
+  "status": "finished",
+  "music": "neon_freight_yard",
+  "ambience": "neon_freight_yard_rain",
+  "startArea": "container_row",
+  "_note": "Halogen's freight yard in light rain. Smash an opponent through an end container and both drop onto the roofs of a freight train in the cutting below; the second area moves (in the picture only). Design: docs/stages/neon_freight_yard.md, art: docs/stages/neon_freight_yard_art.md. Owner: stages2.",
+  "areas": [
+    {
+      "id": "container_row",
+      "name": "Container row",
+      "halfWidth": 620,
+      "walls": {
+        "left": {
+          "material": "steel_container",
+          "splat": true
+        },
+        "right": {
+          "material": "steel_container",
+          "splat": true
+        }
+      },
+      "spawn": [
+        -150,
+        150
+      ],
+      "layouts": {
+        "center": [
+          -150,
+          150
+        ],
+        "left": [
+          -580,
+          -480
+        ],
+        "right": [
+          480,
+          580
+        ]
+      },
+      "break": {
+        "id": "end_container",
+        "part": "wall",
+        "side": "both",
+        "zone": [
+          0,
+          110
+        ],
+        "hp": 3,
+        "points": [
+          0,
+          0,
+          1,
+          1,
+          2
+        ],
+        "countBlocked": false,
+        "breakOn": [
+          "wallsplat",
+          "hard",
+          "launch"
+        ],
+        "superBreaks": true,
+        "persist": "match",
+        "transition": {
+          "to": "night_freight",
+          "frames": 160,
+          "damage": 1000,
+          "meter": [
+            100,
+            150
+          ],
+          "arrive": {
+            "attacker": {
+              "x": -220,
+              "state": "stand"
+            },
+            "defender": {
+              "x": 120,
+              "state": "knockdown",
+              "wakeup": 34
+            }
+          },
+          "cinematic": "neon_freight_yard_container_drop"
+        }
+      },
+      "objects": [
+        {
+          "id": "spreader_hook_l",
+          "kind": "spreader_hook",
+          "name": "Spreader hook",
+          "x": -520,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "swing",
+              "startup": 16,
+              "active": 5,
+              "recovery": 20,
+              "air": [
+                6,
+                21
+              ],
+              "motion": [
+                [
+                  6,
+                  9,
+                  12.0,
+                  10.0
+                ],
+                [
+                  10,
+                  17,
+                  12.0,
+                  0
+                ],
+                [
+                  18,
+                  21,
+                  12.0,
+                  -10.0
+                ]
+              ],
+              "invuln": [
+                [
+                  6,
+                  14,
+                  "throw"
+                ]
+              ],
+              "hits": [
+                {
+                  "damage": 750,
+                  "chip": 56,
+                  "guard": "mid",
+                  "hitstun": 30,
+                  "blockstun": 14,
+                  "hitstop": 10,
+                  "push": [
+                    0,
+                    55
+                  ],
+                  "knock": "launch",
+                  "launch": [
+                    3.5,
+                    10.0
+                  ],
+                  "juggle": 1,
+                  "meter": [
+                    70,
+                    35
+                  ],
+                  "strength": 2,
+                  "box": [
+                    [
+                      10,
+                      40,
+                      80,
+                      90
+                    ]
+                  ],
+                  "at": 17,
+                  "len": 5
+                }
+              ],
+              "cooldown": 420,
+              "uses": 0,
+              "anim": "obj_hook_swing",
+              "_note": "Grab the crane's spreader hook, swing about 2 m out of the corner and kick off it. Mid, launches on hit, about -10 on block."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [
+                8,
+                31
+              ],
+              "crossOver": true,
+              "motion": [
+                [
+                  8,
+                  19,
+                  9.0,
+                  14.0
+                ],
+                [
+                  20,
+                  31,
+                  9.0,
+                  -14.0
+                ]
+              ],
+              "invuln": [
+                [
+                  8,
+                  28,
+                  "strike"
+                ]
+              ],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_hook_flip",
+              "_note": "Swing up on the hook chain and drop over the opponent: the corner escape. Strike-invulnerable in the air, throwable on landing."
+            }
+          },
+          "z": -40,
+          "model": "nf_spreader_hook",
+          "anim": {
+            "idle": "hook_drift",
+            "used": "hook_swing"
+          }
+        },
+        {
+          "id": "spreader_hook_r",
+          "kind": "spreader_hook",
+          "name": "Spreader hook",
+          "x": 520,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "swing",
+              "startup": 16,
+              "active": 5,
+              "recovery": 20,
+              "air": [
+                6,
+                21
+              ],
+              "motion": [
+                [
+                  6,
+                  9,
+                  12.0,
+                  10.0
+                ],
+                [
+                  10,
+                  17,
+                  12.0,
+                  0
+                ],
+                [
+                  18,
+                  21,
+                  12.0,
+                  -10.0
+                ]
+              ],
+              "invuln": [
+                [
+                  6,
+                  14,
+                  "throw"
+                ]
+              ],
+              "hits": [
+                {
+                  "damage": 750,
+                  "chip": 56,
+                  "guard": "mid",
+                  "hitstun": 30,
+                  "blockstun": 14,
+                  "hitstop": 10,
+                  "push": [
+                    0,
+                    55
+                  ],
+                  "knock": "launch",
+                  "launch": [
+                    3.5,
+                    10.0
+                  ],
+                  "juggle": 1,
+                  "meter": [
+                    70,
+                    35
+                  ],
+                  "strength": 2,
+                  "box": [
+                    [
+                      10,
+                      40,
+                      80,
+                      90
+                    ]
+                  ],
+                  "at": 17,
+                  "len": 5
+                }
+              ],
+              "cooldown": 420,
+              "uses": 0,
+              "anim": "obj_hook_swing",
+              "_note": "Grab the crane's spreader hook, swing about 2 m out of the corner and kick off it. Mid, launches on hit, about -10 on block."
+            },
+            "back": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [
+                8,
+                31
+              ],
+              "crossOver": true,
+              "motion": [
+                [
+                  8,
+                  19,
+                  9.0,
+                  14.0
+                ],
+                [
+                  20,
+                  31,
+                  9.0,
+                  -14.0
+                ]
+              ],
+              "invuln": [
+                [
+                  8,
+                  28,
+                  "strike"
+                ]
+              ],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_hook_flip",
+              "_note": "Swing up on the hook chain and drop over the opponent: the corner escape. Strike-invulnerable in the air, throwable on landing."
+            }
+          },
+          "z": -40,
+          "model": "nf_spreader_hook",
+          "anim": {
+            "idle": "hook_drift",
+            "used": "hook_swing"
+          }
+        },
+        {
+          "id": "pallet_jack_l",
+          "kind": "pallet_jack",
+          "name": "Pallet jack",
+          "x": -250,
+          "reach": 70,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 14,
+              "active": 1,
+              "recovery": 22,
+              "projectile": {
+                "spawnAt": 15,
+                "origin": "user",
+                "offset": [
+                  50,
+                  22
+                ],
+                "speed": 7.0,
+                "vy": 0,
+                "gravity": 0,
+                "life": 72,
+                "box": [
+                  [
+                    -38,
+                    -22,
+                    76,
+                    44
+                  ]
+                ],
+                "hit": {
+                  "damage": 550,
+                  "chip": 40,
+                  "guard": "low",
+                  "hitstun": 24,
+                  "blockstun": 12,
+                  "hitstop": 8,
+                  "push": [
+                    30,
+                    40
+                  ],
+                  "knock": "down",
+                  "launch": [
+                    0,
+                    0
+                  ],
+                  "juggle": 1,
+                  "meter": [
+                    50,
+                    25
+                  ],
+                  "strength": 1
+                },
+                "hp": 1,
+                "hitsOwner": false
+              },
+              "consume": true,
+              "respawn": 720,
+              "cooldown": 0,
+              "uses": 0,
+              "anim": "obj_shove_low",
+              "_note": "Shove the pallet jack rolling along the wet concrete. A low projectile that knocks down and eats one projectile. Back in 12 s."
+            }
+          },
+          "z": -30,
+          "model": "nf_pallet_jack",
+          "anim": {
+            "idle": "none",
+            "used": "jack_roll"
+          }
+        },
+        {
+          "id": "pallet_jack_r",
+          "kind": "pallet_jack",
+          "name": "Pallet jack",
+          "x": 250,
+          "reach": 70,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 14,
+              "active": 1,
+              "recovery": 22,
+              "projectile": {
+                "spawnAt": 15,
+                "origin": "user",
+                "offset": [
+                  50,
+                  22
+                ],
+                "speed": 7.0,
+                "vy": 0,
+                "gravity": 0,
+                "life": 72,
+                "box": [
+                  [
+                    -38,
+                    -22,
+                    76,
+                    44
+                  ]
+                ],
+                "hit": {
+                  "damage": 550,
+                  "chip": 40,
+                  "guard": "low",
+                  "hitstun": 24,
+                  "blockstun": 12,
+                  "hitstop": 8,
+                  "push": [
+                    30,
+                    40
+                  ],
+                  "knock": "down",
+                  "launch": [
+                    0,
+                    0
+                  ],
+                  "juggle": 1,
+                  "meter": [
+                    50,
+                    25
+                  ],
+                  "strength": 1
+                },
+                "hp": 1,
+                "hitsOwner": false
+              },
+              "consume": true,
+              "respawn": 720,
+              "cooldown": 0,
+              "uses": 0,
+              "anim": "obj_shove_low",
+              "_note": "Shove the pallet jack rolling along the wet concrete. A low projectile that knocks down and eats one projectile. Back in 12 s."
+            }
+          },
+          "z": -30,
+          "model": "nf_pallet_jack",
+          "anim": {
+            "idle": "none",
+            "used": "jack_roll"
+          }
+        },
+        {
+          "id": "junction_box",
+          "kind": "junction_box",
+          "name": "Junction box",
+          "x": 0,
+          "reach": 90,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "hazard",
+              "startup": 20,
+              "active": 1,
+              "recovery": 27,
+              "projectile": {
+                "spawnAt": 24,
+                "origin": "object",
+                "offset": [
+                  130,
+                  0
+                ],
+                "speed": 0,
+                "life": 20,
+                "box": [
+                  [
+                    -70,
+                    0,
+                    140,
+                    210
+                  ]
+                ],
+                "hit": {
+                  "damage": 650,
+                  "chip": 50,
+                  "guard": "mid",
+                  "hitstun": 26,
+                  "blockstun": 12,
+                  "hitstop": 8,
+                  "push": [
+                    30,
+                    50
+                  ],
+                  "knock": "spin",
+                  "launch": [
+                    0,
+                    0
+                  ],
+                  "juggle": 1,
+                  "meter": [
+                    50,
+                    25
+                  ],
+                  "strength": 2
+                },
+                "hp": 99,
+                "hitsOwner": false
+              },
+              "cooldown": 900,
+              "uses": 0,
+              "anim": "obj_breaker_throw",
+              "_note": "Throw the breaker: the neon sign overhead shorts out and dumps a shower of sparks 1.3 m in front of you. Mid, spinning knockdown, 15 s shared cooldown."
+            }
+          },
+          "z": -95,
+          "model": "nf_junction_box",
+          "anim": {
+            "idle": "box_hum",
+            "used": "breaker_throw"
+          }
+        }
+      ],
+      "pull": {
+        "kind": "magnet",
+        "strength": 1
+      },
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "camera": {
+        "bounds": {
+          "x": [
+            -800,
+            800
+          ],
+          "y": [
+            -20,
+            540
+          ]
+        },
+        "fov": 30,
+        "distance": [
+          560,
+          820
+        ],
+        "height": 140,
+        "lookY": 110,
+        "pitch": -3,
+        "superDistance": 300
+      },
+      "light": {
+        "key": {
+          "dir": [
+            -0.4,
+            0.8,
+            0.45
+          ],
+          "color": "#d6f0ff",
+          "intensity": 1.0,
+          "shadow": true
+        },
+        "rim": {
+          "dir": [
+            0.55,
+            0.35,
+            -0.76
+          ],
+          "color": "#ff3fb4",
+          "intensity": 1.6
+        },
+        "ambient": {
+          "sky": "#3a2230",
+          "ground": "#101418",
+          "intensity": 0.4
+        },
+        "fog": {
+          "color": "#2a1c22",
+          "near": 1200,
+          "far": 8000
+        },
+        "exposure": 0.0,
+        "bloom": 0.8
+      },
+      "scene": "assets/stages/neon_freight_yard/container_row.json",
+      "surface": "wet_concrete",
+      "musicPart": "a",
+      "life": [
+        {
+          "id": "yard_train",
+          "where": "back",
+          "on": "loop",
+          "period": 1500,
+          "note": "a freight train rolls through the yard behind the containers: box wagons, tank cars and a lit cab"
+        },
+        {
+          "id": "neon_flicker",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "the neon signs flicker in their own rhythms"
+        },
+        {
+          "id": "neon_die",
+          "where": "back",
+          "on": "hit_heavy",
+          "note": "one sign buzzes and dies on a heavy hit, then stutters back"
+        },
+        {
+          "id": "strand",
+          "where": "far",
+          "on": "loop",
+          "period": 0,
+          "note": "Halogen's fallen strand rides the overhead lines: a bead of light running pylon to pylon"
+        },
+        {
+          "id": "night_market",
+          "where": "far",
+          "on": "loop",
+          "period": 0,
+          "note": "the night market beyond the fence: steam, strings of bulbs, people under awnings"
+        },
+        {
+          "id": "insulator_spark",
+          "where": "back",
+          "on": "random",
+          "period": [
+            300,
+            720
+          ],
+          "note": "pylon insulators spark in the rain"
+        },
+        {
+          "id": "rain",
+          "where": "mid",
+          "on": "loop",
+          "period": 0,
+          "note": "rain on the containers; puddles shiver"
+        },
+        {
+          "id": "puddle_shiver",
+          "where": "mid",
+          "on": "hit_heavy",
+          "note": "every puddle on the concrete shivers"
+        },
+        {
+          "id": "yard_worker",
+          "where": "back",
+          "on": "round_start",
+          "note": "a yard worker in a reflective jacket ducks behind the reach stacker"
+        },
+        {
+          "id": "crane_trolley",
+          "where": "back",
+          "on": "loop",
+          "period": 2400,
+          "note": "the gantry crane's trolley creeps along the beam, its warning lamp turning"
+        },
+        {
+          "id": "container_dent",
+          "where": "mid",
+          "on": "crack",
+          "note": "the end containers dent and their doors spring a hinge"
+        },
+        {
+          "id": "container_burst",
+          "where": "mid",
+          "on": "break",
+          "note": "the container doors burst, both fighters tumble through and off the stack onto the train below"
+        }
+      ]
+    },
+    {
+      "id": "night_freight",
+      "name": "Night freight",
+      "halfWidth": 540,
+      "walls": {
+        "left": {
+          "material": "wagon_end",
+          "splat": true
+        },
+        "right": {
+          "material": "wagon_end",
+          "splat": true
+        }
+      },
+      "spawn": [
+        -150,
+        150
+      ],
+      "layouts": {
+        "center": [
+          -150,
+          150
+        ],
+        "left": [
+          -500,
+          -400
+        ],
+        "right": [
+          400,
+          500
+        ]
+      },
+      "break": null,
+      "objects": [
+        {
+          "id": "roof_hatch_l",
+          "kind": "roof_hatch",
+          "name": "Roof hatch",
+          "x": -460,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [
+                8,
+                31
+              ],
+              "crossOver": true,
+              "motion": [
+                [
+                  8,
+                  19,
+                  9.0,
+                  14.0
+                ],
+                [
+                  20,
+                  31,
+                  9.0,
+                  -14.0
+                ]
+              ],
+              "invuln": [
+                [
+                  8,
+                  28,
+                  "strike"
+                ]
+              ],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_hatch_flip",
+              "_note": "Kick off the roof hatch lid and flip over the opponent: the train's corner escape."
+            }
+          },
+          "z": -50,
+          "model": "nf_roof_hatch",
+          "anim": {
+            "idle": "none",
+            "used": "hatch_bang"
+          }
+        },
+        {
+          "id": "roof_hatch_r",
+          "kind": "roof_hatch",
+          "name": "Roof hatch",
+          "x": 460,
+          "reach": 80,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "vault",
+              "startup": 7,
+              "active": 24,
+              "recovery": 10,
+              "air": [
+                8,
+                31
+              ],
+              "crossOver": true,
+              "motion": [
+                [
+                  8,
+                  19,
+                  9.0,
+                  14.0
+                ],
+                [
+                  20,
+                  31,
+                  9.0,
+                  -14.0
+                ]
+              ],
+              "invuln": [
+                [
+                  8,
+                  28,
+                  "strike"
+                ]
+              ],
+              "cooldown": 240,
+              "uses": 0,
+              "anim": "obj_hatch_flip",
+              "_note": "Kick off the roof hatch lid and flip over the opponent: the train's corner escape."
+            }
+          },
+          "z": -50,
+          "model": "nf_roof_hatch",
+          "anim": {
+            "idle": "none",
+            "used": "hatch_bang"
+          }
+        },
+        {
+          "id": "loose_pipe_l",
+          "kind": "loose_pipe",
+          "name": "Loose pipe",
+          "x": -220,
+          "reach": 70,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 14,
+              "active": 1,
+              "recovery": 22,
+              "projectile": {
+                "spawnAt": 15,
+                "origin": "user",
+                "offset": [
+                  40,
+                  115
+                ],
+                "speed": 9.5,
+                "vy": 0.8,
+                "gravity": 0.12,
+                "life": 52,
+                "box": [
+                  [
+                    -34,
+                    -14,
+                    68,
+                    28
+                  ]
+                ],
+                "hit": {
+                  "damage": 600,
+                  "chip": 45,
+                  "guard": "mid",
+                  "hitstun": 24,
+                  "blockstun": 13,
+                  "hitstop": 8,
+                  "push": [
+                    28,
+                    36
+                  ],
+                  "knock": "none",
+                  "launch": [
+                    0,
+                    0
+                  ],
+                  "juggle": 1,
+                  "meter": [
+                    55,
+                    28
+                  ],
+                  "strength": 1
+                },
+                "hp": 1,
+                "hitsOwner": false
+              },
+              "consume": true,
+              "respawn": 720,
+              "cooldown": 0,
+              "uses": 0,
+              "anim": "obj_throw_sidearm",
+              "_note": "Snap the strap and throw a spinning length of steel pipe flat across the roofs. Mid poke, back in 12 s."
+            }
+          },
+          "z": -45,
+          "model": "nf_loose_pipe",
+          "anim": {
+            "idle": "pipe_rattle",
+            "used": "pipe_spin"
+          }
+        },
+        {
+          "id": "loose_pipe_r",
+          "kind": "loose_pipe",
+          "name": "Loose pipe",
+          "x": 220,
+          "reach": 70,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "throw",
+              "startup": 14,
+              "active": 1,
+              "recovery": 22,
+              "projectile": {
+                "spawnAt": 15,
+                "origin": "user",
+                "offset": [
+                  40,
+                  115
+                ],
+                "speed": 9.5,
+                "vy": 0.8,
+                "gravity": 0.12,
+                "life": 52,
+                "box": [
+                  [
+                    -34,
+                    -14,
+                    68,
+                    28
+                  ]
+                ],
+                "hit": {
+                  "damage": 600,
+                  "chip": 45,
+                  "guard": "mid",
+                  "hitstun": 24,
+                  "blockstun": 13,
+                  "hitstop": 8,
+                  "push": [
+                    28,
+                    36
+                  ],
+                  "knock": "none",
+                  "launch": [
+                    0,
+                    0
+                  ],
+                  "juggle": 1,
+                  "meter": [
+                    55,
+                    28
+                  ],
+                  "strength": 1
+                },
+                "hp": 1,
+                "hitsOwner": false
+              },
+              "consume": true,
+              "respawn": 720,
+              "cooldown": 0,
+              "uses": 0,
+              "anim": "obj_throw_sidearm",
+              "_note": "Snap the strap and throw a spinning length of steel pipe flat across the roofs. Mid poke, back in 12 s."
+            }
+          },
+          "z": -45,
+          "model": "nf_loose_pipe",
+          "anim": {
+            "idle": "pipe_rattle",
+            "used": "pipe_spin"
+          }
+        },
+        {
+          "id": "coupling_lever",
+          "kind": "coupling_lever",
+          "name": "Coupling lever",
+          "x": 0,
+          "reach": 90,
+          "users": "all",
+          "actions": {
+            "neutral": {
+              "type": "hazard",
+              "startup": 16,
+              "active": 1,
+              "recovery": 25,
+              "projectile": {
+                "spawnAt": 20,
+                "origin": "object",
+                "offset": [
+                  140,
+                  0
+                ],
+                "speed": 0,
+                "life": 20,
+                "box": [
+                  [
+                    -90,
+                    0,
+                    180,
+                    60
+                  ]
+                ],
+                "hit": {
+                  "damage": 600,
+                  "chip": 45,
+                  "guard": "low",
+                  "hitstun": 26,
+                  "blockstun": 12,
+                  "hitstop": 8,
+                  "push": [
+                    30,
+                    50
+                  ],
+                  "knock": "down",
+                  "launch": [
+                    0,
+                    0
+                  ],
+                  "juggle": 1,
+                  "meter": [
+                    50,
+                    25
+                  ],
+                  "strength": 2
+                },
+                "hp": 99,
+                "hitsOwner": false
+              },
+              "cooldown": 900,
+              "uses": 0,
+              "anim": "obj_lever_kick",
+              "_note": "Kick the coupling lever: the wagons jolt and the roof plates buck up 0.5 to 2.3 m in front of you. Low, knocks down, 15 s shared cooldown."
+            }
+          },
+          "z": -80,
+          "model": "nf_coupling_lever",
+          "anim": {
+            "idle": "none",
+            "used": "lever_kick"
+          }
+        }
+      ],
+      "pull": {
+        "kind": "magnet",
+        "strength": 1
+      },
+      "origin": [
+        0,
+        -900,
+        300
+      ],
+      "camera": {
+        "bounds": {
+          "x": [
+            -720,
+            720
+          ],
+          "y": [
+            -20,
+            500
+          ]
+        },
+        "fov": 30,
+        "distance": [
+          540,
+          800
+        ],
+        "height": 135,
+        "lookY": 105,
+        "pitch": -2,
+        "superDistance": 300
+      },
+      "light": {
+        "key": {
+          "dir": [
+            -0.3,
+            0.85,
+            0.42
+          ],
+          "color": "#c4dcff",
+          "intensity": 0.95,
+          "shadow": true
+        },
+        "rim": {
+          "dir": [
+            -0.55,
+            0.3,
+            -0.78
+          ],
+          "color": "#36e0ff",
+          "intensity": 1.5
+        },
+        "ambient": {
+          "sky": "#2a2030",
+          "ground": "#0c0e12",
+          "intensity": 0.38
+        },
+        "fog": {
+          "color": "#1c1620",
+          "near": 1000,
+          "far": 7000
+        },
+        "exposure": 0.0,
+        "bloom": 0.75
+      },
+      "scene": "assets/stages/neon_freight_yard/night_freight.json",
+      "surface": "steel_grate",
+      "musicPart": "b",
+      "life": [
+        {
+          "id": "scenery",
+          "where": "far",
+          "on": "loop",
+          "period": 0,
+          "note": "the yard, pylons, signals and the city streak past right to left"
+        },
+        {
+          "id": "catenary",
+          "where": "back",
+          "on": "loop",
+          "period": 0,
+          "note": "the overhead wires dip and rise between masts, throwing blue sparks at the pantographs"
+        },
+        {
+          "id": "tunnel",
+          "where": "back",
+          "on": "loop",
+          "period": 1800,
+          "note": "every 30 s the train runs through a short tunnel: light dims to 60% and orange tunnel lamps strobe by (gentle)"
+        },
+        {
+          "id": "signal_pass",
+          "where": "far",
+          "on": "random",
+          "period": [
+            240,
+            540
+          ],
+          "note": "a signal gantry flicks past, red to green"
+        },
+        {
+          "id": "strand",
+          "where": "far",
+          "on": "loop",
+          "period": 0,
+          "note": "Halogen's strand runs along the wires beside the train, keeping pace"
+        },
+        {
+          "id": "rain_streak",
+          "where": "front",
+          "on": "loop",
+          "period": 0,
+          "note": "rain drives sideways across the roofs in thin streaks"
+        },
+        {
+          "id": "wheel_sparks",
+          "where": "back",
+          "on": "hit_heavy",
+          "note": "sparks spray from the wheels below the roof edge"
+        },
+        {
+          "id": "horn",
+          "where": "far",
+          "on": "time_low",
+          "note": "the locomotive's horn sounds ahead in the dark"
+        }
+      ]
+    }
+  ],
+  "budget": {
+    "triangles": 170000,
+    "drawCalls": 24,
+    "textureMB": 10,
+    "lightmaps": 0
+  }
+}

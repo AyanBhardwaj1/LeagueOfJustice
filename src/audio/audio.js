@@ -25,6 +25,19 @@ import { ambienceBuilder, STAGE_AMBIENCE } from './ambience.js';
 import { createAnnouncer, DEFAULT_LINES } from './announcer.js';
 import { intensityFromView } from './intensity.js';
 
+// Tag team events (docs/CONTRACT.md section 11). Until src/sim/events.js defines them they
+// read as codes that never match. Fields: player = side; a = which of the side's two fighters
+// (0 first pick, 1 partner) the event is about, when the sim gives it.
+const T_TAG_OUT = EV.TAG_OUT ?? -101, T_TAG_IN = EV.TAG_IN ?? -102, T_ASSIST_IN = EV.ASSIST_IN ?? -103;
+const T_ASSIST_OUT = EV.ASSIST_OUT ?? -104, T_PARTNER_KO = EV.PARTNER_KO ?? -105;
+// Menu and select-screen cues: audio.ui(name). [sound, gain, pitch spread]
+const UI_CUE = {
+  move: ['ui_move', 0.8, 0.02], hover: ['ui_hover', 0.7, 0.02], tick: ['ui_tick', 0.8, 0.03], ok: ['ui_ok', 0.9, 0],
+  back: ['ui_back', 0.85, 0], deny: ['ui_error', 0.8, 0], lock: ['ui_lock', 1, 0], ready: ['ui_ready', 0.9, 0],
+  start: ['ui_start', 1, 0], random: ['ui_tab', 0.8, 0.06], tab: ['ui_tab', 0.8, 0.02], toggle: ['ui_toggle', 0.8, 0],
+  vs: ['ui_vs', 1, 0], slam: ['ui_vs', 0.6, 0], stage: ['ui_stage', 0.9, 0], pause: ['ui_pause', 0.9, 0], resume: ['ui_resume', 0.9, 0],
+};
+
 export { intensityFromView };
 
 // ---- sound indexes (resolved once) -----------------------------------------------------
@@ -52,7 +65,7 @@ for (const n of SFX_NAMES) S[n] = IDX[n];
 
 // Build order: what a fight needs first.
 const ORDER = (() => {
-  const first = SFX_NAMES.filter(n => /^(impact_|block_|whiff_|step_)/.test(n));
+  const first = SFX_NAMES.filter(n => /^(ui_|impact_|block_|whiff_|step_)/.test(n)); // menus come first, then the fight
   const next = ['counter_crack', 'perfect_guard', 'land', 'dash_f', 'dash_b', 'jump', 'knockdown', 'throw_grab', 'throw_escape', 'round_bell', 'fight_gong', 'ko_boom', 'super_flash'];
   const rest = SFX_NAMES.filter(n => !first.includes(n) && !next.includes(n));
   return [...first, ...next, ...rest];
@@ -62,7 +75,15 @@ const E = {
   light: EFFORT_INDEX.light, medium: EFFORT_INDEX.medium, heavy: EFFORT_INDEX.heavy, special: EFFORT_INDEX.special,
   super: EFFORT_INDEX.super, hurtL: EFFORT_INDEX.hurt_light, hurtH: EFFORT_INDEX.hurt_heavy, ko: EFFORT_INDEX.ko,
   throw: EFFORT_INDEX.throw, jump: EFFORT_INDEX.jump, unbind: EFFORT_INDEX.unbind, guard: EFFORT_INDEX.guard,
+  armor: EFFORT_INDEX.armor, taunt: EFFORT_INDEX.taunt,
 };
+// Fighters whose traits have their own sounds (TRAIT codes: src/sim/traits/<id>.js).
+const FC_MERIDIAN = 1, FC_GRAVEL = 2, FC_CURFEW = 3, FC_STACCATO = 4, FC_KILN = 5, FC_BREAKER = 6, FC_UNDERSTORY = 7, FC_PAPER = 8;
+const FIGHTER_CODE = {
+  meridian: FC_MERIDIAN, gravel_saint: FC_GRAVEL, the_curfew: FC_CURFEW, staccato: FC_STACCATO,
+  kiln: FC_KILN, breaker_nine: FC_BREAKER, understory: FC_UNDERSTORY, paper_tiger: FC_PAPER,
+};
+const PLATE_RATE = [1, 0.92, 1.0, 1.1, 1.18];
 const MOVE_EFFORT = [E.light, E.medium, E.heavy, E.special, E.super];
 const MOVE_EFFORT_CHANCE = [0.3, 0.5, 0.8, 0.92, 1];
 
@@ -97,7 +118,19 @@ export function createAudio(opts = {}) {
   const fighters = ['', ''];
   const effortBuf = [null, null];
   const effortUntil = new Float64Array(2), hurtUntil = new Float64Array(2);
-  let voiceTable = null;
+  let voiceTable = null, linesData = opts.lines || null;
+  const fcode = new Int8Array(2);
+  // Tag team: both fighters of each side; pointIx[side] is the one on point.
+  const team = [['', ''], ['', '']], teamSeed = [[1, 1], [1, 1]], teamNames = [['', ''], ['', '']];
+  const pointIx = new Uint8Array(2);
+  let isTag = false;
+  // Best of 3: round wins this match (from ROUND_END), to tell a round win from the match win.
+  const wins = new Uint8Array(2), RS = new Int32Array(1); // RS[0] = round ends seen this match
+  let winsNeeded = opts.winsNeeded || 2;
+  // Meridian's pull: a looping tide sound per player, held while her tide drains.
+  const pullSrc = [null, null], pullGain = [null, null], pullPan = [null, null];
+  const pullOn = new Uint8Array(2), tidePrev = new Int32Array(2);
+  const stance = new Uint8Array(2); // Kiln: 0 radiant, 1 void (each trait press switches)
 
   // world / camera
   let havePx = false;
@@ -223,9 +256,9 @@ export function createAudio(opts = {}) {
       if ((nowSec() - t0) * 1000 > slice) break;
     }
     if (built < ORDER.length) { setTimeout(buildSlice, 0); return; }
-    // Then the default song, then any song asked for.
-    if (buildSongSlice('greybox', t0)) return;
+    // Then the song asked for (a stage's theme), then the default song (menus, training).
     if (wantSong && buildSongSlice(wantSong, t0)) return;
+    if (opts.songs !== false && buildSongSlice('greybox', t0)) return;
     if (ambBuild !== null) {
       let bed = null;
       while (bed === null) { bed = ambBuild.step(); if ((nowSec() - t0) * 1000 > slice) break; }
@@ -399,8 +432,9 @@ export function createAudio(opts = {}) {
         const ko = (c & EV.FLAG_KO) !== 0;
         if ((c & EV.FLAG_PROJECTILE) !== 0) sfx(S.proj_hit, 0.8, pan, 4);
         sfx(IMPACT[s * NV_IMP + ((rnd() * NV_IMP) | 0)], (c & EV.FLAG_ARMOR) !== 0 ? 0.7 : 1, pan, 4 + (s > 2 ? 1 : 0));
-        if ((c & EV.FLAG_COUNTER) !== 0) sfx(S.counter_crack, 0.85, pan, 4);
+        if ((c & EV.FLAG_COUNTER) !== 0) { sfx(S.counter_crack, 0.85, pan, 4); if (rnd() < 0.6) announcer.sayLine(p, 'counter'); }
         const def = 1 - p;
+        if (s >= 3 && !ko && (c & EV.FLAG_ARMOR) === 0 && rnd() < 0.15) announcer.sayLine(def, 'hurt_heavy');
         if ((c & EV.FLAG_ARMOR) === 0 && !ko) {
           const now = graph ? ctx.currentTime : 0;
           if (s >= 2 || now >= hurtUntil[def]) {
@@ -421,7 +455,7 @@ export function createAudio(opts = {}) {
       case EV.PERFECT_GUARD:
         sfx(S.perfect_guard, 1, panX(d), 5, 0, 0.01);
         effort(p, E.guard, 0.8, 0.06);
-        announcer.say('perfect_guard');
+        if (!announcer.sayLine(p, 'perfect_guard')) announcer.say('perfect_guard');
         return;
       case EV.WHIFF: {
         const s = b < 0 ? 0 : b > 4 ? 4 : b;
@@ -434,12 +468,19 @@ export function createAudio(opts = {}) {
         let k = MOVE_EFFORT[s];
         if (c === EV.KIND_SUPER) k = E.super;
         else if (c === EV.KIND_SPECIAL || c === EV.KIND_OATH) k = s >= 2 ? E.special : E.medium;
+        if (c === EV.KIND_TRAIT) {
+          traitPress(p);
+          if (rnd() < 0.5) announcer.sayLine(p, 'trait');
+          return;
+        }
+        if (s >= 3 && c !== EV.KIND_SUPER && rnd() < 0.3 && announcer.sayLine(p, 'heavy')) return;
         const chance = c === EV.KIND_SUPER ? 1 : MOVE_EFFORT_CHANCE[s];
         if (rnd() < chance) effort(p, k, 0.9, 0.02);
         return;
       }
       case EV.THROW:
         sfx(S.throw_grab, 1, panP(p), 4);
+        if (rnd() < 0.5 && announcer.sayLine(p, 'throw')) return;
         effort(p, E.throw, 1, 0.05);
         return;
       case EV.THROW_ESCAPE:
@@ -455,14 +496,25 @@ export function createAudio(opts = {}) {
       case EV.KO:
         sfx(S.ko_boom, 1, panP(p), 7, 0, 0);
         effort(p, E.ko, 1, 0.08);
+        announcer.sayLine(p, 'ko', 1.5); // after the announcer's call
         duck(0.7, 1.6);
         if (music) music.ko();
         return;
       case EV.ROUND_START:
+        if (a <= 1) { wins[0] = 0; wins[1] = 0; RS[0] = 0; }
         sfx(S.round_bell, 0.9, 0, 6, 0, 0);
         if (music) music.roundStart();
         return;
-      case EV.ROUND_END:
+      case EV.ROUND_END: {
+        RS[0]++;
+        if (a === 0 || a === 1) {
+          if (wins[a] < 255) wins[a]++;
+          // the round's sting: the match win (the oath motif rung out) or a round win
+          if (wins[a] >= winsNeeded) { sfx(S.match_sting, 0.95, 0, 7, 0.5, 0); duck(0.6, 3.2); }
+          else { sfx(S.round_sting, 0.85, 0, 6, 0.35, 0); duck(0.4, 1.4); }
+        }
+        return;
+      }
       case EV.MATCH_END:
         return; // the announcer lines arrive as ANNOUNCE events
       case EV.TIMEOUT:
@@ -489,6 +541,7 @@ export function createAudio(opts = {}) {
         return;
       case EV.KNOCKDOWN:
         sfx(S.knockdown, a === 1 ? 1 : 0.8, panP(p), 4);
+        if (rnd() < 0.4) announcer.sayLine(p, 'knockdown');
         if (areaFam[curArea] === 2) sfx(S.splash, 0.8, panP(p), 3, 0.03, 0.05);
         return;
       case EV.WAKEUP:
@@ -496,9 +549,10 @@ export function createAudio(opts = {}) {
         return;
       case EV.SUPER_FLASH:
         sfx(S.super_flash, 1, panP(p), 7, 0, 0);
-        effort(p, E.super, 1, 0.12);
+        // the fighter's own super line, or the announcer's call if the fighter has none
+        if (announcer.sayLine(p, 'super')) { if (!announcer.hasVoice) effort(p, E.super, 1, 0.12); }
+        else { effort(p, E.super, 1, 0.12); announcer.say('super'); }
         duck(0.55, 1.2);
-        announcer.say('super');
         if (music) music.bump(0.3);
         return;
       case EV.SUPER_END:
@@ -525,9 +579,25 @@ export function createAudio(opts = {}) {
       case EV.DASH:
         sfx(a < 0 ? S.dash_b : S.dash_f, 0.8, panP(p), 2, 0, 0.05);
         return;
-      case EV.TRAIT:
+      case EV.TRAIT: {
+        const fc = p === 0 || p === 1 ? fcode[p] : 0;
+        if (fc === FC_MERIDIAN && a === 3) { sfx(S.tide_ebb, 0.9, panP(p), 3, 0, 0.02); return; } // Ebb: her next shot flies fast
+        if (fc === FC_GRAVEL) {
+          if (a === 1) { // a plate of slate settles on him (b = plates now)
+            playBuf(abuf[S.slate_gain], 0.85, panP(p), PLATE_RATE[b < 0 ? 0 : b > 4 ? 4 : b], 3, BUS_SFX, 0);
+            if (rnd() < 0.7) effort(p, E.armor, 0.8, 0.04);
+          } else if (a === 2) sfx(S.slate_crack, 0.9, panP(p), 4, 0.01, 0.04); // armour soaked a hit: a plate breaks off
+          else if (a === 3) { // a throw spends every plate (c = how many)
+            sfx(S.slate_quake, c >= 3 ? 1 : 0.55 + 0.15 * c, panP(p), 5, 0.05, 0.02);
+            if (c >= 2) announcer.sayLine(p, 'trait_spend');
+            if (music) music.bump(0.05 * c);
+          }
+          if (a >= 1 && a <= 3) return;
+        }
+        if (traitEffect(p, fc, a)) return;
         sfx(S.trait, 0.75, panP(p), 3, 0, 0.02);
         return;
+      }
       case EV.INTERACT:
         sfx(S.interact, 0.9, panP(p), 3);
         return;
@@ -551,7 +621,43 @@ export function createAudio(opts = {}) {
         announce(p, a, b);
         return;
       default:
+        if (type < 0 || p < 0 || p > 1) return;
+        if (type === T_TAG_IN || type === T_TAG_OUT || type === T_ASSIST_IN || type === T_ASSIST_OUT || type === T_PARTNER_KO) tagEvent(type, p, a);
     }
+  }
+  // ---- tag team ----------------------------------------------------------------------
+  function tagEvent(type, p, a) {
+    if (type === T_TAG_OUT) {
+      sfx(S.tag_out, 1, panP(p), 5);
+      effort(p, E.medium, 0.75, 0);
+    } else if (type === T_TAG_IN) {
+      // the partner comes in: its voice and sounds take over this side
+      const j = a === 0 || a === 1 ? a : pointIx[p] ^ 1;
+      if (isTag) setPoint(p, j);
+      sfx(S.tag_in, 1, panP(p), 6, 0, 0.02);
+      effort(p, E.heavy, 0.85, 0.22);
+      duck(0.25, 0.35);
+      if (music) music.bump(0.08);
+    } else if (type === T_ASSIST_IN) {
+      sfx(S.assist_in, 0.9, panP(p), 5);
+    } else if (type === T_ASSIST_OUT) {
+      sfx(S.assist_out, 0.6, panP(p), 2);
+    } else if (type === T_PARTNER_KO) {
+      // one of a side's two fighters is out: the round goes on
+      sfx(S.partner_ko, 1, panP(p), 7, 0, 0);
+      effort(p, E.ko, 1, 0.05);
+      announcer.sayLine(p, 'ko', 1.6);
+      announcer.say('partner_ko', p);
+      duck(0.55, 1.4);
+      if (music) music.bump(0.12);
+    }
+  }
+  function ui(name, gain = 1) {
+    const c = UI_CUE[name];
+    const i = c !== undefined ? IDX[c[0]] : IDX[name];
+    if (i === undefined) return false;
+    sfx(i, (c !== undefined ? c[1] : 1) * gain, 0, 3, 0, c !== undefined ? c[2] : 0);
+    return true;
   }
   function announce(p, code, val) {
     switch (code) {
@@ -563,7 +669,11 @@ export function createAudio(opts = {}) {
       case EV.ANN_TIME: announcer.say('time'); return;
       case EV.ANN_PERFECT: announcer.say('perfect_round'); return;
       case EV.ANN_DRAW: announcer.say('draw'); return;
-      case EV.ANN_WINS: announcer.say('win', val); return;
+      case EV.ANN_WINS: { // best of 3: a round win, or (the deciding round, or no round end seen) the match
+        const w = val === 1 ? 1 : 0, match = RS[0] === 0 || wins[w] >= winsNeeded;
+        announcer.say(isTag ? (match ? 'win_team' : 'round_win_team') : (match ? 'win' : 'round_win'), w);
+        return;
+      }
       case EV.ANN_COUNTER: announcer.say('counter'); return;
       case EV.ANN_PUNISH: announcer.say('punish'); return;
       case EV.ANN_FIRST_ATTACK: announcer.say('first_attack'); return;
@@ -588,6 +698,12 @@ export function createAudio(opts = {}) {
   function update(view) {
     if (view === null || view === undefined || view.p === undefined) return;
     const a = view.p[0], b = view.p[1];
+    if (isTag && view.team !== undefined && view.team !== null) {
+      for (let s2 = 0; s2 < 2; s2++) {
+        const t = view.team[s2];
+        if (t && typeof t.point === 'number' && (t.point === 0 || t.point === 1) && t.point !== pointIx[s2]) setPoint(s2, t.point);
+      }
+    }
     px[0] = a.x; px[1] = b.x; F[0] = (a.x + b.x) * 0.5;
     if (!havePx) { lastX[0] = a.x; lastX[1] = b.x; havePx = true; }
     U[1]++;
@@ -601,9 +717,18 @@ export function createAudio(opts = {}) {
       music.setClock(view.phase === 'fight' && view.timer > 0 && view.timer <= 10);
     }
     lastPhase = view.phase;
+    announcer.tick();
     if (!graph) return;
     for (let i = 0; i < 2; i++) {
       const q = view.p[i];
+      if (fcode[i] === FC_MERIDIAN && q.trait !== undefined) {
+        // Undertow: while her tide drains, the pull loop plays (tide is trait var 0)
+        const tide = q.trait[0] | 0;
+        const on = tide < tidePrev[i] ? 1 : 0;
+        tidePrev[i] = tide;
+        if (on !== pullOn[i]) setPull(i, on);
+        if (pullOn[i] && pullPan[i] !== null && pullPan[i].pan !== undefined) pullPan[i].pan.value = panX(q.x * 100);
+      }
       const dx = Math.abs(q.x - lastX[i]);
       lastX[i] = q.x;
       const walking = !q.airborne && q.hitstun === 0 && q.blockstun === 0 && q.knockdown === 0 && q.move === '' && dx > 0.004 && dx < 0.2;
@@ -616,6 +741,56 @@ export function createAudio(opts = {}) {
         }
       } else stepAcc[i] = 0.3; // first step comes quickly after starting to walk
     }
+  }
+
+  // Slots 3 to 8 (docs/RECAST.md): the trait button plays the type's signature sound; a TRAIT
+  // event (the effect landing: a trap, a stance, a field) plays its second sound.
+  function traitPress(p) {
+    if (p !== 0 && p !== 1) return;
+    const pan = panP(p);
+    switch (fcode[p]) {
+      case FC_CURFEW: sfx(S.gadget_grapple, 0.85, pan, 3, 0, 0.03); return;
+      case FC_STACCATO: sfx(S.sticks_twirl, 0.85, pan, 3, 0, 0.03); return;
+      case FC_KILN: stance[p] ^= 1; sfx(stance[p] ? S.void_pull : S.radiant_rise, 0.85, pan, 3, 0, 0.02); return;
+      case FC_BREAKER: sfx(S.magnet_hum, 0.85, pan, 3, 0, 0.02); return;
+      case FC_UNDERSTORY: sfx(S.vine_creak, 0.85, pan, 3, 0, 0.04); return;
+      case FC_PAPER: sfx(S.gag_pop, 0.85, pan, 3, 0, 0.03); if (rnd() < 0.6) effort(p, E.taunt, 0.85, 0.12); return; // and a laugh
+      default:
+    }
+  }
+  function traitEffect(p, fc, a) {
+    const pan = panP(p);
+    switch (fc) {
+      case FC_CURFEW: sfx(S.gadget_snap, 0.85, pan, 3, 0, 0.03); return true;
+      case FC_STACCATO: sfx(S.tempo_tick, 0.8, pan, 2, 0, 0); return true;
+      case FC_KILN: if (a === 1 || a === 2) stance[p] = a - 1; sfx(stance[p] ? S.void_pull : S.radiant_rise, 0.7, pan, 3, 0, 0.02); return true;
+      case FC_BREAKER: sfx(S.field_pulse, 0.8, pan, 3, 0, 0.03); return true;
+      case FC_UNDERSTORY: sfx(S.spore_puff, 0.8, pan, 3, 0, 0.04); return true;
+      case FC_PAPER: sfx(S.decoy_pop, 0.8, pan, 3, 0, 0.04); return true;
+      default: return false;
+    }
+  }
+  function setPull(i, on) {
+    pullOn[i] = on;
+    if (on) sfx(S.tide_draw, 0.8, panP(i), 3, 0, 0.02); // the tide gathers as she starts to pull
+    if (on && pullSrc[i] === null) {
+      const b = abuf[S.tide_loop];
+      if (b === null || b === undefined) return;
+      pullGain[i] = ctx.createGain(); pullGain[i].gain.value = 0;
+      pullPan[i] = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain();
+      pullGain[i].connect(pullPan[i]); pullPan[i].connect(sfxBus);
+      const src = ctx.createBufferSource();
+      src.buffer = b; src.loop = true; src.connect(pullGain[i]); src.start();
+      pullSrc[i] = src;
+    }
+    if (pullGain[i] === null) return;
+    const g = pullGain[i].gain, t = ctx.currentTime;
+    g.cancelScheduledValues(t);
+    g.setTargetAtTime(on ? 0.55 : 0, t, on ? 0.06 : 0.18);
+  }
+  function stopPull(i) {
+    if (pullSrc[i] !== null) { try { pullSrc[i].stop(); } catch (e) { /* ignore */ } pullSrc[i].disconnect(); pullGain[i].disconnect(); pullPan[i].disconnect(); }
+    pullSrc[i] = null; pullGain[i] = null; pullPan[i] = null; pullOn[i] = 0; tidePrev[i] = 0;
   }
 
   // ---- fighters -----------------------------------------------------------------------
@@ -654,29 +829,63 @@ export function createAudio(opts = {}) {
     }
     if (voiceJobs.length) { voiceBusy = true; setTimeout(voiceSlice, 0); }
   }
+  // setFighters([a, b], names?) for 1v1; setFighters([[a1, a2], [b1, b2]], names?) for tag
+  // (names [[..], [..]]). The first of each pair starts on point.
   function setFighters(ids, nm) {
-    for (let p = 0; p < 2; p++) {
-      const id = ids && ids[p] ? String(ids[p]) : '';
-      fighters[p] = id;
-      // Same fighter on both sides: the mirror gets a slightly different voice.
-      seeds[p] = p === 1 && ids && ids[0] === ids[1] ? 7 : 1;
+    isTag = !!(ids && Array.isArray(ids[0]) && Array.isArray(ids[1]));
+    const seen = [];
+    for (let j = 0; j < 2; j++) for (let p = 0; p < 2; p++) {
+      const id = isTag ? String(ids[p][j] || '') : j === 0 && ids && ids[p] ? String(ids[p]) : '';
+      team[p][j] = id;
+      // The same fighter twice in a match: each copy gets a slightly different voice.
+      let sd = 1;
+      for (const x of seen) if (x === id) sd += 6;
+      seen.push(id);
+      teamSeed[p][j] = sd;
+      const nmx = isTag ? (nm && nm[p] && nm[p][j]) : (nm && j === 0 ? nm[p] : '');
+      teamNames[p][j] = nmx || prettyName(id);
       if (!id) continue;
-      const key = voiceKey(id, seeds[p]);
+      const key = voiceKey(id, sd);
       if (!voiceCache.has(key)) {
-        const ent = { id, seed: seeds[p], raw: [], next: 0, total: EFFORTS.length * EFFORT_VARIANTS, done: false, bufs: null, started: false, params: null, hseed: 0 };
+        const ent = { id, seed: sd, raw: [], next: 0, total: EFFORTS.length * EFFORT_VARIANTS, done: false, bufs: null, started: false, params: null, hseed: 0 };
         voiceCache.set(key, ent);
         voiceJobs.push(ent);
       }
     }
-    // Keep the cache small: forget finished fighters not in this match beyond six.
-    if (voiceCache.size > 6) for (const [k, ent] of voiceCache) { if (voiceCache.size <= 6) break; if (ent.done && ent.id !== fighters[0] && ent.id !== fighters[1]) voiceCache.delete(k); }
-    assignVoices();
+    wins[0] = 0; wins[1] = 0; RS[0] = 0;
+    for (let p = 0; p < 2; p++) { pointIx[p] = 1; setPoint(p, 0); }
+    // Keep the cache small: forget finished fighters not in this match beyond eight.
+    if (voiceCache.size > 8) for (const [k, ent] of voiceCache) { if (voiceCache.size <= 8) break; if (ent.done && !team[0].includes(ent.id) && !team[1].includes(ent.id)) voiceCache.delete(k); }
     if (voiceJobs.length) {
       if (opts.sync || !hasTimers) { const ts = tableReady; tableReady = true; voiceSlice(); tableReady = ts; }
       else if (!voiceBusy) { voiceBusy = true; setTimeout(voiceSlice, 0); }
     }
-    names = nm || [prettyName(ids && ids[0]), prettyName(ids && ids[1])];
+    assignVoices();
+    names = isTag ? [teamNames[0].filter(Boolean).join(' and '), teamNames[1].filter(Boolean).join(' and ')] : [teamNames[0][0], teamNames[1][0]];
     announcer.setNames(names);
+    applyLines();
+  }
+  // Put a side's fighter j (0 or 1) on point: its voice, trait sounds and lines take over.
+  function setPoint(p, j) {
+    if (pointIx[p] === j) return;
+    const id = team[p][j];
+    if (graph && fighters[p] !== id) stopPull(p);
+    pointIx[p] = j;
+    fighters[p] = id;
+    seeds[p] = teamSeed[p][j];
+    fcode[p] = FIGHTER_CODE[id] || 0;
+    stance[p] = 0;
+    tidePrev[p] = 0x7fffffff;
+    effortUntil[p] = 0;
+    assignVoices();
+    announcer.setPoint(p, p + 2 * j);
+  }
+  function applyLines() {
+    const F2 = linesData && linesData.fighters;
+    for (let j = 0; j < 2; j++) for (let p = 0; p < 2; p++) {
+      const id = team[p][j];
+      announcer.setFighterLines(p + 2 * j, F2 && id ? F2[id] : null, teamNames[p][j]);
+    }
   }
   function prettyName(id) {
     if (!id) return '';
@@ -688,6 +897,7 @@ export function createAudio(opts = {}) {
     if (typeof fetch !== 'function' || opts.noFetch) return;
     const base = opts.dataBase || new URL('../../data/audio/', import.meta.url).href;
     fetch(base + 'announcer.json').then(r => r.ok ? r.json() : null).then(d => { if (d && d.lines) { announcer.setData(d); if (names) announcer.setNames(names); } }).catch(() => {});
+    if (!linesData) fetch(base + 'lines.json').then(r => r.ok ? r.json() : null).then(d => { if (d && d.fighters) { linesData = d; if (names) applyLines(); } }).catch(() => {});
     fetch(base + 'voices.json').then(r => r.ok ? r.json() : null).then(d => {
       if (d && d.voices && !voiceTable) voiceTable = d.voices;
     }).catch(() => {}).then(() => { tableReady = true; });
@@ -748,7 +958,12 @@ export function createAudio(opts = {}) {
     setStage, // optional: the stage file (data/stages/<id>.json) for surfaces per area and its ambience bed
     ambience(id) { wantAmbience(id); },
     onSubtitle(fn) { subtitle = typeof fn === 'function' ? fn : null; },
-    play(name, gain = 1) { const i = IDX[name]; if (i !== undefined) sfx(i, gain, 0, 3, 0, 0); }, // UI sounds: ui_move, ui_ok, ui_back, ui_start
+    play(name, gain = 1) { const i = IDX[name]; if (i !== undefined) sfx(i, gain, 0, 3, 0, 0); }, // any sound by name
+    ui, // menu cues by name: move hover tick ok back deny lock ready start random tab toggle vs slam stage pause resume
+    uiCues: () => Object.keys(UI_CUE),
+    setRules(r) { if (r && r.winsNeeded > 0) winsNeeded = r.winsNeeded | 0; else if (r && r.round && r.round.winsNeeded > 0) winsNeeded = r.round.winsNeeded | 0; },
+    get team() { return { tag: isTag, point: [pointIx[0], pointIx[1]], fighters: [fighters[0], fighters[1]], wins: [wins[0], wins[1]] }; },
+    _tagEvent: tagEvent, _T: { TAG_OUT: T_TAG_OUT, TAG_IN: T_TAG_IN, ASSIST_IN: T_ASSIST_IN, ASSIST_OUT: T_ASSIST_OUT, PARTNER_KO: T_PARTNER_KO },
     get ready() { return graph && built >= ORDER.length; },
     get context() { return ctx; },
     get stats() { return stats; },
@@ -761,7 +976,8 @@ export function createAudio(opts = {}) {
     _buffers: abuf,
     _refill: refill,
     _musicTick() { if (music) music.tick(); },
-    dispose() { if (music) music.dispose(); if (ctx && ctx.close && !opts.context) ctx.close(); },
+    sayLine(p, situation) { return announcer.sayLine(p, situation); }, // e.g. 'taunt' from the UI or a mode
+    dispose() { stopPull(0); stopPull(1); if (music) music.dispose(); if (ctx && ctx.close && !opts.context) ctx.close(); },
   };
   return api;
 }

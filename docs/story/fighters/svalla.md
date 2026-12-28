@@ -7,18 +7,18 @@
 | **Height / age** | 169 cm / 35 |
 | **Home stage** | Glacier station |
 | **Role** | Glacier scientist with the ice listening to her |
-| **Fights like** | Ice grows on the floor; slides and slippery footing |
+| **Fights like** | Frost elemental; ice floors, slides, ice armour |
 | **Story** | Opponent in chapter 4. Plays chapter 6. Speaks Rimeholt's line in chapter 12. |
 
 ## Bio
 Svala's mother, Ragna, died in the Whiteout of 281 AK, two metres from her own front door. Svala was sixteen. Ilse Brandt, her mother's best friend, took her in, and between them they built the rest of Svala's life out of load tables, bad soup and a great deal of silence. Svala became a glaciologist: she lives most of the year at the glacier research station on the Sigrun Ice, measuring how the ice moves, a few centimetres a day, and listening to it with instruments nobody else in Rimeholt understands. She skis everywhere. She has been told she's hard to know. She doesn't mind.
 
-On the night of the break the Rimeholt strand fell onto the Sigrun Gate, and the Frost came into Svala as attention: the ice *listens* to her now, and she to it. Frost crawls out from her boots across any floor. She can harden it into a path, a wall, a slick that sends you sliding past her. She can hear meltwater moving under a glacier three kilometres away.
+On the night of the break the Rimeholt strand fell onto the Sigrun Gate, and the Frost came into Svala as attention: the ice *listens* to her now, and she to it. Frost crawls out from her boots across any floor. She can harden it into a path, a wall, a slick that sends you sliding past her, and she rides her own ice like a ski run. When she's hit, the glacier answers: **ice armour** grows over her shoulders and forearms in blue plates, thicker the longer she stands still. She can hear meltwater moving under a glacier three kilometres away.
 
 What she hears in chapter 4, in the Forest of Glass, is that the forest has grown round the strand to heal itself, and that taking it would kill the grove. It's the first time she's ever said no to Ilse. It is not the last.
 
 ## Look (for art)
-Medium height, wiry, wind-burned cheeks, pale blue eyes. A long **white-blonde braid** that frosts at the tips. A heavy **cream-and-grey knitted jumper** in a Rimeholt pattern under a fitted storm shell, ski trousers, crampons. A brass **field instrument** (like a sextant crossed with a stethoscope) on a strap. Frost patterns spread from her boots and fingertips like fern leaves.
+Medium height, wiry, wind-burned cheeks, pale blue eyes. A long **auburn braid** that frosts at the tips. A heavy **cream-and-grey yoked jumper** in a Rimeholt pattern, showing at the open front of a puffy rust-coloured parka with a fur ruff; ski trousers, crampons. A brass **field instrument** (like a sextant crossed with a stethoscope) on a strap. Frost patterns spread from her boots and fingertips like fern leaves. **Ice armour** grows in clear blue plates over the parka's shoulders and down her forearms, cracking and re-forming as she fights. Her skin stays her own; no blue skin, no ice-statue body.
 
 ## Voice
 Low, dry, direct, few words. Deadpan, and funnier than she looks. Doesn't do small talk; does do loyalty, completely.
@@ -26,6 +26,7 @@ Low, dry, direct, few words. Deadpan, and funnier than she looks. Doesn't do sma
 **Never says:** "Leave them out there."
 
 ## Relationships
+- **Jun Park (Staccato):** Ilse's runner for four winters, the annoying teenager drumming on the stove. Svala was the one who drove him to the night train when he left. She carries his message home in chapter 6.
 - **Ilse Brandt (The Curfew):** the woman who raised her. Svala loves her, defies her, fights her twice, and pulls her out of a crevasse. "I'm not leaving you in a storm. That's the whole line, Ilse."
 - **Ragna Einarsdóttir:** her mother. The red doors in the Curfew's ending are named after her.
 - **Marisol Vega (Kiln):** fire to her ice. They bicker like sisters and would each walk into a furnace or a blizzard for the other.
