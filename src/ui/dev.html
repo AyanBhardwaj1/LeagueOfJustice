@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>League of Justice · UI dev page</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  /* a stand-in for the WebGL stage so the HUD is judged over a picture, not over black */
+  #fakegame { position: absolute; inset: 0; background:
+      radial-gradient(ellipse at 70% 20%, rgba(224, 176, 96, 0.35), transparent 40%),
+      linear-gradient(180deg, #0a1a2e 0%, #123a4e 58%, #1d2a30 58.2%, #0b1216 100%); }
+  #fakegame .fig { position: absolute; bottom: 14%; width: 9%; height: 46%; background: linear-gradient(180deg, #8a8f98, #555b66); border-radius: 40% 40% 8% 8%; }
+  #fakegame .fig.a { left: 33%; } #fakegame .fig.b { left: 58%; height: 51%; background: linear-gradient(180deg, #7d8592, #4a505a); }
+  #fakegame .crane { position: absolute; left: 8%; bottom: 42%; width: 1.2%; height: 40%; background: #06121c; }
+  #fakegame .crane::after { content: ''; position: absolute; left: 0; top: 0; width: 1500%; height: 6%; background: #06121c; }
+  #ui { position: absolute; inset: 0; }
+  #devbar { position: absolute; right: 6px; bottom: 6px; z-index: 10; font: 11px system-ui; color: #889; opacity: 0.5; }
+  #devbar:hover { opacity: 1; }
+  #devbar a { color: #cbd; margin-left: 6px; }
+  body.shot #devbar { display: none; }
+</style>
+</head>
+<body>
+<div id="fakegame"><div class="crane"></div><div class="fig a"></div><div class="fig b"></div></div>
+<div id="ui"></div>
+<div id="devbar"></div>
+<script type="module">
+// UI dev page: every screen with fake data, no game behind it. ?scene=<name>&palette=redgreen&large
+import { createUI } from './ui.js';
+import * as EV from '../sim/events.js';
+
+const q = new URLSearchParams(location.search);
+const scene = q.get('scene') || 'title';
+if (q.has('shot')) document.body.classList.add('shot');
+
+const roster = await fetch('../../data/roster.json').then((r) => r.json()).catch(() => null);
+
+// ---- fake ctx (what main.js gives the UI)
+const settings = { 'volume.master': 0.8, 'volume.music': 0.7, 'volume.sfx': 0.85, 'volume.voice': 0.85, frameCounter: false, quality: 'auto',
+  colorBlind: q.get('palette') || 'off', reduceFlash: q.has('calm'), reduceShake: false, subtitles: true, largeText: q.has('large'), inputDisplay: true, frameData: true };
+const bindings = { players: [
+  { keys: { up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'], L: ['KeyU'], M: ['KeyI'], H: ['KeyO'], T: ['KeyJ'], X: ['KeyK'], G: ['KeyL'], I: ['Semicolon'], start: ['Enter'] }, pad: {} },
+  { keys: { up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'], L: ['Numpad4'], M: ['Numpad5'], H: ['Numpad6'], T: ['Numpad1'], X: ['Numpad2'], G: ['Numpad3'], I: ['Numpad0'], start: ['NumpadEnter'] }, pad: {} },
+] };
+const fakeInput = {
+  bindings,
+  labelOf: (c) => c.replace(/^Key/, '').replace(/^Numpad/, 'Num ').replace('Semicolon', ';').replace('ArrowUp', '\u2191').replace('ArrowDown', '\u2193').replace('ArrowLeft', '\u2190').replace('ArrowRight', '\u2192'),
+  devices: () => ({ storage: 'ok', gamepads: 'ok', pads: [], message: '' }),
+  captureBinding: (p, a, cb) => {
+    const f = (e) => { e.preventDefault(); window.removeEventListener('keydown', f, true); if (e.code === 'Escape') cb(null); else { bindings.players[p].keys[a] = [e.code]; cb({ ok: true, moved: [] }); } };
+    window.addEventListener('keydown', f, true);
+    return () => window.removeEventListener('keydown', f, true);
+  },
+  resetBindings: () => {}, applyPreset: () => {},
+};
+const training = { recording: false, playing: false, recLen: 0, recPos: 0, slot: 1, dummy: 'stand', cpuLevel: 3,
+  keys: 'Backspace resets · 7 8 9 reset left, middle, right · 0 records · minus plays back',
+  options: { dummyGuard: 'after-first', infiniteHealth: true, infiniteMeter: false, counterHitAll: false, showBoxes: false } };
+const ctx = {
+  roster, stages: [{ id: 'tidal_lock', name: 'Tidal lock' }],
+  input: fakeInput, settings, set: (k, v) => { settings[k] = v; ui.applySettings(); },
+  speedReport: () => 'League of Justice speed report\nBuild: grey box (dev page)\nThis is a fake report from the UI dev page.\nFrames: 1800, average 16.7 ms, worst 33.1 ms\nGPU: SwiftShader (software, not a real number)',
+  start: q.has('nostart') ? undefined : () => new Promise((res) => setTimeout(res, 1400)),
+  rematch: () => ui.show('fight'), toSelect: () => {}, toMenu: () => {}, resume: () => {}, pause: () => {},
+  trainingOption: (k, v) => { if (k === 'dummyStance') training.dummy = v; else if (k === 'cpuLevel') training.cpuLevel = v; else training.options[k] = v; },
+  trainingReset: () => {},
+  record: () => { training.recording = true; training.playing = false; },
+  playback: () => { training.playing = true; training.recording = false; },
+  stopRecording: () => { training.recording = training.playing = false; },
+  trainingInfo: training,
+};
+const ui = createUI(document.getElementById('ui'), ctx);
+window.ui = ui; window.ctx = ctx;
+
+// ---- fake views (same fields as src/sim/view.js)
+function player(id, o = {}) {
+  const f = roster && roster.fighters.find((x) => x.id === id);
+  return Object.assign({ id, name: f ? f.name : id, x: 0, y: 0, vx: 0, vy: 0, facing: 1,
+    health: 10000, healthMax: 10000, recover: 0, meter: 0, state: 'idle', move: '', moveName: '', moveFrame: 0, movePhase: '', moveLength: 0,
+    hitstun: 0, blockstun: 0, hitstopSelf: 0, crouching: false, airborne: false, guarding: false, knockdown: false,
+    combo: 0, comboDamage: 0, juggle: 0, counter: 0, punish: 0, invuln: false, armor: 0, lastStartup: 32767, lastAdvantage: 32767, inputs: 0 }, o);
+}
+const view = { frame: 100, phase: 'fight', round: 2, timer: 47, wins: [1, 0], hitstop: 0, superBy: -1, vow: { active: false, stakes: [0, 0], winner: -1 },
+  stage: { id: 'tidal_lock', area: 0, halfWidth: 6, wallBroken: false, floorBroken: false },
+  p: [player('meridian'), player('gravel_saint', { facing: -1 })] };
+const ring = { count: 0, data: new Int32Array(8 * 64) };
+function ev(type, pl, a = 0, b = 0, c = 0) { const k = ring.count++ * 8; ring.data.set([type, view.frame, pl, a, b, c, 0, 0], k); }
+function frames(n, fn) { for (let i = 0; i < n; i++) { view.frame++; ring.count = 0; if (fn) fn(i); ui.hud(view, ring); } }
+
+const scenes = {
+  title: () => ui.show('title'),
+  menu: () => ui.show('menu'),
+  select: () => ui.show('select', { mode: 'versus', cpu: false }),
+  selectcpu: () => { ui.show('select', { mode: 'versus', cpu: true }); const e = { ok: true }; ui.tick(e, null); ui.tick({ right: true }, null); },
+  stage: () => ui.show('stage', { mode: 'versus', fighters: ['meridian', 'gravel_saint'], cpu: [0, 3] }),
+  vs: () => { ctx.start = undefined; ui.show('vs', { mode: 'versus', fighters: ['meridian', 'gravel_saint'], cpu: [0, 3], stage: 'tidal_lock' }); },
+  pause: () => { hudMid(); ui.show('pause', { mode: 'versus' }); },
+  trainpause: () => { trainingScene(); ui.show('pause', { mode: 'training', page: 'training' }); },
+  results: () => ui.show('results', { winner: 0, fighters: ['meridian', 'gravel_saint'], names: ['Meridian', 'Gravel Saint'], wins: [2, 1], line: 'The tide always comes back for what it is owed.', mode: 'versus', cpu: [0, 3] }),
+  settings: () => ui.show('settings', { tab: q.get('tab') || 'sound' }),
+  hud: () => hudMid(),
+  intro: () => { ui.show('fight'); view.phase = 'intro'; view.round = 3; view.wins = [1, 1]; view.timer = 99; frames(2); },
+  ko: () => { hudMid(); view.p[1].health = 0; view.p[1].recover = 0; view.phase = 'ko'; frames(2); },
+  training: () => trainingScene(),
+  subtitle: () => { hudMid(); ui.subtitles('The harbour keeps what the sea gives back.', 'meridian', 4000, 'intro'); },
+  demo: () => demo(),
+};
+
+function hudMid() {
+  ui.show('fight');
+  frames(2);
+  const P0 = view.p[0], P1 = view.p[1];
+  P0.health = 6400; P0.recover = 1100; P0.meter = 2400;
+  P1.meter = 4000;
+  frames(40);
+  frames(1, () => ev(EV.PERFECT_GUARD, 1));
+  for (let k = 1; k <= 7; k++) frames(6, (i) => { if (i === 0) { P0.combo = k; P0.comboDamage = k * 334; P1.health = 10000 - 2500 - k * 1050; if (k === 1) ev(EV.HIT, 0, 300, 2, 1); } });
+  P1.health = 1700;
+  frames(10);
+}
+
+function trainingScene() {
+  view.timer = -1; view.round = 1; view.wins = [0, 0]; view.phase = 'fight';
+  const P0 = view.p[0];
+  ui.show('fight');
+  const seq = [[0, 8], [1 << 8, 4], [(1 << 8) | (1 << 10), 2], [1 << 10, 3], [(1 << 10) | (1 << 2), 1], [0, 6], [1 << 1, 2], [0, 12], [(1 << 8) | (1 << 1), 3], [1 << 8, 9], [(1 << 8) | 1, 2], [(1 << 9) | (1 << 7), 4], [0, 20]];
+  for (const [bits, n] of seq) frames(n, () => { P0.inputs = bits; ui.training(view, training); });
+  P0.lastMove = '236H'; P0.lastMoveName = 'Undertow'; P0.move = '236H'; P0.moveName = 'Undertow'; P0.lastStartup = 14; P0.lastAdvantage = -6; P0.combo = 3; P0.comboDamage = 1840;
+  view.p[1].health = 8160;
+  training.recording = true; training.recPos = 186; training.recLen = 600;
+  frames(2, () => ui.training(view, training));
+}
+
+function demo() {
+  ui.show('fight');
+  let t = 0;
+  const P0 = view.p[0], P1 = view.p[1];
+  setInterval(() => {
+    t++; view.frame++; ring.count = 0;
+    view.timer = 99 - ((t / 60) | 0) % 100;
+    P1.health = 10000 - ((t * 7) % 10000); P1.recover = 600;
+    P0.meter = (t * 5) % 4400;
+    P0.combo = (t % 240) < 120 ? ((t % 240) / 12 | 0) : 0; P0.comboDamage = P0.combo * 280;
+    if (t % 240 === 12) ev(EV.HIT, 0, 300, 2, 1);
+    if (t % 300 === 150) ev(EV.PERFECT_GUARD, 1);
+    if (t % 300 === 200) ev(EV.BREAKAWAY, 1);
+    P0.inputs = [0, 256, 256 | 1024, 1024, 1024 | 4, 0][(t / 8 | 0) % 6];
+    ui.hud(view, ring); ui.training(view, training);
+  }, 16);
+}
+
+(scenes[scene] || scenes.title)();
+document.getElementById('devbar').innerHTML = Object.keys(scenes).map((s) => `<a href="?scene=${s}">${s}</a>`).join('');
+window.__ready = true;
+</script>
+</body>
+</html>

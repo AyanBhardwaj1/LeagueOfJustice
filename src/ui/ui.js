@@ -1,0 +1,237 @@
+// League of Justice UI: the DOM overlay over the WebGL canvas.
+//
+//   import { createUI } from './ui/ui.js';
+//   const ui = createUI(document.getElementById('ui'), ctx);
+//   ui.show(screen, args)   'title' | 'menu' | 'select' | 'stage' | 'loading' | 'vs' | 'fight' | 'pause'
+//                           | 'results' | 'settings'
+//   ui.hud(view, events)    every rendered frame of a fight; allocation-free
+//   ui.training(view, info) every frame in training; allocation-free
+//   ui.subtitles(text, speaker, ms, id)
+//   ui.tick(edges1, edges2) once per frame while a menu screen is up (input.menu(0), input.menu(1))
+//   ui.screen               current screen name;  ui.isMenuOpen()
+//
+// ctx (from main.js, owner cse):
+//   roster (data/roster.json), stages [{id,name}], input, audio, settings, set(key, value),
+//   start({mode, fighters, cpu, stage}) -> Promise, rematch(), toSelect(), toMenu(), resume(), pause(),
+//   speedReport() -> string, trainingOption(key, value), trainingReset(layout),
+//   record(slot), playback(slot), stopRecording()
+// Every ctx member is optional, so the dev page (src/ui/dev.html) can run the UI alone.
+//
+// Owner: ui.
+
+import { h } from './dom.js';
+import { createHud } from './hud.js';
+import { createTrainingOverlay } from './training.js';
+import { createBackdrop } from './backdrop.js';
+import { readSetting, applyAccessibility } from './prefs.js';
+import { rosterOf, stagesOf } from './catalog.js';
+import { createTitle } from './screens/title.js';
+import { createMainMenu } from './screens/mainmenu.js';
+import { createSelect } from './screens/select.js';
+import { createStageSelect } from './screens/stage.js';
+import { createVs } from './screens/vs.js';
+import { createPause } from './screens/pause.js';
+import { createResults } from './screens/results.js';
+import { createSettings } from './screens/settings.js';
+
+const STYLES = ['ui.css', 'hud.css', 'screens.css', 'training.css'];
+const BANNER_LINES = new Set(['round_1', 'round_2', 'round_3', 'final_round', 'fight', 'ko', 'double_ko', 'time', 'draw', 'win', 'vow', 'vow_won']);
+
+export function createUI(root, ctx = {}) {
+  ensureStyles();
+  root.classList.add('loj-ui');
+
+  const roster = rosterOf(ctx.roster);
+  const stages = stagesOf(ctx.roster, ctx.stages);
+  const nameById = new Map(roster.map((f) => [f.id, f.name]));
+
+  // layers, bottom to top
+  const backdrop = createBackdrop();
+  const hudLayer = h('div.layer.hud-layer');
+  const trainLayer = h('div.layer.train-layer');
+  const screenLayer = h('div.layer.screen-layer');
+  const subLayer = h('div.layer.sub-layer');
+  const toastLayer = h('div.layer.toast-layer');
+  root.append(backdrop.el, hudLayer, trainLayer, screenLayer, subLayer, toastLayer);
+
+  const hud = createHud(hudLayer, { nameOf: (id) => nameById.get(id) || id });
+  const train = createTrainingOverlay(trainLayer, { ctx });
+
+  // subtitles
+  const subBox = h('div.subtitle');
+  const subSpeaker = h('span.sub-speaker');
+  const subText = h('span.sub-text');
+  subBox.append(subSpeaker, subText);
+  subLayer.appendChild(subBox);
+  let subTimer = 0;
+  const hideSub = () => subBox.classList.remove('show');
+
+
+  const ui = {
+    ctx, roster, stages, nameById,
+    screen: '', args: null,
+    show, back, toast, sound,
+    hud(view, events) { hud.update(view, events); },
+    training(view, info) { train.update(view, info); },
+    subtitles,
+    tick,
+    hide() { show('fight'); },
+    isMenuOpen() { return !!current; },
+    applySettings,
+    setting(key, fallback) { return readSetting(ctx, key, fallback); },
+    set(key, value) { if (ctx.set) ctx.set(key, value); else if (ctx.settings) ctx.settings[key] = value; applySettings(); },
+    lastStart: null,        // the last start() request, set by stage select
+    // args for going back to character select from pause or results: same mode, same opponent kind
+    selectArgs(mode, cpu) {
+      const ls = ui.lastStart;
+      const m = (ls && ls.mode) || mode || 'versus';
+      const c = ls ? ls.cpu : cpu;
+      return { mode: m, cpu: m === 'training' || !!(c && c[1]) };
+    },
+  };
+
+  // screens (built on first use)
+  const makers = {
+    title: createTitle, menu: createMainMenu, select: createSelect, stage: createStageSelect,
+    vs: createVs, pause: createPause, results: createResults, settings: createSettings,
+  };
+  const built = {};
+  let current = null;       // screen object or null (fight)
+  const stack = [];         // [name, args] for back()
+
+  function get(name) {
+    if (!built[name]) {
+      const s = makers[name](ui);
+      s.el.classList.add('screen', 'scr-' + name);
+      screenLayer.appendChild(s.el);
+      built[name] = s;
+    }
+    return built[name];
+  }
+
+  function show(name, args) {
+    if (name === 'loading') name = 'vs';
+    if (name === 'hud') name = 'fight';
+    const prevName = ui.screen;
+    if (current) {
+      current.el.classList.remove('active');
+      current.leave && current.leave();
+    }
+    if (args && args.push && prevName && prevName !== 'fight') stack.push([prevName, ui.args]);
+    else if (!args || !args.keepStack) stack.length = 0;
+    ui.screen = name;
+    ui.args = args || null;
+    root.dataset.screen = name;
+    if (name === 'fight') {
+      current = null;
+      hudLayer.classList.add('active');
+      backdrop.set(false);
+      return;
+    }
+    const s = get(name);
+    current = s;
+    const overGame = name === 'pause' || name === 'results' || (name === 'settings' && args && args.overGame);
+    hudLayer.classList.toggle('active', name === 'pause');
+    backdrop.set(!overGame, name);
+    s.enter && s.enter(args || {});
+    s.el.classList.add('active');
+    if (name !== 'pause' && name !== 'results') train.setVisible(false);
+  }
+
+  function back() {
+    const top = stack.pop();
+    if (top) show(top[0], Object.assign({}, top[1] || {}, { keepStack: true, push: false }));
+    else if (ui.screen === 'select' || ui.screen === 'stage' || (ui.screen === 'settings' && !(ui.args && ui.args.overGame))) { show('menu'); return true; }
+    return !!top;
+  }
+
+  // ---- input: edges from input.menu() via tick(), plus DOM keys when nobody ticks us
+  // Screens get (merged, e1, e2): single-cursor screens read merged (arrows are P2's keys by
+  // default, so either player's edges must move the main menu); character select reads e1/e2.
+  let lastTick = 0;
+  const merged = { up: false, down: false, left: false, right: false, ok: false, back: false, start: false, any: false, player: -1, device: '' };
+  function tick(e1, e2) {
+    lastTick = performance.now();
+    if (!current || !current.nav) return;
+    if (!e1 && !e2) return;
+    let used = false;
+    for (const f in merged) {
+      if (typeof merged[f] !== 'boolean') continue;
+      const v = !!((e1 && e1[f]) || (e2 && e2[f]));
+      merged[f] = v;
+      if (v) used = true;
+    }
+    if (!used) return;
+    merged.player = e1 && e1.any ? 0 : e2 && e2.any ? 1 : (e1 && e1.player !== undefined ? e1.player : -1);
+    merged.device = (e1 && e1.any && e1.device) || (e2 && e2.any && e2.device) || 'keyboard';
+    current.nav(merged, e1 || null, e2 || null);
+  }
+
+  const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right', Enter: 'ok', Space: 'ok', Escape: 'back', Backspace: 'back' };
+  const domEdge = { up: false, down: false, left: false, right: false, ok: false, back: false, start: false, any: false, player: 0, device: 'keyboard' };
+  window.addEventListener('keydown', (e) => {
+    if (!current) return;
+    if (performance.now() - lastTick < 300) return;         // input.menu() is driving us
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+    if (current.capturing && current.capturing()) return;
+    const k = KEYMAP[e.code];
+    for (const f in domEdge) if (typeof domEdge[f] === 'boolean') domEdge[f] = false;
+    domEdge.any = true;
+    if (k) domEdge[k] = true;
+    if (e.code === 'Escape') domEdge.start = true;
+    current.nav && current.nav(domEdge, domEdge, null);
+    if (k) e.preventDefault();
+  });
+  root.addEventListener('pointerdown', () => { if (ctx.audio && ctx.audio.resume) ctx.audio.resume(); }, { capture: true });
+
+  function subtitles(text, speaker, ms, id) {
+    if (!readSetting(ctx, 'subtitles', true)) return;
+    if (!text) { hideSub(); return; }
+    if (id && BANNER_LINES.has(id) && ui.screen === 'fight') return;   // the banner already shows it
+    subSpeaker.textContent = speaker && speaker !== 'announcer' ? (nameById.get(speaker) || speaker) : '';
+    subSpeaker.style.display = subSpeaker.textContent ? '' : 'none';
+    subText.textContent = text;
+    subBox.classList.add('show');
+    clearTimeout(subTimer);
+    subTimer = setTimeout(hideSub, ms > 0 ? ms + 600 : 2800);
+  }
+
+  let toastTimer = 0;
+  const toastEl = h('div.toast');
+  toastLayer.appendChild(toastEl);
+  function toast(text, ms = 2200) {
+    toastEl.textContent = text;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+  }
+
+  function sound(name) {
+    const a = ctx.audio;
+    if (a && a.ui) a.ui(name);
+  }
+
+  function applySettings() { applyAccessibility(root, ctx); }
+  applySettings();
+
+  // training overlay visibility follows the mode
+  const trainUpdate = train.update;
+  train.update = (view, info) => { if (ui.screen === 'fight' || ui.screen === 'pause') { train.setVisible(true); trainUpdate(view, info); } };
+
+  return ui;
+}
+
+function ensureStyles() {
+  if (typeof document === 'undefined') return;
+  for (const f of STYLES) {
+    const href = new URL('../../styles/' + f, import.meta.url).href;
+    let found = false;
+    for (const l of document.querySelectorAll('link[rel="stylesheet"]')) if (l.href === href) { found = true; break; }
+    if (found) continue;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    document.head.appendChild(link);
+  }
+}

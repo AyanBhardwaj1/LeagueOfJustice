@@ -1,0 +1,91 @@
+/* League of Justice UI: training overlay (frame data, input display, dummy state). Owner: ui. */
+
+.loj-ui .training { position: absolute; inset: 0; display: none; }
+.loj-ui .training.show { display: block; }
+
+/* ---------- input display (left edge, newest on top) */
+.ir-panel { position: absolute; left: 1.2em; top: 17em; width: 9.6em; }
+.ir:nth-child(n + 16) { display: none; }
+.ir-panel.off { display: none; }
+.ir-title, .fd-title {
+  font-size: calc(0.68em * var(--tx)); font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold);
+  margin-bottom: 0.4em;
+}
+.ir-list { display: flex; flex-direction: column; gap: 0.12em; }
+.ir {
+  display: grid; grid-template-columns: 1.3em 0.9em 1fr 2.1em; align-items: center; gap: 0.35em;
+  height: 1.55em; padding: 0 0.45em; background: rgba(6, 5, 14, 0.62); border-left: 2px solid rgba(243, 181, 74, 0.4);
+  font-size: calc(0.92em * var(--tx));
+}
+.ir:first-child { background: rgba(30, 24, 52, 0.82); border-left-color: var(--gold); }
+.ir.d0 { visibility: hidden; }
+.ir:nth-child(n + 10) { opacity: 0.7; }
+.ir:nth-child(n + 13) { opacity: 0.45; }
+.ir-arrow { position: relative; width: 1.1em; height: 1.1em; }
+.ir-arrow i {
+  position: absolute; inset: 0; margin: auto; width: 0.7em; height: 0.7em;
+  border-top: 0.2em solid var(--text); border-right: 0.2em solid var(--text);
+  transform: rotate(var(--rot, 45deg)) translate(-0.1em, 0.1em);
+}
+.ir.d5 .ir-arrow i { border: 0; width: 0.42em; height: 0.42em; border-radius: 50%; background: var(--muted); transform: none; }
+.ir.d6 { --rot: 45deg; } .ir.d3 { --rot: 90deg; } .ir.d2 { --rot: 135deg; } .ir.d1 { --rot: 180deg; }
+.ir.d4 { --rot: 225deg; } .ir.d7 { --rot: 270deg; } .ir.d8 { --rot: 315deg; } .ir.d9 { --rot: 0deg; }
+.ir-digit { font-family: var(--display); font-weight: 800; color: var(--muted); font-size: 0.95em; text-align: center; }
+.ir-btns { display: flex; gap: 0.15em; }
+.chip {
+  display: none; width: 1.25em; height: 1.25em; line-height: 1.25em; text-align: center; border-radius: 50%;
+  font-style: normal; font-weight: 800; font-size: 0.78em; color: #0a0810;
+}
+.ir.bL .cL, .ir.bM .cM, .ir.bH .cH, .ir.bT .cT, .ir.bX .cX, .ir.bG .cG, .ir.bI .cI { display: inline-block; }
+.cL { background: #e6e9f5; } .cM { background: #ffd47e; } .cH { background: #ff7a3d; }
+.cT { background: #b58cff; } .cX { background: #6fe3c4; } .cG { background: #5cc8e8; } .cI { background: #c3c9e0; }
+.ir-frames { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.85em; }
+.ir:first-child .ir-frames { color: var(--text); }
+
+/* ---------- frame data card (right, under the P2 bar) */
+.fd-card {
+  position: absolute; right: 1.4em; top: 9.4em; width: 17.5em; padding: 0.8em 1em 0.9em;
+  background: linear-gradient(180deg, rgba(14, 11, 28, 0.88), rgba(14, 11, 28, 0.7));
+  border: 1px solid var(--line); border-top: 2px solid var(--gold);
+}
+.fd-card.off { display: none; }
+.fd-move { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6em; margin-bottom: 0.6em; }
+.fd-move-name { font-family: var(--display); font-weight: 800; font-size: calc(1.35em * var(--tx)); line-height: 1.05; color: var(--text); }
+.fd-move-id { font-family: var(--display); font-weight: 700; font-size: calc(1.05em * var(--tx)); color: var(--gold); padding: 0.05em 0.4em; border: 1px solid var(--line); }
+.fd-move-id:empty { display: none; }
+.fd-grid { display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: 0.5em; }
+.fd-cell { display: flex; flex-direction: column; gap: 0.05em; }
+.fd-k { font-size: calc(0.68em * var(--tx)); font-weight: 700; color: var(--muted); white-space: nowrap; }
+.fd-v, .fd-adv { font-family: var(--display); font-weight: 900; font-size: 2em; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.fd-u { font-size: calc(0.66em * var(--tx)); color: var(--muted); }
+.fd-adv.plus { color: var(--plus); }
+.fd-adv.minus { color: var(--minus); }
+.fd-adv.even { color: var(--text); }
+
+/* ---------- status strip (bottom middle) */
+.tr-status {
+  position: absolute; left: 50%; bottom: 1.4em; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 0.35em;
+  font-size: calc(0.9em * var(--tx));
+}
+.tr-dummy { display: flex; gap: 0.5em; align-items: baseline; padding: 0.35em 0.9em; background: rgba(6, 5, 14, 0.7); border: 1px solid var(--line-2); }
+.tr-k { font-size: 0.75em; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+.tr-v { font-weight: 600; }
+.tr-sep { color: var(--muted); }
+.tr-flags { display: flex; gap: 0.4em; }
+.tr-flag { display: none; font-size: 0.78em; font-weight: 700; padding: 0.15em 0.6em; border-radius: 1em; background: rgba(243, 181, 74, 0.16); color: var(--gold-hi); }
+.tr-flag.on { display: inline-block; }
+.tr-rec { display: none; align-items: center; gap: 0.3em; font-weight: 700; padding: 0.3em 0.9em; border-radius: 1em; background: rgba(0, 0, 0, 0.7); }
+.tr-rec.on { display: flex; }
+.rec-dot { width: 0.7em; height: 0.7em; border-radius: 50%; background: #ff3d4a; margin-right: 0.3em; }
+.tr-rec.recording .rec-dot { animation: rec-blink 1s steps(2, end) infinite; }
+.tr-rec.playing .rec-dot { background: var(--plus); border-radius: 0; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+@keyframes rec-blink { 50% { opacity: 0.2; } }
+.reduce-flash .tr-rec.recording .rec-dot { animation: none; }
+.rec-num { font-variant-numeric: tabular-nums; }
+.rec-of { color: var(--muted); }
+.tr-hint { font-size: 0.75em; color: var(--muted); }
+
+/* the Oath meters sit at the bottom corners; keep the status strip clear of them */
+.loj-ui[data-screen="fight"] .tr-status, .loj-ui[data-screen="pause"] .tr-status { bottom: 1.6em; }
+.loj-ui[data-screen="pause"] .training { opacity: 0.35; }

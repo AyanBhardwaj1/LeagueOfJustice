@@ -1,0 +1,246 @@
+/* League of Justice UI: base, tokens, layers, backdrop, shared widgets. Owner: ui. */
+
+@font-face {
+  font-family: 'Big Shoulders Display';
+  font-style: normal;
+  font-weight: 500 900;
+  font-display: swap;
+  src: url(fonts/big-shoulders-display.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(fonts/inter.woff2) format('woff2');
+}
+
+.loj-ui {
+  /* night, gold and the broken ring (docs/readme/banner.svg) */
+  --night: #07070f;
+  --ink: #0d0b1a;
+  --indigo: #151230;
+  --wine: #2a0f1c;
+  --panel: rgba(12, 10, 24, 0.86);
+  --panel-2: rgba(22, 18, 40, 0.92);
+  --line: rgba(243, 181, 74, 0.26);
+  --line-2: rgba(215, 220, 239, 0.12);
+  --gold-hi: #fff1c9;
+  --gold: #f3b54a;
+  --gold-lo: #a8521c;
+  --ember: #ff7a3d;
+  --ember-hi: #ffb347;
+  --text: #eef0f8;
+  --text-2: #c3c9e0;
+  --muted: #8a92b4;
+  --p1: #f3b54a;
+  --p1-deep: #a8521c;
+  --p2: #5cc8e8;
+  --p2-deep: #1f5f86;
+  --hp-hi: #fff7e2;
+  --hp: #ffd47e;
+  --hp-lo: #e9a23b;
+  --hp-low-hi: #ffd0b0;
+  --hp-low: #ff7a3d;
+  --hp-low-lo: #c43a1c;
+  --red: #d7304a;
+  --red-2: #8e1830;
+  --trail: #fff3e2;
+  --plus: #6fe3c4;
+  --minus: #ff7a5c;
+  --display: 'Big Shoulders Display', 'Oswald', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+  --body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --tx: 1;
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: var(--body);
+  font-size: min(1.25vw, 2vh);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  line-height: 1.25;
+}
+.loj-ui *, .loj-ui *::before, .loj-ui *::after { box-sizing: border-box; }
+.loj-ui.large-text { --tx: 1.22; }
+
+/* colour-blind and contrast palettes: the HUD never relies on colour alone (stripes, labels) */
+.loj-ui[data-palette="redgreen"] {
+  --p1: #ffb000; --p1-deep: #9a5a00;
+  --p2: #4aa3ff; --p2-deep: #1d4f99;
+  --red: #b04ad8; --red-2: #5a1c78;
+  --hp-low: #ffb000; --hp-low-lo: #b06a00; --hp-low-hi: #ffe2a0;
+  --plus: #4aa3ff; --minus: #ffb000;
+}
+.loj-ui[data-palette="blueyellow"] {
+  --p1: #ff5c8a; --p1-deep: #9a1f48;
+  --p2: #2fd1c4; --p2-deep: #106e66;
+  --hp-hi: #ffffff; --hp: #f2f2f2; --hp-lo: #c9c9d2;
+  --red: #ff3d5e; --red-2: #8a1028;
+  --gold: #ff8fae; --gold-hi: #ffe0ea; --gold-lo: #b0406a;
+  --plus: #2fd1c4; --minus: #ff5c8a;
+}
+.loj-ui[data-palette="contrast"] {
+  --panel: rgba(0, 0, 0, 0.94); --panel-2: #000;
+  --line: rgba(255, 255, 255, 0.6); --line-2: rgba(255, 255, 255, 0.4);
+  --text: #fff; --text-2: #fff; --muted: #d8d8d8;
+  --p1: #ffd400; --p2: #00d0ff;
+  --hp-hi: #fff; --hp: #fff; --hp-lo: #e8e8e8;
+  --red: #ff3355; --trail: #9a9a9a;
+  --plus: #00e0a0; --minus: #ff6a3d;
+}
+
+/* ---------- layers */
+.loj-ui .layer { position: absolute; inset: 0; pointer-events: none; }
+.loj-ui .hud-layer { opacity: 0; transition: opacity 0.25s; }
+.loj-ui .hud-layer.active { opacity: 1; }
+.loj-ui .screen-layer .screen {
+  position: absolute; inset: 0;
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.22s ease, visibility 0s linear 0.22s;
+}
+.loj-ui .screen-layer .screen.active {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transition: opacity 0.18s ease, visibility 0s;
+}
+
+/* ---------- backdrop */
+.loj-ui .backdrop { opacity: 0; transition: opacity 0.35s; }
+.loj-ui .backdrop.active { opacity: 1; }
+.backdrop .bd-sky { position: absolute; inset: 0; background: linear-gradient(180deg, #06060d 0%, #120f28 52%, #26101c 100%); }
+.backdrop .bd-glow {
+  position: absolute; left: 50%; top: 46%; width: 90em; height: 56em; transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(255, 179, 71, 0.30), rgba(255, 90, 54, 0.10) 45%, rgba(255, 90, 54, 0) 72%);
+}
+.backdrop .bd-ring {
+  position: absolute; left: 50%; top: 42%; width: 46em; height: 46em; transform: translate(-50%, -50%);
+  opacity: 0.16;
+}
+.backdrop .bd-ring svg { width: 100%; height: 100%; animation: bd-turn 120s linear infinite; }
+@keyframes bd-turn { to { transform: rotate(360deg); } }
+.backdrop .bd-skyline { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 34%; }
+.backdrop .bd-embers { position: absolute; inset: 0; overflow: hidden; }
+.backdrop .ember {
+  position: absolute; bottom: -2%; width: 0.28em; height: 0.28em; border-radius: 50%;
+  background: #ffb347; box-shadow: 0 0 0.6em 0.15em rgba(255, 140, 60, 0.6);
+  opacity: 0; animation: ember 13s linear infinite;
+}
+@keyframes ember {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: 0.9; }
+  80% { opacity: 0.5; }
+  100% { transform: translate(var(--drift, 20px), -96vh); opacity: 0; }
+}
+.backdrop .bd-grain {
+  position: absolute; inset: 0; opacity: 0.5;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 0.5px, transparent 0.6px);
+  background-size: 6px 6px;
+}
+.backdrop .bd-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%); }
+.backdrop[data-for="title"] .bd-ring { opacity: 0.07; width: 58em; height: 58em; top: 40%; }
+.backdrop[data-for="menu"] .bd-ring { left: 70%; top: 50%; width: 40em; height: 40em; opacity: 0.13; }
+.backdrop[data-for="menu"] .bd-glow { left: 70%; }
+.backdrop[data-for="select"] .bd-ring, .backdrop[data-for="stage"] .bd-ring, .backdrop[data-for="settings"] .bd-ring { opacity: 0.06; }
+.reduce-flash .backdrop .ember { animation-duration: 30s; }
+.reduce-flash .backdrop .bd-ring svg { animation: none; }
+
+/* ---------- shared: headings, hints, buttons */
+.loj-ui h1, .loj-ui h2, .loj-ui h3 { margin: 0; font-weight: 800; }
+.loj-ui .hints {
+  position: absolute; left: 0; right: 0; bottom: 1.5em;
+  display: flex; justify-content: center; gap: 2.2em;
+  font-size: calc(0.92em * var(--tx)); color: var(--muted);
+}
+.loj-ui .hint { display: inline-flex; align-items: center; gap: 0.45em; }
+.loj-ui kbd {
+  font-family: var(--body); font-size: 0.82em; font-weight: 700; color: var(--text);
+  padding: 0.18em 0.5em; border-radius: 0.3em;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); border-bottom-width: 2px;
+}
+.loj-ui kbd.pad { border-radius: 1em; min-width: 1.7em; text-align: center; }
+.loj-ui .btn {
+  pointer-events: auto; cursor: pointer;
+  font: 700 calc(1em * var(--tx)) var(--body); color: var(--night);
+  padding: 0.55em 1.3em; border: 0;
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold) 55%, #d98b2e);
+  clip-path: polygon(0.5em 0, 100% 0, calc(100% - 0.5em) 100%, 0 100%);
+}
+.loj-ui .btn:hover { filter: brightness(1.1); }
+
+/* ---------- list menu (menu.js) */
+.loj-ui .menu { display: flex; flex-direction: column; gap: 0.16em; }
+.loj-ui .menu-header {
+  margin: 0.9em 0 0.25em; padding-left: 1.5em;
+  font: 700 calc(0.74em * var(--tx)) var(--body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold);
+  opacity: 0.85;
+}
+.loj-ui .menu-header:first-child { margin-top: 0; }
+.loj-ui .menu-item {
+  position: relative; isolation: isolate; display: flex; align-items: center; gap: 1em;
+  min-height: 2.6em; padding: 0.3em 1.2em 0.3em 1.5em;
+  font-size: calc(1.12em * var(--tx)); font-weight: 600; color: var(--text-2);
+  cursor: pointer; outline: none;
+  transition: color 0.12s, transform 0.12s;
+}
+.loj-ui .menu-item::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0;
+  background: linear-gradient(90deg, rgba(243, 181, 74, 0.34), rgba(243, 181, 74, 0.07) 70%, rgba(243, 181, 74, 0));
+  clip-path: polygon(0.7em 0, 100% 0, calc(100% - 0.7em) 100%, 0 100%);
+  transition: opacity 0.12s;
+}
+.loj-ui .menu-item::after {
+  content: ''; position: absolute; left: 0.3em; top: 50%; width: 0.5em; height: 0.5em;
+  transform: translateY(-50%) rotate(45deg) scale(0); background: var(--gold); transition: transform 0.14s;
+}
+.loj-ui .menu-item.focus { color: var(--text); }
+.loj-ui .menu-item.focus::before { opacity: 1; }
+.loj-ui .menu-item.focus::after { transform: translateY(-50%) rotate(45deg) scale(1); }
+.loj-ui .menu.dim .menu-item.focus::before { opacity: 0.35; }
+.loj-ui .menu.dim .menu-item.focus::after { transform: translateY(-50%) rotate(45deg) scale(0.6); opacity: 0.5; }
+.loj-ui .menu-item .mi-label { flex: 1 1 auto; }
+.loj-ui .menu-item.soon { color: var(--muted); }
+.loj-ui .menu-item .mi-soon {
+  font-size: 0.66em; font-weight: 700; letter-spacing: 0.03em; color: var(--muted);
+  padding: 0.25em 0.7em; border: 1px solid var(--line-2); border-radius: 1em;
+}
+.loj-ui .menu-item .mi-hint { font-size: 0.78em; font-weight: 500; color: var(--muted); }
+.loj-ui .menu-item .mi-desc { display: none; }
+.loj-ui .menu-item.disabled { opacity: 0.38; }
+.loj-ui .menu-item .mi-value { display: inline-flex; align-items: center; gap: 0.6em; font-weight: 700; color: var(--text); }
+.loj-ui .menu-item .mi-num { min-width: 3.2em; text-align: center; }
+.loj-ui .mi-choice .mi-num { min-width: 10.5em; }
+.loj-ui .menu-item .mi-arrow { color: var(--muted); font-size: 1.3em; line-height: 1; padding: 0 0.15em; cursor: pointer; }
+.loj-ui .menu-item.focus .mi-arrow { color: var(--gold); }
+.loj-ui .mi-track { position: relative; width: 11em; height: 0.45em; background: rgba(255, 255, 255, 0.1); border-radius: 0.25em; cursor: pointer; }
+.loj-ui .mi-track-fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--f, 0) * 100%); border-radius: 0.25em; background: linear-gradient(90deg, var(--gold-lo), var(--gold)); }
+.loj-ui .mi-knob { position: absolute; top: 50%; left: calc(var(--f, 0) * 100%); width: 0.95em; height: 0.95em; transform: translate(-50%, -50%) rotate(45deg); background: var(--gold-hi); box-shadow: 0 0 0.6em rgba(243, 181, 74, 0.6); }
+.loj-ui .mi-switch { position: relative; width: 2.4em; height: 1.25em; border-radius: 1em; background: rgba(255, 255, 255, 0.12); transition: background 0.15s; }
+.loj-ui .mi-dot { position: absolute; top: 0.15em; left: 0.15em; width: 0.95em; height: 0.95em; border-radius: 50%; background: var(--text-2); transition: transform 0.15s, background 0.15s; }
+.loj-ui .menu-item.on .mi-switch { background: linear-gradient(90deg, var(--gold-lo), var(--gold)); }
+.loj-ui .menu-item.on .mi-dot { transform: translateX(1.15em); background: #fff; }
+.loj-ui .mi-toggle .mi-num { min-width: 2em; text-align: left; font-size: 0.85em; color: var(--text-2); }
+.loj-ui .menu-item.nudge { animation: nudge 0.32s; }
+@keyframes nudge { 20% { transform: translateX(0.5em); } 45% { transform: translateX(-0.35em); } 70% { transform: translateX(0.2em); } }
+
+/* ---------- toast and subtitles */
+.loj-ui .toast {
+  position: absolute; left: 50%; top: 2.2em; transform: translate(-50%, -1em);
+  padding: 0.7em 1.4em; max-width: 46em; text-align: center;
+  font-size: calc(1em * var(--tx)); font-weight: 600; color: var(--text);
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 0.3em;
+  opacity: 0; transition: opacity 0.2s, transform 0.2s;
+}
+.loj-ui .toast.show { opacity: 1; transform: translate(-50%, 0); }
+.loj-ui .subtitle {
+  position: absolute; left: 50%; bottom: 7.4em; transform: translateX(-50%);
+  max-width: 50em; padding: 0.5em 1.1em; text-align: center;
+  font-size: calc(1.2em * var(--tx)); font-weight: 600; color: #fff;
+  background: rgba(0, 0, 0, 0.72); border-radius: 0.25em;
+  opacity: 0; transition: opacity 0.18s;
+}
+.loj-ui .subtitle.show { opacity: 1; }
+.loj-ui .sub-speaker { color: var(--gold); margin-right: 0.6em; font-weight: 800; }
+.loj-ui.no-subtitles .subtitle { display: none; }

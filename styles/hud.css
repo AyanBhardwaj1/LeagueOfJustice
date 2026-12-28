@@ -1,0 +1,219 @@
+/* League of Justice UI: fight HUD. Owner: ui.
+   Everything that changes during a round is a transform (scaleX) or a class swap: no layout. */
+
+.loj-ui .hud { position: absolute; inset: 0; }
+
+/* ---------- top band: two bars and the oath clock */
+.hud-top {
+  position: absolute; top: 1.3em; left: 2em; right: 2em;
+  display: grid; grid-template-columns: 1fr 7.4em 1fr; align-items: start;
+}
+.hud-side { position: relative; padding-top: 0.25em; }
+.hud-side.p1 { --pc: var(--p1); --pc-deep: var(--p1-deep); }
+.hud-side.p2 { --pc: var(--p2); --pc-deep: var(--p2-deep); }
+
+.hud-plate {
+  position: absolute; left: -0.5em; right: -0.5em; top: -0.12em; height: 2.36em;
+  background: linear-gradient(180deg, rgba(4, 3, 10, 0.82), rgba(4, 3, 10, 0.55));
+  clip-path: polygon(1.6em 0, 100% 0, calc(100% - 1.6em) 100%, 0 100%);
+}
+.hud-side.p2 .hud-plate { clip-path: polygon(0 0, calc(100% - 1.6em) 0, 100% 100%, 1.6em 100%); }
+.hud-plate::after {
+  /* the player's colour as a hairline along the top edge, strongest at the outside */
+  content: ''; position: absolute; left: 1.6em; right: 0; top: 0; height: 0.16em;
+  background: linear-gradient(90deg, var(--pc), rgba(255, 255, 255, 0.0) 85%);
+}
+.hud-side.p2 .hud-plate::after { left: 0; right: 1.6em; background: linear-gradient(270deg, var(--pc), rgba(255, 255, 255, 0.0) 85%); }
+
+.hud-bar {
+  position: relative; height: 1.75em; overflow: hidden;
+  clip-path: polygon(1.15em 0, 100% 0, calc(100% - 1.15em) 100%, 0 100%);
+}
+.hud-side.p2 .hud-bar { clip-path: polygon(0 0, calc(100% - 1.15em) 0, 100% 100%, 1.15em 100%); }
+.hud-bar > div { position: absolute; inset: 0; transform-origin: 0 50%; will-change: transform; }
+.hud-side.p2 .hud-bar > div { transform-origin: 100% 50%; }
+.hud-bar .bar-track, .hud-bar .bar-ticks, .hud-bar .bar-glint { will-change: auto; }
+.bar-track { background: linear-gradient(180deg, #221d36, #0d0b18 70%); box-shadow: inset 0 0.15em 0.4em rgba(0, 0, 0, 0.6); }
+.bar-red {
+  background: repeating-linear-gradient(-55deg, var(--red) 0 0.42em, var(--red-2) 0.42em 0.62em);
+  transform: scaleX(0);
+}
+.bar-trail { background: var(--trail); opacity: 0.85; }
+.bar-fill {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0, rgba(255, 255, 255, 0) 0.42em),
+    linear-gradient(180deg, var(--hp-hi) 0%, var(--hp) 38%, var(--hp-lo) 100%);
+  transition: filter 0.2s;
+}
+.hud-side.low .bar-fill {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0, rgba(255, 255, 255, 0) 0.42em),
+    linear-gradient(180deg, var(--hp-low-hi) 0%, var(--hp-low) 40%, var(--hp-low-lo) 100%);
+  animation: hp-low 0.9s ease-in-out infinite alternate;
+}
+@keyframes hp-low { from { filter: brightness(1); } to { filter: brightness(1.28); } }
+.reduce-flash .hud-side.low .bar-fill { animation: none; }
+.bar-ticks {
+  /* nine marks: one for each city of the oath */
+  background-image: linear-gradient(90deg, transparent calc(100% - 0.14em), rgba(8, 6, 18, 0.55) calc(100% - 0.14em));
+  background-size: calc(100% / 9) 100%;
+}
+.hud-side.p2 .bar-ticks { background-image: linear-gradient(270deg, transparent calc(100% - 0.14em), rgba(8, 6, 18, 0.55) calc(100% - 0.14em)); background-position: right; }
+.bar-glint { background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0, rgba(255, 255, 255, 0) 0.12em, rgba(0, 0, 0, 0) calc(100% - 0.14em), rgba(0, 0, 0, 0.45) 100%); }
+
+.hud-under {
+  position: relative; display: flex; align-items: center; justify-content: space-between;
+  margin-top: 0.42em; padding: 0 1.3em 0 0.2em;
+}
+.hud-side.p2 .hud-under { flex-direction: row-reverse; padding: 0 0.2em 0 1.3em; }
+.hud-name {
+  font-family: var(--display); font-weight: 800; font-size: calc(1.55em * var(--tx)); letter-spacing: 0.035em; line-height: 1;
+  color: var(--text); text-shadow: 0 0.08em 0 rgba(0, 0, 0, 0.75), 0 0 0.7em rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+.hud-name::before {
+  content: ''; display: inline-block; width: 0.42em; height: 0.42em; margin: 0 0.45em 0.12em 0;
+  background: var(--pc); transform: rotate(45deg);
+}
+.hud-side.p2 .hud-name::before { display: none; }
+.hud-side.p2 .hud-name::after {
+  content: ''; display: inline-block; width: 0.42em; height: 0.42em; margin: 0 0 0.12em 0.45em;
+  background: var(--pc); transform: rotate(45deg);
+}
+.hud-seals { display: flex; gap: 0.3em; }
+.hud-side.p2 .hud-seals { flex-direction: row-reverse; }
+.seal { display: block; width: 1.25em; height: 1.25em; }
+.seal-svg { width: 100%; height: 100%; display: block; }
+.seal-svg path { fill: rgba(8, 6, 18, 0.7); stroke: rgba(243, 181, 74, 0.55); stroke-width: 1.4; transition: fill 0.3s; }
+.seal.won .seal-svg path { fill: var(--gold); stroke: var(--gold-hi); filter: drop-shadow(0 0 3px rgba(255, 179, 71, 0.8)); }
+
+/* the oath clock */
+.hud-clock { position: relative; height: 6.4em; display: flex; align-items: center; justify-content: center; margin-top: -0.9em; }
+.hud-clock .clock-ring .ring-crack { display: none; }
+.hud-clock .clock-ring { position: absolute; left: 50%; top: 50%; width: 6.6em; height: 6.6em; transform: translate(-50%, -50%); }
+.hud-clock::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 4.7em; height: 4.7em; transform: translate(-50%, -50%);
+  border-radius: 50%; background: radial-gradient(circle, rgba(16, 12, 32, 0.95) 55%, rgba(16, 12, 32, 0.55) 100%);
+}
+.hud-time {
+  position: relative; font-family: var(--display); font-weight: 900; font-size: 2.9em; line-height: 1; letter-spacing: 0.01em;
+  color: var(--gold-hi); text-shadow: 0 0.05em 0 #6b2a0c, 0 0 0.5em rgba(255, 160, 60, 0.45);
+  font-variant-numeric: tabular-nums;
+}
+.hud-clock.low .hud-time { color: #ffd0b0; text-shadow: 0 0.05em 0 #7a1608, 0 0 0.6em rgba(255, 90, 40, 0.8); animation: clock-low 1s steps(2, end) infinite; }
+@keyframes clock-low { 50% { color: #ff7a3d; } }
+.reduce-flash .hud-clock.low .hud-time { animation: none; }
+
+/* ---------- Oath meter (bottom corners) */
+.hud-meter { position: absolute; bottom: 1.5em; display: flex; align-items: flex-end; gap: 0.8em; }
+.hud-meter.p1 { left: 2.4em; }
+.hud-meter.p2 { right: 2.4em; flex-direction: row-reverse; }
+.meter-num { display: flex; flex-direction: column; align-items: center; line-height: 0.9; }
+.meter-num b {
+  font-family: var(--display); font-weight: 900; font-size: 3.3em; color: var(--gold);
+  text-shadow: 0 0.05em 0 #4a1a06, 0 0 0.5em rgba(255, 140, 50, 0.35); font-variant-numeric: tabular-nums;
+}
+.meter-num span { font-size: calc(0.72em * var(--tx)); font-weight: 700; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }
+.meter-body { display: flex; flex-direction: column; gap: 0.32em; padding-bottom: 0.15em; }
+.meter-cells, .meter-marks { display: grid; grid-template-columns: repeat(4, 4.6em); column-gap: 0.32em; }
+.hud-meter.p2 .meter-cells, .hud-meter.p2 .meter-marks { direction: rtl; }
+.cell {
+  position: relative; height: 1.05em; overflow: hidden; transform: skewX(-20deg);
+  background: linear-gradient(180deg, #1d1830, #0b0915); box-shadow: inset 0 0 0 1px rgba(243, 181, 74, 0.22);
+}
+.hud-meter.p2 .cell { transform: skewX(20deg); }
+.cell-fill {
+  position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0); will-change: transform;
+  background: linear-gradient(180deg, #ffd9a0, #ff9a3d 55%, #c4521c);
+  opacity: 0.75;
+}
+.hud-meter.p2 .cell-fill { transform-origin: 100% 50%; }
+.cell.full .cell-fill { opacity: 1; background: linear-gradient(180deg, #fff6dc, var(--gold) 50%, #d06a1e); }
+.cell.full { box-shadow: inset 0 0 0 1px rgba(255, 241, 201, 0.7), 0 0 0.7em rgba(255, 170, 60, 0.55); }
+.hud-meter.super .cell.full { animation: oath-super 0.8s ease-in-out infinite alternate; }
+@keyframes oath-super { to { box-shadow: inset 0 0 0 1px #fff, 0 0 1.2em rgba(255, 200, 90, 0.95); } }
+.reduce-flash .hud-meter.super .cell.full { animation: none; }
+.mk {
+  font-size: calc(0.76em * var(--tx)); font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; color: rgba(138, 146, 180, 0.75);
+  padding-left: 0.2em; transition: color 0.2s;
+}
+.hud-meter.p2 .mk { direction: ltr; text-align: right; padding: 0 0.2em 0 0; }
+.mk:not(:empty)::before { content: ''; display: inline-block; width: 0.45em; height: 0.45em; margin-right: 0.35em; border: 1px solid currentColor; transform: rotate(45deg) translateY(-0.05em); }
+.hud-meter.p2 .mk:not(:empty)::before { display: none; }
+.hud-meter.p2 .mk:not(:empty)::after { content: ''; display: inline-block; width: 0.45em; height: 0.45em; margin-left: 0.35em; border: 1px solid currentColor; transform: rotate(45deg) translateY(-0.05em); }
+.mk.on { color: var(--gold-hi); text-shadow: 0 0 0.5em rgba(255, 170, 60, 0.7); }
+.mk.on::before, .mk.on::after { background: var(--gold); border-color: var(--gold-hi) !important; }
+.mk.mk4.on { color: #fff; }
+
+/* ---------- combo counter (the attacker's side) */
+.hud-combo { position: absolute; top: 9em; display: none; flex-direction: column; gap: 0.1em; }
+.hud-combo.p1 { left: 2.6em; align-items: flex-start; }
+.hud-combo.p2 { right: 2.6em; align-items: flex-end; }
+.hud-combo.show { display: flex; }
+.combo-hits { display: flex; align-items: baseline; gap: 0.25em; line-height: 0.85; }
+.combo-hits b {
+  font-family: var(--display); font-weight: 900; font-size: 5.4em; letter-spacing: -0.01em;
+  color: var(--gold-hi);
+  background: linear-gradient(180deg, #fffaf0 10%, var(--gold) 55%, #e0701e 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0.04em 0 #3a1204) drop-shadow(0 0 0.25em rgba(0, 0, 0, 0.6));
+  font-variant-numeric: tabular-nums;
+}
+.combo-hits span { font-family: var(--display); font-weight: 800; font-size: calc(1.6em * var(--tx)); color: var(--text); text-shadow: 0 0.06em 0 rgba(0, 0, 0, 0.8); }
+.combo-dmg { font-size: calc(1.05em * var(--tx)); font-weight: 600; color: var(--text-2); text-shadow: 0 0.08em 0.3em rgba(0, 0, 0, 0.9); }
+.combo-dmg-n { font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+.combo-tags { display: flex; gap: 0.35em; min-height: 1.7em; }
+.tag {
+  display: none; padding: 0.22em 0.7em 0.18em; font-family: var(--display); font-weight: 800; font-size: calc(1.1em * var(--tx)); letter-spacing: 0.04em;
+  clip-path: polygon(0.45em 0, 100% 0, calc(100% - 0.45em) 100%, 0 100%);
+}
+.tag.show { display: inline-block; }
+.t-counter { color: #2a0800; background: linear-gradient(180deg, #ffd0a0, var(--ember)); }
+.t-punish { color: #021420; background: linear-gradient(180deg, #d8f4ff, var(--p2)); }
+
+.pop-a { animation: pop-a 0.22s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.pop-b { animation: pop-b 0.22s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes pop-a { from { transform: scale(1.28); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
+@keyframes pop-b { from { transform: scale(1.28); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
+.hud-combo.p1.pop-a, .hud-combo.p1.pop-b { transform-origin: 0 50%; }
+.hud-combo.p2.pop-a, .hud-combo.p2.pop-b { transform-origin: 100% 50%; }
+.hud-combo.fade { animation: combo-fade 1.15s ease-in forwards; }
+@keyframes combo-fade { 0%, 45% { opacity: 1; } 100% { opacity: 0; transform: translateY(-0.4em); } }
+.reduce-flash .pop-a, .reduce-flash .pop-b { animation-name: soft-in; }
+@keyframes soft-in { from { opacity: 0.5; } to { opacity: 1; } }
+
+/* ---------- callouts under the bars: perfect guard, breakaway, throw escaped */
+.hud-callout {
+  position: absolute; top: 5.6em; display: none;
+  font-family: var(--display); font-weight: 900; font-size: calc(1.8em * var(--tx)); letter-spacing: 0.03em;
+  color: #e9fbff; text-shadow: 0 0 0.4em rgba(92, 200, 232, 0.9), 0 0.06em 0 #04202c;
+  padding: 0.05em 0.6em;
+}
+.hud-callout.p1 { left: 2em; }
+.hud-callout.p2 { right: 2em; }
+.hud-callout.show { display: block; }
+.hud-callout::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -0.1em; height: 0.12em;
+  background: linear-gradient(90deg, rgba(92, 200, 232, 0), #bff0ff, rgba(92, 200, 232, 0));
+}
+
+/* ---------- round banner */
+.hud-banner {
+  position: absolute; left: 0; right: 0; top: 33%; display: none; flex-direction: column; align-items: center; text-align: center;
+}
+.hud-banner.show { display: flex; }
+.banner-main {
+  font-family: var(--display); font-weight: 900; font-size: 6.4em; line-height: 0.95; letter-spacing: 0.02em;
+  background: linear-gradient(180deg, #fffaf0 15%, var(--gold) 58%, #c35a1a 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0.04em 0 #3a1204) drop-shadow(0 0 0.35em rgba(0, 0, 0, 0.7));
+  padding: 0 0.3em;
+}
+.banner-rule { width: 30em; height: 0.16em; margin: 0.5em 0 0.6em; background: linear-gradient(90deg, rgba(243, 181, 74, 0), var(--gold-hi), rgba(243, 181, 74, 0)); }
+.banner-sub { font-size: calc(1.15em * var(--tx)); font-weight: 700; letter-spacing: 0.1em; color: var(--text-2); text-transform: uppercase; text-shadow: 0 0.1em 0.4em #000; }
+.banner-sub:empty { display: none; }
+.hud-banner.pop-a, .hud-banner.pop-b { animation-duration: 0.35s; }
+.hud-banner.pop-a .banner-rule, .hud-banner.pop-b .banner-rule { animation: rule-in 0.5s ease-out; }
+@keyframes rule-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.loj-ui.large-text .hud-name { font-size: 1.85em; }
