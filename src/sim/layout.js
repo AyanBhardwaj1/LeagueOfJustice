@@ -175,6 +175,8 @@ export const P_TAG_INV = g();    // entry invulnerability frames left
 export const P_TAG_CD = g();     // point slot: frames before this side may tag again
 export const P_TAG_BUF = g();    // point slot: buffered TAG / ASSIST press bits
 export const P_TAG_BUF_T = g();  // point slot: frames left on that buffer
+export const P_CTR_T = g();      // counter: frames until the answer (after a catch)
+export const P_FEINTED = g();    // 1 while a feinted move plays its short recovery
 export const P_OFF_T = g();      // partner: frames since it left the screen (red recovers after a delay)
 export const P_TRAIT = o; o += 16; // fighter-defined trait vars
 export const P_SIZE = o;
@@ -195,7 +197,7 @@ export const E_LIFE = g();
 export const E_HP = g();
 export const E_HITSTOP = g();
 export const E_GRAV = g();
-export const E_FLAGS = g();    // 1 boosted (trait)
+export const E_FLAGS = g();    // 1 boosted (trait), 4 a ghost's projectile (damage E_PCT %, not counted against the limit), 8 ghost spawned its projectile
 export const E_OBJ = g();      // stage object index (+1) for kind 2
 export const E_HITS = g();     // hits landed so far (multi-hit projectiles)
 export const E_COOL = g();     // frames before it may hit again

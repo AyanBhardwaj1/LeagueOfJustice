@@ -4,7 +4,7 @@ import {
   HIT, BLOCK, L, M, H, T, X, DOWN, UP, LEFT, RIGHT, P_X, P_Y, P_METER, G_HALFW,
 } from './_lib.mjs';
 import { pushHalf } from '../../src/sim/traits/_util.js';
-import { THROW, PROJECTILE_SPAWN } from '../../src/sim/events.js';
+import { THROW, PROJECTILE_SPAWN, COUNTER, WALL_SPLAT } from '../../src/sim/events.js';
 
 const { check, done } = makeChecker();
 const CABLE = 0, CORDONS = 1, BOXED = 2, AX = 5, AHP = 7, BX = 10;
@@ -51,6 +51,14 @@ function withCordon(x1, x2, foe = 'meridian') {
   const w = withCordon(-300, -20);
   run(w.m, 1, 0, UP); run(w.m, 60);
   check(pv(w.m, 1, P_X) === -20 * 100, 'jumping straight up beside it does nothing odd');
+}
+// 2b. wall splats: her 6H (wallsplat) carries them into a cordon behind them; the cordon stays up
+{
+  const m = match('the_curfew'); resetPositions(m, [-250, -170]); setOption(m, 'dummy', 0);
+  setVar(m, 0, AX, -9000); setVar(m, 0, AX + 1, ru.cordonLife); setVar(m, 0, AHP, ru.cordonHp); setVar(m, 0, AX + 3, 0);
+  const log = []; run(m, 1, RIGHT | H, 0, log); run(m, 40, 0, 0, log);
+  check(eventsOf(log, HIT, 0).length >= 1 && eventsOf(log, WALL_SPLAT).length === 1 && tvar(m, 0, CORDONS) === 1 && pv(m, 1, P_X) < -9000,
+    'a cordon counts as a wall for wall splats', `splats ${eventsOf(log, WALL_SPLAT).length}`);
 }
 // 3. stops shots, strikes wear it down, super removes it, life, cap
 {
@@ -106,10 +114,10 @@ function withCordon(x1, x2, foe = 'meridian') {
   const m = match('the_curfew'); resetPositions(m, 'close');
   const log = [];
   run(m, 1, DOWN, 0, log); run(m, 1, DOWN | T, DOWN | L, log); run(m, 40, DOWN, 0, log);   // Meridian 2L (a low jab)
-  const caught = traitEvents(log, 0, 7)[0], ans = traitEvents(log, 0, 8)[0];
-  const herHit = eventsOf(log, HIT, 0)[0];
+  // the counter itself is the sim's (data counter block); this checks it end to end for her
+  const caught = eventsOf(log, COUNTER, 0)[0], ans = eventsOf(log, HIT, 0)[0];
   check(caught && eventsOf(log, HIT, 1).length === 0, 'Read the move: a strike in the window does nothing');
-  check(caught && ans && ans[4] === 1 && herHit && herHit[3] >= tr.hits.counter.damage, 'Read the move: she answers with a launching hit', ans ? `answer ${ans[4]} dmg ${herHit && herHit[3]}` : 'no answer');
+  check(caught && ans && ans[3] >= tr.hits.counter.damage, 'Read the move: she answers with the counter hit', ans ? `dmg ${ans[3]}` : 'no answer');
   check(caught && ans && ans[1] - caught[1] >= ct.delay, `Read the move: the answer comes ${ct.delay} frames after the catch (plus hit stop)`, caught && ans ? `${ans[1] - caught[1]}` : '');
   const t2 = match('the_curfew'); resetPositions(t2, 'close');
   const tl = []; run(t2, 1, DOWN, 0, tl); run(t2, 1, DOWN | T, X, tl); run(t2, 40, DOWN, 0, tl);

@@ -7,36 +7,33 @@
 //   stands for rules.cordonLife (900) frames, box cordonWidth x cordonHeight (30 x 100 cm), rules.cordonHp (3).
 //   Up to rules.maxCordons (2): a third replaces the oldest.
 //   - A standing cordon is a wall for the opponent only: their pushbox can't cross it (they can jump over it).
+//     It counts as a wall for wall splats (traitApi.splat), never for wall cracks or breaks.
 //   - Enemy projectiles that touch it are destroyed (1 hp each). Each enemy strike hit that touches it costs 1 hp;
 //     an enemy super removes it. The Curfew and her projectiles pass through.
 //   - Boxed in: the opponent stands between two cordons, or a cordon and a stage wall, at most rules.boxedWithin
 //     (300) cm apart: their meter gain is rules.boxedMeterPercent (0) %, hers 100 + boxingMeterBonusPercent (150) %.
-// 2T "Read the move" (counter; numbers in the move's `counter` block, docs defaults otherwise): an enemy strike that
-//   touches her on move frames counter.window [3, 14] does nothing (throws and projectiles beat it); both sides get
-//   counter.catchStop (6) frames of hit stop; counter.delay (4) frames later she answers with the hit record
-//   trait.hits[counter.hit] ("counter") if the attacker is inside its box; then counter.recovery (16) frames.
+// 2T "Read the move" is the move's own `counter` block, run by the sim (counterCatch): nothing of it lives here.
 //
 // Trait vars (view.p[i].trait):
-//   0 cable  1 cordons (standing or rising)  2 boxed (1: the opponent is boxed in)  3 answerT (frames to the answer)
-//   4 caught (1 once a strike was caught in this 2T)  5-9 cordon A: x (units), life, hp, rise, strike mask
+//   0 cable  1 cordons (standing or rising)  2 boxed (1: the opponent is boxed in)  3-4 unused  5-9 cordon A: x (units), life, hp, rise, strike mask
 //   10-14 cordon B: same   15 maskMove (the opponent's move start frame the masks belong to)
 // TRAIT events (a = code): 1 cordon fired (b slot, c x cm)  2 cordon stands (b slot, c x cm)  3 cordon gone (b slot,
 //   c 0 time 1 broken 2 super 3 replaced)  4 shot stopped (b slot, c x cm, d y cm)  5 cordon struck (b slot, c hp)
-//   6 boxed (b 1 in, 0 out)  7 strike caught (b attacker)  8 answer (b 1 hit, 2 blocked, 0 missed)
+//   6 boxed (b 1 in, 0 out)
 import {
-  P_X, P_Y, P_STATE, P_MOVE, P_MOVE_T, P_MOVE_F0, P_FACING, P_HITSTOP, P_KO, P_TRAIT, G_HALFW, ST_ATTACK, N_ENTS,
+  P_X, P_Y, P_STATE, P_MOVE, P_MOVE_F0, P_KO, P_TRAIT, G_HALFW, ST_ATTACK, N_ENTS,
   E_ACTIVE, E_KIND, E_OWNER, E_MOVE, E_X, E_Y, pOff, eOff,
 } from '../layout.js';
-import { MV_SIZE, MV_KIND, MV_TOTAL } from '../../data/load.js';
-import { KIND_SUPER } from '../events.js';
+import { MV_SIZE, MV_KIND } from '../../data/load.js';
 import { traitApi } from '../sim.js';
-import { foe, abs, ival, cmval, moveId, inMove, pushHalf, wallX, trait, liveHitTouching, entTouches } from './_util.js';
+import { KIND_SUPER } from '../events.js';
+import { foe, abs, ival, cmval, moveId, pushHalf, wallX, trait, liveHitTouching, entTouches } from './_util.js';
 
-const CABLE = 0, CORDONS = 1, BOXED = 2, ANSWER_T = 3, CAUGHT = 4, C0 = 5, CSIZE = 5, MASK_MOVE = 15;
+const CABLE = 0, CORDONS = 1, BOXED = 2, C0 = 5, CSIZE = 5, MASK_MOVE = 15;
 const CX = 0, LIFE = 1, HP = 2, RISE = 3, MASK = 4;
-export const VARS = ['cable', 'cordons', 'boxed', 'answerT', 'caught', 'aX', 'aLife', 'aHp', 'aRise', 'aMask',
+export const VARS = ['cable', 'cordons', 'boxed', '', '', 'aX', 'aLife', 'aHp', 'aRise', 'aMask',
   'bX', 'bLife', 'bHp', 'bRise', 'bMask', 'maskMove'];
-export const EVENTS = ['', 'cordonFired', 'cordonStands', 'cordonGone', 'shotStopped', 'cordonStruck', 'boxed', 'caught', 'answer'];
+export const EVENTS = ['', 'cordonFired', 'cordonStands', 'cordonGone', 'shotStopped', 'cordonStruck', 'boxed'];
 const INSIDE = 2000;                          // spawn spots stay 20 cm inside the walls
 
 function slotOff(m, p, k) { return pOff(p) + P_TRAIT + C0 + k * CSIZE; }
@@ -59,27 +56,14 @@ export default {
   setup(m, p, F, T) {
     const tr = F.json.trait || {};
     const pr = tr.params || {}, r = tr.rules || {};
-    const read = (F.json.moves || []).find((x) => x && x.id === '2T') || {};
-    const ct = read.counter || {};
-    const win = Array.isArray(ct.window) ? ct.window : [3, 14];
     m.tc[p] = {
-      cordon: moveId(T, 'T'), read: moveId(T, '2T'),
+      cordon: moveId(T, 'T'),
       regen: ival(pr, 'regenPerFrame', 2), maxCable: ival(tr.max || {}, 'cable', 1000),
       max: Math.max(1, Math.min(2, ival(r, 'maxCordons', 2))), life: ival(r, 'cordonLife', 900), hp: ival(r, 'cordonHp', 3),
       half: cmval(r, 'cordonWidth', 30) >> 1, height: cmval(r, 'cordonHeight', 100), rise: ival(r, 'riseFrames', 8),
       boxedWithin: cmval(r, 'boxedWithin', 300), boxedPct: ival(r, 'boxedMeterPercent', 0),
       boxingPct: 100 + ival(r, 'boxingMeterBonusPercent', 50),
-      // counter: docs/combat/traits.md defaults where the move has no `counter` block yet
-      winFrom: win[0] | 0, winTo: win[1] | 0, delay: ival(ct, 'delay', 4), recovery: ival(ct, 'recovery', 16),
-      catchStop: ival(ct, 'catchStop', 6), answerHit: -1, answerName: typeof ct.hit === 'string' ? ct.hit : 'counter',
-      // answer box [10, 40, 70, 110] cm (x forward, y up, w, h)
-      ax0: 1000, ay0: 4000, ax1: 8000, ay1: 15000,
     };
-    const t = m.tc[p];
-    t.answerHit = traitApi.hitIndex(m, p, t.answerName);
-    const hr = tr.hits && tr.hits[t.answerName];
-    const bx = hr && Array.isArray(hr.box) ? (Array.isArray(hr.box[0]) ? hr.box[0] : hr.box) : null;
-    if (bx) { t.ax0 = Math.round(bx[0] * 100); t.ay0 = Math.round(bx[1] * 100); t.ax1 = t.ax0 + Math.round(bx[2] * 100); t.ay1 = t.ay0 + Math.round(bx[3] * 100); }
   },
   init(m, p) {
     const S = m.S, v = pOff(p) + P_TRAIT;
@@ -117,33 +101,6 @@ export default {
       }
     }
     S[v + CORDONS] = n;
-    // counter: catch flag lives for one 2T; the answer comes `delay` unfrozen frames after the catch
-    if (!inMove(m, p, t.read)) { S[v + CAUGHT] = 0; S[v + ANSWER_T] = 0; }
-    else if (S[v + ANSWER_T] > 0 && --S[v + ANSWER_T] === 0) {
-      const q = foe(p), oq = pOff(q), f = S[o + P_FACING], x = S[o + P_X], y = S[o + P_Y];
-      const x0 = f > 0 ? x + t.ax0 : x - t.ax1, x1 = f > 0 ? x + t.ax1 : x - t.ax0;
-      let res = 0;
-      if (t.answerHit >= 0 && !S[oq + P_KO] && traitApi.touches(m, q, x0, y + t.ay0, x1, y + t.ay1)) {
-        res = traitApi.hit(m, p, q, t.answerHit, f > 0 ? x0 : x1, y + ((t.ay0 + t.ay1) >> 1));
-      }
-      trait(m, p, 8, res, 0, 0, 0);
-      // what is left of 2T becomes the counter's recovery
-      S[o + P_MOVE_T] = m.T[p].mv[t.read * MV_SIZE + MV_TOTAL] - t.recovery;
-    }
-  },
-  onStruck(m, d, a, h, ent) {
-    const S = m.S, od = pOff(d), t = m.tc[d];
-    if (ent !== -1 || !inMove(m, d, t.read)) return 0;
-    const f = S[od + P_MOVE_T];
-    if (f < t.winFrom || f > t.winTo) return 0;
-    if (S[od + P_TRAIT + CAUGHT]) return 1;      // a second strike in the same window also does nothing
-    S[od + P_TRAIT + CAUGHT] = 1;
-    S[od + P_TRAIT + ANSWER_T] = t.delay;
-    if (S[od + P_HITSTOP] < t.catchStop) S[od + P_HITSTOP] = t.catchStop;
-    const oa = pOff(a);
-    if (S[oa + P_HITSTOP] < t.catchStop) S[oa + P_HITSTOP] = t.catchStop;
-    trait(m, d, 7, a, 0, 0, 0);
-    return 1;
   },
   afterPositions(m, p) {
     const S = m.S, o = pOff(p), v = o + P_TRAIT, t = m.tc[p];
@@ -187,6 +144,8 @@ export default {
           let nx = cx + side * gap;
           if (nx > wq) nx = wq; else if (nx < 0 - wq) nx = 0 - wq;
           S[oq + P_X] = nx;
+          // it counts as a wall for wall splats (never for cracks or breaks): the cordon is on their -side
+          traitApi.splat(m, q, 0 - side);
         }
       }
       // barriers either side of the opponent (for boxed in)

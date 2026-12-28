@@ -32,9 +32,10 @@ import kiln, { VARS as KILN_VARS, EVENTS as KILN_EVENTS } from './kiln.js';
 import theCurfew, { VARS as CURFEW_VARS, EVENTS as CURFEW_EVENTS } from './the_curfew.js';
 import breakerNine, { VARS as BREAKER_VARS, EVENTS as BREAKER_EVENTS } from './breaker_nine.js';
 import understory, { VARS as UNDERSTORY_VARS, EVENTS as UNDERSTORY_EVENTS } from './understory.js';
+import paperTiger, { VARS as PAPER_VARS, EVENTS as PAPER_EVENTS } from './paper_tiger.js';
 
 const NONE = {};
-export const TRAITS = { meridian, gravel_saint: gravelSaint, the_curfew: theCurfew, staccato, kiln, breaker_nine: breakerNine, understory };
+export const TRAITS = { meridian, gravel_saint: gravelSaint, the_curfew: theCurfew, staccato, kiln, breaker_nine: breakerNine, understory, paper_tiger: paperTiger };
 export function traitFor(id) { return TRAITS[id] || NONE; }
 
 export const TRAIT_VARS = {
@@ -45,6 +46,7 @@ export const TRAIT_VARS = {
   kiln: KILN_VARS,
   breaker_nine: BREAKER_VARS,
   understory: UNDERSTORY_VARS,
+  paper_tiger: PAPER_VARS,
 };
 export const TRAIT_EVENTS = {
   meridian: ['', '', '', 'ebb'],
@@ -54,4 +56,5 @@ export const TRAIT_EVENTS = {
   kiln: KILN_EVENTS,
   breaker_nine: BREAKER_EVENTS,
   understory: UNDERSTORY_EVENTS,
+  paper_tiger: PAPER_EVENTS,
 };

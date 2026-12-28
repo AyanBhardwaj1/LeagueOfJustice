@@ -5,6 +5,7 @@ import * as L from './layout.js';
 import { KIND_NAMES } from './events.js';
 import {
   MV_SIZE, MV_KIND, MV_STARTUP, MV_ACTIVE, MV_TOTAL, MV_HIT0, MV_NHIT, MV_HURT0, MV_NHURT, MV_P_BOX0, MV_P_NBOX,
+  MV_P_FAKE, MV_P_LOOKS,
   HT_SIZE, HT_AT, HT_LEN, HT_BOX0, HT_NBOX,
 } from '../data/load.js';
 import { internals } from './sim.js';
@@ -18,7 +19,7 @@ const {
   P_MOVE_LEN, P_HITSTUN, P_BLOCKSTUN, P_HITSTOP, P_AIR, P_COMBO, P_COMBO_DMG, P_JUGGLE, P_COUNTER_T, P_PUNISH_T,
   P_INVULN, P_ARMOR, P_GUARDING, P_LAST_STARTUP, P_LAST_ADV, P_LAST_MOVE, P_BITS, P_KO, P_WAKE_OPT, P_THROW_IMMUNE,
   P_SUPER_MOVE, P_BREAKS, P_TRAIT, P_KD_T, P_CANCEL_OK, P_CONTACT,
-  P_MEMBER, P_PRESENT, P_PT, P_OUT, P_ASSIST_CD, P_TAG_CD, G_TAG, G_TAGKO_T0,
+  P_MEMBER, P_PRESENT, P_PT, P_OUT, P_ASSIST_CD, P_TAG_CD, G_TAG, G_TAGKO_T0, P_FEINTED, P_CTR_T,
   E_ACTIVE, E_KIND, E_OWNER, E_MOVE, E_X, E_Y, E_VX, E_VY, E_FACING, E_FRAME, E_LIFE, N_ENTS,
   O_STATE, O_T, O_USER, N_OBJS,
   PHASE_NAMES, STATE_NAMES, OBJ_STATE_NAMES,
@@ -47,6 +48,7 @@ function playerView() {
     hitstun: 0, blockstun: 0, hitstopSelf: 0,
     crouching: false, airborne: false, guarding: 0, knockdown: false, ko: false, wakeOption: 0, wakeIn: 0,
     combo: 0, comboDamage: 0, juggle: 0, counter: 0, punish: 0, invuln: 0, throwInvuln: 0, armor: 0, superMove: false,
+    feinted: false, counterCaught: false,
     unbinds: 0,
     lastStartup: 32767, lastAdvantage: 32767, lastMove: '', lastMoveName: '',
     inputs: 0,
@@ -62,7 +64,7 @@ export function createView() {
   for (let i = 0; i < N_OBJS; i++) objects.push({ active: false, id: '', kind: '', kindIndex: -1, state: 'ready', x: 0, timer: 0, user: -1 });
   const ents = [];
   for (let i = 0; i < N_ENTS; i++) {
-    ents.push({ active: false, kind: 0, owner: -1, move: '', x: 0, y: 0, vx: 0, vy: 0, facing: 1, frame: 0, life: 0,
+    ents.push({ active: false, kind: 0, owner: -1, move: '', fake: false, x: 0, y: 0, vx: 0, vy: 0, facing: 1, frame: 0, life: 0,
       hit: new Float32Array(4 * 4), nHit: 0 });
   }
   return {
@@ -179,7 +181,10 @@ export function fillView(m, v) {
     ev.active = S[eo + E_ACTIVE] === 1;
     if (!ev.active) { ev.nHit = 0; continue; }
     const owner = S[eo + E_OWNER], T = m.T[owner], i = S[eo + E_MOVE];
-    ev.kind = S[eo + E_KIND]; ev.owner = owner; ev.move = T.ids[i];
+    ev.kind = S[eo + E_KIND]; ev.owner = owner & 1;
+    // a fake projectile is drawn (and heard) as its looksLike move's projectile; ev.fake is for training displays
+    ev.fake = ev.kind === 1 && T.mv[i * MV_SIZE + MV_P_FAKE] === 1;
+    ev.move = T.ids[ev.kind === 1 ? T.mv[i * MV_SIZE + MV_P_LOOKS] : i];
     ev.x = S[eo + E_X] * U; ev.y = S[eo + E_Y] * U; ev.vx = S[eo + E_VX] * U; ev.vy = S[eo + E_VY] * U;
     ev.facing = S[eo + E_FACING]; ev.frame = S[eo + E_FRAME]; ev.life = S[eo + E_LIFE];
     const mo = i * MV_SIZE;
@@ -223,6 +228,8 @@ function fillPlayer(m, p, pv) {
     pv.move = ''; pv.moveName = ''; pv.moveIndex = -1; pv.moveKind = ''; pv.moveFrame = 0; pv.movePhase = ''; pv.moveLength = 0;
   }
   pv.cancelable = internals.cancelOpen(m, p);
+  pv.feinted = S[o + P_FEINTED] === 1 && S[o + P_STATE] === ST_ATTACK;
+  pv.counterCaught = S[o + P_CTR_T] > 0;
   pv.hitstun = S[o + P_HITSTUN]; pv.blockstun = S[o + P_BLOCKSTUN]; pv.hitstopSelf = S[o + P_HITSTOP];
   const crouch = internals.isCrouching(m, p);
   pv.crouching = crouch;

@@ -24,7 +24,8 @@ import {
   MV_CONSUME, MV_RESPAWN, MV_COOLDOWN, MV_USES, MV_P_MAX, MV_AIRMOVE, MV_CROSSOVER, MV_EXIT_AIR, MV_EXIT_VX,
   MV_EXIT_VY, MV_AIRLOCK, MV_THROW_DMG_AT, MV_LAST_HIT_AT, MV_CLOSE, MV_CHAIN_ONLY, MV_UNTIL_LAND, MV_REQ_VAR,
   MV_REQ_MIN, MV_REQ_MAX, MV_REQ_SPEND, MV_P_GROUND, MV_P_HITSMAX, MV_P_HITEVERY, MV_P_COUNT, MV_P_SPREAD0, MV_P_BOTH, MV_CARRY,
-  MV_SPENDS, MV_VOW, MV_FOLLOW, MV_HAS_LANDING, MV_HAS_HITS, MV_PRIO,
+  MV_SPENDS, MV_VOW, MV_FOLLOW, MV_HAS_LANDING, MV_HAS_HITS, MV_PRIO, MV_P_FAKE, MV_FEINT0, MV_FEINT1, MV_CTR,
+  MV_CTR_W0, MV_CTR_W1, MV_CTR_DELAY, MV_CTR_STOP, MV_CTR_HIT,
   HT_SIZE, HT_AT, HT_LEN, HT_BOX0, HT_NBOX, HT_DMG, HT_CHIP, HT_GUARD, HT_HITSTUN, HT_BLOCKSTUN, HT_HITSTOP,
   HT_BLOCKSTOP, HT_PUSH_H, HT_PUSH_B, HT_KNOCK, HT_LVX, HT_LVY, HT_JUGGLE, HT_M_HIT, HT_M_BLOCK, HT_STR, HT_INDEX,
   FROM_STAND, FROM_AIR, FROM_DASH,
@@ -66,7 +67,7 @@ const {
   OS_READY, OS_BUSY, OS_COOLDOWN, OS_GONE, NONE, pOff, eOff, oOff,
 } = L;
 const {
-  P_MEMBER, P_PRESENT, P_PT, P_PT_T, P_PT_HIT, P_OUT, P_ASSIST_CD, P_TAG_INV, P_TAG_CD, P_OFF_T, P_GUARD_HOLD, P_TAG_BUF, P_TAG_BUF_T,
+  P_MEMBER, P_PRESENT, P_PT, P_PT_T, P_PT_HIT, P_OUT, P_ASSIST_CD, P_TAG_INV, P_TAG_CD, P_OFF_T, P_GUARD_HOLD, P_TAG_BUF, P_TAG_BUF_T, P_CTR_T, P_FEINTED,
   G_TAG, G_TAGKO_T0, ST_TAG_LEAVE, ST_OFF,
 } = L;
 const NOHOOKS = {};
@@ -80,7 +81,7 @@ const {
 
 // input bits (contract section 3)
 const B_L = 1, B_M = 2, B_H = 4, B_X = 16, B_G = 32, B_I = 64, B_UP = 128, B_DOWN = 256, B_LEFT = 512, B_RIGHT = 1024;
-const B_TAG = 4096, B_ASSIST = 8192;
+const B_TAG = 4096, B_ASSIST = 8192, B_T = 8;
 const ATTACKS = 7, BUFFERED = 1 | 2 | 4 | 8 | 16 | 64, SIM_MASK = 2047 | 4096 | 8192;   // + TAG, ASSIST (read only in tag mode)
 const BUF_USED = 1 << 12;     // buffer entry already turned into an action (kept only so a 2-frame pair can upgrade it)
 const DOWNSET = (1 << 1) | (1 << 2) | (1 << 3), UPSET = (1 << 7) | (1 << 8) | (1 << 9);
@@ -186,6 +187,18 @@ export function setOption(m, key, value) {
       S[G_NEXT_AREA] = a;
       setArea(m, a);
       resetPositions(m, 'center');
+      break;
+    }
+    // tests and training: set a trait variable, e.g. setOption(m, 'traitVar', { player: 0, name: 'stance', value: 1 })
+    // (Kiln in void stance). Unknown names are ignored. The value is clamped to the fighter's trait.max.
+    case 'traitVar': {
+      const v = value || {}, p = (v.player | 0) & 3;
+      if (p > 1 && !m.tag) break;
+      const F = m.F[p], idx = F.trait.vars[v.name];
+      if (idx === undefined || idx < 0 || idx > 15) break;
+      let x = v.value | 0;
+      if (x > F.traitMax[idx]) x = F.traitMax[idx];
+      S[pOff(p) + P_TRAIT + idx] = x;
       break;
     }
     default: break;
@@ -978,7 +991,9 @@ function conditions(m, p, i) {
   if (rv >= 0 && (S[o + P_TRAIT + rv] < mv[io + MV_REQ_MIN] || S[o + P_TRAIT + rv] > mv[io + MV_REQ_MAX])) return false;
   const tr = p < 2 ? m.traits[p] : NOHOOKS;
   if (tr.canStart && !tr.canStart(m, p, i)) return false;
-  if (mv[io + MV_PROJ] && mv[io + MV_KIND] !== KIND_INTERACT && countProjectiles(m, p) >= mv[io + MV_P_MAX]) return false;
+  // one projectile at a time per fighter (data `max`); supers are exempt, so a special's projectile can be super cancelled
+  if (mv[io + MV_PROJ] && mv[io + MV_KIND] !== KIND_INTERACT && mv[io + MV_KIND] !== KIND_SUPER &&
+    countProjectiles(m, p) >= mv[io + MV_P_MAX]) return false;
   return true;
 }
 
@@ -987,7 +1002,7 @@ function countProjectiles(m, p) {
   let n = 0;
   for (let e = 0; e < N_ENTS; e++) {
     const eo = eOff(e);
-    if (S[eo + E_ACTIVE] && S[eo + E_OWNER] === p && S[eo + E_KIND] === 1) n++;
+    if (S[eo + E_ACTIVE] && S[eo + E_OWNER] === p && S[eo + E_KIND] === 1 && !(S[eo + E_FLAGS] & 4)) n++;
   }
   return n;
 }
@@ -1014,6 +1029,8 @@ function startMove(m, p, i, isCancel) {
   S[o + P_GUARDING] = 0;
   S[o + P_PG_WHIFF] = 0;
   S[o + P_PG_PENDING] = 0;
+  S[o + P_CTR_T] = 0;
+  S[o + P_FEINTED] = 0;
   if (!isCancel) { S[o + P_CHAIN0] = 0; S[o + P_CHAIN1] = 0; S[o + P_SUPER_ONLY] = 0; }
   if (i < 32) S[o + P_CHAIN0] |= 1 << i; else if (i < 64) S[o + P_CHAIN1] |= 1 << (i - 32);
   S[o + P_BUF_BTN] |= BUF_USED;
@@ -1054,6 +1071,21 @@ function attackThink(m, p, live) {
   const mv = m.T[p].mv, io = i * MV_SIZE;
   let t = ++S[o + P_MOVE_T];
   const st = mv[io + MV_STARTUP], ac = mv[io + MV_ACTIVE];
+  // counter stance: the answer comes `delay` frames after the catch
+  if (S[o + P_CTR_T] > 0 && --S[o + P_CTR_T] === 0) { startMove(m, p, mv[io + MV_CTR_HIT], 1); return; }
+  // feint: T on the feint frames stops the move (no hits, no projectile) with a short recovery
+  if (live && mv[io + MV_FEINT0] > 0 && t >= mv[io + MV_FEINT0] && t <= mv[io + MV_FEINT1] && (S[o + P_PRESS] & B_T)) {
+    const rest = m.F[p].feintRecovery;
+    S[o + P_MOVE_LEN] = t + rest;
+    S[o + P_HITMASK] = -1; S[o + P_SPAWNED] = 1; S[o + P_WHIFFED] = 1;
+    S[o + P_CONTACT] = 0; S[o + P_ARMOR] = 0;
+    if (!S[o + P_AIR]) S[o + P_VX] = 0;
+    S[o + P_PRESS] &= ~B_T;
+    S[o + P_BUF_BTN] |= BUF_USED;
+    S[o + P_FEINTED] = 1;
+    emit(m, E.FEINT, p, i, t, 0, 0, 0);
+    return;
+  }
   // pair upgrade: the second button of a pair arrives a frame or two after the first started a move
   if (live && t <= R.pairWindow + 1 && !S[o + P_FROM_CANCEL] && !mv[io + MV_PAIR] && S[o + P_BUF_AGE] === 0 &&
     !(S[o + P_BUF_BTN] & BUF_USED) && mv[io + MV_KIND] !== KIND_SUPER) {
@@ -1295,7 +1327,7 @@ function physics(m, p) {
   if (st === ST_ATTACK) {
     const i = S[o + P_MOVE], T = m.T[p], mv = T.mv, io = i * MV_SIZE;
     const t = S[o + P_MOVE_T];
-    const n = mv[io + MV_NMSEG], s0 = mv[io + MV_MSEG0];
+    const n = S[o + P_FEINTED] ? 0 : mv[io + MV_NMSEG], s0 = mv[io + MV_MSEG0];
     let ended = false;
     for (let k = 0; k < n; k++) {
       const so = (s0 + k) * 4;
@@ -1512,11 +1544,13 @@ function pushStance(m, p) {
   return 0;
 }
 
-function wallContact(m, p, side) {
+// a juggled fighter meets a wall: splat once per combo if fast enough (or inside a splat window).
+// traitWall (traitApi.splat): a trait's wall (Curfew's cordon) splats on the same rules but never cracks or breaks.
+function wallContact(m, p, side, traitWall) {
   const S = m.S, R = m.R, o = pOff(p);
-  if (S[o + P_STATE] !== ST_HIT_AIR) return;
+  if (S[o + P_STATE] !== ST_HIT_AIR) return 0;
   const area = m.stage.areas[S[G_AREA]];
-  if (side < 0 ? !area.splatL : !area.splatR) return;
+  if (!traitWall && (side < 0 ? !area.splatL : !area.splatR)) return 0;
   const vx = S[o + P_VX] * side;
   if (!(S[o + P_COMBO_FLAGS] & CB_SPLATTED) && (S[o + P_SPLAT_T] > 0 || vx >= R.splatSpeed)) {
     S[o + P_COMBO_FLAGS] |= CB_SPLATTED;
@@ -1528,18 +1562,23 @@ function wallContact(m, p, side) {
     const a = opp(p), oa = pOff(a);
     S[o + P_HITSTOP] = R.hitstopSplat;
     if (S[oa + P_HITSTOP] < R.hitstopSplat) S[oa + P_HITSTOP] = R.hitstopSplat;
-    emit(m, E.WALL_SPLAT, p, side, S[o + P_LAST_STR], 0, (side * S[G_HALFW] / 100) | 0, (S[o + P_Y] / 100) | 0);
+    emit(m, E.WALL_SPLAT, p, side, S[o + P_LAST_STR], 0, traitWall ? (S[o + P_X] / 100) | 0 : (side * S[G_HALFW] / 100) | 0, (S[o + P_Y] / 100) | 0);
     if (R.splatDamage > 0) {
       const dmg = scaleDamage(m, a, R.splatDamage, KIND_SPECIAL, 2, 0, 0);
       dealDamage(m, a, p, dmg);
       S[oa + P_COMBO]++; S[oa + P_COMBO_DMG] += dmg;
       if (S[o + P_KO]) koEvent(m, p, a, 0);
     }
-    wallCrack(m, p);
+    if (!traitWall) wallCrack(m, p);
+    return 1;
   } else if (S[o + P_COMBO_FLAGS] & CB_SPLATTED) {
     S[o + P_COMBO_FLAGS] |= CB_HARD;
   }
+  return 0;
 }
+
+/** traits: fighter d hit a trait wall on its `side` (-1 left of it, 1 right): wall splat rules, no crack or break. 1 if it splatted. */
+function traitSplat(m, d, side) { return wallContact(m, d, side < 0 ? -1 : 1, 1); }
 
 function faceEachOther(m, force) {
   const S = m.S;
@@ -2225,11 +2264,14 @@ function applyStrike(m, a, d, h, ent, cx, cy) {
   const oc = pOff(a & 1);              // combo numbers: the attacking side's point slot
   if (d > 1) S[od + P_PT_HIT] = 1;
   const ghost = isProj && S[eo + E_KIND] === 3;
+  if (S[od + P_STATE] === ST_ATTACK && counterCatch(m, a, d, ent, body, ghost)) return;
+  const idleWas = S[od + P_IDLE_T];
   S[od + P_IDLE_T] = 0;
   S[od + P_RED_T] = 0;
   const flagsBase = (isProj && !ghost ? FLAG_PROJECTILE : 0) | (kind === KIND_SUPER ? FLAG_SUPER : 0);
+  // away from the attacker (a projectile or ghost pushes along its facing: it can be past the defender's centre)
   const ddx = S[od + P_X] - ax;
-  const pushDir = ddx > 0 ? 1 : (ddx < 0 ? -1 : af);   // away from the attacker
+  const pushDir = isProj && S[eo + E_FACING] !== 0 ? S[eo + E_FACING] : (ddx > 0 ? 1 : (ddx < 0 ? -1 : af));
   const exX = (cx / 100) | 0, exY = (cy / 100) | 0;
   // ---- perfect guard (stance must suit the hit)
   if (S[od + P_PG_PENDING] && S[od + P_PG_T] < (isProj ? R.pgProjWindow : R.pgWindow) && canBlockNow(m, d) &&
@@ -2254,10 +2296,12 @@ function applyStrike(m, a, d, h, ent, cx, cy) {
   }
   // ---- block
   if (guard !== GU_UNBLOCKABLE && canBlockNow(m, d)) {
+    S[od + P_IDLE_T] = idleWas;
     const gs = guardStance(m, d, ax, af, guard);
+    S[od + P_IDLE_T] = 0;
     if (gs && !(gs === 2 && guard === GU_OVERHEAD) && !(gs === 1 && guard === GU_LOW)) {
       let chip = H[ho + HT_CHIP];
-      if (ghost) chip = ((chip * S[eo + E_PCT]) / 100) | 0;
+      if (ghost || (isProj && (S[eo + E_FLAGS] & 4))) chip = ((chip * S[eo + E_PCT]) / 100) | 0;
       if (a > 1) chip = ((chip * R.tag.assistDamagePct) / 100) | 0;
       if (ta.chipOut) chip = ta.chipOut(m, a, d, chip, H[ho + HT_DMG]);
       let chipKo = 0;
@@ -2279,8 +2323,9 @@ function applyStrike(m, a, d, h, ent, cx, cy) {
       S[od + P_HITSTOP] = stop;
       if (body) S[oa + P_HITSTOP] = stop; else if (isProj) S[eo + E_HITSTOP] = stop;
       startPush(m, d, pushDir * H[ho + HT_PUSH_B], body ? 1 : 0);
-      gainMeter(m, a, H[ho + HT_M_BLOCK]);
-      gainMeter(m, d, (H[ho + HT_M_BLOCK] * R.defenderMeterPct / 100) | 0);
+      const bm = (H[ho + HT_M_BLOCK] * R.blockMeterPct / 100) | 0;   // rules.meter.blockGainPercent
+      gainMeter(m, a, bm);
+      gainMeter(m, d, (bm * R.defenderMeterPct / 100) | 0);
       if (body && S[oa + P_CONTACT] === 0) S[oa + P_CONTACT] = 2;
       else if (isProj && !ghost) projContact(m, a, i, 2, stop);
       advStart(m, a, !body || a > 1 || d > 1);
@@ -2303,7 +2348,7 @@ function applyStrike(m, a, d, h, ent, cx, cy) {
     if (have) {
       if (!viaTrait) S[od + P_ARMOR]--;
       let dmg = scaleDamage(m, a, H[ho + HT_DMG], kind, str, 0, 0);
-      if (ghost) dmg = ((dmg * S[eo + E_PCT]) / 100) | 0;
+      if (ghost || (isProj && (S[eo + E_FLAGS] & 4))) dmg = ((dmg * S[eo + E_PCT]) / 100) | 0;
       if (ta.damageOut) dmg = ta.damageOut(m, a, d, dmg, isProj);
       if (td.damageIn) dmg = td.damageIn(m, d, a, dmg);
       dealDamage(m, a, d, dmg);
@@ -2325,7 +2370,7 @@ function applyStrike(m, a, d, h, ent, cx, cy) {
     else if (isPunishable(m, d)) punish = 1;
   }
   let dmg = scaleDamage(m, a, H[ho + HT_DMG], kind, str, counter, punish);
-  if (ghost) dmg = ((dmg * S[eo + E_PCT]) / 100) | 0;
+  if (ghost || (isProj && (S[eo + E_FLAGS] & 4))) dmg = ((dmg * S[eo + E_PCT]) / 100) | 0;
   if (a > 1) dmg = ((dmg * R.tag.assistDamagePct) / 100) | 0;
   if (ta.damageOut) dmg = ta.damageOut(m, a, d, dmg, isProj);
   if (td.damageIn) dmg = td.damageIn(m, d, a, dmg);
@@ -2357,10 +2402,11 @@ function applyStrike(m, a, d, h, ent, cx, cy) {
   if (counter) { S[oc + P_COUNTER_T] = 60; emit(m, E.ANNOUNCE, a, E.ANN_COUNTER, 0, 0, 0, 0); }
   if (punish) { S[oc + P_PUNISH_T] = 60; emit(m, E.ANNOUNCE, a, E.ANN_PUNISH, 0, 0, 0, 0); }
   if (!S[G_FIRST_ATTACK]) { S[G_FIRST_ATTACK] = 1; emit(m, E.ANNOUNCE, a, E.ANN_FIRST_ATTACK, 0, 0, 0, 0); }
-  let mg = H[ho + HT_M_HIT];
+  const hm = (H[ho + HT_M_HIT] * R.hitMeterPct / 100) | 0;   // rules.meter.hitGainPercent
+  let mg = hm;
   if (counter) mg += (mg * R.counterMeter / 100) | 0; else if (punish) mg += (mg * R.punishMeter / 100) | 0;
   gainMeter(m, a, mg);
-  gainMeter(m, d, (H[ho + HT_M_HIT] * R.defenderMeterPct / 100) | 0);
+  gainMeter(m, d, (hm * R.defenderMeterPct / 100) | 0);
   // launch x in data: in the attacker's frame like every x in move data: positive = away from the attacker, negative = pulled toward
   const lvx = H[ho + HT_LVX], lvy = H[ho + HT_LVY];
   if (wasAir || knock === KN_LAUNCH || knock === KN_WALLSPLAT || knock === KN_DOWN || knock === KN_HARD || knock === KN_BOUNCE) {
@@ -2490,11 +2536,16 @@ function tryBreakaway(m, p) {
 
 // ------------------------------------------------------------------------------------------- projectiles
 function spawnProjectiles(m, p, i) {
+  const S = m.S, o = pOff(p);
+  spawnProjectilesAt(m, p, i, S[o + P_X], S[o + P_Y], S[o + P_FACING], -1);
+}
+
+// p's move i projectiles from (x, y) facing f; pct >= 0: a ghost's copy (damage pct %, not counted against p's limit)
+function spawnProjectilesAt(m, p, i, x, y, f, pct) {
   const S = m.S, o = pOff(p), T = m.T[p], mv = T.mv, io = i * MV_SIZE;
   const count = mv[io + MV_P_COUNT] > 0 ? mv[io + MV_P_COUNT] : 1;
   const dirs = mv[io + MV_P_BOTH] ? 2 : 1;
-  const f = S[o + P_FACING];
-  const fromObj = mv[io + MV_P_ORIGIN] === 1 && S[o + P_OBJ] > 0;
+  const fromObj = pct < 0 && mv[io + MV_P_ORIGIN] === 1 && S[o + P_OBJ] > 0;
   for (let dd = 0; dd < dirs; dd++) {
     const fd = dd === 0 ? f : 0 - f;
     for (let k = 0; k < count; k++) {
@@ -2507,9 +2558,10 @@ function spawnProjectiles(m, p, i) {
       S[eo + E_KIND] = mv[io + MV_KIND] === KIND_INTERACT ? 2 : 1;
       S[eo + E_OWNER] = p;
       S[eo + E_MOVE] = i;
-      const ox = fromObj ? m.stage.areas[S[G_AREA]].objects[S[o + P_OBJ] - 1].x : S[o + P_X];
+      const ox = fromObj ? m.stage.areas[S[G_AREA]].objects[S[o + P_OBJ] - 1].x : x;
       S[eo + E_X] = ox + fd * mv[io + MV_P_OX];
-      S[eo + E_Y] = (fromObj ? 0 : S[o + P_Y]) + mv[io + MV_P_OY];
+      S[eo + E_Y] = (fromObj ? 0 : y) + mv[io + MV_P_OY];
+      if (pct >= 0) { S[eo + E_PCT] = pct; S[eo + E_FLAGS] |= 4; }
       S[eo + E_VX] = fd * mv[io + MV_P_SPEED];
       S[eo + E_VY] = count > 1 ? T.spreads[mv[io + MV_P_SPREAD0] + k] : mv[io + MV_P_VY];
       S[eo + E_FACING] = fd;
@@ -2518,7 +2570,7 @@ function spawnProjectiles(m, p, i) {
       S[eo + E_GRAV] = mv[io + MV_P_GRAV];
       S[eo + E_HITMAX] = mv[io + MV_P_HITSMAX];
       S[eo + E_EVERY] = mv[io + MV_P_HITEVERY];
-      S[eo + E_OBJ] = S[o + P_OBJ];
+      S[eo + E_OBJ] = pct < 0 ? S[o + P_OBJ] : 0;
       if (p < 2 && m.traits[p].onProjectile) m.traits[p].onProjectile(m, p, e);
       emit(m, E.PROJECTILE_SPAWN, p, e, i, 0, (S[eo + E_X] / 100) | 0, (S[eo + E_Y] / 100) | 0);
     }
@@ -2534,6 +2586,7 @@ function updateEntities(m, live) {
     if (!live) continue;
     S[eo + E_FRAME]++;
     if (S[eo + E_COOL] > 0) S[eo + E_COOL]--;
+    if (S[eo + E_KIND] === 3) { ghostStep(m, e); continue; }
     S[eo + E_X] += S[eo + E_VX];
     S[eo + E_Y] += S[eo + E_VY];
     S[eo + E_VY] -= S[eo + E_GRAV];
@@ -2544,6 +2597,29 @@ function updateEntities(m, live) {
       S[eo + E_ACTIVE] = 0;
     }
   }
+}
+
+// a ghost plays its move's motion (from its own spot and facing) and spawns its projectiles (damage E_PCT %)
+function ghostStep(m, e) {
+  const S = m.S, eo = eOff(e), owner = S[eo + E_OWNER];
+  const T = m.T[owner], mv = T.mv, i = S[eo + E_MOVE], io = i * MV_SIZE, t = S[eo + E_FRAME];
+  const n = mv[io + MV_NMSEG], s0 = mv[io + MV_MSEG0];
+  for (let k = 0; k < n; k++) {
+    const so = (s0 + k) * 4;
+    if (t >= T.segs[so] && t <= T.segs[so + 1]) {
+      S[eo + E_X] += T.segs[so + 2] * S[eo + E_FACING];
+      S[eo + E_Y] += T.segs[so + 3];
+      if (S[eo + E_Y] < 0) S[eo + E_Y] = 0;
+      const w = S[G_HALFW];
+      if (S[eo + E_X] > w) S[eo + E_X] = w; else if (S[eo + E_X] < -w) S[eo + E_X] = -w;
+      break;
+    }
+  }
+  if (mv[io + MV_PROJ] && !(S[eo + E_FLAGS] & 8) && t >= mv[io + MV_P_SPAWN]) {
+    S[eo + E_FLAGS] |= 8;
+    spawnProjectilesAt(m, owner, i, S[eo + E_X], S[eo + E_Y], S[eo + E_FACING], S[eo + E_PCT]);
+  }
+  if (--S[eo + E_LIFE] <= 0) S[eo + E_ACTIVE] = 0;
 }
 
 function entBox(m, e, k, c, k0) {
@@ -2572,6 +2648,14 @@ function projectileHits(m) {
         }
       }
       if (!hit) continue;
+      const fe = m.T[S[eo + E_OWNER]].mv[S[eo + E_MOVE] * MV_SIZE + MV_P_FAKE], ff = m.T[S[fo + E_OWNER]].mv[S[fo + E_MOVE] * MV_SIZE + MV_P_FAKE];
+      if (fe || ff) {
+        // a fake meets a projectile: the fake vanishes, the other flies on
+        if (fe) { S[eo + E_ACTIVE] = 0; emit(m, E.PROJECTILE_HIT, S[eo + E_OWNER], e, 6, -1, (c[12] / 100) | 0, (c[13] / 100) | 0); }
+        if (ff) { S[fo + E_ACTIVE] = 0; emit(m, E.PROJECTILE_HIT, S[fo + E_OWNER], f, 6, -1, (c[12] / 100) | 0, (c[13] / 100) | 0); }
+        if (!S[eo + E_ACTIVE]) break;
+        continue;
+      }
       S[eo + E_HP] -= R.projClashHp; S[fo + E_HP] -= R.projClashHp;
       S[eo + E_HITSTOP] = R.projClashStop; S[fo + E_HITSTOP] = R.projClashStop;
       emit(m, E.PROJECTILE_HIT, S[eo + E_OWNER], e, 3, f, (c[12] / 100) | 0, (c[13] / 100) | 0);
@@ -2589,6 +2673,7 @@ function projectileHits(m) {
     const T = m.T[owner], mv = T.mv, io = S[eo + E_MOVE] * MV_SIZE;
     const h = mv[io + MV_P_HIT];
     if (h < 0) continue;
+    const fake = mv[io + MV_P_FAKE] === 1;
     for (let pp = 0; pp < 3; pp++) {
       const d = pp === 0 ? opp(owner) : (pp === 1 ? owner : opp(owner) + 2);
       if (pp === 1 && !mv[io + MV_P_OWNERHIT]) continue;
@@ -2596,7 +2681,13 @@ function projectileHits(m) {
       const nb = mv[io + MV_P_NBOX];
       let touched = false;
       for (let k = 0; k < nb; k++) { entBox(m, e, k, c, 0); if (hurtOverlap(m, d, c, 0)) { touched = true; break; } }
-      if (!touched || !strikeable(m, owner, d, h, true)) continue;
+      if (!touched) continue;
+      if (fake) {
+        S[eo + E_ACTIVE] = 0;
+        emit(m, E.PROJECTILE_HIT, owner, e, 6, d & 1, (c[12] / 100) | 0, (c[13] / 100) | 0);
+        break;
+      }
+      if (!strikeable(m, owner, d, h, true)) continue;
       const cx = c[12], cy = c[13];
       applyStrike(m, owner, d, h, e, cx, cy);
       if (S[eo + E_ACTIVE]) {
@@ -2610,6 +2701,33 @@ function projectileHits(m) {
       break;
     }
   }
+}
+
+// counter stance (move.counter): a hit touching d on the window frames is caught; the answer follows `delay` frames later
+function counterCatch(m, a, d, ent, body, ghost) {
+  const S = m.S, od = pOff(d);
+  const di = S[od + P_MOVE];
+  if (di < 0) return false;
+  const mv = m.T[d].mv, io = di * MV_SIZE, cf = mv[io + MV_CTR];
+  if (S[od + P_CTR_T] > 0) return true;               // caught already: later hits are absorbed until the answer
+  if (!(cf & 1) || S[od + P_FEINTED]) return false;
+  const t = S[od + P_MOVE_T];
+  if (t < mv[io + MV_CTR_W0] || t > mv[io + MV_CTR_W1]) return false;
+  if (!body && ((cf & 2) || ghost)) return false;    // strikesOnly: projectiles and trait hits go through
+  const stop = mv[io + MV_CTR_STOP];
+  S[od + P_CTR_T] = mv[io + MV_CTR_DELAY];
+  if (S[od + P_MOVE_LEN] < t + S[od + P_CTR_T] + 1) S[od + P_MOVE_LEN] = t + S[od + P_CTR_T] + 1;
+  if (S[od + P_HITSTOP] < stop) S[od + P_HITSTOP] = stop;
+  const oa = pOff(a);
+  if (body) {
+    if (S[oa + P_HITSTOP] < stop) S[oa + P_HITSTOP] = stop;
+    if (S[oa + P_CONTACT] === 0) S[oa + P_CONTACT] = 4;
+  } else if (ent >= 0) {
+    S[eOff(ent) + E_ACTIVE] = 0;
+    emit(m, E.PROJECTILE_HIT, a, ent, 7, d, (S[eOff(ent) + E_X] / 100) | 0, (S[eOff(ent) + E_Y] / 100) | 0);
+  }
+  emit(m, E.COUNTER, d, a & 1, di, body ? 0 : 1, 0, 0);
+  return true;
 }
 
 // a ghost (kind 3) plays its move's strike hits from where it was placed
@@ -2674,7 +2792,7 @@ function traitHitIndex(m, p, name) {
   return i === undefined ? -1 : T.mv[i * MV_SIZE + MV_HIT0];
 }
 function traitStartMove(m, p, i, isCancel) { startMove(m, p, i, isCancel ? 1 : 0); }
-export const traitApi = { touches: traitTouches, hit: traitHit, hitIndex: traitHitIndex, ghost, startMove: traitStartMove };
+export const traitApi = { touches: traitTouches, hit: traitHit, hitIndex: traitHitIndex, ghost, startMove: traitStartMove, splat: traitSplat };
 
 // strong strikes destroy enemy projectiles they touch
 function strikeProjectiles(m, a, h) {

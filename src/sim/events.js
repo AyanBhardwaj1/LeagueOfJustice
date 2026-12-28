@@ -33,7 +33,8 @@
 //   TRAIT              player. a fighter-defined code (see src/sim/traits/<id>.js), b c values
 //   INTERACT           player. a object index, b object kind (OBJ_* in layout.js)
 //   PROJECTILE_SPAWN   player = owner. a entity slot, b move index, d x, e y
-//   PROJECTILE_HIT     player = owner. a entity slot, b 1 hit, 2 blocked, 3 clash, 4 destroyed by a strike, 5 perfect guarded, d x, e y
+//   PROJECTILE_HIT     player = owner. a entity slot, b 1 hit, 2 blocked, 3 clash, 4 destroyed by a strike, 5 perfect guarded,
+//                      6 a fake vanished on contact, 7 caught by a counter, c the fighter touched (or -1), d x, e y
 //   STAGE_TRANSITION   player = the breaker (attacker). a new area index, b from area, c 1 wall 2 floor (sent when the fighters are placed)
 //   ANNOUNCE           player = who it is about (-1 global). a code (ANN_*), b value (round number, winner…)
 
@@ -80,13 +81,17 @@ export const TAG_IN = 34;
 export const ASSIST_IN = 35;
 export const ASSIST_OUT = 36;
 export const PARTNER_KO = 37;
+//   FEINT       player cancelled a move with T during its feint frames. a move index, b move frame
+//   COUNTER     player's counter stance caught a hit. a the attacker, b counter move index, c 1 if a projectile was caught
+export const FEINT = 38;
+export const COUNTER = 39;
 
 export const EVENT_NAMES = [
   '', 'HIT', 'BLOCK', 'PERFECT_GUARD', 'WHIFF', 'MOVE_START', 'THROW', 'THROW_ESCAPE', 'BREAKAWAY', 'KO',
   'ROUND_START', 'ROUND_END', 'MATCH_END', 'TIMEOUT', 'WALL_SPLAT', 'WALL_BREAK', 'FLOOR_BREAK',
   'GROUND_BOUNCE', 'KNOCKDOWN', 'WAKEUP', 'SUPER_FLASH', 'SUPER_END', 'VOW_START', 'VOW_RESULT',
   'JUMP', 'LAND', 'DASH', 'TRAIT', 'INTERACT', 'PROJECTILE_SPAWN', 'PROJECTILE_HIT', 'STAGE_TRANSITION', 'ANNOUNCE',
-  'TAG_OUT', 'TAG_IN', 'ASSIST_IN', 'ASSIST_OUT', 'PARTNER_KO',
+  'TAG_OUT', 'TAG_IN', 'ASSIST_IN', 'ASSIST_OUT', 'PARTNER_KO', 'FEINT', 'COUNTER',
 ];
 export const NAMES = EVENT_NAMES;
 
