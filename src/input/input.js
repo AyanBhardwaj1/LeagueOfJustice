@@ -13,7 +13,7 @@
 // poll() and menu() allocate nothing (navigator.getGamepads() itself may, inside the browser, when a pad is connected).
 
 import {
-  UP, DOWN, LEFT, RIGHT, START, BUTTONS, DIRS, ACTIONS, ACTION_BIT, cleanSOCD,
+  UP, DOWN, LEFT, RIGHT, START, BUTTONS, DIRS, TEAM, ACTIONS, ACTION_BIT, cleanSOCD,
 } from '../core/input-bits.js';
 import {
   defaultBindings, normalizeBindings, assignBinding, resetPlayers, isBindable, isPadCode, isKeyCode,
@@ -30,7 +30,7 @@ export const STORAGE_KEY = 'loj.input.v1';
 // Menu bits: directions reuse UP/DOWN/LEFT/RIGHT; the rest sit in the low bits.
 const MOK = 1, MBACK = 2, MSTART = 4, MPAUSE = 8, MANY = 16;
 const MENU_DIR_BITS = [UP, DOWN, LEFT, RIGHT];
-const OUT_MASK = BUTTONS | DIRS | START;
+const OUT_MASK = BUTTONS | DIRS | TEAM | START;
 
 const MAX_KEYS = 192;
 const MAX_PADS = 8;

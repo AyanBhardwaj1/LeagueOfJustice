@@ -1,7 +1,7 @@
 // Unit tests: src/input/input.js with fake keyboard events, fake gamepads and fake storage (owner: input).
 //   node tests/input/input.test.mjs
 import { createInput, STORAGE_KEY } from '../../src/input/input.js';
-import { L, M, H, T, X, G, I, UP, DOWN, LEFT, RIGHT, START } from '../../src/core/input-bits.js';
+import { L, M, H, T, X, G, I, UP, DOWN, LEFT, RIGHT, START, TAG, ASSIST } from '../../src/core/input-bits.js';
 import { Session } from 'node:inspector/promises';
 import { createReport, makeWorld, makePad, press, FakeStorage } from './fake.mjs';
 
@@ -23,10 +23,14 @@ R.run('keyboard basics', () => {
   const b = inp.poll();
   R.check(b[0] === 0 && b[1] === (L | DOWN), 'P2 numpad 4 + down arrow go to player 2 only', b);
   w.up('Numpad4'); w.up('ArrowDown');
-  const all = { KeyU: L, KeyI: M, KeyO: H, KeyJ: T, KeyK: X, KeyL: G, Semicolon: I, KeyW: UP, KeyS: DOWN, KeyA: LEFT, KeyD: RIGHT };
+  const all = { KeyU: L, KeyI: M, KeyO: H, KeyJ: T, KeyK: X, KeyL: G, Semicolon: I, KeyM: TAG, Comma: ASSIST, KeyW: UP, KeyS: DOWN, KeyA: LEFT, KeyD: RIGHT };
   let good = true;
   for (const c in all) { w.down(c); if (inp.poll()[0] !== all[c]) good = false; w.up(c); inp.poll(); }
   R.check(good, 'every P1 default key gives its bit');
+  w.down('Numpad7'); w.down('Numpad8');
+  const t2 = inp.poll();
+  R.check(t2[1] === (TAG | ASSIST) && t2[0] === 0, 'P2 numpad 7 / 8 = Tag / Assist', t2);
+  w.up('Numpad7'); w.up('Numpad8');
   inp.destroy();
   R.eq(w.win.count('keydown'), 0, 'destroy removes listeners');
 });
@@ -193,6 +197,16 @@ R.run('capture', () => {
   R.check(!inp.capturing(), 'cancel() stops capture');
   w.down('MetaLeft');
   R.check(!inp.capturing(), 'capture stopped already');
+  let tg;
+  inp.captureBinding(0, 'tag', (res) => { tg = res; });
+  w.down('KeyQ');
+  R.check(tg && tg.ok && inp.bindings.players[0].keys.tag[0] === 'KeyQ', 'tag can be remapped by capture');
+  w.up('KeyQ');
+  press(pad, 3, false);                      // still held from the key-only capture check above
+  w.tick(); inp.menu(); inp.poll();
+  w.down('KeyQ');
+  R.eq(inp.poll()[0], TAG, 'remapped tag key gives TAG');
+  w.up('KeyQ');
   const r = inp.setBinding(0, 'L', 'Escape');
   R.check(!r.ok && r.reason, 'setBinding refuses Escape with a reason');
 });
@@ -261,10 +275,19 @@ R.run('gamepads', () => {
   R.eq(inp.poll()[0], DOWN | LEFT, 'stick down-left');
   p0.axes[0] = 0; p0.axes[1] = 0;
   press(p0, 6, true, 0.2);
-  R.eq(inp.poll()[0], 0, 'light trigger touch is not Guard');
+  R.eq(inp.poll()[0], 0, 'light trigger touch is not Tag');
   press(p0, 6, true, 0.9);
-  R.eq(inp.poll()[0], G, 'left trigger = Guard');
+  R.eq(inp.poll()[0], TAG, 'left trigger = Tag');
   press(p0, 6, false);
+  press(p0, 7, true, 0.9);
+  R.eq(inp.poll()[0], ASSIST, 'right trigger = Assist');
+  press(p0, 7, false);
+  press(p0, 4);
+  R.eq(inp.poll()[0], G, 'left bumper = Guard');
+  press(p0, 4, false);
+  press(p0, 11);
+  R.eq(inp.poll()[0], I, 'right stick press = Interact');
+  press(p0, 11, false);
   w.down('KeyA'); press(p0, 15);
   R.eq(inp.poll()[0], 0, 'keyboard left + pad right on one player = neutral (socd across devices)');
   w.up('KeyA'); press(p0, 15, false);

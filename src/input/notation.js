@@ -2,47 +2,49 @@
 // Numpad notation (facing-relative, 6 = forward):   7 8 9 / 4 5 6 / 1 2 3
 // Per-frame helpers return integers or interned cached strings: no allocation after the first use of a combo.
 
-import { dirOf, BUTTONS } from '../core/input-bits.js';
+import { dirOf, BUTTONS, TEAM } from '../core/input-bits.js';
 import { isPadCode, padIndexOf } from './bindings.js';
 import { padButtonLabel, padButtonPosition } from './gamepad.js';
 
-const LETTERS = 'LMHTXGI';                 // bit 0..6 in contract order
+const LETTERS = ['L', 'M', 'H', 'T', 'X', 'G', 'I', 'Tg', 'As'];   // bits 0..6, then TAG (1<<12) and ASSIST (1<<13)
+// 9-bit button index: L..I stay in bits 0..6, TAG and ASSIST fold down from bits 12, 13 to 7, 8.
+function btnIndex(bits) { return (bits & 127) | ((bits >>> 5) & 384); }
 const ARROWS = ['', '↙', '↓', '↘', '←', '', '→', '↖', '↑', '↗'];
 
 /** Numpad direction 1..9 relative to facing (+1 right, -1 left). Integer, no allocation. */
 export function dirDigit(bits, facing = 1) { return dirOf(bits, facing); }
 
-/** Just the button bits (L M H T X G I). */
-export function buttonBits(bits) { return bits & BUTTONS; }
+/** Just the button bits (L M H T X G I, plus TAG and ASSIST). */
+export function buttonBits(bits) { return bits & (BUTTONS | TEAM); }
 
-const btnCache = new Array(128);
-/** Buttons as letters in contract order, e.g. 'LM'; '' for none. Cached. */
+const btnCache = new Array(512);
+/** Buttons as letters in contract order, e.g. 'LM', 'HTg' (Tag), 'As' (Assist); '' for none. Cached. */
 export function buttonsText(bits) {
-  const b = bits & 127;
+  const b = btnIndex(bits);
   let s = btnCache[b];
   if (s === undefined) {
     s = '';
-    for (let i = 0; i < 7; i++) if (b & (1 << i)) s += LETTERS[i];
+    for (let i = 0; i < 9; i++) if (b & (1 << i)) s += LETTERS[i];
     btnCache[b] = s;
   }
   return s;
 }
 
-const numCache = new Array(10 * 128);
+const numCache = new Array(10 * 512);
 /** '5', '2M', '3LM', '6' ... for the training input display. Cached, interned. */
 export function toNumpad(bits, facing = 1) {
   const d = dirOf(bits, facing);
-  const k = d * 128 + (bits & 127);
+  const k = d * 512 + btnIndex(bits);
   let s = numCache[k];
   if (s === undefined) { s = String(d) + buttonsText(bits); numCache[k] = s; }
   return s;
 }
 
-const arrowCache = new Array(10 * 128);
+const arrowCache = new Array(10 * 512);
 /** Same as toNumpad with arrows: '↘M', '→', 'L'; neutral with no buttons is '·'. Cached. */
 export function toArrows(bits, facing = 1) {
   const d = dirOf(bits, facing);
-  const k = d * 128 + (bits & 127);
+  const k = d * 512 + btnIndex(bits);
   let s = arrowCache[k];
   if (s === undefined) {
     s = ARROWS[d] + buttonsText(bits);

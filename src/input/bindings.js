@@ -44,10 +44,13 @@ export function kindOf(code) { return isPadCode(code) ? 'pad' : (isKeyCode(code)
 // Standard-mapping gamepad layout, same for both players.
 // Top row (left face, top face, right bumper) = Light, Medium, Heavy;
 // bottom row (bottom face, right face, right trigger) = Trait, Throw, Interact; left bumper or trigger = Guard.
+// Tag mode (contract 11) takes the triggers: left trigger = Tag, right trigger = Assist;
+// Guard keeps the left bumper, Interact (rare, stage objects) moves to the right stick press.
 const PAD_DEFAULT = {
   up: ['Pad12'], down: ['Pad13'], left: ['Pad14'], right: ['Pad15'],
   L: ['Pad2'], M: ['Pad3'], H: ['Pad5'],
-  T: ['Pad0'], X: ['Pad1'], G: ['Pad4', 'Pad6'], I: ['Pad7'],
+  T: ['Pad0'], X: ['Pad1'], G: ['Pad4'], I: ['Pad11'],
+  tag: ['Pad6'], assist: ['Pad7'],
   start: ['Pad9'],
 };
 
@@ -56,19 +59,23 @@ export const PRESETS = Object.freeze({
   standard: [
     { up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'],
       L: ['KeyU'], M: ['KeyI'], H: ['KeyO'], T: ['KeyJ'], X: ['KeyK'], G: ['KeyL'], I: ['Semicolon'],
+      tag: ['KeyM'], assist: ['Comma'],
       start: ['Enter'] },
     { up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'],
       L: ['Numpad4'], M: ['Numpad5'], H: ['Numpad6'], T: ['Numpad1'], X: ['Numpad2'], G: ['Numpad3'], I: ['Numpad0'],
+      tag: ['Numpad7'], assist: ['Numpad8'],
       start: ['NumpadEnter'] },
   ],
   // Two players on a laptop keyboard with no number pad.
-  // Player 1: left hand WASD, right hand R T Y / F G H. Player 2: right hand arrows, left hand I O P / K L ;.
+  // Player 1: left hand WASD, right hand R T Y / F G H (tag B N). Player 2: right hand arrows, left hand I O P / K L ; (tag , /).
   laptop: [
     { up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'],
       L: ['KeyR'], M: ['KeyT'], H: ['KeyY'], T: ['KeyF'], X: ['KeyG'], G: ['KeyH'], I: ['KeyV'],
+      tag: ['KeyB'], assist: ['KeyN'],
       start: ['Digit1'] },
     { up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'],
       L: ['KeyI'], M: ['KeyO'], H: ['KeyP'], T: ['KeyK'], X: ['KeyL'], G: ['Semicolon'], I: ['Period'],
+      tag: ['Comma'], assist: ['Slash'],
       start: ['Enter'] },
   ],
 });
@@ -114,6 +121,7 @@ export function normalizeBindings(raw) {
   const preset = raw && typeof raw === 'object' && PRESETS[raw.preset] ? raw.preset : 'standard';
   const out = defaultBindings(preset);
   if (!raw || typeof raw !== 'object' || !Array.isArray(raw.players)) return out;
+  const fromSave = [{ keys: {}, pad: {} }, { keys: {}, pad: {} }];
   for (let p = 0; p < 2; p++) {
     const rp = raw.players[p];
     if (!rp || typeof rp !== 'object') continue;
@@ -122,7 +130,29 @@ export function normalizeBindings(raw) {
       if (!rk || typeof rk !== 'object') continue;
       for (const a of ACTIONS) {
         const l = cleanList(rk[a], kind);
-        if (l) out.players[p][kind][a] = l;
+        if (l) { out.players[p][kind][a] = l; fromSave[p][kind][a] = true; }
+      }
+    }
+  }
+  // An action the save does not know yet (e.g. tag and assist, added later) gets its default codes,
+  // minus any code the player already uses for something else (keys: either player; pad: same player).
+  for (let p = 0; p < 2; p++) {
+    for (const kind of ['keys', 'pad']) {
+      for (const a of ACTIONS) {
+        if (fromSave[p][kind][a]) continue;
+        const list = out.players[p][kind][a];
+        for (let i = list.length - 1; i >= 0; i--) {
+          const c = list[i];
+          let used = false;
+          for (let q = 0; q < 2 && !used; q++) {
+            if (kind === 'pad' && q !== p) continue;
+            for (const b of ACTIONS) {
+              if (q === p && b === a) continue;
+              if (fromSave[q][kind][b] && out.players[q][kind][b].indexOf(c) >= 0) { used = true; break; }
+            }
+          }
+          if (used) list.splice(i, 1);
+        }
       }
     }
   }

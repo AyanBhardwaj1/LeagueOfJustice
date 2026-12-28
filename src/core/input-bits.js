@@ -1,5 +1,5 @@
 // League of Justice: input encoding shared by input, sim, AI, UI and tests.
-// One 16-bit integer per player per frame (contract section 3).
+// One 16-bit integer per player per frame (contract sections 3 and 11).
 // Pure integer helpers only: runs in Node with no DOM, allocates nothing.
 
 export const L = 1 << 0;      // Light
@@ -14,24 +14,28 @@ export const DOWN = 1 << 8;
 export const LEFT = 1 << 9;
 export const RIGHT = 1 << 10;
 export const START = 1 << 11; // menus and pause only; the sim ignores it
+export const TAG = 1 << 12;    // tag mode (contract 11): swap point and partner; does nothing in versus
+export const ASSIST = 1 << 13; // tag mode: partner jumps in for its assist; does nothing in versus
 
 export const ATTACKS = L | M | H;               // the three attack buttons (pairs make Oath versions)
 export const BUTTONS = L | M | H | T | X | G | I; // every fight button
 export const DIRS = UP | DOWN | LEFT | RIGHT;
-export const ALL = BUTTONS | DIRS | START;
-export const SIM_MASK = BUTTONS | DIRS;         // what the sim reads (START stripped)
+export const TEAM = TAG | ASSIST;              // the two tag-mode buttons (kept out of BUTTONS so 7-button code is unchanged)
+export const ALL = BUTTONS | DIRS | START | TEAM;
+export const SIM_MASK = BUTTONS | DIRS | TEAM;  // what the sim reads (START stripped)
 
 // Action names used by bindings, the remap screen and saved settings.
 // Order is the order the settings screen lists them.
-export const ACTIONS = Object.freeze(['up', 'down', 'left', 'right', 'L', 'M', 'H', 'T', 'X', 'G', 'I', 'start']);
+export const ACTIONS = Object.freeze(['up', 'down', 'left', 'right', 'L', 'M', 'H', 'T', 'X', 'G', 'I', 'tag', 'assist', 'start']);
 export const ACTION_BIT = Object.freeze({
   up: UP, down: DOWN, left: LEFT, right: RIGHT,
-  L, M, H, T, X, G, I, start: START,
+  L, M, H, T, X, G, I, tag: TAG, assist: ASSIST, start: START,
 });
 // Plain names for the settings screen (sentence case).
 export const ACTION_LABEL = Object.freeze({
   up: 'Up', down: 'Down', left: 'Left', right: 'Right',
-  L: 'Light', M: 'Medium', H: 'Heavy', T: 'Trait', X: 'Throw', G: 'Guard', I: 'Interact', start: 'Start',
+  L: 'Light', M: 'Medium', H: 'Heavy', T: 'Trait', X: 'Throw', G: 'Guard', I: 'Interact',
+  tag: 'Tag', assist: 'Assist', start: 'Start',
 });
 // Button letter -> bit, for parsing notation such as "236LM".
 export const BUTTON_BIT = Object.freeze({ L, M, H, T, X, G, I });

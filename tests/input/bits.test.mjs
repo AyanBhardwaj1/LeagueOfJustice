@@ -10,16 +10,20 @@ import { execFileSync } from 'node:child_process';
 import { createReport } from './fake.mjs';
 
 const R = createReport();
-const { L, M, H, T, X, G, I, UP, DOWN, LEFT, RIGHT, START } = B;
+const { L, M, H, T, X, G, I, UP, DOWN, LEFT, RIGHT, START, TAG, ASSIST } = B;
 
 R.run('bits', () => {
-  const want = { L: 1, M: 2, H: 4, T: 8, X: 16, G: 32, I: 64, UP: 128, DOWN: 256, LEFT: 512, RIGHT: 1024, START: 2048 };
+  const want = { L: 1, M: 2, H: 4, T: 8, X: 16, G: 32, I: 64, UP: 128, DOWN: 256, LEFT: 512, RIGHT: 1024, START: 2048, TAG: 4096, ASSIST: 8192 };
   let good = true;
   for (const k in want) if (B[k] !== want[k]) good = false;
-  R.check(good, 'bit values match contract section 3');
+  R.check(good, 'bit values match contract sections 3 and 11');
+  R.check((B.SIM_MASK & (TAG | ASSIST)) === (TAG | ASSIST) && (B.BUTTONS & (TAG | ASSIST)) === 0, 'SIM_MASK carries TAG and ASSIST; BUTTONS stays the seven fight buttons');
+  R.check(B.ALL < 65536, 'every bit fits in 16 bits');
   R.eq(B.BUTTONS, 127, 'BUTTONS mask is L..I');
   R.eq(B.SIM_MASK & START, 0, 'SIM_MASK strips START');
-  R.eq(B.ACTIONS.length, 12, 'twelve actions');
+  R.eq(B.ACTIONS.length, 14, 'fourteen actions (tag and assist added)');
+  R.check(B.ACTION_BIT.tag === TAG && B.ACTION_BIT.assist === ASSIST && B.ACTION_LABEL.tag === 'Tag' && B.ACTION_LABEL.assist === 'Assist', 'tag and assist actions, bits, labels');
+  R.check(B.ACTIONS.indexOf('tag') < B.ACTIONS.indexOf('start'), 'settings order: tag and assist before start');
   R.check(B.ACTIONS.every((a) => B.ACTION_BIT[a] > 0 && typeof B.ACTION_LABEL[a] === 'string'), 'every action has a bit and a label');
 });
 
@@ -55,6 +59,9 @@ R.run('defaults', () => {
   R.check(k1.up[0] === 'ArrowUp' && k1.left[0] === 'ArrowLeft', 'P2 moves with arrows');
   R.check(k1.L[0] === 'Numpad4' && k1.M[0] === 'Numpad5' && k1.H[0] === 'Numpad6', 'P2 numpad 4 5 6 = L M H');
   R.check(k1.T[0] === 'Numpad1' && k1.X[0] === 'Numpad2' && k1.G[0] === 'Numpad3' && k1.I[0] === 'Numpad0', 'P2 numpad 1 2 3 0 = Trait Throw Guard Interact');
+  R.check(k0.tag[0] === 'KeyM' && k0.assist[0] === 'Comma' && k1.tag[0] === 'Numpad7' && k1.assist[0] === 'Numpad8', 'tag / assist: P1 M and comma, P2 numpad 7 and 8');
+  const pd = b.players[0].pad;
+  R.check(pd.tag[0] === 'Pad6' && pd.assist[0] === 'Pad7' && pd.G[0] === 'Pad4' && pd.I[0] === 'Pad11', 'pad: triggers = tag / assist, left bumper = guard, right stick press = interact');
   for (const name of Object.keys(PRESETS)) {
     const d = defaultBindings(name), seen = new Map();
     let dup = '';
@@ -79,6 +86,16 @@ R.run('normalize', () => {
   R.eq(g.preset, 'standard', 'unknown preset -> standard');
   const e = normalizeBindings({ players: [{ keys: { I: [] } }] });
   R.eq(e.players[0].keys.I.length, 0, 'empty list stays unbound');
+  // A save from before tag existed: new actions get defaults, minus codes the player already uses.
+  const old = defaultBindings();
+  for (const pl of old.players) { delete pl.keys.tag; delete pl.keys.assist; delete pl.pad.tag; delete pl.pad.assist; }
+  old.players[0].keys.L = ['KeyM'];          // player 1 had moved Light onto M
+  old.players[1].keys.H = ['Comma'];         // player 2 had taken comma
+  old.players[0].pad.G = ['Pad4', 'Pad6'];   // and the old pad layout's Guard on the left trigger
+  const mg = normalizeBindings(JSON.parse(JSON.stringify(old)));
+  R.check(mg.players[0].keys.tag.length === 0 && mg.players[0].keys.assist.length === 0, 'old save: tag defaults that clash are left unbound', mg.players[0].keys);
+  R.check(mg.players[1].keys.tag[0] === 'Numpad7' && mg.players[1].keys.assist[0] === 'Numpad8', 'old save: free tag defaults are added');
+  R.check(mg.players[0].pad.tag.length === 0 && mg.players[0].pad.assist[0] === 'Pad7' && mg.players[1].pad.tag[0] === 'Pad6', 'old save: pad tag default dropped only where that player uses it');
 });
 
 R.run('assign', () => {
@@ -93,8 +110,11 @@ R.run('assign', () => {
   R.check(!assignBinding(b, 0, 'L', 'Escape').ok, 'Escape refused');
   R.check(!assignBinding(b, 0, 'L', 'MetaLeft').ok, 'Meta refused (sticks on macOS)');
   R.check(!assignBinding(b, 2, 'L', 'KeyZ').ok && !assignBinding(b, 0, 'Z', 'KeyZ').ok && !assignBinding(b, 0, 'L', '').ok, 'bad player, action, code refused');
+  b.players[0].pad.G = ['Pad4', 'Pad10'];
   r = assignBinding(b, 0, 'G', 'Pad7');
-  R.check(r.ok && b.players[0].pad.G.length === 1 && b.players[0].pad.I[0] === 'Pad4', 'multi-code action replaced by one; emptied action gets the old code');
+  R.check(r.ok && b.players[0].pad.G.length === 1 && b.players[0].pad.G[0] === 'Pad7' && b.players[0].pad.assist[0] === 'Pad4', 'multi-code action replaced by one; emptied action gets the old code', b.players[0].pad);
+  r = assignBinding(b, 1, 'tag', 'KeyQ');
+  R.check(r.ok && b.players[1].keys.tag[0] === 'KeyQ', 'tag is rebindable');
   R.check(isBindable('Pad31') && !isBindable('Pad32') && isBindable('Numpad4'), 'isBindable');
 });
 
@@ -137,6 +157,10 @@ R.run('notation', () => {
   R.eq(dirDigit(LEFT, -1), 6, 'dirDigit is facing-relative');
   R.eq(buttonBits(L | UP | START), L, 'buttonBits');
   R.eq(buttonsText(L | H | I), 'LHI', 'buttonsText in contract order');
+  R.eq(toNumpad(DOWN | TAG), '2Tg', 'tag shown as Tg');
+  R.eq(buttonsText(L | ASSIST), 'LAs', 'assist shown as As');
+  R.eq(toArrows(RIGHT | TAG | ASSIST), '→TgAs', 'arrows with tag and assist');
+  R.eq(buttonBits(TAG | UP | START), TAG, 'buttonBits keeps TAG');
   R.eq(describeBinding('KeyU'), 'Key U', 'Key U');
   R.eq(describeBinding('Pad2'), 'Pad button 2', 'Pad button 2');
   R.eq(describeBinding('Pad2', { padNames: true }), 'Pad button 2 (left face)', 'pad position words');
