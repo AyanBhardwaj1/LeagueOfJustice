@@ -452,7 +452,7 @@ await test('move cues: the moves of each re-cast fighter carry their own sounds 
     ['tangent', '236L', 'chalk_scratch', 'pane_break'], ['tangent', '2T', 'door_slam', ''], ['caber', '22L', 'floor_crack', ''], ['caber', '214L', '', 'stone_thud'],
     ['glasswing', 'T', 'rope_whirr', 'hand_bell'], ['velvet_hammer', '214L', 'claret_thunder', ''], ['velvet_hammer', '236236H', 'boxing_bell', ''],
     // slots 17 to 24
-    ['ossuary', '214L', '', 'claw_rake'], ['ossuary', 'T', 'heal_hum', ''], ['redline', 'T', 'engine_rev', ''], ['redline', '63214L', 'rubber_burn', ''],
+    ['ossuary', '214L', '', 'claw_rake'], ['ossuary', '41236L', '', 'splash'], ['redline', 'T', 'engine_rev', ''], ['redline', '63214L', 'rubber_burn', ''],
     ['tremolo', '236L', 'heat_beam', ''], ['tremolo', '236236H', 'stone_note', ''], ['tin_prophet', '236L.l', 'lamp_whoosh', ''], ['tin_prophet', '22L', 'toll_bell', ''],
     ['svalla', '623L', 'ice_calve', ''], ['svalla', '63214L', '', 'axe_chop'], ['mirrorjack', '41236L', '', 'coin_jingle'], ['mirrorjack', '236L', 'stretch_snap', ''],
     ['bramble_and_burr', '236L', 'bow_twang', 'bike_bell'], ['bramble_and_burr', '4T', 'whistle', ''], ['the_regent', '623L', 'eclipse_swell', ''], ['the_regent', '22L', 'gold_fire', ''],
@@ -480,9 +480,10 @@ await test('move cues: the moves of each re-cast fighter carry their own sounds 
     ['paper_tiger', 1, 100, 0, 'balloon_inflate'], ['paper_tiger', 2, 0, 0, 'balloon_deflate'], ['paper_tiger', 5, 0, 0, 'decoy_pop'],
     ['ninefold', 1, 200, 0, 'echo_ghost'], ['ninefold', 5, 0, 0, 'tk_throw'], ['drydock', 2, 0, 50, 'green_fire'], ['drydock', 5, 300, 0, 'chain_rattle'],
     ['sable_choir', 1, 2, 1, 'bracer_clang'], ['sable_choir', 2, 120, 3, 'war_horn'], ['ledger', 3, 0, 0, 'dial_click'], ['ledger', 4, 1, 1, 'door_ring'], ['ledger', 7, 1, 0, 'vault_clunk'],
-    ['ossuary', 1, 0, 0, 'water_rush'], ['redline', 2, 0, 0, 'steam_vent'], ['tremolo', 1, 0, 0, 'fork_ring'], ['tin_prophet', 2, 0, 0, 'clockwork'],
+    ['ossuary', 1, 0, 0, 'water_rush'], ['ossuary', 3, 0, 2, 'heal_hum'], ['redline', 2, 0, 0, 'steam_vent'], ['tremolo', 1, 0, 0, 'fork_ring'], ['tin_prophet', 2, 0, 0, 'clockwork'],
     ['svalla', 2, 0, 0, 'ice_shatter'], ['mirrorjack', 1, 0, 0, 'mirror_chime'], ['bramble_and_burr', 3, 0, 0, 'wrench_ratchet'], ['the_regent', 9, 0, 0, 'moon_hum'],
-    ['caber', 3, 5, 0, 'stone_thud'], ['tangent', 1, 0, 120, 'door_slam'], ['tangent', 5, 1, 0, 'pane_break'], ['velvet_hammer', 7, 1, 80, 'claret_thunder']];
+    ['caber', 3, 5, 0, 'stone_thud'], ['tangent', 1, 0, 120, 'door_slam'], ['tangent', 5, 1, 0, 'pane_break'], ['velvet_hammer', 7, 1, 80, 'claret_thunder'],
+    ['glasswing', 5, 0, 0, 'cloth_flip'], ['glasswing', 3, 0, 0, 'hand_bell'], ['ledger', 8, 0, 0, 'dial_click']];
   for (const [id, code, b, c, want] of tcases) {
     audio.setFighters([jsons[id] || J(id), 'meridian']);
     const t = play([rec(EV.TRAIT, 0, code, b, c)]);

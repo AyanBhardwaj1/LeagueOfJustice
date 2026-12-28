@@ -60,7 +60,7 @@ const MOVE_CUES = {
   velvet_hammer: [[/^(214|22)[LMH]/, 'claret_thunder'], [/^(236|623|j\.214|41236)[LMH]/, 'steam_vent'], [/^T\.c$/, 'live_zap'], [/^2T$/, 'claret_thunder'],
     [/^236236/, 'boxing_bell', '', 'claret_thunder'], [/^214214/, 'steam_vent', '', 'boxing_bell']],
   // slots 17 to 24 (combat's kits)
-  ossuary: [[/^(214|236|623|22)[LMH]/, '', 'claw_rake'], [/^41236|^X$/, '', 'splash'], [/^T$/, 'heal_hum'], [/^236236/, 'water_rush', 'claw_rake', 'splash']],
+  ossuary: [[/^(214|236|623|22)[LMH]/, '', 'claw_rake'], [/^41236|^X$/, '', 'splash'], [/^236236/, 'water_rush', 'claw_rake', 'splash']],
   redline: [[/^236[LMH]+$/, 'tyre_screech'], [/^214/, 'tyre_screech'], [/^22[LMH]/, 'cloth_flip'], [/^63214/, 'rubber_burn'], [/^T$/, 'engine_rev'],
     [/^X$/, 'tyre_screech'], [/^236236/, 'engine_rev', '', 'time_whoomp']],
   tremolo: [[/^(j\.)?236[LMH]/, 'heat_beam'], [/^214/, 'frost_crackle'], [/^22[LMH]/, 'fork_hum'], [/^623/, 'fork_ring'], [/^41236/, 'tk_throw', 'stone_thud'],
@@ -94,15 +94,16 @@ const TRAIT_FX = {
   tangent: { 1: ['door_slam', 0.55, 1], 2: ['chalk_scratch', 0.4, 2], 3: ['door_whoosh', 0.6, 0], 4: ['door_whoosh', 0.7, 1] }, // 5 in traitEffect
   velvet_hammer: { 1: ['steam_vent', 0.7, 0], 2: ['steam_vent', 0.45, 1], 3: ['metal_clang', 0.7, 0], 4: ['metal_clang', 1, 0], 5: ['live_zap', 0.5, 0],
     6: ['claret_thunder', 0.8, 0], 7: ['claret_thunder', 1, 1], 8: ['metal_clang', 0.5, 0] },
-  ossuary: { 1: ['water_rush', 0.9, 0], 2: ['splash', 0.5, 0] },
-  redline: { 1: ['steam_vent', 0.9, 0], 2: ['steam_vent', 0.8, 0], 3: ['engine_rev', 0.5, 0] },
+  glasswing: { 3: ['hand_bell', 0.5, 0], 5: ['cloth_flip', 0.5, 0], 7: ['cloth_flip', 0.7, 0], 8: ['hand_bell', 0.25, 0] }, // (zip and pitch: the move's own whirr)
+  ossuary: { 1: ['water_rush', 0.9, 0], 2: ['splash', 0.5, 0], 3: ['heal_hum', 0.6, 0], 5: ['stone_thud', 0.5, 0] },
+  redline: { 1: ['steam_vent', 0.9, 0], 2: ['steam_vent', 0.8, 0], 3: ['engine_rev', 0.5, 0], 5: ['steam_vent', 0.3, 0] },
   tremolo: { 1: ['fork_ring', 0.6, 0], 2: ['fork_hum', 0.7, 0], 3: ['stone_thud', 0.5, 0] },
   tin_prophet: { 1: ['clockwork', 0.8, 0], 2: ['clockwork', 0.8, 0], 3: ['clockwork', 0.8, 0] }, // the arms changing: clank, turn, lock
   svalla: { 1: ['ice_spread', 0.7, 0], 2: ['ice_shatter', 0.9, 0], 3: ['frost_crackle', 0.8, 0] },
-  mirrorjack: { 1: ['mirror_chime', 0.8, 0], 2: ['scale_shimmer', 0.9, 0], // 2 (Encore) also in traitEffect 3: ['scale_shimmer', 0.6, 0], 4: ['mirror_chime', 0.5, 0] },
+  mirrorjack: { 1: ['mirror_chime', 0.8, 0], 3: ['scale_shimmer', 0.6, 0], 4: ['mirror_chime', 0.5, 0] }, // 2 (Encore) in traitEffect
   bramble_and_burr: { 1: ['metal_clang', 0.6, 0], 2: ['metal_clang', 0.9, 0], 3: ['wrench_ratchet', 0.6, 0], 4: ['whistle', 0.7, 0] },
   the_regent: { 9: ['moon_hum', 0.5, 0] }, // 1 to 8 (decrees) in traitEffect
-  ledger: { 1: ['vault_clunk', 0.7, 0], 2: ['door_whoosh', 0.6, 0], 3: ['dial_click', 1, 0], 5: ['dial_click', 0.4, 0] }, // 4 and 7 in traitEffect
+  ledger: { 1: ['vault_clunk', 0.7, 0], 2: ['door_whoosh', 0.6, 0], 3: ['dial_click', 1, 0], 5: ['dial_click', 0.4, 0], 8: ['dial_click', 0.6, 0] }, // 4 and 7 in traitEffect
 };
 const MAX_MOVES = 256;
 // Menu and select-screen cues: audio.ui(name). [sound, gain, pitch spread]
@@ -223,7 +224,7 @@ export function createAudio(opts = {}) {
 
   // voices
   const vGain = new Array(VOICES).fill(null), vPan = new Array(VOICES).fill(null), vSrc = new Array(VOICES).fill(null);
-  const vEnd = new Float64Array(VOICES), vPri = new Int8Array(VOICES), vBus = new Int8Array(VOICES).fill(-1);
+  const vEnd = new Int32Array(VOICES), vPri = new Int8Array(VOICES), vBus = new Int8Array(VOICES).fill(-1);
   // source pool
   const spool = new Array(POOL).fill(null);
   let spoolN = 0, refillPending = false;
@@ -350,6 +351,7 @@ export function createAudio(opts = {}) {
   function toBuffer1(data, sr = SR) {
     const b = ctx.createBuffer(1, data.length, sr);
     b.getChannelData(0).set(data);
+    b.lms = Math.ceil(data.length * 1000 / sr); // its length in ms (an integer: playBuf keeps voice times in ms)
     return b;
   }
   function toBuffer(s) {
@@ -540,8 +542,10 @@ export function createAudio(opts = {}) {
   }
 
   // ---- play ------------------------------------------------------------------------
+  // Voice end times are whole ms since the context started (small integers: this code runs too
+  // seldom for V8 to optimize it, and unoptimized code boxes every double it reads or makes).
   function pickVoice(pri, now) {
-    let best = -1, bestEnd = Infinity, bestPri = 127;
+    let best = -1, bestEnd = 0x3fffffff, bestPri = 127;
     for (let i = 0; i < VOICES; i++) {
       if (vEnd[i] <= now) return i;
       // steal the lowest priority, then the one that ends soonest
@@ -553,11 +557,12 @@ export function createAudio(opts = {}) {
   function playBuf(b, gain, pan, rate, pri, bus, delay) {
     if (b === null || !graph) return -1;
     const now = ctx.currentTime;
-    const v = pickVoice(pri, now);
+    const nowMs = (now * 1000) | 0;
+    const v = pickVoice(pri, nowMs);
     if (v < 0) { stats.dropped++; return -1; }
     const src = takeSource();
     const old = vSrc[v];
-    if (old !== null && vEnd[v] > now) { try { old.stop(); } catch (e) { /* ended */ } }
+    if (old !== null && vEnd[v] > nowMs) { try { old.stop(); } catch (e) { /* ended */ } }
     const pn = vPan[v];
     if (vBus[v] !== bus) { pn.disconnect(); pn.connect(buses[bus]); vBus[v] = bus; }
     src.buffer = b;
@@ -565,9 +570,9 @@ export function createAudio(opts = {}) {
     src.connect(vGain[v]);
     vGain[v].gain.value = gain;
     if (pn.pan !== undefined) pn.pan.value = (pan < -100 ? -100 : pan > 100 ? 100 : pan) * 0.01;
-    const when = delay > 0 ? now + delay : now;
-    src.start(when);
-    vSrc[v] = src; vEnd[v] = when + b.duration * 1000 / rate; vPri[v] = pri;
+    src.start(delay > 0 ? now + delay : now);
+    const lms = b.lms !== undefined ? b.lms : 3000;
+    vSrc[v] = src; vEnd[v] = nowMs + (delay > 0 ? (delay * 1000) | 0 : 0) + (rate === 1000 ? lms : ((lms * 1000 / rate) | 0) + 1); vPri[v] = pri;
     stats.played++;
     return v;
   }
