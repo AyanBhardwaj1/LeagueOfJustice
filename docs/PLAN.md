@@ -1,7 +1,7 @@
 # League of Justice: one-page design and technical plan
 
 ## The game in one breath
-A 2.5D one-on-one superhero fighter in a browser tab. Side view, a living slightly-perspective camera, weighty hits with 4–14 frames of hit stop, stages that break into a second area. Seven buttons: Light, Medium, Heavy, Trait, Throw, Guard, Interact. A four-bar **Oath meter** (1 bar: stronger special, 2: Breakaway combo escape, 4: super). **Trait**: one button unique to each fighter. **Vow**: once a match, a staked-meter guessing exchange. **Perfect Guard**: tight timing, returns the turn, a whiffed attempt is punished. Best of three, 90-second rounds.
+A 2.5D one-on-one superhero fighter in a browser tab. Side view, a living slightly-perspective camera, weighty hits with 4–14 frames of hit stop, stages that break into a second area. Seven buttons: Light, Medium, Heavy, Trait, Throw, Guard, Interact. A four-bar **Oath meter** (1 bar: stronger special, 2: **Unbind**, the combo escape, 4: super). **Trait**: one button unique to each fighter. **Vow**: once a match, a staked-meter guessing exchange. **Perfect Guard**: tight timing, returns the turn, a whiffed attempt is punished. Best of three, 90-second rounds.
 
 ## What makes it ours
 Nine cities swore an oath that held powers in balance; somebody broke it. 24 original fighters (README), 12 stages, a 12-chapter story. Originality rule: if a stranger can name a known character from a silhouette, a costume, a move name or a line, we redesign it.

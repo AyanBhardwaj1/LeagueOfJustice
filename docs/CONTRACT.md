@@ -81,7 +81,10 @@ START = 1<<11 (menus and pause only; the sim ignores it)
   "anim": "jab"                                  // animation clip id (render)
 }
 ```
-Throws use `guard: "throw"`, a short range box, and `"throw": { "frames": 30, "release": [vx, vy], "escape": 7 }` (escape window in frames). Shared rules (damage scaling, juggle limit, counter hit, punish, perfect guard, Breakaway, Vow, wall and floor break, chip limits) live in **`data/rules.json`** (owner: combat); the sim reads its numbers from there.
+**Optional move fields** (sim, ai and qa read them; combat defines their use in `docs/combat.md`):
+`closeWithin` (cm, centre to centre: among moves with the same input and `from`, the first whose condition holds wins), `chainOnly` (reachable only as a chain target), `hold` (active only while the button is held), `until: "land"` with `landing` (air moves end on landing, then `landing` recovery frames), `requires: {var, min, spend}` (gate on a trait variable), `hurtExtra: [[from, to, x, y, w, h]]` (limb hurtbox for those frames), `group` and `version` (groups a special's L/M/H/Oath versions), `followOnHit` (later hits only if the first connected), `vow: true`, `tags: []`, `note`. Projectile extras: `offset [x, y]`, `vy`, `gravity`, `ground`, `hitsMax`, `hitEvery`, `count`, `spread`, `both`. Throw extras: `damageAt`, `swapSides`, `carry`, `spends`. Top level: `realName`, `trait.start`, `trait.max`, `trait.rules`, `lines.versus`. An Oath input matches any pair of attack buttons. For air moves, `onHit`/`onBlock` = stun − `landing`.
+
+Throws use `guard: "throw"`, a short range box, and `"throw": { "frames": 30, "release": [vx, vy], "escape": 7 }` (escape window in frames). Shared rules (damage scaling, juggle limit, counter hit, punish, perfect guard, Unbind (the combo escape; internal key and event `BREAKAWAY`), Vow, wall and floor break, chip limits) live in **`data/rules.json`** (owner: combat); the sim reads its numbers from there.
 
 `data/roster.json` (owner: story) lists all 24 fighters with `id`, `name`, `realName`, `height`, `status` (`playable` | `greybox` | `planned`). The character select reads it.
 

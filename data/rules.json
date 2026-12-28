@@ -1,0 +1,383 @@
+{
+  "version": 1,
+  "_about": "Shared fight rules for League of Justice. Owner: combat. Every number here is read by the sim; docs/combat.md explains each one in plain words. Units: frames at 60 per second, distances in cm, velocities in cm/frame, percentages as whole numbers (100 = unchanged), meter in points (1 bar = 1000).",
+
+  "round": {
+    "seconds": 90,
+    "frames": 5400,
+    "winsNeeded": 2,
+    "maxRounds": 5,
+    "introFrames": 90,
+    "fightCallFrames": 30,
+    "koSlowFrames": 60,
+    "koSlowPercent": 35,
+    "roundEndFrames": 150,
+    "timeout": "higherHealthPercent",
+    "draw": "bothGetMark",
+    "_drawNote": "A drawn round (double KO, or equal health at timeout) gives both a mark, unless that would end the match for both: then nobody gets a mark and another round is played. After maxRounds the fighter with more total damage dealt in the match wins; still equal, the match is a draw.",
+    "carryMeter": true,
+    "startMeter": 0,
+    "resetPositions": { "distance": 240 }
+  },
+
+  "health": {
+    "default": 10000,
+    "recoverable": {
+      "_note": "Red health. Chip damage and damage absorbed by armour become red health instead of lost health. Red health refills after regenDelay frames without being hit or blocking. A clean hit (not blocked, not armoured) burns all red health away for good.",
+      "fromChip": 100,
+      "fromArmor": 100,
+      "regenDelay": 120,
+      "regenPerFrame": 4,
+      "cleanHitBurns": true
+    }
+  },
+
+  "guard": {
+    "_levels": "high: block standing or crouching, and it never hits a crouching defender. mid: block standing or crouching. low: block crouching only. overhead: block standing only. unblockable: cannot be blocked (Perfect Guard still works on it). throw: cannot be blocked, only escaped.",
+    "standBlocks": ["high", "mid", "overhead"],
+    "crouchBlocks": ["high", "mid", "low"],
+    "highWhiffsOnCrouch": true,
+    "inputs": "Hold back, or hold Guard (G). Down + back or down + G blocks low. Guard (G) also attempts a Perfect Guard on the frame it is pressed; back never does.",
+    "airBlock": false,
+    "jumpAttackDefault": "overhead",
+    "blockOnFirstFrame": true,
+    "proximityGuardCm": 220,
+    "blockstunMin": 6,
+    "blockPushMultiplierAtWall": 100
+  },
+
+  "hitstop": {
+    "_note": "Freeze frames on contact, both fighters (the defender shakes). Per hit the data value wins; these are the defaults by strength 0 light, 1 medium, 2 heavy, 3 special, 4 super.",
+    "hitByStrength": [5, 7, 10, 11, 14],
+    "blockByStrength": [4, 6, 8, 9, 10],
+    "counterBonus": 2,
+    "punishBonus": 1,
+    "max": 14,
+    "koFrames": 24,
+    "perfectGuard": 12,
+    "throwConnect": 6,
+    "wallSplat": 10,
+    "wallBreak": 14,
+    "floorBreak": 14,
+    "shakeCmByStrength": [0, 1, 2, 3, 4]
+  },
+
+  "pushback": {
+    "_note": "push [onHit, onBlock] in each hit is the total distance; it is spread over pushFrames frames after hitstop, biggest first (linear falloff). When the defender is against a wall, the attacker is pushed back instead (wallTransfer percent of the distance).",
+    "pushFrames": 8,
+    "wallTransfer": 100,
+    "airHitPushPercent": 50,
+    "comboPushGrowth": 8,
+    "_comboPushGrowthNote": "From the 4th hit of a combo on, each grounded hit pushes 8 percent further (of the data value), capped at maxComboPushPercent, so ground loops drift apart.",
+    "maxComboPushPercent": 200
+  },
+
+  "damage": {
+    "_note": "Scaling percent by the hit's number in the combo (1st hit = index 0). Past the end of the list the last value is used. Each hit's damage = data damage * scale / 100, then the minimum for its kind applies. Counter/punish bonuses apply to the first hit only.",
+    "comboScaling": [100, 100, 80, 70, 60, 50, 45, 40, 35, 30, 25, 20],
+    "minimumPercent": { "normal": 10, "command": 10, "air": 10, "throw": 100, "special": 15, "oath": 20, "trait": 10, "super": 40, "vow": 100 },
+    "starterPercent": [85, 95, 100, 100, 100],
+    "_starterNote": "Whole combo multiplied by this, picked by the strength of the first hit (light starters are weaker).",
+    "superMinTotalPercent": 30,
+    "throwStartsScaledCombo": 70,
+    "_throwNote": "Hits after a throw (OTG, follow-ups) start at index 2 of comboScaling or this percent, whichever is lower.",
+    "projectileFollowupIndex": 1
+  },
+
+  "counterHit": {
+    "_note": "A hit that lands during the defender's startup or active frames. A hit during their recovery is a Punish instead (see punish).",
+    "damagePercent": 120,
+    "hitstunBonusByStrength": [2, 4, 6, 6, 0],
+    "heavyCounterKnock": "spin",
+    "_heavyNote": "A strength 2 (heavy) grounded hit with knock 'none' becomes a 'spin' (crumple: 40 frames of hitstun, the defender sinks, juggleable, comboable) on counter hit.",
+    "spinHitstun": 40,
+    "meterBonusPercent": 50,
+    "announce": "Counter"
+  },
+
+  "punish": {
+    "_note": "A hit that lands during the defender's recovery frames, landing recovery, whiffed throw, or the 18-frame lockout after a whiffed Perfect Guard.",
+    "damagePercent": 110,
+    "hitstunBonus": 2,
+    "meterBonusPercent": 100,
+    "throwNoEscape": true,
+    "announce": "Punish"
+  },
+
+  "juggle": {
+    "_note": "Each hit has juggle points. An airborne defender can be hit only while points used so far + the hit's points <= limit. Over the limit the defender is strike invulnerable until landing (they fall out). Points reset when the defender lands or the combo ends.",
+    "limit": 6,
+    "launcherStarts": 1,
+    "gravityPerHitPercent": 8,
+    "maxGravityPercent": 180,
+    "launchDecayPerHitPercent": 6,
+    "minLaunchPercent": 55,
+    "airHitstunMin": 12,
+    "airNoneKnock": "fall",
+    "_airNoneNote": "An airborne defender hit by a hit whose launch is [0, 0] gets airDefaultLaunch instead (scaled by launchDecay) and falls in hitstun until landing, then a soft knockdown. A hit with its own launch uses that.",
+    "airDefaultLaunch": [-2, 4],
+    "groundBounceOncePerCombo": true,
+    "wallSplatOncePerCombo": true,
+    "otg": false,
+    "_otgNote": "Grey box: a fighter lying on the ground (knockdown) cannot be hit by anything. Throws end in their own damage; no off-the-ground follow-ups.",
+    "comboTimeLimit": 300,
+    "comboTimeDecay": { "afterFrames": 180, "everyFrames": 30, "hitstunMinus": 1 }
+  },
+
+  "gravity": {
+    "_note": "Fighter jump gravity is derived from jump.height and jump.frames (g = 8*h/f^2). Defenders in hitstun use hitGravity, scaled by the juggle rule.",
+    "hitGravity": 0.55,
+    "maxFall": 14
+  },
+
+  "knockdown": {
+    "_note": "down = soft knockdown (quick rise allowed). hard = no quick rise, no back rise. launch = airborne, lands as 'down'. wallsplat / bounce / spin = combo extenders, see wall and juggle.",
+    "down": { "groundFrames": 36, "wakeFrames": 16 },
+    "hard": { "groundFrames": 54, "wakeFrames": 18 },
+    "wakeInvuln": "all",
+    "_wakeNote": "Getting up (wakeFrames) is invulnerable to strikes and throws; the first free frame is vulnerable to strikes, and throws can't touch the riser for throwImmune frames.",
+    "throwImmuneAfterWake": 4,
+    "throwImmuneAfterStun": 4,
+    "options": {
+      "normal": "do nothing: get up in place after groundFrames + wakeFrames",
+      "quick": "press any attack button during the first 12 frames on the ground (soft knockdown only): groundFrames drop to 14",
+      "back": "hold back while landing (soft knockdown only): roll back 90 cm over 30 frames, then wakeFrames",
+      "delay": "hold down while landing: stay down 14 more frames",
+      "reversal": "any move pressed during the last 8 frames of getting up comes out on the first free frame (buffer); invulnerable specials beat meaty attacks"
+    },
+    "quickWindow": 12,
+    "quickGroundFrames": 14,
+    "backRise": { "frames": 30, "distance": 90 },
+    "delayFrames": 14
+  },
+
+  "throw": {
+    "_note": "Throws (guard 'throw') only grab a standing or crouching defender who is not in hitstun or blockstun and not airborne. Range is the move's box. Escape: press Throw (X) within the move's throw.escape frames after the grab connects (default here). Both are pushed apart, nobody gains frames. Command grabs use escape 0 (cannot be escaped).",
+    "escapeWindow": 7,
+    "escapeInput": "X",
+    "escapePush": 80,
+    "escapeRecovery": 20,
+    "escapeHitstop": 8,
+    "techBothRecover": true,
+    "throwVsThrow": "bothEscape",
+    "cannotGrab": ["hitstun", "blockstun", "airborne", "knockdown", "wake", "throwImmune"],
+    "whiffAddsRecovery": 0,
+    "damageMinimumPercent": 100
+  },
+
+  "perfectGuard": {
+    "_note": "Press Guard (G) at most 'window' frames before a hit's first contact frame (window 4: press on the contact frame or the 3 frames before). Holding G does not count; it must be a fresh press. Works on strikes, projectiles and unblockables, standing or crouching (crouching PG still works on overheads: the timing is the read). Not on throws.",
+    "input": "G press",
+    "window": 4,
+    "projectileWindow": 6,
+    "whileBlocking": true,
+    "_whileBlockingNote": "Allowed during blockstun from the second hit of a string on, which is how you break a string. Fresh press needed for every hit.",
+    "rewards": {
+      "damage": 0,
+      "chip": 0,
+      "defenderBlockstun": 0,
+      "attackerPushCm": 40,
+      "defenderPushCm": 0,
+      "attackerCancels": "superOnly",
+      "attackerLockMin": 10,
+      "_lockNote": "After the shared perfectGuard hitstop, the attacker cannot act for at least attackerLockMin frames (or the move's own remaining recovery if longer): the turn is the defender's.",
+      "defenderMeter": 80,
+      "projectileDestroyed": true
+    },
+    "whiff": {
+      "_note": "A press that no hit meets within the window. The fighter is stuck in a guard pose for recovery frames in the stance they pressed it in (standing guard blocks high/mid/overhead, crouching guard blocks high/mid/low). They cannot attack, move or press Guard again. Any hit or throw that lands on them in this time is a Punish, and throws can't be escaped.",
+      "recovery": 18,
+      "lockout": 30,
+      "_lockoutNote": "No new Perfect Guard attempt for 30 frames after a whiff (counted from the press), so mashing G never works.",
+      "blocksStance": true,
+      "punishable": true
+    }
+  },
+
+  "breakaway": {
+    "name": "Unbind",
+    "_note": "Player-facing name: Unbind (internal key and event stay BREAKAWAY). Combo escape. Press Guard + Throw (G+X together, within 2 frames) while in hitstun after the 2nd hit of a combo. Costs 2 bars. A shock of water/stone (per fighter look) bursts out: the defender is fully invulnerable and recovers to neutral; the attacker is knocked away. It never deals damage and cannot KO.",
+    "input": "GX",
+    "cost": 2000,
+    "minComboHits": 2,
+    "startup": 1,
+    "invulnFrames": 26,
+    "totalFrames": 26,
+    "attackerPushCm": 180,
+    "attackerLaunch": [-7, 7],
+    "attackerStunFrames": 34,
+    "_advantage": "The attacker lands from the push and recovers at frame 34; the defender is free at frame 26: +8 for the defender, at long range. Not a free punish, a reset.",
+    "not": ["blockstun", "thrown", "super", "vow", "knockdown", "wallSplatFirst10"],
+    "cooldownFrames": 600,
+    "maxPerRound": 1,
+    "freezeFrames": 8,
+    "comboEnds": true
+  },
+
+  "meter": {
+    "_note": "Oath meter: 4 bars of 1000. Gain from the hit's meter [onHit, onBlock]; the defender gains defenderPercent of that. Oath specials cost 1 bar, Breakaway 2 bars, supers 4 bars.",
+    "max": 4000,
+    "bar": 1000,
+    "oathCost": 1000,
+    "breakawayCost": 2000,
+    "superCost": 4000,
+    "defenderPercent": 50,
+    "whiffSpecial": 10,
+    "walkForwardEvery": 8,
+    "walkForwardGain": 1,
+    "perfectGuardGain": 80,
+    "throwEscapeGain": 30,
+    "noGainDuringOwnSuper": true,
+    "noGainDuringOath": false,
+    "comboScaleMeter": false,
+    "roundStartCarry": true
+  },
+
+  "cancel": {
+    "_note": "A move may cancel (on hit or block, never on whiff, never after a Perfect Guard except into super) into what its 'cancel' list names, from the first contact frame (during hitstop) until the end of its active frames + cancelGrace.",
+    "cancelGrace": 2,
+    "onWhiff": false,
+    "chainOnce": true,
+    "_chainOnceNote": "Each move id may appear once per chain, so strings cannot loop.",
+    "specialToSuper": true,
+    "oathToSuper": true,
+    "jumpCancel": "only moves with 'jump' in cancel"
+  },
+
+  "input": {
+    "buffer": 8,
+    "linkWindow": 5,
+    "pairWindow": 2,
+    "motionWindow": 15,
+    "doubleMotionWindow": 24,
+    "chargeFrames": 40,
+    "negativeEdge": false,
+    "reversalWindow": 8
+  },
+
+  "movement": {
+    "dashCancel": false,
+    "runAllowed": false,
+    "crossUnder": false,
+    "maxDistance": 520,
+    "landingRecovery": 3,
+    "landingRecoveryAfterAirAttack": 4,
+    "jumpLandingRecoveryEmpty": 3,
+    "prejumpInvulnThrow": true,
+    "_prejumpNote": "Prejump frames cannot be thrown (so jumping is a real throw escape), but they can be hit.",
+    "walkBackDistanceGuard": true
+  },
+
+  "wall": {
+    "_note": "Stage edges are walls. A 'wallsplat' hit that carries the defender into the wall within splatWindow frames, or any knock-hit (launch/hard/down) that slams them into the wall faster than splatSpeed, splats them: they stick for splatFrames (hit stun), then slide down to a soft knockdown. Once per combo; a second one becomes a hard knockdown instead.",
+    "splatWindow": 20,
+    "splatSpeed": 6,
+    "splatFrames": 34,
+    "slideFrames": 16,
+    "splatDamage": 200,
+    "splatJugglePoints": 1,
+    "break": {
+      "_note": "A breakable wall (stage data says which side) has 'hp'. Each splat on it costs 1; a strength 2+ hit landing on a splatted defender against it costs 1; a super ending against it breaks it at once. At 0 the wall breaks: bonus damage (scaled as the next hit), hard knockdown, both fighters move to the second area, round continues.",
+      "hp": 3,
+      "bonusDamage": 800,
+      "superBreaks": true,
+      "minHealthPercent": 0,
+      "transitionFrames": 120,
+      "breakerAdvantage": 20,
+      "oncePerMatch": true
+    }
+  },
+
+  "floor": {
+    "_note": "A breakable floor (stage data) breaks after 'hp' hard landings on it: each ground bounce, each hard knockdown and each wall-break fall onto it costs 1. Bonus damage, the defender falls to the area below (hard knockdown), the attacker drops after them.",
+    "hp": 3,
+    "bonusDamage": 800,
+    "triggers": ["bounce", "hard"],
+    "minStrength": 2,
+    "transitionFrames": 120,
+    "oncePerMatch": true
+  },
+
+  "bounce": {
+    "_note": "knock 'bounce' throws the defender down; they bounce off the ground once (launch vy = bounceVy) and can be juggled. A second bounce in a combo becomes a hard knockdown.",
+    "bounceVy": 7,
+    "bounceVx": -1,
+    "bounceJugglePoints": 1
+  },
+
+  "spin": {
+    "_note": "knock 'spin' = crumple: the defender turns and sinks over spinFrames of hitstun, standing hurtbox, then falls to a soft knockdown. One per combo; a second spin becomes 'down'.",
+    "frames": 40,
+    "oncePerCombo": true
+  },
+
+  "armor": {
+    "_note": "An armoured frame absorbs up to N hits: the move keeps going, both get the hit's hitstop, the damage becomes red (recoverable) health, no hitstun. Throws, unblockables and supers ignore armour. A hit that exceeds the count hits normally (and counts as a counter hit).",
+    "ignoredBy": ["throw", "unblockable", "super"],
+    "damageToRecoverable": 100,
+    "hitstopPercent": 100,
+    "projectilesUseHit": true
+  },
+
+  "projectile": {
+    "_note": "A projectile with hp N trades: two projectiles meeting lose 1 hp each. A strike with strength >= 3 (special or super) destroys a projectile it touches. One projectile per fighter on screen unless the move says more.",
+    "clashLoseHp": 1,
+    "strikeDestroysAtStrength": 3,
+    "maxPerFighter": 1,
+    "hitstopOnClash": 6
+  },
+
+  "vow": {
+    "_note": "Once per match. Each fighter has a Vow move (input IX: Interact + Throw). It is a mid strike; if it hits (not blocked, not armoured) the Vow begins: the round clock stops, both freeze, the camera closes in. Then a blind stake: both secretly stake 0..3 bars. Higher stake wins; a tie goes to the fighter who landed the Vow. Both lose what they staked. The winner chooses the reward. After a Vow, no Vow move works again this match (it whiffs as a plain palm).",
+    "input": "IX",
+    "oncePerMatch": true,
+    "availableAfterFrames": 600,
+    "_availableNote": "Each round, the Vow move is only live after 10 seconds of fighting. Before that it is a plain strike with no Vow.",
+    "requireStrikeHit": true,
+    "startFrames": 40,
+    "stakeFrames": 120,
+    "stakeInputs": { "none": 0, "L": 1, "M": 2, "H": 3 },
+    "_stakeNote": "During stakeFrames press L, M or H to stake 1, 2 or 3 bars (you can't stake more than you have; the last press counts). The screen shows that a stake was made, never how much. No press = 0.",
+    "stakeHidden": true,
+    "tieWinner": "initiator",
+    "revealFrames": 60,
+    "chooseFrames": 60,
+    "chooseInputs": { "L": "mend", "H": "strike" },
+    "_chooseNote": "The winner holds L to mend (regain health) or H to strike (deal damage). No choice = mend if the winner has less health percent than the loser, otherwise strike.",
+    "rewardBase": 600,
+    "rewardPerBarStaked": 400,
+    "_rewardNote": "reward = rewardBase + rewardPerBarStaked * (winner stake + loser stake). Mend: the winner regains that much health (up to max, clears red health). Strike: the loser takes that much damage, unscaled, which can't KO (leaves at least 1).",
+    "strikeCanKo": false,
+    "mendClearsRecoverable": true,
+    "rewardMax": 3000,
+    "resolveFrames": 90,
+    "afterAdvantage": 0,
+    "resetDistance": 260
+  },
+
+  "interact": {
+    "_note": "Interact (I) uses a stage object within reach (stage data defines objects, reach and effects; docs/stages/schema.md). Objects whose users is 'heavy' need body.mass >= heavyMass.",
+    "heavyMass": 1.25,
+    "reach": 120,
+    "startup": 10,
+    "recovery": 20,
+    "usesPerObjectPerRound": 1,
+    "damageStrength": 2
+  },
+
+  "transition": {
+    "_note": "Wall and floor breaks that move the fight to the second area. Damage is the stage's own value (stage data), used as the next hit of the combo (scaled), never more than damageMax. Stages without a value use damageDefault.",
+    "damageMax": 1000,
+    "damageDefault": 800,
+    "scaled": true,
+    "canKo": true
+  },
+
+  "training": {
+    "resetFrames": 1,
+    "dummyRecoverFrames": 30,
+    "showAdvantage": true
+  },
+
+  "strengthNames": ["light", "medium", "heavy", "special", "super"]
+}
