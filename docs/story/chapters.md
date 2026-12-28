@@ -38,13 +38,13 @@ The Regent's Crown has nine iron moons, one per city. A moon burns bright when i
 |---|---|---|---|---|
 | 1 | The Three-Hundredth Weighing | Meridian | Tidal lock | Velvet Hammer, Drydock, Mirrorjack |
 | 2 | Slate and Storm | Gravel Saint | Slate quarry | Bramble & Burr, Caber, Ledger |
-| 3 | Curtain Fire | Staccato | Opera house | Sable Choir, Mirrorjack, Glasswing |
+| 3 | Curtain Fire | Staccato | Opera house | Sable Choir, Mirrorjack, Carillon |
 | 4 | The Glass Is Singing | Kiln | Forest of glass | Understory, Svalla, The Curfew |
-| 5 | Red on the Rails | Redline | Neon freight yard | Breaker Nine, Glasswing, Drydock (Writ-bound) |
+| 5 | Red on the Rails | Redline | Neon freight yard | Breaker Nine, Carillon, Drydock (Writ-bound) |
 | 6 | Whiteout | Svalla | Glacier station | Tin Prophet, The Curfew, The Curfew (second area) |
 | 7 | Nine Beats Late | Ninefold | Orbital elevator | Tangent, Meridian, Ninefold (his own echo) |
 | 8 | Fine Print | Paper Tiger | Paper city | Mirrorjack, Sable Choir (Writ-bound), Ledger |
-| 9 | Every Bell in Orison | Tin Prophet | Drowned crypt, Bronze cathedral | Ossuary, Glasswing (Writ-bound), The Regent |
+| 9 | Every Bell in Orison | Tin Prophet | Drowned crypt, Bronze cathedral | Ossuary, Carillon (Writ-bound), The Regent |
 | 10 | The Highland Bridge | Caber | Highland bridge | Tremolo (Writ-bound), Ledger, Gravel Saint (Writ-bound) |
 | 11 | The Long Way Up | Bramble & Burr | Orbital elevator | Sable Choir (Writ-bound), Tangent (Writ-bound), Mirrorjack |
 | 12 | The Court Above | Velvet Hammer | The Regent's court | Ledger, The Regent, The Regent (crown room) |
@@ -61,8 +61,8 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 ### Beats
 1. Cold open in Spindle: the Weighing, the ninth line read off a card, a gloved hand cuts the rope at the top of the Tether. Nine lights fall.
 2. Adaeze, forty metres down at the sea face of the Tidal Lock's gate, cutting a trawler crew out of a net. A light falls into the water. She comes up carrying the sea.
-3. Dolores Quinn, who came running with her old gloves on, sees something climb out of the sea onto the gate walk with water hanging off it. **Fight 1.**
-4. Hanne Solberg's crane has fused to her body. It's walking, with a drifting ferry on its hook, towards the tide clock. **Fight 2.**
+3. Dolores Quinn, who came running with her dad's old maul and a storm behind her, sees something climb out of the sea onto the gate walk with water hanging off it. **Fight 1.**
+4. Hanne Solberg's crane has fused to her body, its chain burning with green fire. It's walking, with a drifting ferry on its hook, towards the tide clock. **Fight 2.**
 5. Eli Strand steals the strand off Adaeze's harness. The cracked deck splits under him and they drop into the drained lock chamber. **Fight 3.**
 6. Adaeze gets it back. All over the harbour, people look at their hands. Dolores opens the club. Above Spindle, nine dim moons, and an old man opens his eyes.
 
@@ -89,29 +89,29 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - CAM: SNAP to the surface, WIDE from the gate walk: the harbour water at the foot of the gate rises in a slow ring, and Adaeze comes up in the middle of it with a trawlerman under each arm. The water does not fall back. It lifts her, and them, up the face of the gate and sets them down on the timber walkway on top. It hangs around her shoulders in rings.
 - *Along the gate walk, the lock crew and the people who came out to watch the Weighing fireworks scream.*
 - **SOMEONE ON THE GATE WALK**: "Something's come up out of the sea!"
-- CAM: LOW on a pair of old boxing boots hitting the wet timber at a run. TILT UP: **Dolores Quinn**, her old velvet ring robe thrown on over her nightclothes, wearing a pair of huge brass piston gloves that are hissing steam by themselves.
+- CAM: LOW on a pair of old boxing boots hitting the wet timber at a run. TILT UP: **Dolores Quinn**, her old velvet ring robe thrown on over her nightclothes, carrying a long-hafted steam-piston maul, claret-violet lightning crawling up the haft by itself.
 - **DOLORES** *(squinting into the spray)*: "Right. Whatever you are. Put those lads down."
 - **ADAEZE** *(spitting out her regulator)*: "Coach, it's—"
-- *Dolores can't hear her over the water. She raises her gloves.*
+- *Dolores can't hear her over the water. She raises the maul. Out over the sea, thunder answers.*
 - CAM: → FIGHT CAM.
 
 ▶ **FIGHT 1.1 · Meridian vs Velvet Hammer · Tidal lock, area 1 (the gate walk)**
 ◆ Teaching fight: Velvet Hammer at CPU level 1. Optional on-screen hint the first time: "Trait: pull the tide to you."
 
 ### Scene 1.3: Hi, Coach (~50 s)
-- CAM: MED, Dolores on one knee, gloves steaming. Adaeze pulls off her mask.
+- CAM: MED, Dolores on one knee, the maul smoking on the timber beside her. Adaeze pulls off her mask.
 - **DOLORES** *(blinking)*: "Daze?"
 - **ADAEZE** *(sheepish)*: "Hi, Coach."
 - **DOLORES**: "You're wet. More than usual."
 - **ADAEZE**: "Something fell in the water. Now the water won't leave me alone."
-- **DOLORES** *(looking at her hissing gloves)*: "Same. These were in a box under the stairs for twenty years."
+- **DOLORES** *(looking at the maul crackling in her hands)*: "Same. This was in a box under the stairs for twenty years. It was my dad's."
 - *A long metal groan from across the harbour.*
 - CAM: SNAP, WIDE: at Solberg & Daughters, across the harbour, a dockside crane is **walking**, legs of girder stepping over a fence and down into the shallows. On its hook it drags a darkened ferry, drifting, people on its deck waving torches. It's heading straight for the sea gate.
-- CAM: CLOSE, inside the crane's frame where the cab should be: **Hanne Solberg**, the crane's lattice mast folded onto her back, the jib over her shoulder, the hook's chain in her fist, fighting it.
+- CAM: CLOSE, inside the crane's frame where the cab should be: **Hanne Solberg**, the crane's lattice mast folded onto her back, the jib over her shoulder, the hook's chain in her fist, fighting it. Cold green fire runs down the chain, like the lights sailors see on masts in a storm.
 - **HANNE** *(shouting)*: "Get everybody off the gate! I can't stop it!"
 - **ADAEZE** *(already running)*: "Hanne! Drop the hook!"
 - **HANNE**: "If I drop it the ferry hits the gate! Get back, Daze!"
-- *The crane wades up to the gate and climbs onto the walk, girders screeching on the iron. The hook swings round towards Adaeze. Hanne's face: terrified, sorry.*
+- *The crane wades up to the gate and climbs onto the walk, girders screeching on the iron. The burning hook swings round towards Adaeze. Hanne's face: terrified, sorry.*
 - CAM: → FIGHT CAM.
 
 ▶ **FIGHT 1.2 · Meridian vs Drydock · Tidal lock, area 1 (the gate walk)**
@@ -139,7 +139,7 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - *He bows from the floor, somehow, and is gone up a maintenance ladder before she can grab him.*
 - CAM: CRANE UP from the lock chamber to the gate walk: Dolores; Hanne with her two daughters wrapped in foil blankets; Chidi with a first-aid bag. All along the harbour, people stand looking at their own hands. A boy's hands glow. An old fisherman is floating a hand's width off the ground and pretending not to be.
 - **CHIDI** *(holding up a radio)*: "It's on every channel. Lights fell on all nine cities."
-- **DOLORES** *(peeling off a glove)*: "Right. Everyone who's turned strange tonight, follow me. Club's open. Kettle's on."
+- **DOLORES** *(resting the maul on her shoulder)*: "Right. Everyone who's turned strange tonight, follow me. Club's open. Kettle's on."
 - **ADAEZE**: "Coach, you can't take in the whole harbour."
 - **DOLORES**: "Watch me."
 - CAM: Adaeze looks at the strand in her palm. It pulses with the tide. Slowly, TILT UP into the sky, far past the clouds, towards Spindle on the horizon.
@@ -157,7 +157,7 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 
 ### Beats
 1. Same night, in a storm. Tomás went down to check the pumps on his terrace. The Cairnmoor strand falls into the quarry, a slate face comes down, and he holds it up with his bare hands. His skin starts turning to stone.
-2. The machine shed: a girl with a wrench and a dog made of bicycle parts, who think the stone giant has come to take them. (Ten minutes ago she was asleep under the Tether in Spindle. When the rope was cut, the Span threw her and her half-built dog across the mountains, and the dog woke up.) **Fight 1.**
+2. The machine shed: a girl with a bow and a hawk made of bicycle parts, who think the stone giant has come to take them. (Ten minutes ago she was asleep under the Tether in Spindle. When the rope was cut, the Span threw her and her half-built hawk across the mountains, and the hawk woke up.) **Fight 1.**
 3. Fergus Muir arrives with a lantern and a tree trunk, sees a monster looming over a child, and charges. **Fight 2.**
 4. Morning: the town hall. Ledger arrives with a Writ and a frightened council. Tomás objects. Ledger, smiling, offers to settle it the Cairnmoor way. **Fight 3.**
 5. Tomás wins. The council signed while they fought. The strand slides out of his hand into Ledger's case. Ledger notices Bramble. Tomás steps in front of her.
@@ -174,20 +174,20 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - **TOMÁS** *(through gritted teeth, to the old night watchman cowering under the ledge)*: "Arturo. Out. Now. Walk, don't run."
 - *Arturo runs. Tomás lets the slab down slowly, like setting down a sleeping child. He stares at his stone hands.*
 - **TOMÁS**: "...Well."
-- *From the machine shed behind him: a low mechanical growl and a bicycle bell ringing angrily.*
-- CAM: OTS into the shed: a headlamp eye glaring out of the dark, and a skinny girl in a patchwork raincoat holding a big wrench in both hands.
+- *From the machine shed behind him: a mechanical screech and a bicycle bell ringing angrily.*
+- CAM: OTS into the shed: a headlamp eye glaring down from the rafters, and a skinny girl in a patchwork raincoat with a bow made from half a bicycle, an arrow drawn.
 - **BRAMBLE** *(fierce, terrified)*: "Don't come any closer. He bites."
 - **TOMÁS** *(gently)*: "Easy, mija. I'm the foreman. This is my shed."
 - **BRAMBLE**: "You're made of rocks!"
 - **TOMÁS** *(looking down at himself)*: "Since about a minute ago, yes."
-- *Burr lunges, a dog of frames and chain and spokes, his bell jangling. Bramble charges right behind him.*
+- *Burr drops off the rafter, a hawk of frames and chain with wings of spokes, his bell jangling. Bramble looses an arrow right behind him.*
 - CAM: → FIGHT CAM.
 
 ▶ **FIGHT 2.1 · Gravel Saint vs Bramble & Burr · Slate quarry, area 1**
 ◆ Bramble & Burr at CPU level 2: they are scared, not trying to win.
 
 ### Scene 2.2: Get Away From Her (~50 s)
-- CAM: MED: Burr sits down hard, headlamp flickering. Bramble drops the wrench and stands in front of him, arms out, shaking.
+- CAM: MED: Burr crash-lands on a workbench, headlamp flickering, one spoke wing bent. Bramble drops the bow and stands in front of him, arms out, shaking.
 - **BRAMBLE**: "Don't break him. He only woke up tonight."
 - **TOMÁS** *(sitting down on an oil drum so he's her height)*: "Nobody's breaking anybody. When did you last eat?"
 - *She doesn't answer. He takes a squashed sandwich out of his oilskin and holds it out. She snatches it.*
@@ -199,7 +199,7 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - *He sees a giant made of stone looming over a small child in the dark.*
 - **FERGUS** *(dropping the lantern)*: "Get away from that wee girl, you great boulder!"
 - **TOMÁS**: "Fergus, it's m—"
-- *Fergus swings the pine trunk.*
+- *His face goes brick-red. The veins stand up on his arms. He is, somehow, bigger than he was a second ago. Fergus swings the pine trunk.*
 - CAM: → FIGHT CAM.
 
 ▶ **FIGHT 2.2 · Gravel Saint vs Caber · Slate quarry, area 1**
@@ -207,8 +207,8 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 ### Scene 2.3: The Cairnmoor Way (~90 s)
 - CAM: MED: Fergus flat on his back in the mud, rain in his beard, laughing.
 - **FERGUS**: "Tomás. You've gone all geological."
-- **TOMÁS**: "And you've gone strong. Stronger."
-- **FERGUS** *(sitting up, looking at the pine trunk, bent like a hairpin)*: "Aye. That'll be awkward at the games."
+- **TOMÁS**: "And you've gone big. Bigger."
+- **FERGUS** *(sitting up, shrinking back to his own size, looking at the pine trunk, bent like a hairpin)*: "Aye. That'll be awkward at the games."
 - CAM: INSERT: in the rubble, a thread of slate-grey light, humming. Tomás picks it up. It's heavy and warm.
 - CUT TO: `INT. CAIRNMOOR TOWN HALL · MORNING`. Grey light through tall windows. A frightened council of seven around a long table. Townspeople packed in at the back: a farmer whose sheep are floating, a baker whose ovens light themselves.
 - CAM: TRACK with polished shoes along the floorboards. TILT UP: **Ledger**, burgundy three-piece, a black cane topped with a steel pen nib, a slim leather case. On the backs of his hands, black ink moves under the skin like slow handwriting.
@@ -223,8 +223,8 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - **TOMÁS**: "Seven. You forgot the pony."
 - **LEDGER**: "Cairnmoor settles its arguments the old way, I'm told. A contest. Shall we? If you win, I leave."
 - *Murmurs. Fergus, at the door:* "He's right. That's the law."
-- CUT TO: `THE GALLERY BELOW THE TERRACE`. Rain pouring through a collapsed roof. Ledger hangs his jacket on a pick handle and rolls his sleeves. His arms are covered in moving ink.
-- **LEDGER**: "I'll lend you the first move. I always do."
+- CUT TO: `THE GALLERY BELOW THE TERRACE`. Rain pouring through a collapsed roof. Ledger hangs his jacket on a pick handle and rolls his sleeves. His arms are covered in moving ink. He opens the slim case. It unfolds, and unfolds, with a sound like a vault opening, into a rounded square of riveted steel the size of a door, a brass dial at its centre. He slides it onto his arm.
+- **LEDGER**: "I'll give you the first move. I always do."
 - CAM: → FIGHT CAM.
 
 ▶ **FIGHT 2.3 · Gravel Saint vs Ledger · Slate quarry, area 2 (the gallery)**
@@ -254,14 +254,14 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 
 ## Chapter 3: Curtain Fire
 **Play as:** Staccato · **City:** Vesperine · **Stage:** Opera house (on fire) · **About 15 minutes**
-**Opponents:** Sable Choir (area 1: the stage) · Mirrorjack (area 2: the trap room under the stage) · Glasswing (area 2)
+**Opponents:** Sable Choir (area 1: the stage) · Mirrorjack (area 2: the trap room under the stage) · Carillon (area 2)
 **Outcome:** Jun gets the audience out and loses the strand. Imani signs Vesperine away to put out the fire.
 
 ### Beats
-1. Three nights after the break. The Grand Opera opens anyway with *The Ninth Lantern*, an opera about Wren. Jun Park is in the pit. Imani Frost is the star. Eli Strand has a box seat and keeps looking at the dome, where Vesperine's strand has been caught in the painted sky for three days.
-2. Imani's top note cracks the dome. Chandeliers fall. Gas lamps burst. She can't stop singing; every note feeds the fire. Jun finds that when he plays, the world falls on his beat. **Fight 1.**
+1. Three nights after the break. The Grand Opera opens anyway with *The Ninth Lantern*, an opera about Wren. Jun Park is in the pit. Imani Frost is the star, as Princess Odalie. Eli Strand has a box seat and keeps looking at the dome, where Vesperine's strand has been caught in the painted sky for three days.
+2. Imani's war cry cracks the dome, and her stage armour turns real. Chandeliers fall. Gas lamps burst. She can't stop singing; every note feeds the fire. Jun finds that when he plays, the world falls on his beat. **Fight 1.**
 3. The audience gets out on Jun's count. The strand falls from the dome, straight through the burning stage, into the trap room below. Eli dives after it with Imani's voice copied in his scales. **Fight 2.**
-4. Jun has him beaten, the strand in reach, when a woman with glass wings drops through the hole in the stage and sees a thug standing over a fallen man. "Help! He's robbing me!" **Fight 3.**
+4. Jun has him beaten, the strand in reach, when a woman swinging on a belled line drops through the hole in the stage and sees a thug standing over a fallen man. "Help! He's robbing me!" **Fight 3.**
 5. Jun and Yara work it out too late. Eli's gone. On the steps of the burning opera house, Ledger offers Imani a pen.
 
 ### Scene 3.1: Opening Night (~80 s)
@@ -271,17 +271,17 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - **JUN** *(whisper, to the oboist)*: "Forty bars rest. I could make a sandwich."
 - **OBOIST**: "Shh."
 - CAM: SNAP to a box seat: **Eli Strand** in an evening suit, opera glasses aimed not at the stage but at the dome.
-- CAM: WIDE on the stage: **Imani Frost** in a black gown with metal ribs, playing Wren on the mountain. She lifts her arms for the great aria.
-- **IMANI** *(singing; subtitle: "♪ And I will speak the last word ♪")*
-- *Her top note rises. And rises. The chandeliers begin to sway. The note keeps going, far past breath. Imani's eyes widen: she isn't doing this.*
+- CAM: WIDE on the stage: **Imani Frost** in painted stage armour with a plywood spear, playing Princess Odalie, who lays down her crown to climb with the Nine. She lifts the spear for the great Act Three war cry.
+- **IMANI** *(singing; subtitle: "♪ Lay down the crown, and climb! ♪")*
+- *Her war cry rises. And rises. The chandeliers begin to sway. The note keeps going, far past breath. Imani's eyes widen: she isn't doing this.*
 - CAM: ECU on a crack running across the painted sky. The violet thread flares.
 - *Chandeliers fall. Gas lamps burst along the balconies. Fire runs up the curtains. Screaming.*
-- *Imani keeps singing. Every note throws sparks. She's crying.*
+- *Imani keeps singing. Every note throws sparks. She's crying. And her costume stops being costume: the painted tin rings as steel, the plywood spear grows a real leaf-shaped blade, the stage bracers harden into bronze.*
 - CAM: CLOSE on Jun. A chandelier falls towards the pit. He flinches and hits the snare by reflex. *Crack.* The chandelier **lands on the beat**, a metre to his left, exactly where he wanted it.
 - **JUN** *(staring at his sticks)*: "...Huh."
 - *He hits the snare again. A falling beam lands on the next beat, clear of the aisle.*
 - **JUN** *(climbing out of the pit, sticks up)*: "Okay. Okay okay okay. Everybody move on four! One! Two!"
-- *He vaults onto the stage. Imani turns towards him, still singing, and the sound hits him like a wall.*
+- *He vaults onto the stage, rolls under a falling beam, springs off the proscenium. Imani turns towards him, spear first, still singing, and the sound hits him like a wall.*
 - **JUN** *(shouting)*: "Miss Frost! Big fan! Please stop!"
 - CAM: → FIGHT CAM.
 
@@ -304,22 +304,22 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 
 ### Scene 3.3: Wrong Guy (~45 s)
 - CAM: MED: among the stage machinery, Eli sprawls against a counterweight. A few feet away the violet strand lies on the boards, humming. Jun stands over Eli, breathing hard, sticks raised.
-- *Down through the hole in the stage drops a young woman with **wings of leaded church glass**, sea-green flight suit, goggles: **Glasswing.** She lands lightly.*
-- **GLASSWING**: "I followed that light all the way from Orison. Step away from him."
+- *A line snaps down through the hole in the stage, a little brass bell on its end sticking to a beam with a ring, and down it swings a young woman in a cropped sea-green steeplejack's jacket and goggles: **Carillon.** She lands lightly.*
+- **CARILLON**: "I've chased that light over three cities' roofs. Step away from him."
 - **MIRRORJACK** *(instantly, pitifully)*: "Oh, thank goodness. Help me. He's robbing me."
 - **JUN**: "He is— I am not—"
-- **GLASSWING** *(sizing Jun up)*: "You're holding weapons and he's on the floor."
+- **CARILLON** *(sizing Jun up)*: "You're holding weapons and he's on the floor."
 - **JUN**: "These are drumsticks!"
-- *Her wings fade to nothing for a second. She's gone. She's behind him.*
+- *She throws a line at the ceiling. The bell sticks and rings and she's gone, swinging over his head. She's behind him.*
 - CAM: → FIGHT CAM.
 
-▶ **FIGHT 3.3 · Staccato vs Glasswing · Opera house, area 2 (the trap room)**
+▶ **FIGHT 3.3 · Staccato vs Carillon · Opera house, area 2 (the trap room)**
 
 ### Scene 3.4: The Pen (chapter close, ~75 s)
 - CAM: 2-SHOT: Jun and Yara, both on the floor, panting. They look over. Where Eli was lying: nothing. Where the strand was: nothing.
-- **GLASSWING** *(slowly)*: "He was the thief."
+- **CARILLON** *(slowly)*: "He was the thief."
 - **JUN**: "He was the thief."
-- **GLASSWING**: "...Oh, he's good."
+- **CARILLON**: "...Oh, he's good."
 - CUT TO: `EXT. OPERA STEPS · NIGHT`. Lamplighter Row is catching fire, house by house. Imani stands on the steps in her ruined gown, the audience around her in shock.
 - CAM: TRACK on polished shoes up the steps. **Ledger**, his pen-nib cane tapping each step, ash falling round him.
 - **LEDGER** *(gently)*: "Miss Frost. You're Vesperine's Oathholder, aren't you?"
@@ -333,9 +333,9 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - *She turns to him. She doesn't seem to know him.*
 - **IMANI** *(polite, distant)*: "Thank you for coming. The house is closed."
 - CAM: WIDE, HIGH over Vesperine. The ring of nine lights: two bright, a third flickering half-lit.
-- **GLASSWING** *(landing beside Jun)*: "There's a boxing club in Saltmarrow. People are saying everyone's going there."
+- **CARILLON** *(swinging down beside Jun)*: "There's a boxing club in Saltmarrow. People are saying everyone's going there."
 - **JUN** *(not looking away from Imani)*: "I don't box."
-- **GLASSWING**: "You do now."
+- **CARILLON**: "You do now."
 - CARD: **CHAPTER 3 COMPLETE. Vesperine has signed.**
 
 ---
@@ -346,7 +346,7 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 **Outcome:** Hollowglass keeps its strand. Svala breaks with Ilse. Marisol and Svala go to the Corner.
 
 ### Beats
-1. Five days after the break. The Forest of Glass has been singing since the lights fell and Hollowglass can't sleep. A crowd marches to cut down the Ringing Grove and sell the singing glass. Marisol Vega, whose hands now run molten when she's angry, goes with them: she wants that glass. Ngaire Cole, the ranger, stands in the path. **Fight 1.**
+1. Five days after the break. The Forest of Glass has been singing since the lights fell and Hollowglass can't sleep. A crowd marches to cut down the Ringing Grove and sell the singing glass. Marisol Vega, who burns gold when she's happy and goes black when she wants something too much, goes with them: she wants that glass. Ngaire Cole, the ranger, stands in the path. **Fight 1.**
 2. Marisol wins, then hears it: the forest is alive, and singing to heal itself. A column of Rimeholt shutter-trucks rolls up. Ilse Brandt has come to take the strand into "safekeeping." Her field scientist, Svala, goes ahead. **Fight 2.**
 3. Svala listens to the glass and realises taking the strand would kill the forest. Ilse won't listen. She shutters off the grove. **Fight 3.**
 4. Ilse loses and leaves, promising never to open her door. Svala stays. At the Corner, the map on the wall gets its bottle caps.
@@ -357,30 +357,31 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - CAM: MED: **Marisol Vega**, apron of fused glass, scarred forearms, at an open furnace. Her blowpipe hangs from her shoulder, barely needed now: molten glass runs out of her bare hands and she shapes it in the air, swearing cheerfully.
 - **MARISOL**: "Five days! Five days that forest has been singing and I've slept for six minutes!"
 - **NEIGHBOUR** *(with an axe)*: "We're going up to cut the grove. You coming?"
-- **MARISOL** *(the glass in her hands going hard and sharp)*: "Singing glass? Are you joking? I'd kill for a piece of that."
+- **MARISOL** *(the glass in her hands turning black and sharp)*: "Singing glass? Are you joking? I'd kill for a piece of that."
 - CUT TO: `EXT. FOREST OF GLASS · THE RINGING GROVE`. Glass trees tall as houses, light running through their trunks like sap. Moss and pale fungus on every branch. The ringing is a chord here, huge.
 - *The crowd stops. In the path stands **Ngaire Cole**, moss cloak, ranger's hat, a line of pale fungus glowing down her spine. Spores drift around her like slow snow.*
 - **NGAIRE** *(calm)*: "No one cuts a living thing in my forest."
 - **MARISOL**: "It's glass, Ngaire."
 - **NGAIRE**: "So's your temper. And that's alive."
-- *The crowd hesitates. Marisol rolls up her sleeves. Her forearms glow orange.*
+- *The crowd hesitates. Marisol rolls up her sleeves. Black glass cracks across her left side, collarbone to fingertips, and the light around her bends inward.*
 - **MARISOL**: "Fine. I'll go first."
 - CAM: → FIGHT CAM.
 
 ▶ **FIGHT 4.1 · Kiln vs Understory · Forest of glass, area 1**
 
 ### Scene 4.2: Safekeeping (~60 s)
-- CAM: MED: Ngaire sitting against a glass trunk, moss torn. Marisol stands over her, hands steaming, and stops. She tilts her head.
+- CAM: MED: Ngaire sitting against a glass trunk, moss torn. Marisol stands over her, the black glass on her arm, and stops. She tilts her head.
 - **MARISOL** *(quietly)*: "...It's not one note."
 - **NGAIRE**: "No."
 - **MARISOL**: "It's a hundred. It's... healing. The old burn. It's singing the burn closed."
 - **NGAIRE**: "Since the night the light fell in the grove. Took you long enough."
+- *The black glass slides back down Marisol's arm and goes out. Gold light comes up through her instead. Her feet leave the moss.*
 - *A deep engine noise. Everyone turns.*
-- CAM: WIDE: a column of grey trucks rolls up the valley road, each loaded with folded steel walls. On the lead cab stands **Ilse Brandt**, long grey coat, folded steel shutters strapped along both arms. Beside her, **Svala Einarsdóttir**, rust parka with a fur ruff, frost in her auburn braid, holding a humming ice-core reader.
+- CAM: WIDE: a column of grey trucks rolls up the valley road, each loaded with folded steel walls. On the lead cab stands **Ilse Brandt**, long dark oilskin coat, round spectacles, a grapple launcher on one forearm and a folded steel shutter shield on the other. Beside her, **Svala Einarsdóttir**, rust parka with a fur ruff, frost in her auburn braid, holding a humming ice-core reader.
 - **ILSE** *(through a loudhailer, precise)*: "People of Hollowglass. Your strand is a target. The Crown will come for it. Rimeholt will hold it in a sealed vault where no one, including you, can reach it. This is for your safety."
 - **MARISOL**: "Who is this woman?"
 - **NGAIRE**: "Rimeholt."
-- **ILSE**: "Svala. Locate it."
+- **ILSE**: "It fell into the grove at nine minutes past midnight. The singing started at ten past. Svala. Locate it."
 - *Svala jumps down, reading the frost forming on her instrument, and walks straight for the grove's heart.*
 - **MARISOL** *(stepping into her path, glass running molten from her hands)*: "Hey. Snow queen. You're not taking anything out of my valley."
 - **SVALA** *(dry)*: "Glaciologist. And I'm not asking."
@@ -394,16 +395,16 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - **ILSE** *(not moving from the truck)*: "Then the grove dies. A dead forest can't be used against us."
 - **SVALA**: "That's not what we came here to—"
 - **ILSE**: "It's exactly what we came here to do. Shutters."
-- *Steel walls unfold off the trucks and slam down around the grove in a ring, closing everyone inside. Ilse steps down into the ring. Her arm-shutters unfold with a sound like a city locking.*
+- *Steel walls unfold off the trucks and slam down around the grove in a ring, closing everyone inside. Ilse steps down into the ring. The shield on her arm snaps open with a sound like a city locking. She takes a smoke canister off her bandolier.*
 - **ILSE** *(to Marisol)*: "Move."
 - **MARISOL** *(grinning)*: "Lady. I make walls out of sand for a living."
-- *Marisol slams her molten fist into the glass floor. It melts. They drop through it, down into the glowing roots.*
+- *Marisol slams a blazing gold fist into the glass floor. It melts. They drop through it, down into the glowing roots.*
 - CAM: TRACK down with them. → FIGHT CAM.
 
 ▶ **FIGHT 4.3 · Kiln vs The Curfew · Forest of glass, area 2 (the roots)**
 
 ### Scene 4.4: Then Don't Come Home (chapter close, ~75 s)
-- CAM: MED in the roots, lit by the strand's amber glow at the grove's heart. Ilse gets up slowly, folding her shutters closed.
+- CAM: MED in the roots, lit by the strand's amber glow at the grove's heart. Ilse gets up slowly, folding her shield closed.
 - **ILSE**: "You're all fools. When he comes for it, and he will, I won't open the door."
 - **SVALA** *(standing beside Ngaire and Marisol)*: "I'm staying, Ilse."
 - *Ilse stops. She doesn't turn round.*
@@ -413,7 +414,7 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - **SVALA**: "She raised me."
 - *Ngaire puts a hand on the strand-heart of the grove. It brightens. The singing changes key, softer.*
 - **NGAIRE**: "It stays here. With me."
-- CUT TO: `INT. THE CORNER (QUINN'S HARBOUR BOXING CLUB), SALTMARROW · NIGHT`. A crowded gym: Tomás asleep sitting up, Bramble asleep against him, Burr asleep on both; Hanne's daughters skipping rope; Jun drumming on a speed bag; Yara asleep upside down from the rafters, wings folded. A map of the nine cities chalked on the wall.
+- CUT TO: `INT. THE CORNER (QUINN'S HARBOUR BOXING CLUB), SALTMARROW · NIGHT`. A crowded gym: Tomás asleep sitting up, Bramble asleep against him, Burr asleep on Tomás's knee with his head under a spoke wing; Hanne's daughters skipping rope; Jun drumming on a speed bag; Yara asleep upside down in a hammock of her own lines strung between the rafters. A map of the nine cities chalked on the wall.
 - CAM: INSERT: Dolores pressing bottle caps onto the map with putty. **Green** on Saltmarrow. **Red** on Cairnmoor, Vellum, Vesperine. She holds a fifth cap and looks at Marisol and Svala in the doorway, snow and soot on them.
 - **MARISOL**: "Hollowglass is holding."
 - *Dolores presses a green cap onto Hollowglass.*
@@ -426,13 +427,13 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 
 ## Chapter 5: Red on the Rails
 **Play as:** Redline · **City:** Halogen · **Stage:** Neon freight yard · **About 15 minutes**
-**Opponents:** Breaker Nine (area 1) · Glasswing (area 1) · Drydock, Writ-bound (area 2: the roof of a moving freight train)
+**Opponents:** Breaker Nine (area 1) · Carillon (area 1) · Drydock, Writ-bound (area 2: the roof of a moving freight train)
 **Outcome:** Halogen holds. Hanne tears up her Writ and the team learns **Writs can be broken**. Ledger's train was a decoy.
 
 ### Beats
-1. A week after the break. Bea Castellano is racing the Ring Road when Halogen's grid goes wild and a blackout rolls across the city. Her car dies; she's faster on foot, venting heat from her back. At the freight yard, lightning walks between the pylons: Dev Raman, lineman, stuck inside the grid. Every time he tries to come out, the city surges. **Fight 1.**
-2. Bea earths him. Dev's back in his body with Halogen's strand lodged in his chest; if he lets go, the grid goes. A sealed freight train with the nine-moon crest rolls out of the yard towards Vellum. Yara Monteiro swoops in from the Corner: the rumour is that Ledger's strands are on that train. Two speed demons, one train. **Fight 2.**
-3. On the roof of the moving train, the guard turns round: Hanne Solberg, crane-frame and gold eyes. She signed a Writ when the Port Authority offered Crown protection for the shipyards and her girls. **Fight 3.**
+1. A week after the break. Bea Castellano is racing the Ring Road when Halogen's grid goes wild and a blackout rolls across the city. Her car dies; she's faster on foot, venting heat from her back. At the freight yard, rails tear up out of the ground and turn in the air round Dev Raman, lineman, with the whole grid's pull caught in him. Every time he tries to come out, the city surges. **Fight 1.**
+2. Bea earths him. Dev comes down out of the storm of metal with Halogen's strand lodged in his chest; if he lets go, the grid goes. A sealed freight train with the nine-moon crest rolls out of the yard towards Vellum. Yara Monteiro swings in from the Corner: the rumour is that Ledger's strands are on that train. Two speed demons, one train. **Fight 2.**
+3. On the roof of the moving train, the guard turns round: Hanne Solberg, crane mast, green fire and gold eyes. She signed a Writ when the Port Authority offered Crown protection for the shipyards and her girls. **Fight 3.**
 4. Bea, who is terrible at speeches, tells Hanne her girls are safe at the Corner. Hanne looks at her Writ and tears it up. The gold drains from her eyes. The cargo crates are empty: a decoy, with a polite note. Dev holds Halogen's lights on by himself for a night.
 
 ### Scene 5.1: Blackout (~70 s)
@@ -441,9 +442,9 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - **BEA** *(to herself)*: "Come on, come on, come on, you old—"
 - *The engine coughs and dies. The car coasts. Bea looks at the dash: the needle's in the red, but it's not the engine that's hot. It's her. Heat shimmers off her back.*
 - **BEA**: "...Oh, it's me. I'm the problem."
-- *She kicks the door open and runs. She is faster than the car was. Twin chrome exhaust stacks on her back glow red-hot and roar.*
+- *She kicks the door open and runs. She is faster than the car was. Red afterimages hang in the air behind her. Twin chrome exhaust stacks on her back glow red-hot and roar.*
 - CAM: WIDE, HIGH over Halogen: block by block, the neon goes out. A wave of dark rolling towards the rail yard. Where it stops, a pylon blazes white.
-- CUT TO: `EXT. NEON FREIGHT YARD`. Lightning jumps between pylons in a ring. In the middle of it, a man made of current, the outline of a lineman's helmet and harness in crackling white: **Dev Raman.**
+- CUT TO: `EXT. NEON FREIGHT YARD`. Lightning jumps between pylons in a ring. Inside it, rails have torn up out of the ground and hang in the air, turning slowly with bolts, spikes and manhole covers round a man in hi-vis and a hard hat, a metre off the ground: **Dev Raman.**
 - **DEV** *(voice buzzing like a transformer)*: "Bea! Bea, stay back! Every time I try to get out the whole city spikes!"
 - **BEA** *(skidding to a stop)*: "Dev? You look terrible."
 - **DEV**: "I'm a power cut! I'm having a bad night!"
@@ -454,7 +455,7 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 ▶ **FIGHT 5.1 · Redline vs Breaker Nine · Neon freight yard, area 1**
 
 ### Scene 5.2: First to the Train (~60 s)
-- CAM: MED: Dev, solid again, flat on his back in a puddle with smoke rising off him. Bea standing on his chest with one boot.
+- CAM: MED: Dev, flat on his back in a puddle with smoke rising off him, rails crashing down round him. Bea standing on his chest with one boot.
 - **DEV**: "Did you just earth me?"
 - **BEA**: "You're welcome."
 - *Dev sits up and clutches his chest. Under his hi-vis, something glows electric blue.*
@@ -463,33 +464,33 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - **DEV**: "Thanks, Bea. Very technical."
 - *A long horn. Both turn.*
 - CAM: WIDE: a sealed black freight train pulls out of the yard, every car stamped with a gold crest of nine moons.
-- *Down from the dark drops **Yara**, glass wings catching the neon.*
-- **GLASSWING**: "That's Ledger's train. The Corner thinks the stolen strands are on it."
+- *Down out of the dark swings **Yara** on a belled line, its bell ringing off a pylon above.*
+- **CARILLON**: "That's Ledger's train. The Corner thinks the stolen strands are on it."
 - **BEA**: "Who are you?"
-- **GLASSWING**: "Faster than you. Stay here, racer, it'll be doing a hundred and twenty in a minute."
+- **CARILLON**: "Faster than you. Stay here, racer, it'll be doing a hundred and twenty in a minute."
 - **BEA** *(grinning, exhaust stacks flaring)*: "Then I'll do a hundred and twenty-one."
-- **GLASSWING**: "First one on the train."
+- **CARILLON**: "First one on the train."
 - *They square up in the middle of the tracks as the train picks up speed behind them.*
 - CAM: → FIGHT CAM.
 
-▶ **FIGHT 5.2 · Redline vs Glasswing · Neon freight yard, area 1**
+▶ **FIGHT 5.2 · Redline vs Carillon · Neon freight yard, area 1**
 
 ### Scene 5.3: The Guard (~50 s)
-- CAM: TRACK fast alongside the train: Bea running flat out, Yara flying, neither ahead. They land on the roof of the last car at the same moment.
-- **BEA & GLASSWING** *(together)*: "Me first."
-- CAM: SNAP down the length of the roof: at the far end, a shape stands up against the wind. A woman with a lattice crane mast on her back, the jib over her shoulder, hook and chain swinging from her fist. **Hanne Solberg.** Gold ink in the whites of her eyes.
+- CAM: TRACK fast alongside the train: Bea running flat out, Yara swinging pylon to pylon, neither ahead. They land on the roof of the last car at the same moment.
+- **BEA & CARILLON** *(together)*: "Me first."
+- CAM: SNAP down the length of the roof: at the far end, a shape stands up against the wind. A woman with a lattice crane mast on her back, the jib over her shoulder, hook and chain swinging from her fist, the chain burning with cold green fire. **Hanne Solberg.** Gold ink in the whites of her eyes.
 - **HANNE** *(flat, sad)*: "Turn round, love. I'm not supposed to let anyone on."
 - **BEA**: "Who's she?"
-- **GLASSWING** *(quiet)*: "Hanne. From Saltmarrow. Her girls are at the Corner."
+- **CARILLON** *(quiet)*: "Hanne. From Saltmarrow. Her girls are at the Corner."
 - **HANNE**: "The Crown keeps my girls safe. That's the deal. Turn round."
 - *Yara steps forward. Bea puts an arm out.*
-- **BEA**: "No. You flew all this way. Let me."
+- **BEA**: "No. You came all this way. Let me."
 - CAM: → FIGHT CAM.
 
 ▶ **FIGHT 5.3 · Redline vs Drydock (Writ-bound) · Neon freight yard, area 2 (the train roof)**
 
 ### Scene 5.4: Writs Break (chapter close, ~80 s)
-- CAM: MED: Hanne sitting on the rattling roof, the crane mast slumped on her back. Bea crouches next to her, scuffing her boot, no idea what to say.
+- CAM: MED: Hanne sitting on the rattling roof, the crane mast slumped on her back, the green fire out. Bea crouches next to her, scuffing her boot, no idea what to say.
 - **BEA**: "So. Um. Your girls are at that boxing club. In Saltmarrow. With the diver."
 - **HANNE**: "Daze."
 - **BEA**: "Yeah. They're fine. They're safe already. They're asking for you. One of them bit a man made of rope."
@@ -498,7 +499,7 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - **HANNE** *(quietly)*: "What was I thinking."
 - *She tears it in half. Then again. The pieces whip away in the wind.*
 - CAM: ECU: the gold drains out of her eyes like ink running out of a pen.
-- **GLASSWING** *(staring)*: "...It broke. You can break them."
+- **CARILLON** *(staring)*: "...It broke. You can break them."
 - *Yara pulls open a cargo hatch. Empty. Every car: empty. Pinned to the last crate, a note on cream paper.*
 - CAM: INSERT, the note, in perfect handwriting: *"With thanks for your interest. C.R."*
 - **BEA**: "Oh, come ON."
@@ -530,7 +531,7 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - CAM: TILT UP: the snow is full of them. Thousands of Writs, drifting down out of the clouds like slow leaves.
 - **SVALA** *(to herself)*: "He's posting them now."
 - CAM: WIDE: below the glacier, Rimeholt: every street walled off by folded grey steel. Not a light, not a door.
-- CUT TO: `EXT. GLACIER STATION`. Half-buried domes and masts. At the main door, a huge figure stands in the whiteout: bronze and enamel, a stained-glass chest glowing amber and violet, swinging a hand bell.
+- CUT TO: `EXT. GLACIER STATION`. Half-buried domes and masts. At the main door, a huge figure stands in the whiteout: bronze and enamel, a tall stained-glass window in its chest glowing amber and violet, swinging a hand bell.
 - **TIN PROPHET** *(booming, steady)*: "People of Rimeholt. We open the door to the stranger in the storm. People of Rimeholt. We open the door to the—"
 - **SVALA** *(planting her poles, ice crawling out from her boots)*: "Get away from my station."
 - *The Prophet turns its smooth, faceless head. The sunburst halo behind it glows.*
@@ -544,16 +545,19 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - CAM: MED: the Prophet kneeling in the snow, frost on its enamel, unbothered.
 - **TIN PROPHET**: "I am not his. I was built in Orison to ring the hours and say the oath. I said it forty thousand times. Eleven days ago, I heard it."
 - **SVALA** *(lowering her hands)*: "...You walked from Orison?"
-- **TIN PROPHET**: "I do not get cold. I get slow."
+- **TIN PROPHET**: "I flew until my bellows froze. Then I walked. I do not get cold. I get slow."
 - CUT TO: `INT. GLACIER STATION, CONTROL ROOM`. Banks of old switches, a map of Rimeholt's shutter sections glowing on a board. A stove with its door open. **Ilse** is feeding Writs into the fire, one at a time.
 - **ILSE** *(without turning)*: "You came through the service tunnel. I knew you would. I designed it."
+- **SVALA**: "Jun sends a message." *(She taps on the stove door: two short, one long.)*
+- **ILSE** *(not turning)*: "Door open. He always did think that was the answer."
 - **SVALA**: "The Regent is coming for the strand, Ilse. The Corner can protect it. We can—"
+- **ILSE**: "The rope was cut at the top, on the ninth line, the slackest moment of the year. Somebody planned that for years. Until I know who, nobody comes in."
 - **ILSE**: "Forty-one people in this city signed his paper last night. Forty-one. I burned every one."
 - **SVALA**: "Did you ask them first?"
 - *Ilse's hand stops over the stove.*
 - **ILSE**: "I kept them alive. That is the job. That has always been the job."
 - **TIN PROPHET** *(ducking in through the door)*: "Your line is about a door."
-- **ILSE** *(turning, seeing it, shutters snapping open on both arms)*: "And you brought that in here."
+- **ILSE** *(turning, seeing it, the shutter shield snapping open on her arm)*: "And you brought that in here."
 - CAM: → FIGHT CAM.
 
 ▶ **FIGHT 6.2 · Svalla vs The Curfew · Glacier station, area 1**
@@ -565,7 +569,7 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - *Every shutter in the station slams at once. The building groans. Under their feet, the glacier answers with a crack like a gunshot.*
 - **SVALA**: "Ilse, the ice can't take the load—"
 - *The floor splits. They both drop into a blue chasm.*
-- CAM: TRACK down with them into the crevasse: walls of glowing blue ice, snow falling from far above. They land on a ledge. Ilse is already up, shutters raised like a shield wall.
+- CAM: TRACK down with them into the crevasse: walls of glowing blue ice, snow falling from far above. They land on a ledge. Ilse is already up, her shutter shield raised, a smoke canister in her other hand.
 - **ILSE**: "You should have stayed in Hollowglass."
 - CAM: → FIGHT CAM.
 
@@ -597,19 +601,19 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 **Outcome:** the team finds the man who cut the oath, and learns his reason was forged. The League Council signs the Writ. Tangent is bound. Ravi joins the Corner.
 
 ### Beats
-1. Two weeks after the break. Ravi Sethi has been hiding in an abandoned maintenance level of Halfway Station, out of step with time: he moves, and his body catches up nine beats later; an echo of him walks behind him doing what he did nine beats ago. Noor Haddad, his oldest friend, steps out of a doorway she's drawn in the air. She sees the cutter on his bench. He runs for the elevator car. **Fight 1.**
+1. Two weeks after the break. Ravi Sethi has been hiding in an abandoned maintenance level of Halfway Station, his mind running nine beats ahead of him since the break: things float when he thinks about them, and a faint mind echo of him walks nine beats behind, still doing what he meant to do. Noor Haddad, his oldest friend, steps out of a doorway she's drawn in the air. She sees the cutter on his bench. He runs for the elevator car. **Fight 1.**
 2. Ravi tells Noor everything. Then a second car arrives from below: Meridian, Tomás, Bramble and Burr. Bramble, who was sleeping under the Tether on Weighing Night, remembers a man riding up with watches down his sleeve. Meridian has spent two weeks pulling people out of the wreckage of that night. **Fight 2.**
-3. Pinned, Ravi asks them to let him show them why. He stops outrunning his echo and lets it catch him, and time folds: they're all standing on the Tether's top platform on Weighing Night, watching him get ready. Ravi tries to stop himself. **Fight 3.**
+3. Pinned, Ravi asks them to let him show them why. He stops holding his mind shut and lets them in: they're all standing inside his memory, on the Tether's top platform on Weighing Night, watching him get ready. Ravi tries to stop himself. **Fight 3.**
 4. He can't change it. Back in the present he shows them his three years of survey plates. Noor reads them and goes cold: they aren't real. In the margin, a tiny watermark like a folded paper bird. Then the radio: the League Council has voted to sign the Writ. Noor's eyes turn gold mid-sentence. The court's shadow falls across Spindle.
 
 ### Scene 7.1: The Ninth Cup of Tea (~75 s)
 `INT. HALFWAY STATION, MAINTENANCE LEVEL, THE TETHER · NIGHT`
 - CAM: WIDE, slow PUSH IN: a cluttered service deck high on the Tether, the city's lights far below through the lattice. Nine cups of tea on a workbench, each half-drunk. A heavy cutting tool under a blanket.
-- CAM: MED: **Ravi Sethi**, grey tailored suit, charcoal dastar, neat beard, nine watch faces down one sleeve, all ticking at different speeds. He reaches for a cup. A beat later, a faint translucent copy of him reaches for the same cup, nine beats behind.
+- CAM: MED: **Ravi Sethi**, grey tailored suit, charcoal dastar, neat beard, nine watch faces down one sleeve, all ticking at different speeds. He glances at a cup. It floats up off the bench into his hand. A moment later a faint, see-through copy of him, his mind echo, reaches for the same cup, nine beats behind.
 - **RAVI** *(to the echo, tired)*: "Yes. I know. I already did that."
 - *A thin line of light draws itself in the air: a perfect rectangle, a door. It opens. **Noor Haddad** steps through: white geometric coat, structured white hijab, a set square floating at her shoulder.*
 - **NOOR**: "You haven't answered your phone in fourteen days."
-- **RAVI**: "I answered it. Nine beats late. You'd hung up."
+- **RAVI**: "I answered it. Nine beats early. You hadn't rung yet."
 - *She sees the blanket. She lifts it. The cutter.*
 - **NOOR** *(very quietly)*: "Ravi. Tell me it wasn't you."
 - *He doesn't. His echo, nine beats behind, opens its mouth to say something and doesn't either.*
@@ -625,7 +629,7 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - **NOOR**: "So you cut the sky open."
 - **RAVI**: "Two million people live under it."
 - *A bell. Down the shaft, a second car rises into view.*
-- CAM: OTS from Ravi: in the second car, **Adaeze**, water hanging around her shoulders; **Tomás**; **Bramble**, holding Burr by the scruff of his chain.
+- CAM: OTS from Ravi: in the second car, **Adaeze**, water hanging around her shoulders; **Tomás**; **Bramble**, Burr hunched on her shoulder.
 - **BRAMBLE** *(pointing, shaking)*: "That's him. That's the man on the lift. I was sleeping under the Base Station and he went up with watches all down his arm."
 - CAM: INSERT: Ravi's sleeve. Nine watch faces. (The same as the cold open in chapter 1.)
 - CAM: CLOSE on Adaeze. Two weeks with no sleep. Half a harbour still in her gym.
@@ -642,9 +646,9 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - CAM: MED: Adaeze has Ravi pinned against the car's end gate. The gate is cracking.
 - **ADAEZE**: "Why?"
 - **RAVI** *(gasping)*: "Let me show you. Don't let go of me. Nobody let go."
-- *He stops fighting the nine beats. His echo walks up behind him and steps into him. Every watch on his sleeve stops.*
+- *He stops holding his mind shut. His echo walks up behind him and steps into him. Every watch on his sleeve stops. Every loose thing in the car lifts.*
 - CAM: SNAP, the gate bursts outward and the world turns: everyone tumbles out onto a platform. Wind. Night. Fireworks far below. The rope, whole, humming, inside the lattice.
-- **NOOR** *(looking around)*: "This is the Top. This is Weighing Night."
+- **NOOR** *(looking around)*: "This is the Top. This is Weighing Night. We're in his head."
 - CAM: WIDE: a figure in a long coat crouches over the cutter by the rope. Ravi, two weeks younger. The Ravi who is with them walks towards him.
 - **RAVI** *(to himself)*: "Don't. Ravi. Don't."
 - **RAVI, THE ECHO** *(without looking up)*: "Two million people."
@@ -720,7 +724,7 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - **MIRRORJACK** *(wincing)*: "Vault's under the Great Press. He sits down there at night with the strands like a man with a stamp collection. Don't go, Wen. He'll have a contract for you before you open your mouth."
 - **WEN**: "I've forged better contracts than his."
 - *She drops through the paper roof into the street below.*
-- CAM: WIDE: Ledger Street. The Great Press thunders in an open hall, printing Writ after Writ. Each sheet floats out into the street and hangs in the air in front of a woman in a black gown with metal ribs: **Imani Frost**, gold-eyed, singing one long note. Each Writ she sings to **glows, seals, and flies away** towards the sky.
+- CAM: WIDE: Ledger Street. The Great Press thunders in an open hall, printing Writ after Writ. Each sheet floats out into the street and hangs in the air in front of a woman in black bronze armour, her spear grounded like a sentry's: **Imani Frost**, gold-eyed, singing one long note. Each Writ she sings to **glows, seals, and flies away** towards the sky.
 - **WEN** *(horrified)*: "She's witnessing them. Her voice is the seal."
 - *Imani's song stops. She turns.*
 - **IMANI** *(polite, empty)*: "No one passes the press tonight."
@@ -742,7 +746,7 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - **WEN** *(quiet)*: "So you opened the door."
 - **LEDGER**: "I paid what we owed. I'm not asking you to forgive me, Miss Liu. I'm asking you to go home."
 - **WEN** *(folding her hands into points of paper, sharp as blades)*: "I don't have one. I fold up small."
-- **LEDGER** *(standing, sighing)*: "Then I'll lend you the first move."
+- **LEDGER** *(standing, sighing, opening the case; the Roe door unfolds onto his arm)*: "Then I'll give you the first move."
 - CAM: → FIGHT CAM.
 
 ▶ **FIGHT 8.3 · Paper Tiger vs Ledger · Paper city, area 2 (the Roe vault)**
@@ -773,14 +777,14 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 
 ## Chapter 9: Every Bell in Orison
 **Play as:** Tin Prophet · **City:** Orison · **Stages:** Drowned crypt, then Bronze cathedral · **About 16 minutes**
-**Opponents:** Ossuary (Drowned crypt, area 1) · Glasswing, Writ-bound (Bronze cathedral, area 1: the bell frame) · The Regent (Bronze cathedral, area 2: the ringing chamber)
+**Opponents:** Ossuary (Drowned crypt, area 1) · Carillon, Writ-bound (Bronze cathedral, area 1: the bell frame) · The Regent (Bronze cathedral, area 2: the ringing chamber)
 **Outcome:** the Regent comes down for the first time. Orison signs, but Calla hides its strand among the drowned. The Tin Prophet is broken.
 
 ### Beats
-1. Three weeks after the break. The court is so low over Orison you can count its windows. A stair of light reaches down from it to the cathedral roof: the Regent is coming down in person. The city council waits on the cathedral steps with a Writ. The Tin Prophet comes home along the causeways, and for the first time we see what's in its glass chest: **Orison's strand**, coiled round its heart since the night the great bell rang by itself. It goes down to the crypt to hide it. Mother Calla, who has never trusted the clockwork, blocks the stair. **Fight 1.**
+1. Three weeks after the break. The court is so low over Orison you can count its windows. A stair of light reaches down from it to the cathedral roof: the Regent is coming down in person. The city council waits on the cathedral steps with a Writ. The Tin Prophet comes home along the causeways, and for the first time we see what's in its glass chest: **Orison's strand**, coiled round its heart since the night the great bell rang by itself. It goes down to the crypt to hide it. Mother Calla, the Keeper, who has never trusted the clockwork, sends her diver Rui Ferreira to block the stair. **Fight 1.**
 2. Calla takes the strand into the drowned and hides it among three hundred years of names. The Prophet climbs the tower. In the open bell frame, Yara Monteiro, Writ-bound, holds the great bell's rope, ready to ring it for the Regent. Her mother is on the council. **Fight 2.**
 3. The Prophet reminds her who she is, name by name. She tears up her Writ. Then the Regent steps down off the stair of light onto the bell frame. The floor can't hold them both. **Fight 3.**
-4. The Prophet wins the fight. It doesn't matter: the council signs. The Regent touches the Prophet's chest, the stained glass shatters, and it goes silent. The great bell rings for the Regent. Yara and Calla carry the Prophet to the Corner, where Marisol says she can fix glass.
+4. The Prophet wins the fight. It doesn't matter: the council signs. The Regent touches the Prophet's chest, the stained glass shatters, and it goes silent. The great bell rings for the Regent. Yara and Rui carry the Prophet to the Corner, where Marisol says she can fix glass.
 
 ### Scene 9.1: The Stair of Light (~80 s)
 `EXT. ORISON · DAWN`
@@ -789,35 +793,36 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - CAM: MED: on the cathedral steps, the city council in their chains of office, holding a Writ. A woman at the end, **Councillor Monteiro**, keeps looking up at the bell tower.
 - CAM: TRACK along a causeway: **the Tin Prophet**, frost still in its joints from Rimeholt, walking home. CAM: PUSH IN on its stained-glass chest. Behind the glass, coiled round a slow brass heart, a thread of pale gold light: **Orison's strand.**
 - **TIN PROPHET** *(to itself)*: "Not on the steps. Somewhere he will not look. Somewhere with the dead."
-- CUT TO: `INT. THE DROWNED CRYPT`. Flooded stairs. Candles floating on the black water. Names carved on every wall, thousands of them. A small boat; in it, a tiny old woman in a black lace mantilla on a tall comb, a candle-lit reliquary on her back: **Mother Calla.** Behind her, a tall puppet of old bones strung on candle-wire, standing in the water: **Brother Ash.**
+- CUT TO: `INT. THE DROWNED CRYPT`. Flooded stairs. Candles floating on the black water. Names carved on every wall, thousands of them. A small boat; in it, a tiny old woman in a black lace mantilla on a tall comb, a candle-lit reliquary on her back: **Mother Calla**, the Keeper. Beside the boat, chest-deep in the black water, a big shaven-headed man in a diving suit rolled to the waist, a brass helmet collar round his neck: **Rui Ferreira.**
 - **CALLA** *(not turning round)*: "Two hundred years you rang over my head. And not once did you come down."
 - **TIN PROPHET**: "I did not know I could. I know now. I have something to hide."
 - **CALLA**: "Everybody who comes down here does. Go back up, clockwork. The dead don't want your secrets."
-- *Brother Ash rises out of the water, dripping, joints clicking.*
+- **RUI** *(wading up the stair, dripping)*: "You heard her. Back up the stairs, bell."
+- *Bone blades slide out along both his forearms with a click.*
 - CAM: → FIGHT CAM.
 
 ▶ **FIGHT 9.1 · Tin Prophet vs Ossuary · Drowned crypt, area 1**
 
 ### Scene 9.2: The Rope (~60 s)
-- CAM: MED: Calla sitting in the shallows, laughing despite herself, Brother Ash collapsed in a heap beside her.
+- CAM: MED: Rui sitting in the shallows, the cuts on his arms closing as we watch. Calla, in her boat, laughing despite herself.
 - **CALLA**: "Fine. Fine. Show me."
 - *The Prophet opens its chest. The gold strand uncoils and floats out over the water.*
 - **CALLA** *(softly)*: "Oh. Oh, that's ours." *(She takes it in both hands.)* "The dead keep secrets better than the living. Leave it with them."
-- *She rows away into the dark between the walls of names. The light goes with her.*
+- *She rows away into the dark between the walls of names, Rui wading beside the boat. The light goes with them.*
 - CUT TO: `EXT. BRONZE CATHEDRAL, THE OPEN BELL FRAME · DAY`. The top of the tower, open to the sky, the city of canals far below. The great bell hangs in its frame, the size of a house. The court looms overhead. The stair of light ends a few metres above the frame.
-- *The Prophet climbs up through the floor hatch. Standing on the bell's beam, holding its rope, wings folded tight: **Yara.** Gold in her eyes.*
-- **GLASSWING**: "Go back down. When he sets foot on the tower, I ring it."
+- *The Prophet climbs up through the floor hatch. Standing on the bell's beam, holding its rope, her lines coiled at her hips: **Yara.** Gold in her eyes.*
+- **CARILLON**: "Go back down. When he sets foot on the tower, I ring it."
 - **TIN PROPHET**: "Yara Monteiro. Why?"
-- **GLASSWING**: "Mamãe signed. She asked me to. She said it would keep us safe." *(Her voice cracks.)* "Go back down."
+- **CARILLON**: "Mamãe signed. She asked me to. She said it would keep us safe." *(Her voice cracks.)* "Go back down."
 - CAM: → FIGHT CAM.
 
-▶ **FIGHT 9.2 · Tin Prophet vs Glasswing (Writ-bound) · Bronze cathedral, area 1 (the bell frame)**
+▶ **FIGHT 9.2 · Tin Prophet vs Carillon (Writ-bound) · Bronze cathedral, area 1 (the bell frame)**
 
 ### Scene 9.3: Repeat After Me (~85 s)
 - CAM: MED: Yara on her knees on the beam, the rope slack in her hand. The Prophet kneels to her height.
-- **TIN PROPHET** *(gently, steadily, like reading names off a wall)*: "Yara Monteiro. You flew the Seven Spires blind at sixteen and came last and laughed. Your grandfather's wings hang in the north tower. You fell off this frame at nine, and I caught you, and you never told your mother. Remember who you are."
-- *Yara stares at it. She takes the Writ out of her flight suit and tears it in half. The gold runs out of her eyes.*
-- **GLASSWING** *(whisper)*: "You remember that?"
+- **TIN PROPHET** *(gently, steadily, like reading names off a wall)*: "Yara Monteiro. You climbed the Seven Spires blind at sixteen and came last and laughed. Your grandfather's climbing irons hang in the north tower. You fell off this frame at nine, and I caught you, and you never told your mother. Remember who you are."
+- *Yara stares at it. She takes the Writ out of her jacket and tears it in half. The gold runs out of her eyes.*
+- **CARILLON** *(whisper)*: "You remember that?"
 - **TIN PROPHET**: "I remember everything. I did not know that was the point."
 - *A shadow falls over them both. Every candle in the city flickers.*
 - CAM: LOW, looking up the stair of light: **the Regent** comes down the last steps. 230 centimetres tall, gaunt, ageless, long silver hair, a robe like a map of the night sky. Nine iron moons turn slowly round his head, three burning bright, a fourth at half. He steps onto the bell frame. The beam groans.
@@ -837,13 +842,13 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - **THE REGENT**: "Very good. You won a round." *(He stands, easily.)* "Rounds are what I give you."
 - CAM: SNAP through the stained-glass window to the steps far below: the council signing the Writ, one after another. Councillor Monteiro last, crying.
 - *The Regent lays one hand flat on the Prophet's chest. Gently. The stained glass shatters outward in a burst of colour. The halo behind its head goes dark. It falls.*
-- **GLASSWING** *(screaming from the hatch above)*: "NO!"
+- **CARILLON** *(screaming from the hatch above)*: "NO!"
 - *Above them, by itself, the great bell begins to ring. Slow. For the Regent.*
 - CAM: CLOSE on the Regent, turning his head as if listening to something under the city.
 - **THE REGENT**: "A strand. Hidden with the dead." *(Amused.)* "Keep your secret, Keeper. I'll come back for it."
 - *He walks up the stair of light. It rolls up behind him.*
 - CAM: WIDE over Orison: three moons bright, and now two **half-lit**.
-- CUT TO: `INT. THE CORNER · NIGHT`. The door bangs open. Yara, wings ragged, and Calla, and Brother Ash, carrying the Tin Prophet between them like a fallen bell. They lay it on the boxing ring.
+- CUT TO: `INT. THE CORNER · NIGHT`. The door bangs open. Yara, her lines frayed, and Rui, still dripping, carrying the Tin Prophet between them like a fallen bell. They lay it on the boxing ring.
 - *Everyone stops. Bramble covers her mouth. Then Marisol pushes through, rolling up her sleeves.*
 - **MARISOL**: "Bring it to my furnace. I can fix glass."
 - CARD: **CHAPTER 9 COMPLETE. Orison has signed.**
@@ -864,12 +869,12 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 
 ### Scene 10.1: New Glass (~85 s)
 `INT. THE CORNER, MARISOL'S FURNACE (A FORGE SET UP IN THE GYM'S YARD) · NIGHT`
-- CAM: CLOSE: molten glass flowing from Marisol's hands into lead lines across the Prophet's open chest. The new window: little figures in coloured glass. A diver, a stone man, a girl and a dog, a woman in boxing gloves.
+- CAM: CLOSE: molten glass flowing from Marisol's hands into lead lines across the Prophet's open chest. The new window: little figures in coloured glass. A diver, a stone man, a girl and a hawk, a woman with a hammer.
 - **MARISOL** *(muttering)*: "Hold still. You're the worst client I've ever had."
 - *The new glass cools and glows. The Prophet's halo flickers on.*
 - **TIN PROPHET** *(slowly)*: "I was asleep. I dreamed of the hours. Somebody put you in my window."
 - **MARISOL**: "You're welcome."
-- CAM: PULL OUT to the gym: Bramble pacing by the door, Burr pacing behind her. Fergus on the phone, huge hand around a tiny handset.
+- CAM: PULL OUT to the gym: Bramble pacing by the door, Burr on her shoulder, shifting from foot to foot. Fergus on the phone, huge hand around a tiny handset.
 - **FERGUS**: "Pilar, slow down. He what?"
 - CUT TO: FLASHBACK, `INT. THE ARRIETA KITCHEN, CAIRNMOOR · TWO DAYS AGO`, desaturated. Ledger at the kitchen table, a folder in front of him.
 - **LEDGER** *(apologetic)*: "The Tether Foundling House sold its debts last month. All of them. Its children's papers included. The girl is, in law, owed to me."
@@ -883,7 +888,7 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - **FERGUS**: "You are not."
 - *Burr's bell rings, once, firmly.*
 - **FERGUS** *(sighing)*: "...You are."
-- CUT TO: `EXT. THE HIGHLAND BRIDGE · DAY`. A long stone bridge over a gorge, wind, a river far below, sheep wandering the parapet. A crowd of Cairnmoor folk at the town end. At the middle of the bridge stands **Kaito Mori**, orange workwear, League inspector's badge, a tuning-fork staff humming in his hand. Gold in his eyes.
+- CUT TO: `EXT. THE HIGHLAND BRIDGE · DAY`. A long stone bridge over a gorge, wind, a river far below, sheep wandering the parapet. A crowd of Cairnmoor folk at the town end. At the middle of the bridge stands **Kaito Mori**, orange workwear, League inspector's badge, a tuning-fork staff humming in his hand. He is standing a metre above the deck, on nothing, the fork's note holding him up. Gold in his eyes.
 - **KAITO**: "This bridge is closed by order of the Crown. I can hear every stone in it. Don't make me find the breaking one."
 - **FERGUS** *(to the crowd, rolling up his sleeves)*: "Then I challenge the bridge-keeper. The old way. Who'll stand witness?"
 - *Every hand in the crowd goes up.*
@@ -927,7 +932,7 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - CAM: WIDE: a section of the bridge has fallen. On the gorge ledge below, among broken stone, Tomás and Fergus lie side by side, both wrecked. Tomás tries to stand and can't.
 - **FERGUS**: "Tear it up, you great lump."
 - **TOMÁS** *(gold in his eyes, pleading)*: "It's for her papers. If I tear it, they take her."
-- CAM: HIGH: Bramble climbing down the broken bridge, rope round her waist, Burr scrambling ahead on his spoke legs. Burr lunges past Ledger, who's leaning over the edge, and snatches the folder from his case in his brake-lever jaw.
+- CAM: HIGH: Bramble climbing down the broken bridge on a rope she's shot into the parapet, Burr diving ahead. Burr swoops past Ledger, who's leaning over the edge, and snatches the folder out of his case in his gear-wheel talons.
 - **LEDGER**: "Give that—"
 - *Bramble takes the folder from Burr. Inside: her papers. A photo of her at eight, scowling. She looks at it a long time.*
 - **BRAMBLE** *(to Ledger, to the sky, to everyone)*: "Nobody owns me. Not them. Not you. Not him."
@@ -939,7 +944,7 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - CAM: WIDE of the sky: in the ring of nine moons, **Cairnmoor's moon goes dark.** A grey star breaks loose from the Crown and falls across the whole sky, slow, beautiful, down into the gorge, into **Tomás's open stone hands.**
 - *On the bridge, Ledger watches Bramble. His own daughter's age, nearly. The ink on his hands has stopped moving. Then it starts again, pulling, calling. He goes to his car without a word.*
 - **FERGUS** *(on his back, to the sky, satisfied)*: "And that's how the story goes."
-- CUT TO: `EXT. THE HIGHLAND BRIDGE · NEXT MORNING`. The whole town mending the bridge. Kaito tapping each stone with his fork and listening. Tomás sets the keystone, with Bramble sitting on his shoulders telling him he's doing it wrong.
+- CUT TO: `EXT. THE HIGHLAND BRIDGE · NEXT MORNING`. The whole town mending the bridge. Kaito tapping each stone with his fork and listening. Kaito holds the keystone in the air on its note while Tomás sets it, with Bramble sitting on his shoulders telling him he's doing it wrong.
 - CARD: **CHAPTER 10 COMPLETE. Cairnmoor is free.**
 
 ---
@@ -950,10 +955,10 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 **Outcome:** the team climbs the Tether with seven strands. Imani and Noor are freed; Vesperine goes dark. Ilse opens the door. Eli's con gets them to the gate, and the Regent lets them in.
 
 ### Beats
-1. The Corner, a council of war. On the boxing ring, the strands: Saltmarrow, Cairnmoor, Hollowglass (Ngaire brings it now the grove has healed), Halogen (still in Dev's chest), Vesperine (in Wen's case), Orison (Calla rows up Saltmarrow harbour in her crypt boat with it). Missing: Rimeholt, Vellum, and Spindle's, which is the cut end of the rope itself, at the top of the Tether. The new Knot has to be tied up there. Eli's plan: the Regent has been asking about the ninth-line girl. Eli brings Bramble in as his "prisoner," and the gate opens. Tomás says no. Bramble says yes.
+1. The Corner, a council of war. On the boxing ring, the strands: Saltmarrow, Cairnmoor, Hollowglass (Ngaire brings it now the grove has healed), Halogen (still in Dev's chest), Vesperine (in Wen's case), Orison (Calla's crypt boat comes up Saltmarrow harbour with it, Rui at the oars). Missing: Rimeholt, Vellum, and Spindle's, which is the cut end of the rope itself, at the top of the Tether. The new Knot has to be tied up there. Eli's plan: the Regent has been asking about the ninth-line girl. Eli brings Bramble in as his "prisoner," and the gate opens. Tomás says no. Bramble says yes.
 2. The climb. On the car's roof, Imani, Writ-bound, sings the Tether's cables until they shake. **Fight 1.**
 3. Jun drums her back to herself. Vesperine goes dark. At Halfway Station every door leads back to Halfway Station: Noor, Writ-bound, folding the Tether's doors in on themselves. Ravi can't lift a hand to her. Bramble can. **Fight 2.**
-4. Ravi reminds Noor of a drawing she made. She tears up her Writ. Above them, steel shutters fold across the shaft: Ilse Brandt, riding the lattice up from below on a platform of her own shutters, with Rimeholt's strand. She opens the door, and gives the strand to Bramble. At the Top, under the court's gate, Eli turns to Bramble: fight me like you mean it, they're watching. **Fight 3.**
+4. Ravi reminds Noor of a drawing she made. She tears up her Writ. Below them the shaft's lights go out, one by one: Ilse Brandt, climbing out of the dark on her grapple line, with Rimeholt's strand. She lets her shield fall, gives the strand to Bramble, and says sorry to Jun. At the Top, under the court's gate, Eli turns to Bramble: fight me like you mean it, they're watching. **Fight 3.**
 5. It works too well. The gate opens anyway. The Regent wanted them all to come.
 
 ### Scene 11.1: Six Strands (~90 s)
@@ -963,16 +968,17 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - **WEN**: "Vellum's is in the Crown. Rimeholt won't open the door."
 - **ADAEZE**: "Then we tie what we've got and argue for the rest."
 - **DOLORES**: "So we go up."
-- **MIRRORJACK** *(feet on a bench)*: "Here's the thing. Ledger's been asking after the girl. The one who was meant to say the last line. The old man wants her. So I walk in with her as my prisoner, and they open the gate for me."
+- **MIRRORJACK** *(feet on a bench)*: "Here's the thing. Ledger's been asking after the girl. The one who was meant to say the last line. The old man wants her. So I walk in as one of his, with her as my prisoner, and they open the gate for me."
+- *His scales ripple: for a moment he's a tall grey Crown guard. Then he's Eli again.*
 - **TOMÁS** *(standing; the floor creaks)*: "No."
 - **BRAMBLE**: "Yes."
 - **TOMÁS**: "Mija—"
 - **BRAMBLE**: "I ran away from saying it once. I'm not running again." *(Burr's bell rings.)* "And Burr says yes."
 - CUT TO: `EXT. THE TETHER · NIGHT`. CAM: WIDE, CRANE UP alongside an open elevator car climbing the lattice. Spindle's towers falling away below. The court above, huge, blotting out stars.
 - *A note shivers down the cables, high and sweet and wrong. The whole Tether hums. The car shakes.*
-- CAM: TILT UP to the car's roof: **Imani**, gown whipping in the wind, gold-eyed, singing, one hand on a cable.
+- CAM: TILT UP to the car's roof: **Imani**, war skirt whipping in the wind, spear planted in the roof, gold-eyed, singing, one hand on a cable.
 - **JUN** *(gripping the rail)*: "Imani!"
-- *Bramble's already climbing the ladder to the roof, Burr's chain in her fist.*
+- *Bramble's already climbing the ladder to the roof, bow on her back, Burr flying up ahead of her.*
 - **BRAMBLE**: "I've got her. Hold the car steady."
 - CAM: → FIGHT CAM.
 
@@ -1003,17 +1009,22 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - *Noor looks at it. Takes her Writ from her coat. Tears it. The gold goes.*
 - **NOOR** *(whisper)*: "Ravi. I reported you."
 - **RAVI**: "I cut the sky. We're even."
-- *A huge metallic clatter from above. Everyone looks up the shaft.*
-- CAM: LOW, looking up the lattice: grey steel shutters fold out of nowhere across the shaft, one after another, sealing it. Riding up the lattice on a platform of her own folded shutters: **Ilse Brandt**, coat streaming. In her hand, a glass case. In it, a white thread of frost.
-- *She stops level with the platform. She looks only at Bramble.*
+- *Below them, a work light goes out. Then another. Then another, climbing. Everyone looks down the shaft.*
+- CAM: HIGH, looking down the lattice into the dark. A grapple line hisses up out of it and bites into the platform rail. Up it, hand over hand, coat streaming: **Ilse Brandt.** A glass case strapped across her back. In it, a white thread of frost.
+- *She swings over the rail onto the platform. She looks only at Bramble.*
 - **ILSE**: "You're the child who's meant to say the last line."
 - **BRAMBLE** *(chin up)*: "Yes."
 - **ILSE**: "I came to see if you could." *(A long look.)* "Rimeholt has been shut for three weeks. Forty-one people signed his paper because they were frightened, and I burned their names, and I told myself that was shelter."
-- *She raises one arm. Every shutter in the shaft above them folds back open, one by one, a long rolling clang up into the dark.*
+- *She unstraps the shutter shield from her arm and lets it go over the rail. It falls away down the shaft, a long ringing clang into the dark.*
 - **ILSE** *(quiet)*: "We open the door to the stranger in the storm."
 - *She holds out the case to Bramble.*
 - **ILSE**: "I'm too old to be reminded and too stubborn to be told. You're neither. Carry it."
+- *She turns to go. Jun is standing at the rail.*
+- **JUN**: "Hi, boss."
+- **ILSE** *(a long moment)*: "Jun." *(Then, the word she has never said.)* "Sorry."
+- *She steps off the rail on her line and is gone into the dark. Jun stares after her. He taps the rail: two short, one long.*
 - CUT TO: `EXT. THE TOP OF THE TETHER · NIGHT`. Wind. The cut end of the rope hangs, frayed, glowing faintly. Directly above, close enough to touch, **the court's gate**: huge black doors in the palace's underside, watched by tall figures in shadow.
+- *Eli's scales ripple and settle: he's a tall grey Crown guard again.*
 - **MIRRORJACK** *(low, to Bramble)*: "Right, kid. You're my prisoner. They're watching. Fight me like you mean it or they'll know."
 - **BRAMBLE**: "Like I mean it?"
 - **MIRRORJACK**: "Make it look real."
@@ -1024,14 +1035,14 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 ▶ **FIGHT 11.3 · Bramble & Burr vs Mirrorjack · Orbital elevator, area 2 (the Top platform under the court)**
 
 ### Scene 11.4: Bring Them All In (chapter close, ~60 s)
-- CAM: MED: Eli flat on the platform, Burr sitting on him.
+- CAM: MED: Eli flat on the platform, back in his own face, Burr perched on his chest.
 - **MIRRORJACK** *(muffled)*: "Ow. That was supposed to be pretend."
 - **BRAMBLE**: "Burr didn't know."
 - *The great black doors overhead groan. Light pours down out of them, cold and gold.*
 - **THE REGENT** *(his voice everywhere, warm, amused)*: "Bring her in. Bring them all in. I've waited three hundred years to meet the people who'd climb up here."
 - *A stair of light unrolls down to the platform.*
 - **ADAEZE** *(to the team)*: "He wanted us to come."
-- **DOLORES** *(pulling on her piston gloves)*: "Course he did. Everyone wants an audience." *(To Bramble.)* "Stay behind me, pet."
+- **DOLORES** *(hefting her father's maul; thunder rolls somewhere below)*: "Course he did. Everyone wants an audience." *(To Bramble.)* "Stay behind me, pet."
 - **BRAMBLE**: "No."
 - **DOLORES** *(a tiny smile)*: "Fair enough."
 - CAM: Bramble pauses on the first step and looks down. CAM: HIGH, her POV: Spindle, tiny, a ring of lights, and somewhere down there the Foundling House.
@@ -1060,7 +1071,7 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - *Gold light. Every one of them slides backwards across the floor as if the hall had tilted, and is pinned flat against the walls, struggling. Strands glowing in their fists.*
 - *Only one person is still standing in the middle of the floor: Dolores. Nobody pinned her. She isn't holding anything.*
 - **THE REGENT** *(mildly surprised)*: "Ah. The one with no strand."
-- *From the side of the throne, a figure steps down into her path. Burgundy three-piece. Ink crawling. **Cassius.***
+- *From the side of the throne, a figure steps down into her path. Burgundy three-piece. Ink crawling. The Roe door unfolding onto his arm. **Cassius.***
 - **LEDGER** *(tired)*: "Go back, Mrs Quinn. He'll keep the girl and let the rest of you go home. That's the best deal anyone's going to get."
 - **DOLORES** *(taping her hands as she walks, not slowing)*: "I've been in a lot of corners, son. You're in the wrong one."
 - CAM: → FIGHT CAM.
@@ -1080,7 +1091,7 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - CAM: WIDE of the Crown: **Vellum's moon goes dark.**
 - *Cassius walks down the length of the throne room and out of the gate, and doesn't look back.*
 - *The Regent stands. Two metres thirty. The moons turn faster.*
-- **THE REGENT**: "Mrs Quinn. You aren't even carrying a strand. You've no share at all, have you? A pair of steam gloves and a little knack for reading people."
+- **THE REGENT**: "Mrs Quinn. You aren't even carrying a strand. You've no share at all, have you? Your father's maul, a borrowed storm and a little knack for reading people."
 - **DOLORES** *(nodding at the team pinned round the walls)*: "No, love. I'm carrying them."
 - **THE REGENT**: "Then let us see what I allow."
 - CAM: → FIGHT CAM.
@@ -1102,7 +1113,7 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 ◆ The final fight: the Regent at full strength, a rule change every round. Between rounds, optional 3-second corner shot of the team.
 
 ### Scene 12.4: We Hold (finale, ~4 minutes)
-- CAM: WIDE in the crown room: the Regent on one knee, the Crown slipping on his brow. Dolores stands over him, gloves hissing, swaying on her feet.
+- CAM: WIDE in the crown room: the Regent on one knee, the Crown slipping on his brow. Dolores stands over him, the maul crackling, swaying on her feet.
 - **THE REGENT** *(not angry; tired, sure)*: "They'll forget. You know they will. Three hundred years and they forgot every word. I'm the only one who never forgets. That's why it has to be me."
 - *A small figure steps out from behind Dolores.*
 - **BRAMBLE**: "And when we forget, we will be reminded."
@@ -1120,7 +1131,7 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 - **MARISOL**: "We tend the fire and do not feed it." *(Hollowglass: Ngaire in the Ringing Grove, the glass singing along.)*
 - **DEV** *(pulling the blue strand out of his own chest, gasping)*: "What runs through one runs through all." *(Halogen: Bea on a pylon, the city lights holding steady by themselves.)*
 - **SVALA**: "We open the door to the stranger in the storm." *(Rimeholt: Ilse in the Shutter Hall, palm on the big switch. She pulls it. Every shutter in the city folds open. People step out into the snow.)*
-- **TIN PROPHET**: "We remember those who came before." *(Orison: Calla in her boat among the drowned names; on the cathedral steps the council tears up its Writ. Orison's moon goes dark.)*
+- **TIN PROPHET**: "We remember those who came before." *(Orison: Calla in her boat among the drowned names, Rui holding the lamp; on the cathedral steps the council tears up its Writ. Orison's moon goes dark.)*
 - *Ravi takes the cut end of Spindle's strand in both hands. He looks at Bramble.*
 - *In Spindle, in the square in front of the Hall of Weights, thousands of people are watching the broadcast. Someone tears up a copy of the League's Writ. Then everyone does. Spindle's moon goes dark.*
 - **BRAMBLE** *(clear, to the Regent's face)*: "And when we forget, we will be reminded."
@@ -1165,7 +1176,6 @@ All 24 fighters appear. Every fighter but the Regent is played or fought at leas
 Fights estimated at 3 minutes each (best of three, 90-second rounds), plus a retry rate of about one in three for a new player.
 
 ## Open items
-- Scene files for chapters 2–12 (`data/story/chapter02.json` … `chapter12.json`) are not written yet. Chapter 1 is.
 - The Regent's per-round rule list belongs to combat; chapter 12's scenes only need the rule's short on-screen name and one line from him per rule.
 - Writ-bound look (gold in the eyes) needs art and chartech; health-bar gold edge needs ui.
 - Moon brightness in the sky needs render/stages: nine lights, brightness 0, 0.5 or 1 per moon, set per chapter.

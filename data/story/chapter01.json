@@ -242,7 +242,7 @@
           "expression": "terrified"
         },
         {
-          "action": "A pair of old boxing boots hit the wet timber at a run. Dolores Quinn: her old velvet ring robe thrown on over her nightclothes, huge brass piston gloves hissing steam by themselves.",
+          "action": "A pair of old boxing boots hit the wet timber at a run. Dolores Quinn: her old velvet ring robe thrown on over her nightclothes, carrying a long-hafted steam-piston maul, claret-violet lightning crawling up the haft by itself.",
           "camera": "low:dolores tilt-up",
           "place": {
             "dolores": [
@@ -269,7 +269,7 @@
           "camera": "close:adaeze"
         },
         {
-          "action": "Dolores can't hear her over the water. She raises her gloves.",
+          "action": "Dolores can't hear her over the water. She raises the maul. Out over the sea, thunder answers.",
           "camera": "fight",
           "place": {
             "adaeze": [
@@ -324,7 +324,7 @@
       ],
       "beats": [
         {
-          "action": "Dolores on one knee, gloves steaming. Adaeze pulls off her mask.",
+          "action": "Dolores on one knee, the maul smoking on the timber beside her. Adaeze pulls off her mask.",
           "camera": "med:dolores",
           "anim": {
             "dolores": "kneel"
@@ -361,9 +361,9 @@
         {
           "id": "1.3.05",
           "speaker": "dolores",
-          "line": "Same. These were in a box under the stairs for twenty years.",
+          "line": "Same. This was in a box under the stairs for twenty years. It was my dad's.",
           "expression": "grinning",
-          "camera": "insert:gloves"
+          "camera": "insert:hand"
         },
         {
           "action": "A long metal groan from across the harbour.",
@@ -378,7 +378,7 @@
           "duration": 4.0
         },
         {
-          "action": "Inside the crane's frame, where the cab should be: Hanne Solberg, the crane's lattice mast folded onto her back, the jib over her shoulder, the hook's chain in her fist, fighting it.",
+          "action": "Inside the crane's frame, where the cab should be: Hanne Solberg, the crane's lattice mast folded onto her back, the jib over her shoulder, the hook's chain in her fist, fighting it. Cold green fire runs down the chain, like the lights sailors see on masts in a storm.",
           "camera": "close:hanne",
           "expression": "terrified",
           "duration": 2.5
@@ -410,7 +410,7 @@
           "camera": "close:hanne"
         },
         {
-          "action": "The crane wades up to the gate and climbs onto the walk, girders screeching on the iron. The hook swings round towards Adaeze. Hanne's face: terrified, sorry.",
+          "action": "The crane wades up to the gate and climbs onto the walk, girders screeching on the iron. The burning hook swings round towards Adaeze. Hanne's face: terrified, sorry.",
           "camera": "fight",
           "place": {
             "adaeze": [

@@ -6,8 +6,8 @@
 | **City** | Vesperine (the Voice) |
 | **Height / age** | 183 cm / 30 |
 | **Home stage** | Drowned crypt (his hideout) |
-| **Role** | Con man in a suit of polished steel scales |
-| **Fights like** | Copycat; borrows one special from the opponent each round |
+| **Role** | Con man in a coat of steel scales that can become anyone |
+| **Fights like** | Shape-shifter; copies moves and looks, stretch strikes |
 | **Story** | Opponent in chapters 1, 3, 8 and 11. Turns in chapter 8. |
 
 ## Bio
@@ -15,12 +15,12 @@ Eli was born in the back row of a Vesperine music hall, the son of a quick-chang
 
 He keeps his things (he does not call them stolen) in a dry vault in the drowned quarter under Orison, where the dead don't ask questions and the Keeper doesn't come round, much. That's his home stage.
 
-On the night of the break he was at the Weighing in Saltmarrow, working the crowd. The Voice came into him as reflection: his good suit turned to **polished steel scales**, and anything his scales reflect, he can copy for a little while. A punch, a pull of the tide, a soprano's top note. He copied Adaeze's pull and stole Saltmarrow's strand off her harness within the hour. Three nights later he copied Imani Frost's voice and stole Vesperine's, and sold it to Cassius Roe for a very great deal of money.
+On the night of the break he was at the Weighing in Saltmarrow, working the crowd. The Voice came into him as reflection: his good suit turned to **polished steel scales**, and anything his scales reflect, he can copy for a little while. A punch, a pull of the tide, a soprano's top note. And not only what you do: **who you are**. The scales ripple and settle into your face, your coat, your walk, your voice, close enough to fool your mother for about a minute. Under the scales he's not quite solid any more, either. The scales slide apart and his arm **stretches**, three metres across a room to tap you on the shoulder, or pick your pocket, or hit you. He copied Adaeze's pull and stole Saltmarrow's strand off her harness within the hour. Three nights later he copied Imani Frost's voice and stole Vesperine's, and sold it to Cassius Roe for a very great deal of money.
 
 He's charming, vain, frightened of being nobody, and the most honest liar in the game: he always tells you he's going to cheat you. He has never been on anyone's side. In chapter 8 he finds out he likes having one.
 
 ## Look (for art)
-Tall, slim, elegant, light on his feet like a dancer. A sharply cut suit made of **overlapping polished steel scales**, mirror-bright, rippling as he moves and showing whatever's in front of him; when he copies a move, the scales flash the opponent's colours. A big swept-up dark quiff, a thin moustache, a winner's smile. White gloves. A silver cufflink in the shape of a folded paper bird (Wen's, from years ago; he's never said).
+Tall, slim, elegant, light on his feet like a dancer. A sharply cut suit made of **overlapping polished steel scales**, mirror-bright, rippling as he moves and showing whatever's in front of him; when he copies a move, the scales flash the opponent's colours, and when he shifts, they ripple from his collar down and settle into someone else's shape, a few scales always left showing at the cuffs. In a stretch, his arm runs long, the scales fanning apart along it like a fish's flank with dark space between. His skin underneath is his own; no blue skin. A big swept-up dark quiff, a thin moustache, a winner's smile. White gloves. A silver cufflink in the shape of a folded paper bird (Wen's, from years ago; he's never said).
 
 ## Voice
 Silky, theatrical, quick. Flatters everyone, apologises charmingly, calls people *darling*, narrates his own cons. Copies accents without meaning to.
@@ -49,7 +49,7 @@ Silky, theatrical, quick. Flatters everyone, apologises charmingly, calls people
 - **vs Meridian:** "Daze! Still wet, I see."
 - **vs Paper Tiger:** "The Fold and the Mirror. Shall we?"
 - **vs Sable Choir:** "Shall I sing your part?"
-- **vs Bramble & Burr:** "Remember, it's pretend. Tell the dog."
+- **vs Bramble & Burr:** "Remember, it's pretend. Tell the bird."
 - **vs Mirrorjack (mirror):** "Oh, I *am* handsome."
 - **vs The Regent:** "Let's see how a crown looks on me."
 
@@ -59,7 +59,7 @@ Silky, theatrical, quick. Flatters everyone, apologises charmingly, calls people
 
 ## Taunts
 - (admires his reflection in his own sleeve, fixes his hair) "Still got it."
-- (does a perfect impression of the opponent's intro line)
+- (ripples into the opponent's shape, does their intro line perfectly, ripples back)
 - (bows deeply) "Applause is fine. Cash is better."
 
 ## Effort and hurt words
@@ -68,6 +68,8 @@ Silky, theatrical, quick. Flatters everyone, apologises charmingly, calls people
 - **Heavy:** "Sleight of hand!" "Voilà!"
 - **Trait (copy a special):** "Ooh, I'll have that." "Mirror!"
 - **Using a copied move:** "Look familiar?"
+- **Shift into a look:** "Hold still. I want a good look."
+- **Stretch strike:** "Long arm of the law. Ha."
 - **Throw:** "Pickpocket!"
 - **Super:** "Hall of mirrors!"
 - **Hurt light:** "Ow! The suit!"
@@ -93,4 +95,4 @@ Eli spreads his arms and his scales fly off his suit, a whirling cloud of mirror
 *Title: MIRRORJACK. Returns department. Everything goes back. Eventually.*
 
 ## Words for moves
-sleight, palm, switch, shell game, mark, patter, flourish, reflection, double, vanish
+sleight, palm, lift, switch, mark, double, mirror, reflect, ripple, stretch, quick change, understudy, encore, voilà

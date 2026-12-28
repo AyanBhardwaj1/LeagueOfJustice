@@ -7,7 +7,7 @@
   "playAs": "gravel_saint",
   "city": "cairnmoor",
   "minutes": 15,
-  "summary": "A quarry foreman holds up a falling cliff, finds a runaway and her bicycle dog, and wins every fight but the vote.",
+  "summary": "A quarry foreman holds up a falling cliff, finds a runaway and her bicycle hawk, and wins every fight but the vote.",
   "cast": {
     "tomas": {
       "name": "Tomás",
@@ -144,7 +144,7 @@
           "duration": 1.8
         },
         {
-          "action": "In the dark of the shed, a headlamp eye glares out. Beside it, a skinny girl in a patchwork raincoat holds a big wrench in both hands.",
+          "action": "In the dark of the shed, a headlamp eye glares down from the rafters. Below it, a skinny girl in a patchwork raincoat has a bow made from half a bicycle, an arrow drawn.",
           "camera": "ots:tomas,bramble",
           "place": {
             "bramble": [
@@ -184,7 +184,7 @@
           "camera": "2shot:tomas,bramble"
         },
         {
-          "action": "Burr lunges, a dog of frames and chain and spokes, his bell jangling. Bramble charges right behind him.",
+          "action": "Burr drops off the rafter, a hawk of frames and chain with wings of spokes, his bell jangling. Bramble looses an arrow right behind him.",
           "camera": "fight",
           "place": {
             "tomas": [
@@ -237,7 +237,7 @@
       ],
       "beats": [
         {
-          "action": "Burr sits down hard, headlamp flickering. Bramble drops the wrench and stands in front of him, arms out, shaking.",
+          "action": "Burr crash-lands on a workbench, headlamp flickering, one spoke wing bent. Bramble drops the bow and stands in front of him, arms out, shaking.",
           "camera": "med:bramble",
           "anim": {
             "bramble": "guard"
@@ -331,7 +331,7 @@
           "camera": "med:tomas"
         },
         {
-          "action": "Fergus swings the pine trunk.",
+          "action": "His face goes brick-red. The veins stand up on his arms. He is, somehow, bigger than he was a second ago. Fergus swings the pine trunk.",
           "camera": "fight",
           "place": {
             "tomas": [
@@ -403,7 +403,7 @@
         {
           "id": "2.3.02",
           "speaker": "tomas",
-          "line": "And you've gone strong. Stronger.",
+          "line": "And you've gone big. Bigger.",
           "expression": "grinning",
           "camera": "2shot:tomas,fergus"
         },
@@ -555,7 +555,7 @@
           "camera": "med:fergus"
         },
         {
-          "action": "The gallery below the terrace. Rain pours through a collapsed roof. Ledger hangs his jacket on a pick handle and rolls up his sleeves. His arms are covered in moving ink.",
+          "action": "The gallery below the terrace. Rain pours through a collapsed roof. Ledger hangs his jacket on a pick handle and rolls up his sleeves. His arms are covered in moving ink. He opens the slim case. It unfolds, and unfolds, into a rounded square of riveted steel the size of a door, a brass dial at its centre. He slides it onto his arm.",
           "camera": "wide",
           "cut": {
             "area": 2,
@@ -578,7 +578,7 @@
         {
           "id": "2.3.14",
           "speaker": "cassius",
-          "line": "I'll lend you the first move. I always do.",
+          "line": "I'll give you the first move. I always do.",
           "expression": "calm",
           "camera": "close:cassius"
         },

@@ -15,15 +15,15 @@
     },
     "calla": {
       "name": "Mother Calla",
+      "fighter": null,
+      "extra": "woman"
+    },
+    "rui": {
+      "name": "Rui",
       "fighter": "ossuary"
     },
-    "ash": {
-      "name": "Brother Ash",
-      "fighter": null,
-      "extra": "man"
-    },
     "yara": {
-      "name": "Glasswing",
+      "name": "Carillon",
       "fighter": "glasswing",
       "writBound": true
     },
@@ -92,7 +92,7 @@
           "duration": 3.0
         },
         {
-          "action": "Along a causeway, the Tin Prophet walks home, frost still in its joints from Rimeholt. Behind the stained glass of its chest, coiled round a slow brass heart, a thread of pale gold light: Orison's strand.",
+          "action": "Along a causeway, the Tin Prophet walks home, frost still in its joints from Rimeholt. Behind the tall stained-glass window of its chest, coiled round a slow brass heart, a thread of pale gold light: Orison's strand.",
           "camera": "track:prophet push-in",
           "place": {
             "prophet": [
@@ -113,7 +113,7 @@
           "camera": "close:prophet"
         },
         {
-          "action": "The drowned crypt. Flooded stairs. Candles floating on black water. Names carved on every wall, thousands of them. In a small boat, a tiny old woman in a black lace mantilla on a tall comb, a candle-lit reliquary on her back: Mother Calla. Behind her, standing in the water, a puppet of old bones strung on candle-wire: Brother Ash.",
+          "action": "The drowned crypt. Flooded stairs. Candles floating on black water. Names carved on every wall, thousands of them. In a small boat, a tiny old woman in a black lace mantilla on a tall comb, a candle-lit reliquary on her back: Mother Calla, the Keeper. Beside the boat, chest-deep in the black water, a big shaven-headed man in a diving suit rolled to the waist, a brass helmet collar round his neck: Rui Ferreira.",
           "camera": "wide crane-down slow",
           "cut": {
             "stage": "drowned_crypt",
@@ -126,11 +126,11 @@
               1
             ],
             "calla": [
-              150,
+              300,
               -1
             ],
-            "ash": [
-              260,
+            "rui": [
+              150,
               -1
             ]
           },
@@ -160,19 +160,27 @@
           "camera": "close:calla"
         },
         {
-          "action": "Brother Ash rises out of the water, dripping, joints clicking, the three candles on his head flaring.",
+          "id": "9.1.05",
+          "speaker": "rui",
+          "line": "You heard her. Back up the stairs, bell.",
+          "expression": "grim",
+          "camera": "med:rui",
+          "walk": true
+        },
+        {
+          "action": "Bone blades slide out along both his forearms with a click.",
           "camera": "fight",
           "place": {
             "prophet": [
               -150,
               1
             ],
-            "calla": [
+            "rui": [
               150,
               -1
             ]
           },
-          "sfx": "bones_click"
+          "sfx": "blades_out"
         }
       ]
     },
@@ -186,7 +194,7 @@
       "writBound": false,
       "mirror": false,
       "rules": null,
-      "hint": "Change arms mid-fight. Each set has its own moves.",
+      "hint": "He heals while he isn't being hit. Keep the pressure on.",
       "forceAreaChange": null,
       "onLose": "retry"
     },
@@ -211,15 +219,22 @@
       ],
       "beats": [
         {
-          "action": "Calla sits in the shallows, laughing despite herself. Brother Ash lies collapsed in a heap beside her.",
-          "camera": "med:calla",
+          "action": "Rui sits in the shallows, the cuts on his arms closing as we watch. Calla, in her boat, laughs despite herself.",
+          "camera": "med:rui",
           "anim": {
-            "calla": "sit",
-            "ash": "knockdown"
-          }
+            "rui": "sit"
+          },
+          "fx": "heal"
         },
         {
           "id": "9.2.01",
+          "speaker": "rui",
+          "line": "It's got a punch on it, Tia.",
+          "expression": "sheepish",
+          "camera": "med:rui"
+        },
+        {
+          "id": "9.2.02",
           "speaker": "calla",
           "line": "Fine. Fine. Show me.",
           "expression": "laughing",
@@ -233,7 +248,7 @@
           "duration": 3.0
         },
         {
-          "id": "9.2.02",
+          "id": "9.2.03",
           "speaker": "calla",
           "line": "Oh. Oh, that's ours.",
           "voice": "whisper",
@@ -246,21 +261,21 @@
           "duration": 1.6
         },
         {
-          "id": "9.2.03",
+          "id": "9.2.04",
           "speaker": "calla",
           "line": "The dead keep secrets better than the living. Leave it with them.",
           "expression": "fond",
           "camera": "close:calla"
         },
         {
-          "action": "She rows away into the dark between the walls of names. The light goes with her.",
+          "action": "She rows away into the dark between the walls of names, Rui wading beside the boat. The light goes with them.",
           "camera": "wide pull-out slow",
           "place": {
             "calla": [
               700,
               1
             ],
-            "ash": [
+            "rui": [
               760,
               1
             ]
@@ -286,7 +301,7 @@
           "duration": 4.0
         },
         {
-          "action": "The Prophet climbs up through the floor hatch. Standing on the bell's beam, holding its rope, wings folded tight: Yara. Gold in her eyes.",
+          "action": "The Prophet climbs up through the floor hatch. Standing on the bell's beam, holding its rope, her lines coiled at her hips: Yara. Gold in her eyes.",
           "camera": "ots:prophet,yara",
           "place": {
             "yara": [
@@ -298,35 +313,35 @@
           "duration": 3.0
         },
         {
-          "id": "9.2.04",
+          "id": "9.2.05",
           "speaker": "yara",
           "line": "Go back down. When he sets foot on the tower, I ring it.",
           "expression": "empty",
           "camera": "close:yara"
         },
         {
-          "id": "9.2.05",
+          "id": "9.2.06",
           "speaker": "prophet",
           "line": "Yara Monteiro. Why?",
           "expression": "sad",
           "camera": "close:prophet"
         },
         {
-          "id": "9.2.06",
+          "id": "9.2.07",
           "speaker": "yara",
           "line": "Mamãe signed. She asked me to. She said it would keep us safe.",
           "expression": "empty",
           "camera": "close:yara"
         },
         {
-          "id": "9.2.07",
+          "id": "9.2.08",
           "speaker": "yara",
           "line": "Go back down.",
           "voice": "whisper",
           "expression": "crying"
         },
         {
-          "action": "She lets go of the rope and spreads her leaded-glass wings.",
+          "action": "She lets go of the rope and throws a belled line at the court's shadow overhead. It sticks, ringing.",
           "camera": "fight",
           "place": {
             "prophet": [
@@ -338,7 +353,7 @@
               -1
             ]
           },
-          "sfx": "wings"
+          "sfx": "bell_line"
         }
       ]
     },
@@ -387,14 +402,14 @@
         {
           "id": "9.3.01",
           "speaker": "prophet",
-          "line": "Yara Monteiro. You flew the Seven Spires blind at sixteen and came last and laughed.",
+          "line": "Yara Monteiro. You climbed the Seven Spires blind at sixteen and came last and laughed.",
           "expression": "tender",
           "camera": "close:prophet"
         },
         {
           "id": "9.3.02",
           "speaker": "prophet",
-          "line": "Your grandfather's wings hang in the north tower.",
+          "line": "Your grandfather's climbing irons hang in the north tower.",
           "expression": "tender"
         },
         {
@@ -404,7 +419,7 @@
           "expression": "tender"
         },
         {
-          "action": "Yara stares at it. She takes the Writ out of her flight suit and tears it in half. The gold runs out of her eyes.",
+          "action": "Yara stares at it. She takes the Writ out of her jacket and tears it in half. The gold runs out of her eyes.",
           "camera": "insert:writ",
           "sfx": "paper_tear",
           "fx": "gold_drain",
@@ -659,7 +674,7 @@
           "duration": 3.5
         },
         {
-          "action": "The Corner. The door bangs open. Yara, wings ragged, and Calla, and Brother Ash, carry the Tin Prophet between them like a fallen bell. They lay it on the boxing ring.",
+          "action": "The Corner. The door bangs open. Yara, her lines frayed, and Rui, still dripping, carry the Tin Prophet between them like a fallen bell. They lay it on the boxing ring.",
           "camera": "wide",
           "cut": {
             "stage": "tidal_lock",
@@ -671,11 +686,7 @@
               -120,
               1
             ],
-            "calla": [
-              -220,
-              1
-            ],
-            "ash": [
+            "rui": [
               -40,
               1
             ],

@@ -61,8 +61,8 @@ When people forget, strands go slack. For three hundred years, slowly, people fo
 | Vellum | **the Word** | records, folds, contracts, bonds | Paper Tiger, Ledger |
 | Hollowglass | **the Ember** | heat, glass, regrowth | Kiln, Understory |
 | Halogen | **the Current** | lightning, speed, things in motion | Breaker Nine, Redline |
-| Rimeholt | **the Frost** | stillness, cold, shelter | Svalla, The Curfew |
-| Orison | **the Vigil** | memory, the dead, what stays awake | Tin Prophet, Ossuary, Glasswing |
+| Rimeholt | **the Frost** | stillness, cold, shelter | Svalla (the Curfew got nothing, and builds what she needs) |
+| Orison | **the Vigil** | memory, the dead, what stays awake | Tin Prophet, Ossuary, Carillon |
 | Spindle | **the Span** | distance, angles, time | Ninefold, Tangent, Burr |
 
 ### The words
@@ -124,13 +124,15 @@ During the Unthroning the Regent's last fire swept the valley of Hollowglass. Th
 - The mountain village became **Spindle**, a city wound around the rope. In 212 AK Spindle sheathed the rope in a steel lattice and built an elevator up its length: **the Tether**, the wonder of the age, with stations up its length and the **Crown Watch** observatory near the top, where the court can be seen as a dark glint against the stars.
 - Orison's bell-founders built **the Tin Prophet**, an automaton to ring the hours and recite the oath, in 88 AK. It recited the oath about forty thousand times. Nobody thought it understood.
 - The League grew into a polite institution with offices, stationery and a budget committee.
-- Rimeholt built its **storm shutters**, designed by Ilse Brandt after the Whiteout of 281 AK.
+- Rimeholt built its **storm shutters**, designed by Ilse Brandt after the Whiteout of 281 AK. Ilse also began walking the city's storm nights to find the lost, and Rimeholt started calling her **the Curfew**. From 292 to 296 AK a runaway drummer from Vesperine, Jun Park, ran the rooftops as her partner.
 - People stopped saying the lines along. The strands went slack, one degree a year.
 
 ### The secret debt of the House of Roe
 During the Unthroning the Regent's court held Tobiah Roe's wife and children. The Regent offered a trade: their lives, for one promise. Tobiah, while writing the oath for the others, signed a private bond in living ink: **"The House of Roe owes the Crown one door."** He told no one. He died thinking the debt would never be called.
 
 The ink passes to each eldest Roe and spreads on their skin a little every year it goes unpaid. Through it the Regent can speak, very quietly, to whoever carries it. By Cassius Roe's time it covers his arms and back and crawls when he's tense. On his daughter Pip's ninth birthday, the first marks appeared on her wrist.
+
+The ink also keeps its debtor ready to pay: every eldest Roe grows stronger, faster and harder to hurt than anyone alive, the Crown's soldier in waiting, and each is trained for it from childhood. The door itself is the **Roe vault door**. The ink folds it small enough to carry in a document case, and in Cassius's hands it unfolds into a shield that always comes back when thrown.
 
 ## 6. The break: who, how and why
 
@@ -148,7 +150,7 @@ So:
 
 Nobody in the chain thinks of themselves as the villain. That's the point.
 
-**The night it broke (midwinter, 300 AK):** the 300th Weighing. The child chosen to speak the ninth line, a girl from the Tether Foundling House, ran away a week before and was never found. (She is Bramble. On the night she was asleep in the scrap lots under the Base Station; she saw a man ride up with watches down his sleeve, and when the rope was cut the Span threw her and her half-built bicycle dog across the mountains into a quarry shed in Cairnmoor. The dog woke up.) A League clerk read the line off a card, badly. As he said it, Ravi made the cut at the top of the Tether.
+**The night it broke (midwinter, 300 AK):** the 300th Weighing. The child chosen to speak the ninth line, a girl from the Tether Foundling House, ran away a week before and was never found. (She is Bramble. On the night she was asleep in the scrap lots under the Base Station; she saw a man ride up with watches down his sleeve, and when the rope was cut the Span threw her and her half-built bicycle hawk across the mountains into a quarry shed in Cairnmoor. The hawk woke up.) A League clerk read the line off a card, badly. As he said it, Ravi made the cut at the top of the Tether.
 
 The rope sprang apart into its nine strands. They whipped down across the night like burning threads and fell on all nine cities as **nine falling lights**, each landing somewhere in its own city. The shares broke loose and poured into people, thousands of them, and found them where their hearts were: the diver in the water, the drummer mid-beat, the foreman in the stone, the lineman on the wire. Most people got a small, strange gift. A few dozen got something enormous. The Tether's steel lattice still stands; the rope inside it hangs cut, a few hundred metres short of the top.
 
@@ -234,8 +236,8 @@ The heroes' job, through the game: keep the nine strands out of the Crown, break
 ### Orison: the Vigil
 **City of bells on a drowned delta.** Canals, causeways, a hundred bell towers. The **Bronze Cathedral** is roofed in green bronze and rings every hour. Under the water lies the old quarter, drowned in the Unthroning, and beneath it **the Drowned Crypt**, still tended by a keeper who rows down through flooded stairwells by candlelight. Orison's people remember everything and forgive slowly.
 **Line:** *We remember those who came before.*
-**Who's from here:** Tin Prophet, Ossuary (Mother Calla), Glasswing (Yara Monteiro).
-**Landmarks:** the Bronze Cathedral, the bell-tower air show course, the Crypt Stair.
+**Who's from here:** Tin Prophet, Ossuary (Rui Ferreira, the Keeper's diver), Carillon (Yara Monteiro). The Keeper herself, Mother Calla, does not fight.
+**Landmarks:** the Bronze Cathedral, the Seven Spires climbing course, the Crypt Stair.
 **After the break:** the great bell rang by itself and the Tin Prophet woke. Orison signs when the Regent comes down in person (chapter 9), but Calla hides its strand among the drowned, so its moon burns only half bright.
 
 ### Spindle: the Span
@@ -290,7 +292,38 @@ The heroes never pick a team name. Other people call them "the Corner," or "Quin
 
 Full cast detail, voices and relationships: `docs/story/fighters/<id>.md`. Chapter-by-chapter story: `docs/story/chapters.md`. Scene file format for the engine: `docs/story/format.md`.
 
-## 12. Rules for writing in this world
+## 12. How the 24 play (the re-cast)
+
+Each fighter has the play fantasy of a big comic-book hero type (`docs/RECAST.md`). Everything you can see and hear is ours, and every power still comes from the fighter's city share and their own life.
+
+| Fighter | Type | Our version |
+|---|---|---|
+| Meridian | ocean champion | a rescue diver carrying the sea |
+| Gravel Saint | stone strongman | a quarry foreman layering into slate |
+| The Curfew | night detective | no gift at all: an engineer with a grapple, smoke, caltrops and a notebook, walking Rimeholt's polar nights |
+| Staccato | stick acrobat, the detective's ex-partner | a session drummer who ran Rimeholt's roofs as the Curfew's runner for four winters |
+| Kiln | golden hero with a dark half | a glassblower who burns gold, and carries the Regent's old black fire down one side |
+| Breaker Nine | magnetism master | a lineman turned into the grid's electromagnet |
+| Understory | plant controller | the glass forest's ranger: vines, spores, charming pollen |
+| Paper Tiger | chaos trickster | a forger who thinks every rule is a forgery; paper gag weapons and laughing dust |
+| Ninefold | psychic | a physicist whose mind runs nine beats ahead and moves things there |
+| Drydock | hellfire rider | a crane rigger whose chain burns with the drowned sailors' green mast-fire |
+| Sable Choir | warrior princess | an opera star whose Act Three armour turned real |
+| Ledger | shield soldier | the Roe debt made him the Crown's soldier; his shield is the Roe vault door |
+| Tangent | sorcerer | an architect whose drawings come true: doors, bindings, window shards |
+| Caber | rage giant | a storyteller whose locked-up temper makes him grow when hit |
+| Carillon | line-swinging wall-crawler | a steeplejack whose belled lines never let go |
+| Velvet Hammer | thunder fighter | a retired boxer with her father's pile maul and the harbour's storm |
+| Tremolo | flying powerhouse | a bridge inspector who strikes the holding note, and flies on it |
+| Svalla | frost elemental | a glaciologist the ice listens to |
+| Mirrorjack | shape-shifter | a con man whose steel scales become anyone, and stretch |
+| Tin Prophet | armoured genius | a bell-tower automaton that woke up the finest engineer in Orison and rebuilt itself |
+| Ossuary | clawed berserker who heals | a canal diver who drowned among the names and came back unable to stay hurt |
+| Redline | speedster | a street racer who outruns her car, then time |
+| Bramble & Burr | trick archer and a hunting bird | a runaway with a bicycle bow and the bicycle hawk she built |
+| The Regent | cosmic tyrant | unchanged |
+
+## 13. Rules for writing in this world
 
 1. **People first, powers second.** Every scene is about what someone wants.
 2. **Short lines.** In a fight, three to eight words. In a cutscene, one or two sentences at a time. People interrupt each other.

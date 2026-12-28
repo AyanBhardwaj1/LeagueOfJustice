@@ -7,7 +7,7 @@
   "playAs": "ninefold",
   "city": "spindle",
   "minutes": 16,
-  "summary": "The man who cut the oath has been hiding nine beats out of step with time. His reason was forged.",
+  "summary": "The man who cut the oath has been hiding with his mind nine beats ahead of him. His reason was forged.",
   "cast": {
     "ravi": {
       "name": "Ravi",
@@ -77,7 +77,7 @@
           "duration": 4.0
         },
         {
-          "action": "Ravi Sethi: grey tailored suit, charcoal dastar, neat beard, nine watch faces down one sleeve, all ticking at different speeds. He reaches for a cup. A beat later, a faint copy of him reaches for the same cup, nine beats behind.",
+          "action": "Ravi Sethi: grey tailored suit, charcoal dastar, neat beard, nine watch faces down one sleeve, all ticking at different speeds. He glances at a cup. It floats up off the bench into his hand. A moment later a faint, see-through copy of him, his mind echo, reaches for the same cup, nine beats behind.",
           "camera": "med:ravi",
           "place": {
             "ravi": [
@@ -123,7 +123,7 @@
         {
           "id": "7.1.03",
           "speaker": "ravi",
-          "line": "I answered it. Nine beats late. You'd hung up.",
+          "line": "I answered it. Nine beats early. You hadn't rung yet.",
           "expression": "sheepish",
           "camera": "close:ravi"
         },
@@ -200,7 +200,7 @@
       "writBound": false,
       "mirror": false,
       "rules": null,
-      "hint": "Your echo repeats what you did nine beats ago. Set it up.",
+      "hint": "Throw what you can lift. Your mind echo follows nine beats behind.",
       "forceAreaChange": null,
       "onLose": "retry"
     },
@@ -265,7 +265,7 @@
           "duration": 2.0
         },
         {
-          "action": "In the second car: Adaeze, water hanging around her shoulders; Tomás; Bramble, holding Burr by the scruff of his chain.",
+          "action": "In the second car: Adaeze, water hanging around her shoulders; Tomás; Bramble, Burr hunched on her shoulder.",
           "camera": "ots:ravi,adaeze",
           "place": {
             "adaeze": [
@@ -430,7 +430,7 @@
           "camera": "close:ravi"
         },
         {
-          "action": "He stops fighting the nine beats. His echo walks up behind him and steps into him. Every watch on his sleeve stops.",
+          "action": "He stops holding his mind shut. His echo walks up behind him and steps into him. Every watch on his sleeve stops. Every loose thing in the car lifts.",
           "camera": "insert:sleeve slow",
           "sfx": "watches_stop",
           "fx": "echo_merge",

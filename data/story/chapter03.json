@@ -22,7 +22,7 @@
       "fighter": "mirrorjack"
     },
     "yara": {
-      "name": "Glasswing",
+      "name": "Carillon",
       "fighter": "glasswing"
     },
     "cassius": {
@@ -98,7 +98,7 @@
           "duration": 2.0
         },
         {
-          "action": "On the stage, Imani Frost in a black gown with metal ribs, playing Wren on the mountain. She lifts her arms for the great aria.",
+          "action": "On the stage, Imani Frost in painted stage armour with a plywood spear, playing Princess Odalie, who lays down her crown to climb with the Nine. She lifts the spear for the great Act Three war cry.",
           "camera": "wide:imani",
           "place": {
             "imani": [
@@ -114,13 +114,13 @@
         {
           "id": "3.1.03",
           "speaker": "imani",
-          "line": "♪ And I will speak the last word ♪",
+          "line": "♪ Lay down the crown, and climb! ♪",
           "voice": "sung",
           "expression": "determined",
           "camera": "med:imani"
         },
         {
-          "action": "Her top note rises. And rises. The chandeliers sway. The note keeps going, far past breath. Imani's eyes widen: she isn't doing this.",
+          "action": "Her war cry rises. And rises. The chandeliers sway. The note keeps going, far past breath. Imani's eyes widen: she isn't doing this.",
           "camera": "close:imani push-in",
           "sfx": "note_held",
           "duration": 3.0
@@ -141,10 +141,12 @@
           "duration": 3.0
         },
         {
-          "action": "Imani keeps singing. Every note throws sparks. She's crying.",
-          "camera": "close:imani",
+          "action": "Imani keeps singing. Every note throws sparks. She's crying. And her costume stops being costume: the painted tin rings as steel, the plywood spear grows a real leaf-shaped blade, the stage bracers harden into bronze.",
+          "camera": "close:imani crane-down",
           "expression": "crying",
-          "duration": 2.2
+          "fx": "costume_real",
+          "sfx": "steel_ring",
+          "duration": 3.2
         },
         {
           "action": "A chandelier falls towards the pit. Jun flinches and hits the snare by reflex. Crack. The chandelier lands on the beat, a metre to his left, exactly where he wanted it.",
@@ -181,7 +183,7 @@
           "walk": true
         },
         {
-          "action": "He vaults onto the stage. Imani turns towards him, still singing, and the sound hits him like a wall.",
+          "action": "He vaults onto the stage, rolls under a falling beam, springs off the proscenium. Imani turns towards him, spear first, still singing, and the sound hits him like a wall.",
           "camera": "2shot:jun,imani",
           "sfx": "note_held",
           "duration": 2.0
@@ -392,7 +394,7 @@
           "duration": 3.0
         },
         {
-          "action": "Down through the hole in the stage drops a young woman with wings of leaded church glass, a sea-green flight suit, goggles. Glasswing. She lands lightly.",
+          "action": "A line snaps down through the hole in the stage, its little brass bell sticking to a beam with a ring, and down it swings a young woman in a cropped sea-green steeplejack's jacket and goggles. Carillon. She lands lightly.",
           "camera": "wide:yara crane-down",
           "place": {
             "yara": [
@@ -406,7 +408,7 @@
         {
           "id": "3.3.01",
           "speaker": "yara",
-          "line": "I followed that light all the way from Orison. Step away from him.",
+          "line": "I've chased that light over three cities' roofs. Step away from him.",
           "expression": "determined",
           "camera": "med:yara"
         },
@@ -440,7 +442,7 @@
           "camera": "insert:jun"
         },
         {
-          "action": "Her wings fade to nothing for a second. She's gone. She's behind him.",
+          "action": "She throws a line at the ceiling. The bell sticks and rings and she's gone, swinging over his head. She's behind him.",
           "camera": "fight",
           "place": {
             "jun": [
@@ -452,7 +454,7 @@
               -1
             ]
           },
-          "fx": "fade_out"
+          "sfx": "bell_line"
         }
       ]
     },
@@ -466,7 +468,7 @@
       "writBound": false,
       "mirror": false,
       "rules": null,
-      "hint": "She fades from view for a moment. Listen for the wings.",
+      "hint": "She swings on her lines. Catch her when she lands.",
       "forceAreaChange": null,
       "onLose": "retry"
     },

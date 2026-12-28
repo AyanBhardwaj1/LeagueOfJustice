@@ -18,7 +18,7 @@
       "fighter": "breaker_nine"
     },
     "yara": {
-      "name": "Glasswing",
+      "name": "Carillon",
       "fighter": "glasswing"
     },
     "hanne": {
@@ -116,7 +116,7 @@
           "duration": 3.5
         },
         {
-          "action": "Lightning jumps between pylons in a ring. In the middle of it, a man made of current: the outline of a lineman's helmet and harness in crackling white. Dev Raman.",
+          "action": "Lightning jumps between pylons in a ring. Inside it, rails have torn up out of the ground and turn in the air with bolts, spikes and manhole covers, round a man in hi-vis and a hard hat a metre off the ground. Dev Raman.",
           "camera": "wide:dev",
           "cut": {
             "view": "freight_yard"
@@ -292,7 +292,7 @@
           "duration": 3.0
         },
         {
-          "action": "Down from the dark drops Yara, glass wings catching the neon.",
+          "action": "Down out of the dark swings Yara on a belled line, its bell ringing off a pylon above.",
           "camera": "wide:yara crane-down",
           "place": {
             "yara": [
@@ -300,7 +300,7 @@
               -1
             ]
           },
-          "sfx": "wings",
+          "sfx": "bell_line",
           "duration": 2.5
         },
         {
@@ -428,7 +428,7 @@
           "expression": "grinning"
         },
         {
-          "action": "At the far end of the roof, a shape stands up against the wind: a woman with a lattice crane mast on her back, the jib over her shoulder, hook and chain swinging from her fist. Hanne Solberg. Gold ink in the whites of her eyes.",
+          "action": "At the far end of the roof, a shape stands up against the wind: a woman with a lattice crane mast on her back, the jib over her shoulder, hook and chain swinging from her fist, the chain burning with cold green fire. Hanne Solberg. Gold ink in the whites of her eyes.",
           "camera": "wide:hanne snap",
           "place": {
             "hanne": [
@@ -475,7 +475,7 @@
         {
           "id": "5.3.07",
           "speaker": "bea",
-          "line": "No. You flew all this way. Let me.",
+          "line": "No. You came all this way. Let me.",
           "expression": "determined",
           "camera": "close:bea"
         },
@@ -535,7 +535,7 @@
       ],
       "beats": [
         {
-          "action": "Hanne sits on the rattling roof, the crane mast slumped on her back. Bea crouches next to her, scuffing her boot, no idea what to say.",
+          "action": "Hanne sits on the rattling roof, the crane mast slumped on her back, the green fire out. Bea crouches next to her, scuffing her boot, no idea what to say.",
           "camera": "med:hanne",
           "anim": {
             "hanne": "sit",

@@ -213,7 +213,7 @@
       "writBound": false,
       "mirror": false,
       "rules": null,
-      "hint": "Fold a paper double. Is it you? Make them guess.",
+      "hint": "Send in a paper decoy. Is it you? Make them guess.",
       "forceAreaChange": null,
       "onLose": "retry"
     },
@@ -273,7 +273,7 @@
           "duration": 2.0
         },
         {
-          "action": "The Great Press thunders in an open hall, printing Writ after Writ. Each sheet floats out and hangs in the air in front of Imani Frost, gold-eyed, singing one long note. Each Writ she sings to glows, seals, and flies away towards the sky.",
+          "action": "The Great Press thunders in an open hall, printing Writ after Writ. Each sheet floats out and hangs in the air in front of Imani Frost in black bronze armour, her spear grounded like a sentry's, gold-eyed, singing one long note. Each Writ she sings to glows, seals, and flies away towards the sky.",
           "camera": "wide",
           "cut": {
             "view": "great_press"
@@ -314,7 +314,7 @@
           "camera": "close:imani"
         },
         {
-          "action": "The metal ribs of her gown begin to ring.",
+          "action": "She lifts her spear. The metal ribs of her breastplate begin to ring.",
           "camera": "fight",
           "place": {
             "wen": [
@@ -494,7 +494,7 @@
         {
           "id": "8.3.12",
           "speaker": "cassius",
-          "line": "Then I'll lend you the first move.",
+          "line": "Then I'll give you the first move.",
           "expression": "tired",
           "camera": "med:cassius",
           "anim": {
@@ -527,7 +527,7 @@
       "writBound": false,
       "mirror": false,
       "rules": null,
-      "hint": "He lends you meter. He collects it with interest.",
+      "hint": "His shield always comes back. Move in while it's in the air.",
       "forceAreaChange": null,
       "onLose": "retry"
     },

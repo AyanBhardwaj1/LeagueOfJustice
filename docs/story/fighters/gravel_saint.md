@@ -48,7 +48,7 @@ Slow, low, kind, gravel. Uses few words and means all of them. Calls younger peo
 - "Mind your footing, lad. It's a long way down."
 - "Go on. Take your swing."
 - **vs Caber:** "Nineteen. I know, Fergus. I know."
-- **vs Bramble & Burr:** "Easy, girl. Call the dog off."
+- **vs Bramble & Burr:** "Easy, girl. Call the bird off."
 - **vs Ledger:** "You don't get to buy this one."
 - **vs Tremolo:** "Kaito. Come away from the edge."
 - **vs Drydock:** "Finally. Somebody my size."
@@ -90,7 +90,7 @@ He catches the opponent in a bear hug and lifts them. The stage starts to collap
 **FERGUS (from the side, appalled):** He's made of rock! That's cheating!
 **PILAR:** You toss a tree, Fergus.
 
-*Bramble runs out across the field with Burr, both of them muddy, and Burr fetches the stone back, dragging it in his brake-lever jaw. Tomás picks Bramble up and sets her on his shoulder, slate and all.*
+*Bramble runs out across the field with Burr, both of them muddy, and Burr swoops down and fetches the stone back, dragging it through the air in his gear-wheel talons. Tomás picks Bramble up and sets her on his shoulder, slate and all.*
 
 **BRAMBLE:** Can I have a go?
 **TOMÁS:** Next year, mija. I'll teach you to lift properly.

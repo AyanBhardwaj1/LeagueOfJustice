@@ -48,7 +48,7 @@ Warm, quick, practical, Saltmarrow-loud. Talks while she works, mostly to the pe
 - "I've pulled bigger than you out of the water."
 - "Come on, then. Tide's turning."
 - "Last chance to swim for it."
-- **vs Velvet Hammer:** "Gloves up, Coach. Like you taught me."
+- **vs Velvet Hammer:** "Hands up, Coach. Like you taught me."
 - **vs Drydock:** "Hanne. Put the hook down, love."
 - **vs Mirrorjack:** "You've got something of mine."
 - **vs Ninefold:** "You owe a lot of people an apology. Start with me."

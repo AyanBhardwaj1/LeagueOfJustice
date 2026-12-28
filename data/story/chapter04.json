@@ -166,7 +166,7 @@
           "camera": "close:ngaire"
         },
         {
-          "action": "The crowd hesitates. Marisol rolls up her sleeves. Her forearms glow orange.",
+          "action": "The crowd hesitates. Marisol rolls up her sleeves. Black glass cracks across her left side, collarbone to fingertips, and the light around her bends inward.",
           "camera": "insert:marisol",
           "fx": "molten",
           "duration": 2.0
@@ -211,7 +211,7 @@
       "writBound": false,
       "mirror": false,
       "rules": null,
-      "hint": "Molten stance reaches far. Cooled stance shatters on contact.",
+      "hint": "Trait swaps radiant and void. Radiant reaches far. Void pulls them in.",
       "forceAreaChange": null,
       "onLose": "retry"
     },
@@ -278,7 +278,7 @@
           "duration": 1.8
         },
         {
-          "action": "A column of grey trucks rolls up the valley road, each loaded with folded steel walls. On the lead cab stands Ilse Brandt, long grey coat, steel shutters strapped along both arms. Beside her, Svala, rust parka with a fur ruff, frost in her auburn braid, holding a humming ice-core reader.",
+          "action": "A column of grey trucks rolls up the valley road, each loaded with folded steel walls. On the lead cab stands Ilse Brandt: long dark oilskin coat, round spectacles, a grapple launcher on one forearm and a folded steel shutter shield on the other. Beside her, Svala, rust parka with a fur ruff, frost in her auburn braid, holding a humming ice-core reader.",
           "camera": "wide:ilse",
           "place": {
             "ilse": [
@@ -462,7 +462,7 @@
           "camera": "close:ilse"
         },
         {
-          "action": "Steel walls unfold off the trucks and slam down around the grove in a ring, closing everyone inside. Ilse steps down into the ring. Her arm-shutters unfold with a sound like a city locking.",
+          "action": "Steel walls unfold off the trucks and slam down around the grove in a ring, closing everyone inside. Ilse steps down into the ring. The shield on her arm snaps open with a sound like a city locking. She takes a smoke canister off her bandolier.",
           "camera": "wide orbit",
           "place": {
             "ilse": [
@@ -489,14 +489,14 @@
           "camera": "close:marisol"
         },
         {
-          "action": "Marisol slams her molten fist into the glass floor. It melts. They drop through it, down into the glowing roots.",
+          "action": "Marisol slams a blazing gold fist into the glass floor. It melts. They drop through it, down into the glowing roots.",
           "camera": "track:marisol tilt-down",
           "fx": "molten",
           "sfx": "glass_melt",
           "duration": 3.0
         },
         {
-          "action": "Among the roots, lit amber from below, Ilse's shutters fold out into walls.",
+          "action": "Among the roots, lit amber from below, Ilse pulls the pin on a smoke canister.",
           "camera": "fight",
           "place": {
             "marisol": [
@@ -526,7 +526,7 @@
       "writBound": false,
       "mirror": false,
       "rules": null,
-      "hint": "Shutters close off parts of the floor. Break them or go round.",
+      "hint": "She cordons the floor and reads your next strike. Don't repeat yourself.",
       "forceAreaChange": null,
       "onLose": "retry"
     },
@@ -551,7 +551,7 @@
       ],
       "beats": [
         {
-          "action": "In the roots, lit by the strand's amber glow at the grove's heart. Ilse gets up slowly, folding her shutters closed.",
+          "action": "In the roots, lit by the strand's amber glow at the grove's heart. Ilse gets up slowly, folding her shield closed.",
           "camera": "med:ilse",
           "anim": {
             "ilse": "getup"

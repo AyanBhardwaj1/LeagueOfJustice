@@ -81,7 +81,7 @@
           "duration": 3.0
         },
         {
-          "action": "Glacier Station: half-buried domes and masts. At the main door, a huge figure stands in the whiteout, bronze and enamel, a stained-glass chest glowing amber and violet, swinging a hand bell.",
+          "action": "Glacier Station: half-buried domes and masts. At the main door, a huge figure stands in the whiteout, bronze and enamel, a tall stained-glass window in its chest glowing amber and violet, swinging a hand bell.",
           "camera": "wide:prophet",
           "cut": {
             "view": "station_door"
@@ -223,7 +223,7 @@
         {
           "id": "6.2.04",
           "speaker": "prophet",
-          "line": "I do not get cold. I get slow.",
+          "line": "I flew until my bellows froze. Then I walked. I do not get cold. I get slow.",
           "expression": "neutral",
           "camera": "close:prophet"
         },
@@ -313,7 +313,7 @@
           "sfx": "shutters_open"
         },
         {
-          "action": "Ilse turns. The shutters on both arms snap open.",
+          "action": "Ilse turns. The shutter shield on her arm snaps open; the grapple launcher comes up.",
           "camera": "fight",
           "place": {
             "svala": [
@@ -404,7 +404,7 @@
           "duration": 2.5
         },
         {
-          "action": "Walls of glowing blue ice, snow falling from far above. They land on a ledge. Ilse is already up, shutters raised like a shield wall.",
+          "action": "Walls of glowing blue ice, snow falling from far above. They land on a ledge. Ilse is already up, her shutter shield raised, a smoke canister in her other hand.",
           "camera": "wide crane-down",
           "cut": {
             "area": 2,
