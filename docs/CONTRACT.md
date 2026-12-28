@@ -139,11 +139,15 @@ For `HIT`/`BLOCK`: `a` = damage, `b` = strength (0–4), `c` = flags (1 counter,
 ## 9. Owners
 | Path | Owner (desk) |
 |---|---|
-| `docs/PLAN.md`, `docs/CONTRACT.md`, `README.md` | chief (main session) |
+| `docs/PLAN.md`, `docs/CONTRACT.md`, `docs/RECAST.md` | chief (main session) |
+| `README.md`, `docs/readme/*`, `tools/readme/*` | readme |
 | `index.html`, `src/main.js`, `src/modes/*`, `src/core/pool.js`, `src/core/fixed.js`, `src/core/perf.js` | cse (chief software engineer) |
-| `src/sim/*`, `src/data/*` | sim (combat engine) |
-| `data/fighters/*.json`, `data/rules.json`, `docs/combat.md`, `tools/framedata.mjs` | combat (combat director) |
-| `src/render/*`, `assets/shaders/*` | render (engine and rendering) |
+| `src/sim/*` (except traits below), `src/data/*` | sim (combat engine) |
+| `src/sim/traits/*` except `meridian.js` and `gravel_saint.js` (sim keeps those) | traits |
+| `data/fighters/*.json` for slots 1–8 and 17–24, `data/rules.json`, `docs/combat.md`, `tools/framedata.mjs` | combat (combat director) |
+| `data/fighters/<id>.json` for roster slots 9–16, `docs/combat/kits-9-16.md` | combat2 |
+| `src/render/*` (except the two below), `assets/shaders/*` | render (engine and rendering) |
+| `src/render/animator.js`, `src/render/poses.js`, `data/anims/*`, `tests/anim/*` | anim (animation director) |
 | `src/input/*`, `src/core/input-bits.js` | input |
 | `src/ui/*`, `styles/*` | ui (interface) |
 | `src/audio/*` | audio (sound and music) |
@@ -155,6 +159,27 @@ For `HIT`/`BLOCK`: `a` = damage, `b` = strength (0–4), `c` = flags (1 counter,
 | `tools/charbuild/*`, `assets/fighters/*`, `src/render/char/*` | chartech (faces and bodies) |
 | `docs/stages/*`, `data/stages/*.json` (schema in `docs/stages/schema.md`, agreed with sim), `assets/stages/*` (scene files in render's vertex format), `tools/stagebuild/*`, `tools/stagecheck.mjs`, `tests/stages/*` | stages |
 | `.agentoffice/wishes.md` | pm |
+| `src/modes/bench.js`, `docs/perf.md`, `tools/gpucost.mjs`, `tests/perf/*` | perf |
+| For `neon_freight_yard` and `opera_house` only: `docs/stages/<id>*`, `data/stages/<id>.json`, `assets/stages/<id>/*` (stages keeps every other stage, the schema and the tools) | stages2 |
 
 ## 10. Team and how to reach them
-Message anyone with `SendMessage` and their name: `sim`, `combat`, `render`, `input`, `ui`, `audio`, `ai`, `qa`, `cse`, `story`, `art`, `chartech`, `stages`, `pm`. The chief is `main`. Keep messages short and concrete (file, line, what is wrong, what you need). Blockers go to the chief only when the owner cannot solve them.
+Message anyone with `SendMessage` and their name: `sim`, `combat`, `combat2`, `traits`, `render`, `anim`, `perf`, `input`, `ui`, `audio`, `ai`, `qa`, `cse`, `story`, `art`, `chartech`, `stages`, `stages2`, `readme`, `pm`. The chief is `main`. Keep messages short and concrete (file, line, what is wrong, what you need). Blockers go to the chief only when the owner cannot solve them.
+
+## 11. Tag team (2v2) — `mode: 'tag'`
+
+The founder's first priority is the fighting mode: 1v1 and 2v2 against the computer, best of 3, polished.
+
+**Inputs.** Two new bits in `src/core/input-bits.js`: `TAG = 1<<12`, `ASSIST = 1<<13` (input picks the default keys and pad buttons; suggested P1 `KeyM`/`Comma`, P2 `Numpad7`/`Numpad8`, pad shoulders). In versus they do nothing.
+
+**Match.** `createMatch({ fighters: [[a1, a2], [b1, b2]], rules, stage, seed, mode: 'tag' })` — each side is a team. A plain `[a, b]` still means 1v1. Every fighter keeps its own health, meter is per team (still 0–4000). Rules live in `rules.tag` (owner: combat):
+- **Point and partner.** One fighter per side is on point; the partner waits off screen and recovers its *red* health (the recoverable part of damage taken, `rules.tag.redPercent` of each hit) at `rules.tag.recoverPerFrame`.
+- **Tag** (`TAG` in neutral, or as a cancel from a hit or block for 1 bar): the partner enters from the near edge with its entry attack (`data.tag.entry`, a move id), the outgoing fighter leaves. The entering fighter is invulnerable until it is fully on screen; the outgoing one can be hit while leaving (that is the punish).
+- **Assist** (`ASSIST`): the partner jumps in, performs `data.tag.assist` (a move id), and leaves; cooldown `rules.tag.assistCooldown` frames; the assist can be hit, and a hit assist doubles the cooldown.
+- **KO.** When the point fighter is knocked out, the partner comes in automatically after `rules.tag.koEnterFrames`. A round is lost when both fighters of a side are out; best of 3 as in versus (`rules.round`), round timer `rules.tag.roundSeconds`. Between rounds both fighters come back at full health.
+- **Duo super** (later): an Oath super cancelled with `TAG` hands over into the partner's super for 2 more bars.
+
+**State and view.** The state holds four fighter blocks; `view.p[0]`, `view.p[1]` stay the two point fighters so every module that reads them keeps working. New: `view.team[side] = { point, partner: { id, health, red, present, x, y, state, assistCooldown } }`. Events: `TAG_OUT`, `TAG_IN`, `ASSIST_IN`, `ASSIST_OUT`, `PARTNER_KO`. Up to four fighters can be on screen at once for a few frames (point, entering or leaving partner, assist); the renderer must keep within budget then (far LOD for the off-point fighters).
+
+**CPU.** `createCpu({ level, player, seed, mode })` decides tags and assists too (tag out when low on health or red is high, assist to extend combos or cover approaches).
+
+**Modes and screens** (owner: cse for flow, ui for screens). Main menu leads with **Fight**: `1 vs 1` or `2 vs 2 Tag`, then against **CPU** or a **second player**; character select (in tag: pick two, order matters); CPU fighter(s) picked by the player or random; **difficulty** 1–6 with names; stage select; VS screen; best of 3; results with **Rematch**, **Change fighters**, **Main menu**.
