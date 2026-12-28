@@ -3,7 +3,7 @@
   "name": "Kiln",
   "realName": "Marisol Vega",
   "health": 10500,
-  "body": {"height": 165, "build": "heavy", "mass": 1.25, "colors": ["#8a5a32", "#c0392b", "#ff8c1a"]},
+  "body": {"height": 165, "build": "heavy", "mass": 1.25, "colors": ["#8a5a32", "#c0392b", "#ffd21a"]},
   "walk": {"forward": 3.4, "back": 2.9},
   "dash": {"forward": [20, 95], "back": [24, 85, 9]},
   "jump": {"prejump": 5, "height": 130, "frames": 44, "forward": 4, "back": 3.4},
@@ -1302,7 +1302,8 @@
       "onBlock": 1,
       "anim": "voidFlick",
       "tags": ["poke", "void"],
-      "hurtExtra": [[6, 13, 16, 104, 42, 18]]
+      "hurtExtra": [[6, 13, 16, 104, 42, 18]],
+      "fx": {"name": "afterimage", "color": "#141018"}
     },
     {
       "id": "f5M.q",
@@ -1361,7 +1362,8 @@
       "onBlock": -2,
       "anim": "voidStrike",
       "tags": ["poke", "void"],
-      "hurtExtra": [[8, 19, 18, 90, 58, 26]]
+      "hurtExtra": [[8, 19, 18, 90, 58, 26]],
+      "fx": {"name": "afterimage", "color": "#141018"}
     },
     {
       "id": "f5H.q",
@@ -1420,7 +1422,8 @@
       "onBlock": -5,
       "anim": "voidSwing",
       "tags": ["poke", "void"],
-      "hurtExtra": [[12, 26, 22, 80, 78, 40]]
+      "hurtExtra": [[12, 26, 22, 80, 78, 40]],
+      "fx": {"name": "afterimage", "color": "#141018"}
     },
     {
       "id": "2M.q",
@@ -1479,7 +1482,8 @@
       "onBlock": -3,
       "anim": "voidLow",
       "tags": ["low", "poke", "void"],
-      "hurtExtra": [[7, 18, 18, 0, 58, 24]]
+      "hurtExtra": [[7, 18, 18, 0, 58, 24]],
+      "fx": {"name": "afterimage", "color": "#141018"}
     },
     {
       "id": "2H.q",
@@ -1538,7 +1542,8 @@
       "onBlock": -11,
       "anim": "voidSweep",
       "tags": ["low", "knockdown", "void"],
-      "hurtExtra": [[10, 25, 18, 0, 80, 22]]
+      "hurtExtra": [[10, 25, 18, 0, 80, 22]],
+      "fx": {"name": "afterimage", "color": "#141018"}
     },
     {
       "id": "j.H.q",
@@ -1597,7 +1602,8 @@
       "onHit": 16,
       "onBlock": 11,
       "anim": "airVoid",
-      "tags": ["jumpin", "void"]
+      "tags": ["jumpin", "void"],
+      "fx": {"name": "afterimage", "color": "#141018"}
     },
     {
       "id": "6H.q",
@@ -1656,7 +1662,8 @@
       "onBlock": -5,
       "anim": "shoulderCharge",
       "tags": ["wallsplat", "void"],
-      "hurtExtra": [[16, 29, 14, 70, 52, 70]]
+      "hurtExtra": [[16, 29, 14, 70, 52, 70]],
+      "fx": {"name": "afterimage", "color": "#141018"}
     },
     {
       "id": "4H.q",
@@ -1703,7 +1710,7 @@
           "strength": 1
         }
       ],
-      "cancel": ["chain", "special", "super"],
+      "cancel": ["special", "super"],
       "chain": [],
       "motion": [],
       "invuln": [],
@@ -1715,7 +1722,8 @@
       "onBlock": -6,
       "anim": "voidLift",
       "tags": ["antiair", "void"],
-      "hurtExtra": [[9, 23, 2, 120, 44, 80]]
+      "hurtExtra": [[9, 23, 2, 120, 44, 80]],
+      "fx": {"name": "afterimage", "color": "#141018"}
     },
     {
       "id": "6L",
@@ -1967,7 +1975,7 @@
           "strength": 2
         }
       ],
-      "cancel": ["chain", "special", "super"],
+      "cancel": ["special", "super"],
       "chain": [],
       "motion": [],
       "invuln": [],
@@ -2147,7 +2155,8 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": {"name": "orb", "color": "#ffd21a"}
       },
       "onHit": 1,
       "onBlock": -7,
@@ -2197,7 +2206,8 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": {"name": "orb", "color": "#ffd21a"}
       },
       "onHit": 1,
       "onBlock": -7,
@@ -2247,7 +2257,8 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": {"name": "orb", "color": "#ffd21a"}
       },
       "onHit": 1,
       "onBlock": -7,
@@ -2299,7 +2310,8 @@
           "juggle": 1,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": {"name": "orb", "color": "#ffd21a"}
       },
       "onHit": 59,
       "onBlock": -5,
@@ -2340,8 +2352,8 @@
           "damage": 280,
           "chip": 30,
           "guard": "mid",
-          "hitstun": 22,
-          "blockstun": 16,
+          "hitstun": 17,
+          "blockstun": 14,
           "hitstop": 11,
           "push": [20, 26],
           "knock": "none",
@@ -2349,12 +2361,14 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": {"name": "shard", "color": "#fff0a0"}
       },
-      "onHit": -1,
-      "onBlock": -7,
+      "onHit": -6,
+      "onBlock": -9,
       "anim": "prismBurst",
-      "tags": ["projectile", "short"]
+      "tags": ["projectile", "short"],
+      "fx": "rayFan"
     },
     {
       "id": "214M",
@@ -2390,8 +2404,8 @@
           "damage": 280,
           "chip": 30,
           "guard": "mid",
-          "hitstun": 22,
-          "blockstun": 16,
+          "hitstun": 17,
+          "blockstun": 14,
           "hitstop": 11,
           "push": [20, 26],
           "knock": "none",
@@ -2399,12 +2413,14 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": {"name": "shard", "color": "#fff0a0"}
       },
-      "onHit": -1,
-      "onBlock": -7,
+      "onHit": -6,
+      "onBlock": -9,
       "anim": "prismBurst",
-      "tags": ["projectile", "short"]
+      "tags": ["projectile", "short"],
+      "fx": "rayFan"
     },
     {
       "id": "214H",
@@ -2440,8 +2456,8 @@
           "damage": 280,
           "chip": 30,
           "guard": "mid",
-          "hitstun": 22,
-          "blockstun": 16,
+          "hitstun": 17,
+          "blockstun": 14,
           "hitstop": 11,
           "push": [20, 26],
           "knock": "none",
@@ -2449,12 +2465,14 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": {"name": "shard", "color": "#fff0a0"}
       },
-      "onHit": -1,
-      "onBlock": -7,
+      "onHit": -6,
+      "onBlock": -9,
       "anim": "prismBurst",
-      "tags": ["projectile", "short"]
+      "tags": ["projectile", "short"],
+      "fx": "rayFan"
     },
     {
       "id": "214LM",
@@ -2499,12 +2517,14 @@
           "juggle": 1,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": {"name": "shard", "color": "#fff0a0"}
       },
       "onHit": 48,
       "onBlock": -7,
       "anim": "prismBurst",
-      "tags": ["projectile", "short"]
+      "tags": ["projectile", "short"],
+      "fx": "rayFan"
     },
     {
       "id": "623L",
@@ -2546,7 +2566,8 @@
       "onHit": 49,
       "onBlock": -15,
       "anim": "coronaFlare",
-      "tags": ["antiair"]
+      "tags": ["antiair"],
+      "fx": {"name": "energyBeam", "from": "feet", "to": "ceiling", "color": "#ffd21a"}
     },
     {
       "id": "623M",
@@ -2588,7 +2609,8 @@
       "onHit": 49,
       "onBlock": -18,
       "anim": "coronaFlare",
-      "tags": ["reversal"]
+      "tags": ["reversal"],
+      "fx": {"name": "energyBeam", "from": "feet", "to": "ceiling", "color": "#ffd21a"}
     },
     {
       "id": "623H",
@@ -2630,7 +2652,8 @@
       "onHit": 50,
       "onBlock": -21,
       "anim": "coronaFlare",
-      "tags": ["reversal"]
+      "tags": ["reversal"],
+      "fx": {"name": "energyBeam", "from": "feet", "to": "ceiling", "color": "#ffd21a"}
     },
     {
       "id": "623MH",
@@ -2689,7 +2712,8 @@
       "onHit": 54,
       "onBlock": -20,
       "anim": "coronaFlare",
-      "tags": ["reversal", "launcher"]
+      "tags": ["reversal", "launcher"],
+      "fx": {"name": "energyBeam", "from": "feet", "to": "ceiling", "color": "#ffd21a"}
     },
     {
       "id": "41236L",
@@ -2732,7 +2756,8 @@
       "onBlock": -13,
       "anim": "voidTether",
       "tags": ["long"],
-      "hurtExtra": [[17, 32, 100, 30, 108, 44]]
+      "hurtExtra": [[17, 32, 100, 30, 108, 44]],
+      "fx": "tether"
     },
     {
       "id": "41236M",
@@ -2775,7 +2800,8 @@
       "onBlock": -13,
       "anim": "voidTether",
       "tags": ["long"],
-      "hurtExtra": [[19, 34, 100, 30, 138, 44]]
+      "hurtExtra": [[19, 34, 100, 30, 138, 44]],
+      "fx": "tether"
     },
     {
       "id": "41236H",
@@ -2818,7 +2844,8 @@
       "onBlock": -13,
       "anim": "voidTether",
       "tags": ["long"],
-      "hurtExtra": [[21, 36, 100, 30, 168, 44]]
+      "hurtExtra": [[21, 36, 100, 30, 168, 44]],
+      "fx": "tether"
     },
     {
       "id": "41236LM",
@@ -2878,7 +2905,8 @@
       "onBlock": -6,
       "anim": "voidTether",
       "tags": ["long", "pull"],
-      "hurtExtra": [[15, 33, 90, 30, 178, 50]]
+      "hurtExtra": [[15, 33, 90, 30, 178, 50]],
+      "fx": "tether"
     },
     {
       "id": "22L",
@@ -2921,7 +2949,8 @@
       "onBlock": -5,
       "anim": "dreadGuard",
       "tags": ["armor"],
-      "hurtExtra": [[13, 26, 10, 20, 68, 110]]
+      "hurtExtra": [[13, 26, 10, 20, 68, 110]],
+      "fx": {"name": "afterimage", "color": "#141018"}
     },
     {
       "id": "22M",
@@ -2964,7 +2993,8 @@
       "onBlock": -7,
       "anim": "dreadGuard",
       "tags": ["armor"],
-      "hurtExtra": [[16, 30, 10, 20, 68, 110]]
+      "hurtExtra": [[16, 30, 10, 20, 68, 110]],
+      "fx": {"name": "afterimage", "color": "#141018"}
     },
     {
       "id": "22H",
@@ -3007,7 +3037,8 @@
       "onBlock": -9,
       "anim": "dreadGuard",
       "tags": ["armor"],
-      "hurtExtra": [[19, 34, 10, 20, 68, 110]]
+      "hurtExtra": [[19, 34, 10, 20, 68, 110]],
+      "fx": {"name": "afterimage", "color": "#141018"}
     },
     {
       "id": "22LM",
@@ -3050,7 +3081,8 @@
       "onBlock": -3,
       "anim": "dreadGuard",
       "tags": ["armor", "wallsplat"],
-      "hurtExtra": [[15, 28, 10, 20, 74, 120]]
+      "hurtExtra": [[15, 28, 10, 20, 74, 120]],
+      "fx": {"name": "afterimage", "color": "#141018"}
     },
     {
       "id": "63214L",
@@ -3096,7 +3128,8 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "voidPool"
       },
       "onHit": -5,
       "onBlock": -9,
@@ -3147,7 +3180,8 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "voidPool"
       },
       "onHit": -5,
       "onBlock": -9,
@@ -3198,7 +3232,8 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "voidPool"
       },
       "onHit": -5,
       "onBlock": -9,
@@ -3249,7 +3284,8 @@
           "juggle": 1,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "voidPool"
       },
       "onHit": 43,
       "onBlock": -7,
@@ -3347,7 +3383,11 @@
       "anim": "superEclipse",
       "tags": ["super", "reversal"],
       "hurtExtra": [[11, 57, 10, 0, 88, 160]],
-      "note": "Light and dark close around the opponent like an eclipse, then burst. Super flash 40 frames before frame 1."
+      "note": "Light and dark close around the opponent like an eclipse, then burst. Super flash 40 frames before frame 1.",
+      "fx": [
+        {"name": "energyBeam", "color": "#ffd21a"},
+        {"name": "portal", "color": "#141018"}
+      ]
     },
     {
       "id": "T",
@@ -3576,7 +3616,42 @@
       "the_curfew": "I make walls out of sand for a living.",
       "tin_prophet": "Who did your windows? Terrible leading."
     },
-    "super": ["Open the furnace! All of it!"],
+    "super": ["Total eclipse! Don't look!"],
     "source": "docs/story/fighters/kiln.md"
+  },
+  "animNotes": {
+    "lightThread": "reaches out; a thin thread of light extends from her fingertips",
+    "lightLance": "a spear of light forms in her lead hand and thrusts",
+    "sunriseUppercut": "crouches, then rises with an uppercut trailing a sunrise arc",
+    "noonHammer": "both glowing fists brought down overhead",
+    "beamLong": "side-on, palm forward: a long horizontal beam",
+    "beamLow": "crouched, palm down: a low beam skims the floor",
+    "beamSweep": "crouched spin, a beam sweeps along the ground",
+    "airBeam": "in the air, a beam angled down from both hands",
+    "airCoronaSpin": "in the air, spins inside a ring of light",
+    "voidFlick": "short flick; a black afterimage snaps back a beat later",
+    "voidStrike": "short straight with a dark echo striking again",
+    "voidSwing": "heavy swing, the shadow of it follows through a second time",
+    "voidLow": "low hollow jab, its shadow lashes along the floor",
+    "voidSweep": "low sweep, the dark ripples out and trips",
+    "airVoid": "in the air, drops a fist trailed by a dark copy",
+    "voidLift": "rising palm; shadow claws up after it",
+    "pinpointJab": "one finger jab with a tiny star at the tip",
+    "noonDrop": "small hop, both hands come down as a bar of light",
+    "twinHalos": "two halos spin out from her hands at chest height",
+    "sunbreakRam": "charges, the light behind her bursting forward",
+    "risingHalo": "a halo rises over her head and cuts upward",
+    "shadowDrag": "low reach, her shadow grabs their ankles and drags",
+    "castOrb": "gathers a small sun between her palms and pushes it out",
+    "prismBurst": "opens both hands: light splits into a fan of rays",
+    "coronaFlare": "rises with a burst of light all around her body",
+    "voidTether": "flings a dark tether that hooks them and yanks them in",
+    "dreadGuard": "wraps herself in dark, braced; the dark absorbs a hit",
+    "voidPool": "pours darkness onto the floor ahead; it boils up",
+    "superEclipse": "light and dark close around them like an eclipse, then burst",
+    "traitToVoid": "her glow goes out, hair and eyes go dark, a cold pulse",
+    "traitToRadiant": "she breathes in, light floods back from the core outward",
+    "traitGather": "hands cupped at the chest, light collects and grows (hold)",
+    "vowHalo": "a halo forms over her head, she touches it and it fades"
   }
 }

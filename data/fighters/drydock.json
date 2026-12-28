@@ -21,12 +21,12 @@
       "input": "5L",
       "from": ["stand"],
       "closeWithin": 86,
-      "startup": 5,
+      "startup": 4,
       "active": 2,
       "recovery": 8,
       "hits": [
         {
-          "at": 6,
+          "at": 5,
           "len": 2,
           "box": [[18, 137, 55, 18]],
           "damage": 310,
@@ -54,7 +54,7 @@
       "onBlock": 1,
       "anim": "jab",
       "tags": ["combo", "fast"],
-      "hurtExtra": [[6, 11, 18, 137, 43, 18]]
+      "hurtExtra": [[5, 10, 18, 137, 43, 18]]
     },
     {
       "id": "f5L",
@@ -62,12 +62,12 @@
       "kind": "normal",
       "input": "5L",
       "from": ["stand"],
-      "startup": 6,
+      "startup": 5,
       "active": 3,
       "recovery": 9,
       "hits": [
         {
-          "at": 7,
+          "at": 6,
           "len": 3,
           "box": [[23, 129, 92, 16]],
           "damage": 310,
@@ -95,7 +95,7 @@
       "onBlock": -1,
       "anim": "chainFlick",
       "tags": ["poke"],
-      "hurtExtra": [[7, 14, 23, 129, 80, 16]]
+      "hurtExtra": [[6, 13, 23, 129, 80, 16]]
     },
     {
       "id": "5LL",
@@ -104,12 +104,12 @@
       "input": "5L",
       "from": ["stand"],
       "chainOnly": true,
-      "startup": 6,
+      "startup": 5,
       "active": 2,
       "recovery": 10,
       "hits": [
         {
-          "at": 7,
+          "at": 6,
           "len": 2,
           "box": [[18, 129, 62, 20]],
           "damage": 310,
@@ -137,7 +137,7 @@
       "onBlock": -1,
       "anim": "cross",
       "tags": ["combo"],
-      "hurtExtra": [[7, 13, 18, 129, 50, 20]]
+      "hurtExtra": [[6, 12, 18, 129, 50, 20]]
     },
     {
       "id": "5LLL",
@@ -162,7 +162,7 @@
           "hitstop": 7,
           "push": [20, 22],
           "knock": "down",
-          "launch": [-3, 5],
+          "launch": [3, 5],
           "juggle": 1,
           "meter": [40, 20],
           "strength": 1
@@ -454,7 +454,7 @@
           "hitstop": 10,
           "push": [18, 24],
           "knock": "down",
-          "launch": [-6, 6],
+          "launch": [6, 6],
           "juggle": 2,
           "meter": [60, 30],
           "strength": 2
@@ -479,12 +479,12 @@
       "kind": "normal",
       "input": "2L",
       "from": ["crouch"],
-      "startup": 5,
+      "startup": 4,
       "active": 2,
       "recovery": 8,
       "hits": [
         {
-          "at": 6,
+          "at": 5,
           "len": 2,
           "box": [[18, 0, 57, 24]],
           "damage": 260,
@@ -512,7 +512,7 @@
       "onBlock": 0,
       "anim": "lowJab",
       "tags": ["low", "fast", "combo"],
-      "hurtExtra": [[6, 11, 18, 0, 45, 24]]
+      "hurtExtra": [[5, 10, 18, 0, 45, 24]]
     },
     {
       "id": "2LL",
@@ -521,12 +521,12 @@
       "input": "2L",
       "from": ["crouch"],
       "chainOnly": true,
-      "startup": 6,
+      "startup": 5,
       "active": 2,
       "recovery": 9,
       "hits": [
         {
-          "at": 7,
+          "at": 6,
           "len": 2,
           "box": [[18, 0, 62, 24]],
           "damage": 260,
@@ -554,7 +554,7 @@
       "onBlock": -1,
       "anim": "lowJab",
       "tags": ["low", "combo"],
-      "hurtExtra": [[7, 13, 18, 0, 50, 24]]
+      "hurtExtra": [[6, 12, 18, 0, 50, 24]]
     },
     {
       "id": "2M",
@@ -1350,7 +1350,7 @@
           "strength": 0
         }
       ],
-      "cancel": ["chain", "special", "super"],
+      "cancel": ["special", "super"],
       "chain": [],
       "motion": [],
       "invuln": [],
@@ -1568,7 +1568,7 @@
           "hitstop": 7,
           "push": [14, 18],
           "knock": "down",
-          "launch": [-5, 5],
+          "launch": [5, 5],
           "juggle": 1,
           "meter": [40, 20],
           "strength": 1
@@ -1855,7 +1855,7 @@
           "hitstop": 10,
           "push": [18, 24],
           "knock": "hard",
-          "launch": [-2, 2],
+          "launch": [2, 2],
           "juggle": 2,
           "meter": [60, 30],
           "strength": 2
@@ -2551,7 +2551,7 @@
           "hitstop": 8,
           "push": [20, 26],
           "knock": "hard",
-          "launch": [-3, 8],
+          "launch": [3, 8],
           "juggle": 0,
           "meter": [150, 0],
           "strength": 3
@@ -2595,7 +2595,7 @@
           "hitstop": 8,
           "push": [20, 26],
           "knock": "hard",
-          "launch": [-3, 8],
+          "launch": [3, 8],
           "juggle": 0,
           "meter": [150, 0],
           "strength": 3
@@ -2639,7 +2639,7 @@
           "hitstop": 8,
           "push": [20, 26],
           "knock": "hard",
-          "launch": [-3, 8],
+          "launch": [3, 8],
           "juggle": 0,
           "meter": [150, 0],
           "strength": 3
@@ -2683,7 +2683,7 @@
           "hitstop": 8,
           "push": [20, 26],
           "knock": "hard",
-          "launch": [-4, 10],
+          "launch": [4, 10],
           "juggle": 0,
           "meter": [0, 0],
           "strength": 3
@@ -3130,7 +3130,7 @@
           "hitstop": 14,
           "push": [30, 40],
           "knock": "hard",
-          "launch": [-3, 12],
+          "launch": [3, 12],
           "juggle": 0,
           "meter": [0, 0],
           "strength": 4
@@ -3521,5 +3521,33 @@
     },
     "super": ["Every light on the mast! Hold on!"],
     "source": "docs/story/fighters/drydock.md"
+  },
+  "animNotes": {
+    "airChainBehind": "in the air, the chain swung out behind her",
+    "airChainSpin": "in the air, the chain whirled once round her in a circle",
+    "bikeCharge": "the Gull, her old shipyard motorbike in green fire, roars in under her; she rides forward and leaves fire behind",
+    "chainFlick": "a short length of burning chain flicked out from the fist",
+    "chainGrab": "chain thrown out, wraps them, she hauls them in hand over hand and swings them over",
+    "chainLash": "the chain thrown straight out at chest height, green fire along it",
+    "chainLashFull": "whole-body throw of the chain at full length, a line of green fire",
+    "chainLow": "crouched, the chain whips out along the floor",
+    "chainReturn": "snaps the chain back toward her; the hook catches them on the way",
+    "chainRound": "swings the chain round her body once and lets it hit on the way past",
+    "chainSlam": "chain slammed into the floor; green fire runs along the floor ahead",
+    "chainSweep": "crouched, a long circular chain sweep along the floor, fire trailing",
+    "chainSwingWide": "full turn of the shoulders; the burning chain sweeps very wide at waist height",
+    "chainThrowBack": "grabs, slews round, flings them behind her",
+    "chainThrowForward": "grabs the collar, swings them round on the chain, lets go forward",
+    "chainTug": "chain thrown and yanked back, twice",
+    "hookHammer": "the hook in her fist brought down like a hammer at chest height",
+    "hookOverhead": "chain swung over her shoulder; the hook drops on the head of someone ahead",
+    "hookUp": "the hook swung straight up over her head on a short chain",
+    "hookWhirlDrop": "the hook whirls overhead two turns, then drops onto the floor ahead",
+    "mastLightRise": "spins the chain straight up over her head inside a column of green mast-fire",
+    "superFullThrottle": "the Gull in full green fire runs them the length of the stage and wheelies into the wall",
+    "superMastFire": "chain lashes out, wraps them, she hauls them high up the burning chain, every mast-light flares, she brings them down",
+    "traitHookThrow": "throws the burning hook straight out; on a catch she reels them in",
+    "traitStoke": "braces and draws the chain through her fist; green fire climbs it link by link",
+    "vowDrydock": "slow open palm, the hook held back in the other hand with a mast-light flame on it"
   }
 }

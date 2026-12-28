@@ -158,6 +158,14 @@ An armoured frame swallows a hit: both get the hit stop, the move keeps going, t
 - T, **Bear the face**: brace, frames 4–25 absorb up to 2 hits (not throws), each absorbed hit adds a plate, ends in a shove (600). Cancel into a special after absorbing.
 - 2T, **Shed slate** (1 plate): slate bursts off him on both sides, 900, launches.
 
+**Slots 3 to 8.** Short versions below; the exact mechanics, every number and the sim hooks are in [`docs/combat/traits.md`](combat/traits.md).
+- **The Curfew, Cordon** (`cable` 0–1000): T spends 500 to fire a cable cordon 180 cm ahead (launches as it rises, then stands 900 frames as a wall only the opponent can't cross; it eats their projectiles; 2 at most). An opponent boxed in (a gap of 300 cm or less between cordons or a wall) builds no meter while she builds 150%. 2T, **Read the move**: a counter stance (frames 3–14) that catches a strike and answers with a launcher; throws and projectiles beat it.
+- **Staccato, Tempo** (`groove` 0–4): a beat every 30 frames; landing or being blocked on the beat (±3) adds groove: +3% damage and +5% speed each, +1 block stun at 4; it fades a step after 60 frames off the beat. T, Count in, resets the beat; 2T, Double time (2 groove), halves the beat for 3 s. He springs off walls (up-away near a wall, once per jump).
+- **Kiln, Eclipse** (`stance`, `light` 0–1000): radiant (long-reach normals, a floating jump and an air dash; light burns 2 per frame) or void (shorter normals that strike twice, +10% damage dealt and taken, chip, a small pull on hit, a dread aura that slows their walk; light refills 4 per frame). T swaps (rising to light needs 300). At light 0 she falls to void. 2T holds to gather light.
+- **Breaker Nine, Field lines** (`charge` 0–1000): T drives a magnetic anchor (2 at most); 2T holds to build charge. While charged, a field line runs along the floor between anchors (or from him to one within 400 cm) and bites a grounded opponent (250 low, 40-frame rehit, costs charge). Rail shots that pass an anchor speed up and hit once more; Field line (236) reaches to an anchor.
+- **Understory, Spore beds** (`seeds` 0–3): T sows a bed 60 cm ahead; it arms after 1 s and bursts (400 low, launches) under a grounded opponent. 2T sinks into the moss and rises from the bed nearest them. Charm pollen (236) on hit swaps their left and right for 1 s.
+- **Paper Tiger, Decoy** (`props` 0–2): T unfolds a paper decoy that repeats her next move 10 frames late at 30% damage. T during the feint window of 236/214/41236 cancels it (6 frames). 236T throws a dud that looks exactly like Party popper. 2T swaps places with the decoy.
+
 ## 17. The Vow (once per match)
 
 - Each fighter has a Vow move: **Interact + Throw (IX)**, a slow mid palm (Meridian 15th frame, Gravel Saint 17th). It is only live after the first 10 seconds of a round, and only until a Vow has happened this match.
@@ -179,7 +187,15 @@ An armoured frame swallows a hit: both get the hit stop, the move keeps going, t
 
 90-second rounds (5400 frames), best of three. Timeout: higher health % wins. A double KO or equal health gives both a round, unless that would end the match for both; then another round. After 5 rounds the one who dealt more damage in the match wins. 90-frame intro, "Fight" 30 frames, 150 frames between rounds, positions reset 240 cm apart.
 
-## 20. The two grey box fighters
+### 2 vs 2 Tag (`rules.tag`)
+Each side picks two fighters (order matters: the first starts on point). Each keeps its own health; meter is shared by the team (still 4 bars).
+- **Red health.** Half of each hit's damage (`redPercent` 50, chip too) is red: lost for now, but the partner waiting off screen gets it back, 4 per frame after 1 s (`recoverPerFrame`, `recoverDelayFrames`). On point, red does not come back, and a new hit burns it first.
+- **Tag** (Tag button). In neutral: the partner runs in from your edge at 14 cm per frame, invulnerable until fully on screen, while the outgoing fighter leaves over 24 frames and *can be hit* (the punish). As a cancel from a hit or block it costs 1 bar, and the partner comes in with its entry attack (`tag.entry`, its dash attack) while they are still in hit stun, so it combos. 90 frames between tags.
+- **Assist** (Assist button). The partner jumps in (12 frames), does its assist move (`tag.assist`, a free M special) at 80% damage and half meter, and leaves (18 frames). 300 frames between assists (5 s). If the assist is hit, it leaves on the spot and the wait doubles (10 s).
+- **KO.** When the point fighter is KO'd, the partner comes in after 1 s, invulnerable for half a second. The round is lost when both are out. 120-second rounds (7200 frames), best of three; timeout goes to the higher team health %. Both fighters come back full between rounds.
+- **Duo super** (later): cancel an Oath super with Tag into the partner's super for 2 more bars.
+
+## 20. The fighters
 
 ### Meridian (all-rounder, 182 cm, 10000 health)
 Gets in or stays out as needed. Plays: Brine lance (236, a water spear) at range, Undertow pulls them into her 2M/f5M pokes, Surfacing (623) beats jumps, Pressure bell (22) hangs a bubble trap in the air, Breaching leap (41236) is a jumping overhead, Deep plunge (j.214) a dive kick. Sounding line (214) is a long rush punch; the H version splats on the wall.
@@ -187,6 +203,24 @@ Key normals: 2M low poke into 236; f5M/f5H long pokes; 6M overhead; 3M slide; 3H
 
 ### Gravel Saint (grappler, 201 cm, 11000 health)
 Slow walk, huge reach, armour. Blocks to build plates, then throws for big damage. Overburden (63214) is an instant unescapable grab (first active frame 5 on L), Haul road (41236) a running grab, Powder line (236) an armoured shoulder (H splats), Upthrust (623) an anti-air (M has 2 hits of armour), Bench blast (22) a low shockwave, Spall toss (214) an arcing rock. f5H and 6H carry armour of their own.
+
+### The Curfew (gadget detective, 176 cm, 10000 health)
+No powers: long, slightly slow normals and tools. Stun flare (236) and Caltrops (22, a low trap) control the floor; Smoke canister (41236) rolls along it; Grapple line (63214) hooks them from far away and reels them in for a launch; Coat charge (214) rushes through projectiles (H splats); Collar lift (623) is her reversal. Cordons wall them in; Read the move counters a predictable strike.
+
+### Staccato (stick acrobat, 171 cm, 9800 health)
+Rushdown with two sticks: fast, short, many hits, and flips. Stick lunge (236) and Stick flurry (214) end strings; Backflip kick (623) is his reversal and anti-air; Spinning guard (22) a close ring of sticks; Stick throw (j.214) from the air; Handspring (63214) runs in with a strike, a slide (L/M) or an overhead (H). Groove rewards playing on the beat, and wall jumps keep him in the air.
+
+### Kiln (two-stance hero, 165 cm, 10500 health)
+Radiant: long beams and pokes, an air dash, a floating jump, Sun orb (236) and Prism burst (214) at range. Void: short double strikes, a dread aura, Void tether (41236) pulls them in, Void pool (63214) a floor trap, Dread guard (22) armour. Corona flare (623) is the reversal in both. Spend the light on offence, drop to void to refill and brawl.
+
+### Breaker Nine (magnetism zoner, 188 cm, 10000 health)
+Charge inputs. Rail shot ([4]6) and Lift field ([2]8, anti-air) keep them out; Field line (236) is a long strike (L high, M mid, H low) that reaches an anchor; Polarity burst (22) pops at his anchors; Float back (214) gets away; Repel (623) is his reversal. Anchors plus charge make a live floor they must jump over.
+
+### Understory (trap plant controller, 174 cm, 9800 health)
+Low, patient, strong lows. Charm pollen (236) swaps their left and right on hit; Root snare (214) runs along the floor; Thorn rise (623) the reversal; Burrow (22) comes up under them; Vine lash (41236) a long whip that drags them in; Fruiting body (63214) a bursting trap. Spore beds make every step a guess.
+
+### Paper Tiger (chaos trickster, 168 cm, 9800 health)
+Quick light hits and gag weapons. Party popper (236), Pratfall slide (214) and Streamer whip (41236) can all be feinted with T; the dud popper looks exactly like the real one; Giggle dust (22) hangs a laughing cloud; Surprise box (623) the reversal; Gift wrap (63214) a hit-grab that ties them up. Her decoy repeats her next move a beat late, so one attack becomes two.
 
 ### Bread-and-butter combos (checked by `tests/combat/combos.test.mjs`)
 Damage vs the same fighter, from close range; routes through a wall splat include the worst case stage break.
@@ -221,10 +255,20 @@ Damage vs the same fighter, from close range; routes through a wall splat includ
 - `vow: true`, `tags` (hints for CPU and UI: reversal, antiair, poke, launcher, low, overhead, projectile, commandGrab, armor, wallsplat, bounce, plus, combo, ender…), `note`.
 - Projectile extras: `offset` [x, y] spawn point, `vy` + `gravity` (arcing rock), `ground` (runs along the floor), `hitsMax`/`hitEvery` (multi-hit), `count`/`spread` (a fan of rocks), `both` (goes both ways), speed 0 = hangs in place.
 - Throw extras: `damageAt` (frame of the throw where damage lands), `swapSides` (back throws), `carry` (run grab carries them), `spends: "plates"`.
+- `launch` x sign: in the attacker's frame like every x in move data. Positive = away from the attacker, negative = pulled toward them (grapple lines, tethers, whips). Throw `release` is in the thrower's facing; back throws use negative.
+- `requires.max`: a stance pair shares one input (Kiln's radiant `f5L` and void `f5L.q`); the first move whose requires passes wins.
+- `feint: [from, to]`: pressing T in those startup frames cancels the move (Paper Tiger).
+- `projectile.fake` + `looksLike`: a projectile that looks and sounds like another move's but never hits.
+- `counter: {window, strikesOnly, delay, recovery, catchStop, hit}`: a counter stance; `hit` names a record in `trait.hits` (The Curfew's 2T).
+- `trait.hits {name: hit}`: named hit records for trait entities (cordon counter, field line, spore burst); the loader compiles them into hidden moves.
+- `fx` (on a move or its projectile) and the fighter's `fx`: effect names render draws (`src/render/kitfx.js`).
+- Fighter `tag: {entry, assist}`: the move ids used in 2 vs 2 Tag (section 19).
+- Fighter `animNotes {clip: motion}`: one-line motion for clips not in the shared table below.
+- A ground move whose motion lifts the fighter and that is still airborne on its last frame adds the fall and its landing to its frame advantage (the tool models the sim's jump gravity).
 
 ## 22. Animation clips (`anim`)
 
-Render draws one pose sequence per clip id. Clip length = the move's total frames: wind-up through startup, full extension on the first active frame, hold through active, return in recovery. Both fighters use the same ids; body size and mass make them look different.
+Render draws one pose sequence per clip id. Clip length = the move's total frames: wind-up through startup, full extension on the first active frame, hold through active, return in recovery. Fighters share these ids; body size and mass make them look different. Clips only one fighter uses are described in that fighter's `animNotes`; the generated clip index at the end of section 23 shows every clip with its motion.
 
 | anim | motion |
 |---|---|
@@ -372,6 +416,88 @@ Render draws one pose sequence per clip id. Clip length = the move's total frame
 | X | X | Pinned | throw | 5 | 2 | 22 | 28 | KD+74 | - | 1150 | throw | escape 7; down |
 | 4X | 4X | Reverse polarity | throw | 5 | 2 | 22 | 28 | KD+74 | - | 1150 | throw | escape 7; down |
 
+### Drydock (`drydock`), health 11000, 77 moves
+
+| id | input | name | kind | first active | active | recovery | total | on hit | on block | damage | guard | notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| c5L | 5L | Shackle jab | normal | 5 | 2 | 8 | 14 | +4 | +1 | 310 | high | close (<= 86 cm); chains to 5LL, c5M, f5M, 2M; special-cancel |
+| f5L | 5L | Chain flick | normal | 6 | 3 | 9 | 17 | +2 | -1 | 310 | high | chains to 5LL, f5M, 2M; special-cancel |
+| 5LL | 5L | Second link | normal | 6 | 2 | 10 | 17 | +3 | -1 | 310 | high | string only; chains to 5LLL; special-cancel |
+| 5LLL | 5L | Hook swing | normal | 9 | 3 | 20 | 31 | KD+49 | -7 | 460 | mid | string only; special-cancel; down |
+| c5M | 5M | Rigger knee | normal | 8 | 3 | 15 | 25 | +3 | -2 | 570 | mid | close (<= 86 cm); chains to 5MM, c5H, f5H, 2H, 3H; special-cancel |
+| f5M | 5M | Slack chain | normal | 12 | 3 | 19 | 33 | -1 | -7 | 620 | mid | chains to 5MM, f5H, 2H; special-cancel |
+| 5MM | 5M | Chain back | normal | 10 | 3 | 18 | 30 | +2 | -5 | 520 | mid | string only; chains to 5MMH; special-cancel |
+| 5MMH | 5H | Hoist up | normal | 13 | 3 | 24 | 39 | LA+63 | -9 | 820 | mid | string only; special-cancel; launch |
+| c5H | 5H | Hook hammer | normal | 10 | 3 | 22 | 34 | +1 | -6 | 880 | mid | close (<= 92 cm); chains to 5HH; special-cancel |
+| f5H | 5H | Slew swing | normal | 16 | 4 | 24 | 43 | -1 | -9 | 980 | mid | special-cancel |
+| 5HH | 5H | Jib round | normal | 12 | 3 | 26 | 40 | KD+46 | -11 | 770 | mid | string only; special-cancel; down |
+| 2L | 2L | Deck tap | normal | 5 | 2 | 8 | 14 | +3 | 0 | 260 | low | chains to 2LL, c5L, f5L, 2M; special-cancel |
+| 2LL | 2L | Deck tap twice | normal | 6 | 2 | 9 | 16 | +3 | -1 | 260 | low | string only; chains to 2M; special-cancel |
+| 2M | 2M | Low chain | normal | 11 | 3 | 19 | 32 | -2 | -7 | 520 | low | chains to 2MM, 2H; special-cancel |
+| 2MM | 2M | Chain rise | normal | 11 | 3 | 18 | 31 | +1 | -5 | 460 | mid | string only; chains to 2MH; special-cancel |
+| 2MH | 2H | Haul up | normal | 14 | 3 | 26 | 42 | LA+64 | -12 | 770 | mid | string only; special-cancel; launch |
+| 2H | 2H | Chain sweep | normal | 12 | 3 | 26 | 40 | KD+36 | -13 | 880 | low | special-cancel; down |
+| dL | 5L | Charging jab | command | 9 | 3 | 14 | 25 | +2 | -3 | 410 | mid | from a dash; chains to c5M, f5M, 2M; special-cancel |
+| dM | 5M | Charging knee | command | 11 | 3 | 17 | 30 | +2 | -4 | 620 | mid | from a dash; chains to c5H, 3H; special-cancel |
+| dH | 5H | Bollard shoulder | command | 13 | 4 | 22 | 38 | WS+39 | -8 | 930 | mid | from a dash; special-cancel; wallsplat |
+| j.L | j.L | Rigging knee | air | 7 | 8 | 10 | 24 | +12 | +7 | 360 | overhead | chains to j.LL, j.M, j.H |
+| j.LL | j.L | Rigging knee twice | air | 7 | 5 | 12 | 23 | +12 | +7 | 310 | overhead | string only; chains to j.M, j.H |
+| j.M | j.M | Hook elbow | air | 9 | 5 | 14 | 27 | +15 | +10 | 570 | overhead | chains to j.MM, j.H; special-cancel |
+| j.MM | j.M | Hook down | air | 9 | 4 | 14 | 26 | KD+58 | +8 | 460 | overhead | string only; down |
+| j.H | j.H | Shackle drop | air | 11 | 6 | 16 | 32 | +18 | +12 | 880 | overhead | chains to j.HH; special-cancel |
+| j.HH | j.H | Shackle drop twice | air | 11 | 4 | 16 | 30 | GB+70 | +7 | 620 | overhead | string only; bounce |
+| j.2M | j.2M | Mooring knee | air | 9 | 10 | 12 | 30 | +12 | +7 | 520 | overhead | chains to j.H |
+| j.4H | j.4H | Chain behind | air | 12 | 5 | 16 | 32 | +17 | +11 | 820 | overhead |  |
+| j.6M | j.6M | Chain spin | air | 10 | 8 | 14 | 31 | +14 | +9 | 300+370 | overhead | special-cancel |
+| 6L | 6L | Link punch | command | 10 | 2 | 12 | 23 | +3 | -1 | 400 | high | chains to 6LL; special-cancel |
+| 6LL | 6L | Link and shove | command | 10 | 3 | 15 | 27 | +1 | -5 | 420 | mid | string only; special-cancel |
+| 4L | 4L | Lantern up | command | 8 | 4 | 13 | 24 | 0 | -5 | 360 | high | special-cancel |
+| 3L | 3L | Boot heel | command | 8 | 2 | 12 | 21 | +1 | -3 | 300 | low | chains to 3LL; special-cancel |
+| 3LL | 3L | Heel and lift | command | 10 | 3 | 14 | 26 | +1 | -4 | 350 | mid | string only; special-cancel |
+| 6M | 6M | Hook overhead | command | 23 | 3 | 15 | 40 | +2 | -3 | 720 | overhead | special-cancel |
+| 4M | 4M | Tow and tug | command | 9 | 10 | 16 | 34 | 0 | -5 | 330+380 | mid | chains to 4MM; special-cancel |
+| 4MM | 4M | Cast off | command | 11 | 3 | 19 | 32 | KD+50 | -9 | 500 | mid | string only; special-cancel; down |
+| 3M | 3M | Chain along the deck | command | 13 | 3 | 19 | 34 | 0 | -7 | 560 | low | special-cancel |
+| 6H | 6H | Ram the quay | command | 19 | 3 | 22 | 43 | WS+40 | -8 | 1080 | mid | armour 1 hit 6-16; chains to 6HH; special-cancel; wallsplat |
+| 6HH | 6H | Over the rail | command | 14 | 4 | 23 | 40 | KD+45 | -12 | 760 | mid | string only; down |
+| 4H | 4H | Hook up | command | 12 | 5 | 22 | 38 | -3 | -10 | 900 | high | chains to 4HH; special-cancel |
+| 4HH | 4H | Hook higher | command | 13 | 3 | 25 | 40 | LA+58 | -13 | 700 | high | string only; special-cancel; launch |
+| 3H | 3H | Lift the load | command | 13 | 3 | 26 | 41 | LA+64 | -13 | 840 | mid | special-cancel; launch |
+| 1H | 1H | Wake sweep | command | 18 | 4 | 28 | 49 | HKD+53 | -17 | 950 | low | hard |
+| j.2H | j.2H | Anchor drop | air | 14 | 20 | 4 | 37 | GB+63 | -1 | 880 | overhead | bounce |
+| j.8H | j.8H | Chain overhead | air | 11 | 5 | 16 | 31 | +13 | +7 | 760 | mid |  |
+| [4]6L | [4]6L | Ride the Gull | special | 13 | 10 | 22 | 44 | KD+40 | -13 | 850 | mid | armour 1 hit 6-22; down |
+| [4]6M | [4]6M | Ride the Gull | special | 13 | 16 | 22 | 50 | KD+34 | -19 | 950 | mid | armour 1 hit 6-28; down |
+| [4]6H | [4]6H | Ride the Gull | special | 13 | 22 | 22 | 56 | WS+21 | -25 | 1000 | mid | armour 2 hits 6-34; wallsplat |
+| [4]6LM | [4]6LM | Ride the Gull, oath | oath | 11 | 26 | 20 | 56 | WS+34 | -13 | 600+800 | mid | 1 bar; armour 2 hits 1-36; wallsplat |
+| 236L | 236L | Chain lash | special | 16 | 3 | 26 | 44 | -4 | -14 | 800 | high |  |
+| 236M | 236M | Chain lash | special | 18 | 3 | 26 | 46 | -4 | -14 | 850 | mid |  |
+| 236H | 236H | Chain lash | special | 20 | 3 | 26 | 48 | KD+43 | -14 | 900 | mid | down |
+| 236MH | 236MH | Chain lash, oath | oath | 15 | 8 | 20 | 42 | LA+67 | -11 | 500+700 | mid | 1 bar; launch |
+| 623L | 623L | Mast-light rise | special | 7 | 7 | 30 | 43 | LA+49 | -18 | 900 | mid | strike invuln 1-7; launch |
+| 623M | 623M | Mast-light rise | special | 8 | 7 | 33 | 47 | LA+46 | -21 | 1000 | mid | armour 2 hits 1-13; launch |
+| 623H | 623H | Mast-light rise | special | 9 | 7 | 37 | 52 | LA+49 | -25 | 1100 | mid | all invuln 1-9; launch |
+| 623MH | 623MH | Mast-light rise, oath | oath | 6 | 14 | 34 | 53 | LA+56 | -29 | 700+900 | mid | 1 bar; all invuln 1-12; launch |
+| 63214L | 63214L | Shackle and haul | special | 7 | 3 | 34 | 43 | KD+102 | - | 1500 | throw | no escape; hard |
+| 63214M | 63214M | Shackle and haul | special | 10 | 3 | 36 | 48 | KD+102 | - | 1600 | throw | no escape; hard |
+| 63214H | 63214H | Shackle and haul | special | 13 | 3 | 38 | 53 | KD+102 | - | 1700 | throw | no escape; hard |
+| 63214LM | 63214LM | Shackle and haul, oath | oath | 7 | 3 | 36 | 45 | KD+109 | - | 2200 | throw | 1 bar; strike invuln 1-6; no escape; hard |
+| 22L | 22L | Deck fire | special | 18 | 2 | 22 | 41 | LA+51 | -7 | 700 | low | projectile; launch |
+| 22M | 22M | Deck fire | special | 18 | 2 | 22 | 41 | LA+51 | -7 | 700 | low | projectile; launch |
+| 22H | 22H | Deck fire | special | 18 | 2 | 22 | 41 | LA+51 | -7 | 700 | low | projectile; launch |
+| 22LM | 22LM | Deck fire, oath | oath | 15 | 2 | 22 | 38 | LA+62 | -7 | 600 | low | 1 bar; armour 1 hit 1-14; projectile; launch |
+| 214L | 214L | Load drop | special | 21 | 4 | 22 | 46 | KD+46 | -7 | 1000 | overhead | down |
+| 214M | 214M | Load drop | special | 24 | 4 | 22 | 49 | KD+46 | -7 | 1100 | overhead | down |
+| 214H | 214H | Load drop | special | 27 | 4 | 22 | 52 | GB+53 | -7 | 1200 | overhead | bounce |
+| 214LM | 214LM | Load drop, oath | oath | 19 | 4 | 20 | 42 | GB+55 | -1 | 1300 | overhead | 1 bar; armour 2 hits 4-18; bounce |
+| 236236H | 236236H | Every light on the mast | super | 10 | 30 | 30 | 69 | HKD+86 | -33 | 600+900+2000 | mid/unblockable | 4 bars; all invuln 1-12; hard |
+| 214214H | 214214H | Full throttle | super | 8 | 31 | 30 | 68 | HKD+75 | -10 | 420+420+420+420+420+1500 | mid | 4 bars; all invuln 1-10; hard |
+| T | T | Hook and tow | trait | 14 | 2 | 24 | 39 | +5 | -11 | 200 | mid | projectile; special-cancel |
+| 2T | 2T | Stoke the chain | trait | 7 | 60 | 12 | 78 | - | - | - | - | special-cancel |
+| IX | IX | Harbour-light vow | vow | 18 | 3 | 22 | 42 | +6 | -10 | 200 | mid |  |
+| X | X | Over the side | throw | 5 | 2 | 22 | 28 | KD+74 | - | 1300 | throw | escape 7; down |
+| 4X | 4X | Slewed round | throw | 5 | 2 | 22 | 28 | KD+94 | - | 1300 | throw | escape 7; hard |
+
 ### Gravel Saint (`gravel_saint`), health 11000, 78 moves
 
 | id | input | name | kind | first active | active | recovery | total | on hit | on block | damage | guard | notes |
@@ -509,9 +635,9 @@ Render draws one pose sequence per clip id. Clip length = the move's total frame
 | 236M | 236M | Sun orb | special | 16 | 2 | 24 | 41 | +1 | -7 | 650 | mid | projectile |
 | 236H | 236H | Sun orb | special | 16 | 2 | 24 | 41 | +1 | -7 | 650 | mid | projectile |
 | 236LM | 236LM | Sun orb, oath | oath | 14 | 2 | 22 | 37 | LA+59 | -5 | 450 | mid | 1 bar; projectile; launch |
-| 214L | 214L | Prism burst | special | 11 | 2 | 22 | 34 | -1 | -7 | 280 | mid | projectile |
-| 214M | 214M | Prism burst | special | 13 | 2 | 22 | 36 | -1 | -7 | 280 | mid | projectile |
-| 214H | 214H | Prism burst | special | 15 | 2 | 22 | 38 | -1 | -7 | 280 | mid | projectile |
+| 214L | 214L | Prism burst | special | 11 | 2 | 22 | 34 | -6 | -9 | 280 | mid | projectile |
+| 214M | 214M | Prism burst | special | 13 | 2 | 22 | 36 | -6 | -9 | 280 | mid | projectile |
+| 214H | 214H | Prism burst | special | 15 | 2 | 22 | 38 | -6 | -9 | 280 | mid | projectile |
 | 214LM | 214LM | Prism burst, oath | oath | 10 | 2 | 22 | 33 | KD+48 | -7 | 220 | mid | 1 bar; projectile; down |
 | 623L | 623L | Corona flare | special | 5 | 6 | 28 | 38 | LA+49 | -15 | 950 | mid | strike invuln 1-4; launch |
 | 623M | 623M | Corona flare | special | 6 | 6 | 31 | 42 | LA+49 | -18 | 1050 | mid | strike invuln 1-6; launch |
@@ -536,6 +662,88 @@ Render draws one pose sequence per clip id. Clip length = the move's total frame
 | IX | IX | Dawn vow | vow | 16 | 3 | 22 | 40 | +6 | -10 | 200 | mid |  |
 | X | X | Sun toss | throw | 5 | 2 | 22 | 28 | KD+74 | - | 1300 | throw | escape 7; down |
 | 4X | 4X | Into the dark | throw | 5 | 2 | 22 | 28 | KD+74 | - | 1300 | throw | escape 7; down |
+
+### Ledger (`ledger`), health 10400, 77 moves
+
+| id | input | name | kind | first active | active | recovery | total | on hit | on block | damage | guard | notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| c5L | 5L | Courteous jab | normal | 4 | 2 | 8 | 13 | +4 | +1 | 290 | high | close (<= 75 cm); chains to 5LL, c5M, f5M, 2M; special-cancel |
+| f5L | 5L | Measured jab | normal | 5 | 3 | 9 | 16 | +2 | -1 | 290 | high | chains to 5LL, f5M, 2M; special-cancel |
+| 5LL | 5L | Second jab | normal | 5 | 2 | 10 | 16 | +3 | -1 | 290 | high | string only; chains to 5LLL; special-cancel |
+| 5LLL | 5L | Door edge | normal | 7 | 3 | 18 | 27 | KD+51 | -5 | 440 | mid | string only; special-cancel; down |
+| c5M | 5M | Drill knee | normal | 6 | 3 | 13 | 21 | +4 | 0 | 540 | mid | close (<= 75 cm); chains to 5MM, c5H, f5H, 2H, 3H, 4M; special-cancel |
+| f5M | 5M | Parade straight | normal | 8 | 3 | 15 | 25 | +2 | -3 | 590 | mid | chains to 5MM, f5H, 2H; special-cancel |
+| 5MM | 5M | Parade hook | normal | 8 | 3 | 16 | 26 | +3 | -3 | 490 | mid | string only; chains to 5MMH; special-cancel |
+| 5MMH | 5H | Door lift | normal | 11 | 3 | 22 | 35 | LA+65 | -7 | 780 | mid | string only; special-cancel; launch |
+| c5H | 5H | Dial boss | normal | 8 | 3 | 20 | 30 | +2 | -4 | 830 | mid | close (<= 80 cm); chains to 5HH; special-cancel |
+| f5H | 5H | Swinging door | normal | 12 | 4 | 21 | 36 | +1 | -6 | 930 | mid | special-cancel |
+| 5HH | 5H | Hinge backhand | normal | 10 | 3 | 24 | 36 | KD+48 | -9 | 740 | mid | string only; special-cancel; down |
+| 2L | 2L | Low jab | normal | 4 | 2 | 8 | 13 | +3 | 0 | 250 | low | chains to 2LL, c5L, f5L, 2M; special-cancel |
+| 2LL | 2L | Low jab again | normal | 5 | 2 | 9 | 15 | +3 | -1 | 250 | low | string only; chains to 2M; special-cancel |
+| 2M | 2M | Barrack kick | normal | 7 | 3 | 15 | 24 | +1 | -3 | 490 | low | chains to 2MM, 2H; special-cancel |
+| 2MM | 2M | Rising knee strike | normal | 9 | 3 | 16 | 27 | +2 | -3 | 440 | mid | string only; chains to 2MH; special-cancel |
+| 2MH | 2H | Upward door | normal | 12 | 3 | 24 | 38 | LA+66 | -10 | 740 | mid | string only; special-cancel; launch |
+| 2H | 2H | Door sweep | normal | 10 | 3 | 24 | 36 | KD+38 | -11 | 830 | low | special-cancel; down |
+| dL | 5L | Marching jab | command | 7 | 3 | 12 | 21 | +3 | -1 | 390 | mid | from a dash; chains to c5M, f5M, 2M; special-cancel |
+| dM | 5M | Marching knee | command | 9 | 3 | 15 | 26 | +3 | -2 | 590 | mid | from a dash; chains to c5H, 3H; special-cancel |
+| dH | 5H | Door shoulder | command | 11 | 4 | 20 | 34 | WS+41 | -6 | 880 | mid | from a dash; special-cancel; wallsplat |
+| j.L | j.L | Air knee | air | 5 | 8 | 8 | 20 | +11 | +7 | 340 | overhead | chains to j.LL, j.M, j.H |
+| j.LL | j.L | Air knee twice | air | 5 | 5 | 10 | 19 | +11 | +7 | 290 | overhead | string only; chains to j.M, j.H |
+| j.M | j.M | Air elbow strike | air | 7 | 5 | 12 | 23 | +14 | +10 | 540 | overhead | chains to j.MM, j.H; special-cancel |
+| j.MM | j.M | Air door | air | 7 | 4 | 12 | 22 | KD+58 | +8 | 440 | overhead | string only; down |
+| j.H | j.H | Door from above | air | 9 | 6 | 14 | 28 | +17 | +12 | 830 | overhead | chains to j.HH; special-cancel |
+| j.HH | j.H | Door from above twice | air | 9 | 4 | 14 | 26 | GB+70 | +7 | 590 | overhead | string only; bounce |
+| j.2M | j.2M | Kneeling drop | air | 7 | 10 | 10 | 26 | +11 | +7 | 490 | overhead | chains to j.H |
+| j.4H | j.4H | Door behind | air | 10 | 5 | 14 | 28 | +16 | +11 | 780 | overhead |  |
+| j.6M | j.6M | Turning door | air | 8 | 8 | 12 | 27 | +13 | +9 | 290+350 | overhead | special-cancel |
+| 6L | 6L | Rim tap | command | 8 | 2 | 12 | 21 | +2 | -1 | 380 | high | chains to 6LL; special-cancel |
+| 6LL | 6L | Rim and boss | command | 9 | 3 | 14 | 25 | +2 | -4 | 380 | mid | string only; special-cancel |
+| 4L | 4L | Door raised | command | 6 | 5 | 12 | 22 | -1 | -5 | 330 | high | projectile invuln 3-9; special-cancel |
+| 3L | 3L | Boot to the shin | command | 7 | 2 | 12 | 20 | 0 | -3 | 290 | low | chains to 3LL; special-cancel |
+| 3LL | 3L | Shin and rise | command | 9 | 3 | 14 | 25 | 0 | -5 | 330 | mid | string only; special-cancel |
+| 6M | 6M | Door comes down | command | 20 | 3 | 14 | 36 | +2 | -2 | 700 | overhead | special-cancel |
+| 4M | 4M | Boss and rim | command | 7 | 9 | 14 | 29 | +1 | -3 | 310+360 | mid | chains to 4MM; special-cancel |
+| 4MM | 4M | Interest due | command | 10 | 3 | 18 | 30 | KD+51 | -8 | 470 | mid | string only; special-cancel; down |
+| 3M | 3M | Door slid low | command | 10 | 3 | 17 | 29 | KD+48 | -5 | 520 | low | special-cancel; down |
+| 6H | 6H | Bolt home | command | 17 | 3 | 20 | 39 | WS+42 | -6 | 1000 | mid | armour 1 hit 5-15; chains to 6HH; special-cancel; wallsplat |
+| 6HH | 6H | Bolt and turn | command | 13 | 4 | 22 | 38 | KD+46 | -11 | 720 | mid | string only; down |
+| 4H | 4H | Door overhead | command | 10 | 5 | 21 | 35 | -3 | -9 | 860 | high | projectile invuln 3-12; chains to 4HH; special-cancel |
+| 4HH | 4H | Door higher | command | 12 | 3 | 24 | 38 | LA+59 | -12 | 660 | high | string only; special-cancel; launch |
+| 3H | 3H | Soldier uppercut | command | 11 | 3 | 24 | 37 | LA+66 | -11 | 800 | mid | special-cancel; launch |
+| 1H | 1H | Low door spin | command | 16 | 4 | 26 | 45 | HKD+55 | -15 | 880 | low | hard |
+| j.2H | j.2H | Door drop | air | 12 | 20 | 4 | 35 | GB+65 | +1 | 820 | overhead | bounce |
+| j.8H | j.8H | Door up top | air | 9 | 5 | 15 | 28 | +13 | +8 | 720 | mid |  |
+| 236L | 236L | Door cast | special | 12 | 2 | 20 | 33 | +3 | -3 | 600 | mid | needs shield >= 1, spends 1; projectile |
+| 236M | 236M | Door cast | special | 13 | 2 | 21 | 35 | +2 | -4 | 600 | mid | needs shield >= 1, spends 1; projectile |
+| 236H | 236H | Door cast | special | 14 | 2 | 22 | 37 | +1 | -5 | 600 | mid | needs shield >= 1, spends 1; projectile |
+| 236LM | 236LM | Door cast, oath | oath | 11 | 2 | 20 | 32 | LA+61 | -3 | 450 x2 | mid | needs shield >= 1, spends 1; 1 bar; projectile; launch |
+| 214L | 214L | Bank shot | special | 16 | 2 | 22 | 39 | -1 | -7 | 550 | low | needs shield >= 1, spends 1; projectile |
+| 214M | 214M | Bank shot | special | 16 | 2 | 22 | 39 | LA+59 | -7 | 600 | mid | needs shield >= 1, spends 1; projectile; launch |
+| 214H | 214H | Bank shot | special | 16 | 2 | 22 | 39 | -1 | -7 | 650 | mid | needs shield >= 1, spends 1; projectile |
+| 214LM | 214LM | Bank shot, oath | oath | 14 | 2 | 22 | 37 | LA+62 | -5 | 450 x2 | mid | needs shield >= 1, spends 1; 1 bar; projectile; launch |
+| 623L | 623L | Bolt upward | special | 5 | 6 | 28 | 38 | LA+52 | -15 | 800 | mid | strike invuln 1-4; launch |
+| 623M | 623M | Bolt upward | special | 6 | 6 | 32 | 43 | LA+52 | -19 | 900 | mid | all invuln 1-6; launch |
+| 623H | 623H | Bolt upward | special | 7 | 6 | 36 | 48 | LA+51 | -23 | 1000 | mid | all invuln 1-7; launch |
+| 623MH | 623MH | Bolt upward, oath | oath | 5 | 13 | 32 | 49 | LA+59 | -26 | 550+750 | mid | 1 bar; all invuln 1-12; launch |
+| 41236L | 41236L | Breach | special | 13 | 4 | 20 | 36 | -3 | -7 | 850 | mid | projectile invuln 1-12 |
+| 41236M | 41236M | Breach | special | 16 | 4 | 22 | 41 | -5 | -9 | 950 | mid | projectile invuln 1-15; armour 1 hit 4-15 |
+| 41236H | 41236H | Breach | special | 19 | 4 | 24 | 46 | WS+37 | -11 | 1050 | mid | projectile invuln 1-18; armour 1 hit 4-18; wallsplat |
+| 41236LM | 41236LM | Breach, oath | oath | 15 | 5 | 20 | 39 | WS+43 | -2 | 1100 | mid | 1 bar; projectile invuln 1-19; armour 2 hits 1-14; wallsplat |
+| 22L | 22L | Floor the door | special | 15 | 3 | 22 | 39 | -2 | -10 | 600 | low | needs shield >= 1 |
+| 22M | 22M | Floor the door | special | 15 | 3 | 22 | 39 | LA+54 | -10 | 650 | low | needs shield >= 1; launch |
+| 22H | 22H | Floor the door | special | 15 | 3 | 22 | 39 | LA+54 | -10 | 700 | low | needs shield >= 1; launch |
+| 22LM | 22LM | Floor the door, oath | oath | 13 | 3 | 22 | 37 | LA+61 | -8 | 900 | low | needs shield >= 1; 1 bar; armour 1 hit 1-12; launch |
+| j.236L | j.236L | Air cast | special | 11 | 2 | 16 | 28 | +16 | +10 | 550 | mid | needs shield >= 1, spends 1; projectile |
+| j.236M | j.236M | Air cast | special | 11 | 2 | 16 | 28 | +16 | +10 | 550 | mid | needs shield >= 1, spends 1; projectile |
+| j.236H | j.236H | Air cast | special | 11 | 2 | 16 | 28 | +16 | +10 | 550 | mid | needs shield >= 1, spends 1; projectile |
+| j.236LM | j.236LM | Air cast, oath | oath | 10 | 2 | 16 | 27 | GB+72 | +12 | 450 x2 | overhead | needs shield >= 1, spends 1; 1 bar; projectile; bounce |
+| 236236H | 236236H | Paid in full | super | 10 | 2 | 40 | 51 | -1 | -17 | 520 x6 | mid | 4 bars; all invuln 1-12; projectile |
+| 214214H | 214214H | Compound interest | super | 8 | 38 | 26 | 71 | HKD+75 | -37 | 500+180+240+300+360+420+1500 | mid/unblockable | 4 bars; all invuln 1-10; hard |
+| T | T | Settle up | trait | 3 | 4 | 16 | 22 | -19 | -1 | 0 | mid | needs credit >= 1, spends 1; strike invuln 1-6 |
+| 2T | 2T | Call it home | trait | 7 | 1 | 12 | 19 | - | - | - | - | needs shield <= 0; special-cancel |
+| IX | IX | Bonded vow | vow | 16 | 3 | 22 | 40 | +6 | -10 | 200 | mid |  |
+| X | X | Sign here | throw | 5 | 2 | 22 | 28 | KD+74 | - | 1200 | throw | escape 7; down |
+| 4X | 4X | Countersigned | throw | 5 | 2 | 22 | 28 | KD+74 | - | 1200 | throw | escape 7; down |
 
 ### Meridian (`meridian`), health 10000, 78 moves
 
@@ -620,6 +828,88 @@ Render draws one pose sequence per clip id. Clip length = the move's total frame
 | 2T | 2T | Ebb | trait | 9 | 6 | 16 | 30 | -3 | - | 0 | unblockable | needs tide >= 150, spends 150; special-cancel |
 | IX | IX | Tidemark vow | vow | 15 | 3 | 22 | 39 | +6 | -10 | 200 | mid |  |
 
+### Ninefold (`ninefold`), health 9800, 77 moves
+
+| id | input | name | kind | first active | active | recovery | total | on hit | on block | damage | guard | notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| c5L | 5L | Short push | normal | 5 | 2 | 8 | 14 | +4 | +1 | 260 | high | close (<= 78 cm); chains to 5LL, c5M, f5M, 2M; special-cancel |
+| f5L | 5L | Fingertip push | normal | 6 | 3 | 9 | 17 | +2 | -1 | 260 | high | chains to 5LL, f5M, 2M; special-cancel |
+| 5LL | 5L | Second push | normal | 6 | 2 | 10 | 17 | +3 | -1 | 260 | high | string only; chains to 5LLL; special-cancel |
+| 5LLL | 5L | Mind shove | normal | 7 | 3 | 19 | 28 | KD+50 | -6 | 400 | mid | string only; special-cancel; down |
+| c5M | 5M | Close drift | normal | 6 | 3 | 14 | 22 | +2 | -1 | 480 | mid | close (<= 78 cm); chains to 5MM, c5H, f5H, 2H, 3H, 4M; special-cancel |
+| f5M | 5M | Reaching drift | normal | 9 | 3 | 16 | 27 | 0 | -4 | 530 | mid | chains to 5MM, f5H, 2H; special-cancel |
+| 5MM | 5M | Drift again | normal | 8 | 3 | 17 | 27 | +1 | -4 | 440 | mid | string only; chains to 5MMH; special-cancel |
+| 5MMH | 5H | Lift off | normal | 11 | 3 | 23 | 36 | LA+64 | -8 | 700 | mid | string only; special-cancel; launch |
+| c5H | 5H | Held palm | normal | 8 | 3 | 21 | 31 | 0 | -5 | 750 | mid | close (<= 83 cm); chains to 5HH; special-cancel |
+| f5H | 5H | Orbiting plate | normal | 13 | 4 | 22 | 38 | -1 | -7 | 840 | mid | special-cancel |
+| 5HH | 5H | Plate comes round | normal | 10 | 3 | 25 | 37 | KD+47 | -10 | 660 | mid | string only; special-cancel; down |
+| 2L | 2L | Low tap | normal | 5 | 2 | 8 | 14 | +3 | 0 | 220 | low | chains to 2LL, c5L, f5L, 2M; special-cancel |
+| 2LL | 2L | Low tap twice | normal | 6 | 2 | 9 | 16 | +3 | -1 | 220 | low | string only; chains to 2M; special-cancel |
+| 2M | 2M | Sliding push | normal | 7 | 3 | 16 | 25 | -1 | -4 | 440 | low | chains to 2MM, 2H; special-cancel |
+| 2MM | 2M | Rising drift | normal | 9 | 3 | 17 | 28 | 0 | -4 | 400 | mid | string only; chains to 2MH; special-cancel |
+| 2MH | 2H | Upward lift | normal | 12 | 3 | 25 | 39 | LA+65 | -11 | 660 | mid | string only; special-cancel; launch |
+| 2H | 2H | Floor sweep | normal | 10 | 3 | 25 | 37 | KD+37 | -12 | 750 | low | special-cancel; down |
+| dL | 5L | Glide in | command | 7 | 3 | 13 | 22 | +1 | -2 | 350 | mid | from a dash; chains to c5M, f5M, 2M; special-cancel |
+| dM | 5M | Drifting knee | command | 9 | 3 | 16 | 27 | +1 | -3 | 530 | mid | from a dash; chains to c5H, 3H; special-cancel |
+| dH | 5H | Pushed ahead | command | 11 | 4 | 21 | 35 | WS+40 | -7 | 790 | mid | from a dash; special-cancel; wallsplat |
+| j.L | j.L | Floating knee | air | 5 | 8 | 9 | 21 | +10 | +7 | 310 | overhead | chains to j.LL, j.M, j.H |
+| j.LL | j.L | Floating knee twice | air | 5 | 5 | 11 | 20 | +10 | +7 | 260 | overhead | string only; chains to j.M, j.H |
+| j.M | j.M | Still elbow | air | 7 | 5 | 13 | 24 | +13 | +10 | 480 | overhead | chains to j.MM, j.H; special-cancel |
+| j.MM | j.M | Still push | air | 7 | 4 | 13 | 23 | KD+58 | +8 | 400 | overhead | string only; down |
+| j.H | j.H | Pressing palm | air | 9 | 6 | 15 | 29 | +16 | +12 | 750 | overhead | chains to j.HH; special-cancel |
+| j.HH | j.H | Pressing down | air | 9 | 4 | 15 | 27 | GB+70 | +7 | 530 | overhead | string only; bounce |
+| j.2M | j.2M | Sinking knee | air | 7 | 10 | 11 | 27 | +10 | +7 | 440 | overhead | chains to j.H |
+| j.4H | j.4H | Behind you, sorry | air | 10 | 5 | 15 | 29 | +15 | +11 | 700 | overhead |  |
+| j.6M | j.6M | Orbit spin | air | 8 | 8 | 13 | 28 | +12 | +9 | 260+310 | overhead | special-cancel |
+| 6L | 6L | Two-finger flick | command | 9 | 2 | 12 | 22 | +2 | -1 | 330 | high | chains to 6LL; special-cancel |
+| 6LL | 6L | Flick and drop | command | 10 | 2 | 14 | 25 | +2 | -3 | 330 | mid | string only; special-cancel |
+| 4L | 4L | Raised hand | command | 7 | 4 | 12 | 22 | 0 | -4 | 310 | high | special-cancel |
+| 3L | 3L | Ankle nudge | command | 7 | 2 | 11 | 19 | +1 | -2 | 260 | low | chains to 3LL; special-cancel |
+| 3LL | 3L | Nudge and lift | command | 9 | 3 | 13 | 24 | +1 | -4 | 310 | mid | string only; special-cancel |
+| 6M | 6M | Falling plate | command | 21 | 3 | 14 | 37 | +2 | -2 | 640 | overhead | special-cancel |
+| 4M | 4M | Push and pull | command | 8 | 9 | 15 | 31 | 0 | -4 | 280+330 | mid | chains to 4MM; special-cancel |
+| 4MM | 4M | Let go | command | 10 | 3 | 18 | 30 | KD+51 | -8 | 430 | mid | string only; special-cancel; down |
+| 3M | 3M | Drift low | command | 11 | 3 | 18 | 31 | 0 | -6 | 500 | low | special-cancel |
+| 6H | 6H | Plate shove | command | 17 | 3 | 21 | 40 | WS+41 | -7 | 940 | mid | chains to 6HH; special-cancel; wallsplat |
+| 6HH | 6H | Plate folds over | command | 13 | 4 | 22 | 38 | KD+46 | -11 | 660 | mid | string only; down |
+| 4H | 4H | Up and away | command | 11 | 5 | 21 | 36 | -3 | -9 | 800 | high | chains to 4HH; special-cancel |
+| 4HH | 4H | Further up | command | 12 | 3 | 24 | 38 | LA+59 | -12 | 620 | high | string only; special-cancel; launch |
+| 3H | 3H | Levity | command | 12 | 3 | 25 | 39 | LA+65 | -12 | 740 | mid | special-cancel; launch |
+| 1H | 1H | Floor pulled away | command | 17 | 4 | 27 | 47 | HKD+54 | -16 | 840 | low | hard |
+| j.2H | j.2H | Dropped weight | air | 13 | 20 | 4 | 36 | GB+64 | 0 | 780 | overhead | bounce |
+| j.8H | j.8H | Overhead orbit | air | 10 | 5 | 15 | 29 | +13 | +8 | 680 | mid |  |
+| 236L | 236L | Survey plate | special | 13 | 2 | 20 | 34 | +3 | -3 | 600 | mid | projectile |
+| 236M | 236M | Survey plate | special | 14 | 2 | 21 | 36 | +2 | -4 | 600 | mid | projectile |
+| 236H | 236H | Survey plate | special | 15 | 2 | 22 | 38 | +1 | -5 | 600 | mid | projectile |
+| 236LM | 236LM | Survey plate, oath | oath | 12 | 2 | 20 | 33 | LA+61 | -3 | 450 | mid | 1 bar; projectile; launch |
+| 214L | 214L | Far hold | special | 15 | 2 | 22 | 38 | LA+59 | -7 | 650 | mid | projectile; launch |
+| 214M | 214M | Far hold | special | 17 | 2 | 22 | 40 | LA+59 | -7 | 650 | mid | projectile; launch |
+| 214H | 214H | Far hold | special | 19 | 2 | 22 | 42 | LA+59 | -7 | 650 | mid | projectile; launch |
+| 214LM | 214LM | Far hold, oath | oath | 14 | 2 | 22 | 37 | LA+66 | -5 | 450 x2 | mid | 1 bar; projectile; launch |
+| 623L | 623L | Foresight | special | 6 | 5 | 30 | 40 | LA+44 | -16 | 650 | mid | strike invuln 1-5; launch |
+| 623M | 623M | Foresight | special | 7 | 5 | 33 | 44 | LA+45 | -19 | 750 | mid | all invuln 1-6; launch |
+| 623H | 623H | Foresight | special | 8 | 5 | 36 | 48 | LA+45 | -22 | 850 | mid | all invuln 1-7; launch |
+| 623MH | 623MH | Foresight, oath | oath | 5 | 12 | 32 | 48 | LA+53 | -25 | 500+650 | mid | 1 bar; all invuln 1-12; launch |
+| 22L | 22L | Still point | special | 15 | 2 | 18 | 34 | +1 | -3 | 500 | mid | projectile |
+| 22M | 22M | Still point | special | 15 | 2 | 18 | 34 | +1 | -3 | 500 | mid | projectile |
+| 22H | 22H | Still point | special | 15 | 2 | 18 | 34 | +1 | -3 | 500 | mid | projectile |
+| 22LM | 22LM | Still point, oath | oath | 13 | 2 | 18 | 32 | LA+66 | -1 | 400 x2 | mid | 1 bar; projectile; launch |
+| 421L | 421L | Parallax step | special | 15 | 3 | 18 | 35 | 0 | -6 | 500 | mid | all invuln 1-10 |
+| 421M | 421M | Parallax step | special | 15 | 3 | 20 | 37 | -2 | -8 | 550 | low | all invuln 1-10 |
+| 421H | 421H | Parallax step | special | 22 | 4 | 20 | 45 | -1 | -7 | 650 | overhead | all invuln 1-12 |
+| 421LM | 421LM | Parallax step, oath | oath | 15 | 6 | 18 | 38 | GB+58 | -2 | 400+500 | low/overhead | 1 bar; all invuln 1-12; bounce |
+| 41236L | 41236L | Drawn in | special | 14 | 3 | 24 | 40 | 0 | -12 | 450 | low |  |
+| 41236M | 41236M | Drawn in | special | 16 | 3 | 24 | 42 | 0 | -12 | 450 | low |  |
+| 41236H | 41236H | Drawn in | special | 18 | 3 | 24 | 44 | 0 | -12 | 450 | low |  |
+| 41236LM | 41236LM | Drawn in, oath | oath | 13 | 6 | 22 | 40 | LA+66 | -11 | 350+550 | low/mid | 1 bar; launch |
+| 236236H | 236236H | The ninth beat | super | 10 | 31 | 34 | 74 | HKD+74 | -14 | 380+380+380+380+380+380+1300 | mid | 4 bars; all invuln 1-12; hard |
+| 214214H | 214214H | Nine moments | super | 8 | 34 | 24 | 65 | HKD+84 | -31 | 500+250+250+250+250+250+250+250+1300 | mid/unblockable | 4 bars; all invuln 1-10; hard |
+| T | T | Leave an echo | trait | 11 | 1 | 12 | 23 | - | - | - | - |  |
+| 2T | 2T | Catch up | trait | 5 | 1 | 14 | 19 | - | - | - | - | needs echo >= 1, spends 1; all invuln 1-10; special-cancel |
+| IX | IX | Nine-beat vow | vow | 16 | 3 | 22 | 40 | +6 | -10 | 200 | mid |  |
+| X | X | Lift and drop | throw | 5 | 2 | 22 | 28 | KD+78 | - | 1100 | throw | escape 7; down |
+| 4X | 4X | Turned round | throw | 5 | 2 | 22 | 28 | KD+74 | - | 1100 | throw | escape 7; down |
+
 ### Paper Tiger (`paper_tiger`), health 9800, 77 moves
 
 | id | input | name | kind | first active | active | recovery | total | on hit | on block | damage | guard | notes |
@@ -670,26 +960,26 @@ Render draws one pose sequence per clip id. Clip length = the move's total frame
 | 1H | 1H | Rug pull | command | 14 | 4 | 26 | 43 | HKD+55 | -15 | 820 | low | hard |
 | j.2H | j.2H | Anvil drop | air | 11 | 20 | 4 | 34 | GB+66 | +2 | 720 | overhead | bounce |
 | j.8M | j.8M | Upward flail | air | 7 | 5 | 12 | 23 | +12 | +8 | 450 | mid |  |
-| 236L | 236L | Party popper | special | 13 | 2 | 24 | 38 | -1 | -7 | 600 | mid | projectile |
-| 236M | 236M | Party popper | special | 13 | 2 | 24 | 38 | -1 | -7 | 600 | mid | projectile |
-| 236H | 236H | Party popper | special | 13 | 2 | 24 | 38 | -1 | -7 | 600 | mid | projectile |
+| 236L | 236L | Party popper | special | 13 | 2 | 24 | 38 | -1 | -7 | 600 | mid | feint with T on frames 3-9; projectile |
+| 236M | 236M | Party popper | special | 13 | 2 | 24 | 38 | -1 | -7 | 600 | mid | feint with T on frames 3-9; projectile |
+| 236H | 236H | Party popper | special | 13 | 2 | 24 | 38 | -1 | -7 | 600 | mid | feint with T on frames 3-9; projectile |
 | 236LM | 236LM | Party popper, oath | oath | 11 | 2 | 22 | 34 | LA+55 | -5 | 350 | mid | 1 bar; projectile; launch |
-| 214L | 214L | Pratfall slide | special | 13 | 3 | 14 | 29 | 0 | -4 | 400 | mid | projectile invuln 3-12 |
-| 214M | 214M | Pratfall slide | special | 16 | 3 | 20 | 38 | -2 | -8 | 550 | low | projectile invuln 3-15 |
-| 214H | 214H | Pratfall slide | special | 19 | 3 | 22 | 43 | KD+50 | -10 | 650 | mid | projectile invuln 3-18; down |
+| 214L | 214L | Pratfall slide | special | 13 | 3 | 14 | 29 | 0 | -4 | 400 | mid | feint with T on frames 2-6; projectile invuln 3-12 |
+| 214M | 214M | Pratfall slide | special | 16 | 3 | 20 | 38 | -2 | -8 | 550 | low | feint with T on frames 2-6; projectile invuln 3-15 |
+| 214H | 214H | Pratfall slide | special | 19 | 3 | 22 | 43 | KD+50 | -10 | 650 | mid | feint with T on frames 2-6; projectile invuln 3-18; down |
 | 214LM | 214LM | Pratfall slide, oath | oath | 13 | 12 | 16 | 40 | LA+65 | -2 | 350+450 | low/mid | 1 bar; projectile invuln 2-14; launch |
 | 623L | 623L | Surprise box | special | 6 | 6 | 26 | 37 | LA+51 | -13 | 700 | mid | strike invuln 1-6; launch |
 | 623M | 623M | Surprise box | special | 7 | 6 | 29 | 41 | LA+51 | -16 | 800 | mid | all invuln 1-8; launch |
 | 623H | 623H | Surprise box | special | 8 | 6 | 32 | 45 | LA+52 | -19 | 900 | mid | all invuln 1-10; launch |
 | 623MH | 623MH | Surprise box, oath | oath | 5 | 12 | 30 | 46 | LA+58 | -23 | 500+600 | mid | 1 bar; all invuln 1-14; launch |
-| 41236L | 41236L | Streamer whip | special | 15 | 9 | 22 | 45 | -2 | -10 | 260+420 | mid |  |
-| 41236M | 41236M | Streamer whip | special | 17 | 9 | 22 | 47 | -2 | -10 | 260+420 | mid |  |
-| 41236H | 41236H | Streamer whip | special | 19 | 9 | 22 | 49 | -2 | -10 | 260+420 | mid/low |  |
+| 41236L | 41236L | Streamer whip | special | 15 | 9 | 22 | 45 | -2 | -10 | 260+420 | mid | feint with T on frames 3-10 |
+| 41236M | 41236M | Streamer whip | special | 17 | 9 | 22 | 47 | -2 | -10 | 260+420 | mid | feint with T on frames 3-10 |
+| 41236H | 41236H | Streamer whip | special | 19 | 9 | 22 | 49 | -2 | -10 | 260+420 | mid/low | feint with T on frames 3-10 |
 | 41236LM | 41236LM | Streamer whip, oath | oath | 13 | 14 | 20 | 46 | LA+59 | -5 | 300+300+450 | mid | 1 bar; launch |
-| 22L | 22L | Giggle gas | special | 17 | 2 | 20 | 38 | -3 | -9 | 250 x3 | mid | projectile |
-| 22M | 22M | Giggle gas | special | 17 | 2 | 20 | 38 | -3 | -9 | 250 x3 | mid | projectile |
-| 22H | 22H | Giggle gas | special | 17 | 2 | 20 | 38 | -3 | -9 | 250 x3 | mid | projectile |
-| 22LM | 22LM | Giggle gas, oath | oath | 15 | 2 | 18 | 34 | KD+48 | -7 | 300 x3 | mid | 1 bar; projectile; down |
+| 22L | 22L | Giggle dust | special | 17 | 2 | 20 | 38 | -3 | -9 | 250 x3 | mid | projectile |
+| 22M | 22M | Giggle dust | special | 17 | 2 | 20 | 38 | -3 | -9 | 250 x3 | mid | projectile |
+| 22H | 22H | Giggle dust | special | 17 | 2 | 20 | 38 | -3 | -9 | 250 x3 | mid | projectile |
+| 22LM | 22LM | Giggle dust, oath | oath | 15 | 2 | 18 | 34 | KD+48 | -7 | 300 x3 | mid | 1 bar; projectile; down |
 | 63214L | 63214L | Gift wrap | special | 9 | 20 | 22 | 50 | KD+50 | -27 | 250+300+550 | mid | down |
 | 63214M | 63214M | Gift wrap | special | 11 | 20 | 22 | 52 | KD+50 | -27 | 250+300+550 | mid | down |
 | 63214H | 63214H | Gift wrap | special | 13 | 20 | 22 | 54 | KD+50 | -27 | 250+300+550 | mid | down |
@@ -701,6 +991,88 @@ Render draws one pose sequence per clip id. Clip length = the move's total frame
 | IX | IX | Pinky swear vow | vow | 14 | 3 | 22 | 38 | +6 | -10 | 200 | mid |  |
 | X | X | Whoopee | throw | 5 | 2 | 22 | 28 | KD+74 | - | 1100 | throw | escape 7; down |
 | 4X | 4X | Switch places | throw | 5 | 2 | 22 | 28 | KD+74 | - | 1100 | throw | escape 7; down |
+
+### Sable Choir (`sable_choir`), health 10200, 77 moves
+
+| id | input | name | kind | first active | active | recovery | total | on hit | on block | damage | guard | notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| c5L | 5L | Bracer jab | normal | 5 | 2 | 8 | 14 | +4 | +2 | 290 | high | close (<= 90 cm); chains to 5LL, c5M, f5M, 2M; special-cancel |
+| f5L | 5L | Spear tip | normal | 6 | 3 | 9 | 17 | +2 | 0 | 290 | high | chains to 5LL, f5M, 2M; special-cancel |
+| 5LL | 5L | Butt of the spear | normal | 6 | 2 | 10 | 17 | +3 | 0 | 290 | high | string only; chains to 5LLL; special-cancel |
+| 5LLL | 5L | Haft across | normal | 8 | 3 | 18 | 28 | KD+51 | -6 | 430 | mid | string only; special-cancel; down |
+| c5M | 5M | Rampart knee | normal | 7 | 3 | 13 | 22 | +3 | -1 | 530 | mid | close (<= 90 cm); chains to 5MM, c5H, f5H, 2H, 3H, 4M; special-cancel |
+| f5M | 5M | Long thrust | normal | 9 | 3 | 16 | 27 | 0 | -5 | 580 | mid | chains to 5MM, f5H, 2H; special-cancel |
+| 5MM | 5M | Thrust again | normal | 9 | 3 | 16 | 27 | +2 | -4 | 480 | mid | string only; chains to 5MMH; special-cancel |
+| 5MMH | 5H | Spear lift | normal | 12 | 3 | 22 | 36 | LA+65 | -8 | 770 | mid | string only; special-cancel; launch |
+| c5H | 5H | Haft hammer | normal | 9 | 3 | 20 | 31 | +1 | -5 | 820 | mid | close (<= 96 cm); chains to 5HH; special-cancel |
+| f5H | 5H | Full reach | normal | 13 | 4 | 21 | 37 | 0 | -7 | 910 | mid | special-cancel |
+| 5HH | 5H | Spinning haft | normal | 11 | 3 | 24 | 37 | KD+48 | -10 | 720 | mid | string only; special-cancel; down |
+| 2L | 2L | Low spear tip | normal | 5 | 2 | 8 | 14 | +3 | +1 | 240 | low | chains to 2LL, c5L, f5L, 2M; special-cancel |
+| 2LL | 2L | Low tip twice | normal | 6 | 2 | 9 | 16 | +3 | 0 | 240 | low | string only; chains to 2M; special-cancel |
+| 2M | 2M | Spear along the floor | normal | 9 | 3 | 16 | 27 | -1 | -5 | 480 | low | chains to 2MM, 2H; special-cancel |
+| 2MM | 2M | Rising haft | normal | 10 | 3 | 16 | 28 | +1 | -4 | 430 | mid | string only; chains to 2MH; special-cancel |
+| 2MH | 2H | Upward spear | normal | 13 | 3 | 24 | 39 | LA+66 | -11 | 720 | mid | string only; special-cancel; launch |
+| 2H | 2H | Ankle sweep | normal | 11 | 3 | 24 | 37 | KD+38 | -12 | 820 | low | special-cancel; down |
+| dL | 5L | Advancing tip | command | 8 | 3 | 12 | 22 | +2 | -2 | 380 | mid | from a dash; chains to c5M, f5M, 2M; special-cancel |
+| dM | 5M | Advancing knee | command | 10 | 3 | 15 | 27 | +2 | -3 | 580 | mid | from a dash; chains to c5H, 3H; special-cancel |
+| dH | 5H | Rampart shoulder | command | 12 | 4 | 20 | 35 | WS+41 | -7 | 860 | mid | from a dash; special-cancel; wallsplat |
+| j.L | j.L | Skirt knee | air | 6 | 8 | 8 | 21 | +10 | +6 | 340 | overhead | chains to j.LL, j.M, j.H |
+| j.LL | j.L | Skirt knee twice | air | 6 | 5 | 10 | 20 | +10 | +6 | 290 | overhead | string only; chains to j.M, j.H |
+| j.M | j.M | Bracer elbow | air | 8 | 5 | 12 | 24 | +13 | +9 | 530 | overhead | chains to j.MM, j.H; special-cancel |
+| j.MM | j.M | Bracer down | air | 8 | 4 | 12 | 23 | KD+58 | +7 | 430 | overhead | string only; down |
+| j.H | j.H | Spear down | air | 10 | 6 | 14 | 29 | +16 | +11 | 820 | overhead | chains to j.HH; special-cancel |
+| j.HH | j.H | Spear down again | air | 10 | 4 | 14 | 27 | GB+70 | +6 | 580 | overhead | string only; bounce |
+| j.2M | j.2M | Falling knee | air | 8 | 10 | 10 | 27 | +10 | +6 | 480 | overhead | chains to j.H |
+| j.4H | j.4H | Spear behind | air | 11 | 5 | 14 | 29 | +15 | +10 | 770 | overhead |  |
+| j.6M | j.6M | Twirl in the air | air | 9 | 8 | 12 | 28 | +12 | +8 | 280+340 | overhead | special-cancel |
+| 6L | 6L | Pointed lead | command | 8 | 2 | 12 | 21 | +2 | -1 | 340 | high | chains to 6LL; special-cancel |
+| 6LL | 6L | Lead and turn | command | 9 | 2 | 15 | 25 | +1 | -4 | 340 | mid | string only; special-cancel |
+| 4L | 4L | Bracer high | command | 6 | 4 | 12 | 21 | 0 | -4 | 320 | high | special-cancel |
+| 3L | 3L | Shin tip | command | 7 | 2 | 12 | 20 | 0 | -3 | 270 | low | chains to 3LL; special-cancel |
+| 3LL | 3L | Tip and rise | command | 9 | 3 | 14 | 25 | 0 | -5 | 320 | mid | string only; special-cancel |
+| 6M | 6M | Crescendo chop | command | 21 | 3 | 14 | 37 | +2 | -2 | 660 | overhead | special-cancel |
+| 4M | 4M | Two notes | command | 7 | 9 | 15 | 30 | 0 | -4 | 300+350 | mid | chains to 4MM; special-cancel |
+| 4MM | 4M | Held note | command | 10 | 3 | 18 | 30 | KD+51 | -8 | 460 | mid | string only; special-cancel; down |
+| 3M | 3M | Lunging low spear | command | 11 | 3 | 18 | 31 | 0 | -6 | 540 | low | special-cancel |
+| 6H | 6H | Rampart charge | command | 17 | 3 | 21 | 40 | WS+41 | -7 | 980 | mid | projectile invuln 5-16; chains to 6HH; special-cancel; wallsplat |
+| 6HH | 6H | Spear over | command | 13 | 4 | 22 | 38 | KD+46 | -11 | 720 | mid | string only; down |
+| 4H | 4H | Spear wheel | command | 10 | 5 | 21 | 35 | -3 | -9 | 840 | high | chains to 4HH; special-cancel |
+| 4HH | 4H | Wheel again | command | 12 | 3 | 24 | 38 | LA+59 | -12 | 640 | high | string only; special-cancel; launch |
+| 3H | 3H | Lifting spear | command | 12 | 3 | 25 | 39 | LA+65 | -12 | 800 | mid | special-cancel; launch |
+| 1H | 1H | Curtain sweep | command | 16 | 4 | 27 | 46 | HKD+54 | -16 | 880 | low | hard |
+| j.2H | j.2H | Spear-first drop | air | 12 | 20 | 4 | 35 | GB+65 | +1 | 800 | overhead | bounce |
+| j.8H | j.8H | High spear | air | 9 | 5 | 15 | 28 | +13 | +8 | 700 | mid |  |
+| 236L | 236L | Spear lunge | special | 12 | 3 | 18 | 32 | +4 | -2 | 750 | mid |  |
+| 236M | 236M | Spear lunge | special | 14 | 3 | 22 | 38 | 0 | -6 | 850 | mid |  |
+| 236H | 236H | Spear lunge | special | 16 | 3 | 26 | 44 | WS+36 | -10 | 950 | mid | wallsplat |
+| 236LM | 236LM | Spear lunge, oath | oath | 11 | 10 | 20 | 40 | WS+45 | -2 | 500+700 | mid | 1 bar; projectile invuln 1-10; wallsplat |
+| 214L | 214L | Leaping slam | special | 21 | 4 | 20 | 44 | KD+48 | -5 | 900 | overhead | throw invuln 4-12; down |
+| 214M | 214M | Leaping slam | special | 24 | 4 | 20 | 47 | KD+48 | -5 | 1000 | overhead | throw invuln 4-13; down |
+| 214H | 214H | Leaping slam | special | 27 | 4 | 20 | 50 | GB+55 | -5 | 1100 | overhead | throw invuln 4-15; bounce |
+| 214LM | 214LM | Leaping slam, oath | oath | 23 | 4 | 18 | 44 | GB+57 | +1 | 1200 | overhead | 1 bar; strike invuln 4-16; bounce |
+| 623L | 623L | Rising aria | special | 5 | 6 | 28 | 38 | LA+52 | -15 | 750 | mid | strike invuln 1-4; launch |
+| 623M | 623M | Rising aria | special | 6 | 6 | 32 | 43 | LA+52 | -19 | 850 | mid | all invuln 1-6; launch |
+| 623H | 623H | Rising aria | special | 7 | 6 | 36 | 48 | LA+51 | -23 | 950 | mid | all invuln 1-7; launch |
+| 623MH | 623MH | Rising aria, oath | oath | 5 | 13 | 32 | 49 | LA+59 | -26 | 550+700 | mid | 1 bar; all invuln 1-12; launch |
+| 22L | 22L | Spear vault | special | 19 | 3 | 18 | 39 | +2 | -4 | 650 | overhead | throw invuln 3-12 |
+| 22M | 22M | Spear vault | special | 19 | 3 | 18 | 39 | +2 | -4 | 700 | overhead | throw invuln 3-12 |
+| 22H | 22H | Spear vault | special | 19 | 3 | 18 | 39 | +2 | -4 | 750 | overhead | throw invuln 3-12 |
+| 22LM | 22LM | Spear vault, oath | oath | 19 | 8 | 16 | 42 | LA+67 | 0 | 450+600 | overhead/mid | 1 bar; strike invuln 3-18; launch |
+| 41236L | 41236L | Rampart rush | special | 14 | 4 | 22 | 39 | -1 | -9 | 800 | mid | projectile invuln 1-15 |
+| 41236M | 41236M | Rampart rush | special | 17 | 4 | 22 | 42 | -1 | -9 | 900 | mid | projectile invuln 1-18 |
+| 41236H | 41236H | Rampart rush | special | 20 | 4 | 22 | 45 | -1 | -9 | 1000 | mid | projectile invuln 1-21; armour 1 hit 4-19 |
+| 41236LM | 41236LM | Rampart rush, oath | oath | 17 | 4 | 20 | 40 | WS+44 | -1 | 1000 | mid | 1 bar; projectile invuln 1-20; armour 2 hits 1-16; wallsplat |
+| j.214L | j.214L | Falling spear | special | 7 | 30 | 4 | 40 | +8 | +2 | 650 | overhead |  |
+| j.214M | j.214M | Falling spear | special | 7 | 30 | 4 | 40 | +7 | +1 | 700 | overhead |  |
+| j.214H | j.214H | Falling spear | special | 7 | 30 | 4 | 40 | +6 | 0 | 750 | overhead |  |
+| j.214LM | j.214LM | Falling spear, oath | oath | 6 | 30 | 4 | 39 | GB+68 | +8 | 800 | overhead | 1 bar; bounce |
+| 236236H | 236236H | Full chorus | super | 12 | 27 | 34 | 72 | HKD+74 | -14 | 450+450+450+450+1400 | mid | 4 bars; all invuln 1-14; hard |
+| 214214H | 214214H | Act three | super | 8 | 40 | 24 | 71 | HKD+91 | -37 | 500+220+220+220+220+220+220+1700 | mid/unblockable | 4 bars; all invuln 1-10; hard |
+| T | T | Bracers up | trait | 2 | 12 | 14 | 27 | - | - | - | - | counter on frames 2-12: answers with 300 (none) |
+| 2T | 2T | War cry | trait | 11 | 20 | 12 | 42 | - | - | - | - | needs valor >= 1; strike invuln 1-12 |
+| IX | IX | Princess vow | vow | 15 | 3 | 22 | 39 | +6 | -10 | 200 | mid |  |
+| X | X | Exit, stage left | throw | 5 | 2 | 22 | 28 | KD+74 | - | 1200 | throw | escape 7; down |
+| 4X | 4X | Turned on her heel | throw | 5 | 2 | 22 | 28 | KD+74 | - | 1200 | throw | escape 7; down |
 
 ### Staccato (`staccato`), health 9800, 76 moves
 
@@ -859,7 +1231,7 @@ Render draws one pose sequence per clip id. Clip length = the move's total frame
 | 63214LM | 63214LM | Grapple line, oath | oath | 14 | 2 | 22 | 37 | LA+51 | -7 | 500 | mid | 1 bar; projectile; launch |
 | 236236H | 236236H | The long night | super | 9 | 26 | 34 | 68 | HKD+68 | -17 | 700+600+600+1200 | mid | 4 bars; all invuln 1-12; hard |
 | T | T | Cordon | trait | 19 | 2 | 12 | 32 | LA+69 | +1 | 300 | mid | needs cable >= 500, spends 500; projectile; special-cancel; launch |
-| 2T | 2T | Read the move | trait | 3 | 12 | 18 | 32 | - | - | - | - |  |
+| 2T | 2T | Read the move | trait | 3 | 12 | 18 | 32 | - | - | - | - | counter on frames 3-14: answers with 500 (launch) |
 | IX | IX | Sundown vow | vow | 16 | 3 | 22 | 40 | +6 | -10 | 200 | mid |  |
 | X | X | Cuffed | throw | 5 | 2 | 22 | 28 | KD+74 | - | 1200 | throw | escape 7; down |
 | 4X | 4X | Over the shoulder | throw | 5 | 2 | 22 | 28 | KD+74 | - | 1200 | throw | escape 7; down |
@@ -945,210 +1317,330 @@ Render draws one pose sequence per clip id. Clip length = the move's total frame
 | X | X | Lie down | throw | 5 | 2 | 22 | 28 | KD+71 | - | 1150 | throw | escape 7; down |
 | 4X | 4X | Leaf litter | throw | 5 | 2 | 22 | 28 | KD+74 | - | 1150 | throw | escape 7; down |
 
-### Animation clips used (201)
+### Animation clips used (319)
 
-| anim | used by |
-|---|---|
-| `airBackKick` | breaker_nine:j.4H gravel_saint:j.4H kiln:j.4H meridian:j.4H paper_tiger:j.4H staccato:j.4H the_curfew:j.4H understory:j.4H |
-| `airBeam` | kiln:j.H |
-| `airCoronaSpin` | kiln:j.6M |
-| `airElbow` | breaker_nine:j.M gravel_saint:j.M kiln:j.M meridian:j.M paper_tiger:j.M staccato:j.M the_curfew:j.M understory:j.M |
-| `airGirder` | breaker_nine:j.8H |
-| `airHammer` | breaker_nine:j.H breaker_nine:j.HH gravel_saint:j.H gravel_saint:j.HH kiln:j.HH meridian:j.H meridian:j.HH paper_tiger:j.H paper_tiger:j.HH staccato:j.H staccato:j.HH the_curfew:j.H the_curfew:j.HH understory:j.H understory:j.HH |
-| `airKnee` | breaker_nine:j.L breaker_nine:j.LL gravel_saint:j.L gravel_saint:j.LL kiln:j.L kiln:j.LL meridian:j.L meridian:j.LL paper_tiger:j.L paper_tiger:j.LL staccato:j.L staccato:j.LL the_curfew:j.L the_curfew:j.LL understory:j.L understory:j.LL |
-| `airKneeDown` | breaker_nine:j.2M kiln:j.2M meridian:j.2M paper_tiger:j.2M staccato:j.2M the_curfew:j.2M understory:j.2M |
-| `airPinwheel` | paper_tiger:j.6M |
-| `airPunch` | breaker_nine:j.MM gravel_saint:j.MM kiln:j.MM meridian:j.MM paper_tiger:j.MM staccato:j.MM the_curfew:j.MM understory:j.MM |
-| `airReachUp` | paper_tiger:j.8M understory:j.8M |
-| `airScrapOrbit` | breaker_nine:j.6M |
-| `airSpin` | gravel_saint:j.6M meridian:j.6M the_curfew:j.6M |
-| `airStickThrow` | staccato:j.214L staccato:j.214M staccato:j.214H staccato:j.214LM |
-| `airStomp` | gravel_saint:j.2M |
-| `airVoid` | kiln:j.H.q |
-| `anvilDrop` | paper_tiger:j.2H |
-| `armThrust` | the_curfew:f5M |
-| `axeKick` | meridian:j.2H |
-| `backflipKick` | staccato:623L staccato:623M staccato:623H staccato:623MH |
-| `backhand` | kiln:5HH meridian:5HH staccato:5HH the_curfew:5HH |
-| `balloonPop` | paper_tiger:4H |
-| `bananaSlide` | paper_tiger:3M |
-| `bananaSweep` | paper_tiger:2H |
-| `beamLong` | kiln:f5H |
-| `beamLow` | kiln:2M |
-| `beamSweep` | kiln:2H |
-| `bodySplash` | gravel_saint:j.2H |
-| `boltFlick` | breaker_nine:6L breaker_nine:6LL |
-| `bonk` | paper_tiger:c5H paper_tiger:5HH |
-| `burrowRise` | understory:22L understory:22M understory:22H understory:22LM |
-| `caltropToss` | the_curfew:22L the_curfew:22M the_curfew:22H the_curfew:22LM |
-| `canisterRoll` | the_curfew:41236L the_curfew:41236M the_curfew:41236H the_curfew:41236LM |
-| `cartwheelKick` | staccato:3M |
-| `castForward` | meridian:236L meridian:236M meridian:236H meridian:236LM |
-| `castOrb` | kiln:236L kiln:236M kiln:236H kiln:236LM |
-| `castUp` | meridian:22L meridian:22M meridian:22H meridian:22LM |
-| `cheapShot` | paper_tiger:c5L |
-| `cloakSpinAir` | understory:j.6M |
-| `cloakSwing` | understory:f5H |
-| `cloakTurn` | understory:5HH |
-| `coatBrace` | the_curfew:4M |
-| `coatCharge` | the_curfew:214L the_curfew:214M the_curfew:214H the_curfew:214LM |
-| `coatSwing` | the_curfew:f5H the_curfew:6HH |
-| `coronaFlare` | kiln:623L kiln:623M kiln:623H kiln:623MH |
-| `crawl` | understory:3M |
-| `creamPie` | paper_tiger:6H |
-| `cross` | breaker_nine:5LL gravel_saint:5LL kiln:5LL meridian:5LL paper_tiger:5LL the_curfew:5LL understory:5LL |
-| `diveKick` | meridian:j.214L meridian:j.214M meridian:j.214H meridian:j.214LM |
-| `doorCharge` | the_curfew:6H |
-| `doubleHook` | breaker_nine:4M meridian:4M paper_tiger:4M |
-| `dreadGuard` | kiln:22L kiln:22M kiln:22H kiln:22LM |
-| `elbow` | gravel_saint:c5M |
-| `fieldLine` | breaker_nine:236L breaker_nine:236M breaker_nine:236H breaker_nine:236LM |
-| `floatBack` | breaker_nine:214L breaker_nine:214M |
-| `floatDrop` | breaker_nine:214H breaker_nine:214LM |
-| `gasCanister` | paper_tiger:22L paper_tiger:22M paper_tiger:22H paper_tiger:22LM |
-| `gauntletDrop` | the_curfew:c5H |
-| `gauntletRaise` | the_curfew:4L the_curfew:4LL |
-| `giftWrap` | paper_tiger:63214L paper_tiger:63214M paper_tiger:63214H paper_tiger:63214LM |
-| `girderDrop` | breaker_nine:6M |
-| `girderSwing` | breaker_nine:f5H breaker_nine:6HH |
-| `grabSlam` | gravel_saint:63214L gravel_saint:63214M gravel_saint:63214H gravel_saint:63214MH |
-| `grappleFire` | the_curfew:63214L the_curfew:63214M the_curfew:63214H the_curfew:63214LM |
-| `hammerFist` | breaker_nine:c5H gravel_saint:5LLL gravel_saint:c5H gravel_saint:6MM meridian:c5H meridian:6MM the_curfew:6MM understory:c5H understory:6MM |
-| `handToGround` | understory:214L understory:214M understory:214H understory:214LM |
-| `handspring` | staccato:63214LM |
-| `handspringOverhead` | staccato:63214H |
-| `handspringSlide` | staccato:63214M |
-| `hoist` | breaker_nine:4H breaker_nine:4HH |
-| `hook` | breaker_nine:5MM gravel_saint:5MM kiln:5MM meridian:5MM paper_tiger:5MM staccato:5MM the_curfew:5MM understory:5MM |
-| `hookHeavy` | breaker_nine:5LLL kiln:5LLL meridian:5LLL paper_tiger:5LLL the_curfew:5LLL understory:5LLL |
-| `jab` | breaker_nine:c5L gravel_saint:c5L kiln:c5L meridian:c5L the_curfew:c5L understory:c5L |
-| `jabLong` | gravel_saint:f5L meridian:f5L paper_tiger:f5L the_curfew:f5L understory:f5L |
-| `knee` | breaker_nine:c5M breaker_nine:dM gravel_saint:dM kiln:c5M kiln:dM meridian:c5M meridian:dM paper_tiger:c5M paper_tiger:dM staccato:c5M staccato:dM the_curfew:c5M the_curfew:dM understory:c5M understory:dM |
-| `launchKick` | staccato:3H |
-| `leapAxe` | meridian:41236L meridian:41236M meridian:41236H meridian:41236LM |
-| `levitateUppercut` | breaker_nine:3H |
-| `liftField` | breaker_nine:[2]8L breaker_nine:[2]8M breaker_nine:[2]8H breaker_nine:[2]8LM |
-| `liftingHook` | the_curfew:5MMH the_curfew:2MH the_curfew:3H |
-| `lightLance` | kiln:f5M |
-| `lightThread` | kiln:f5L |
-| `lowJab` | breaker_nine:2L breaker_nine:2LL gravel_saint:2L gravel_saint:2LL kiln:2L kiln:2LL meridian:2L meridian:2LL paper_tiger:2L paper_tiger:2LL staccato:2L staccato:2LL staccato:2LLL the_curfew:2L the_curfew:2LL understory:2L understory:2LL understory:3L |
-| `lowKick` | breaker_nine:2M breaker_nine:3L gravel_saint:2M gravel_saint:3L kiln:3L meridian:2M meridian:3L paper_tiger:2M paper_tiger:3L staccato:2M staccato:3L staccato:3LL the_curfew:2M the_curfew:3L understory:1M |
-| `lowKickLong` | understory:2M |
-| `lowSweepLong` | the_curfew:3M |
-| `noonDrop` | kiln:6M |
-| `noonHammer` | kiln:c5H |
-| `overheadChop` | gravel_saint:6M meridian:6M the_curfew:6M understory:6M |
-| `overheadSmash` | gravel_saint:5HH gravel_saint:6HH |
-| `palmHigh` | gravel_saint:4L gravel_saint:4LL meridian:4L meridian:4LL understory:4L understory:4LL |
-| `palmPush` | gravel_saint:6LL |
-| `partyPopper` | paper_tiger:236L paper_tiger:236M paper_tiger:236H paper_tiger:236LM paper_tiger:236T |
-| `pinpointJab` | kiln:6L |
-| `pocketJab` | the_curfew:6L the_curfew:6LL |
-| `polarityBurst` | breaker_nine:22L breaker_nine:22M breaker_nine:22H breaker_nine:22LM |
-| `pollenPuff` | understory:236L understory:236M understory:236H understory:236LM |
-| `pratfallSlide` | paper_tiger:214L paper_tiger:214M paper_tiger:214H paper_tiger:214LM |
-| `prismBurst` | kiln:214L kiln:214M kiln:214H kiln:214LM |
-| `pullBack` | breaker_nine:4MM gravel_saint:4MM meridian:4MM paper_tiger:4MM understory:4M |
-| `railShot` | breaker_nine:[4]6L breaker_nine:[4]6M breaker_nine:[4]6H breaker_nine:[4]6LM |
-| `repelBurst` | breaker_nine:623L breaker_nine:623M breaker_nine:623H breaker_nine:623MH |
-| `risingArc` | the_curfew:4H |
-| `risingCollar` | the_curfew:623L the_curfew:623M the_curfew:623H the_curfew:623MH |
-| `risingElbow` | gravel_saint:4M |
-| `risingHalo` | kiln:4H |
-| `risingKnee` | breaker_nine:2MM breaker_nine:3LL gravel_saint:2MM gravel_saint:3LL kiln:2MM meridian:2MM meridian:3LL paper_tiger:2MM paper_tiger:3LL staccato:2MM the_curfew:2MM the_curfew:3LL understory:2MM understory:3LL |
-| `risingPalm` | gravel_saint:4H meridian:4H understory:4H |
-| `risingShoulder` | gravel_saint:623L gravel_saint:623M gravel_saint:623H gravel_saint:623MH |
-| `risingUppercut` | meridian:623L meridian:623M meridian:623H meridian:623MH |
-| `rodLow` | breaker_nine:3M |
-| `rodPoke` | breaker_nine:f5L |
-| `rodReach` | breaker_nine:f5M |
-| `rodUp` | breaker_nine:4L |
-| `rubberChicken` | paper_tiger:6M paper_tiger:6MM |
-| `rugPull` | paper_tiger:1H |
-| `runGrab` | gravel_saint:41236L gravel_saint:41236M gravel_saint:41236H gravel_saint:41236MH |
-| `runStrike` | staccato:63214L |
-| `rushPunch` | meridian:214L meridian:214M meridian:214H meridian:214MH |
-| `scrapSwing` | breaker_nine:5HH |
-| `shadowDrag` | kiln:1H |
-| `shoulderCharge` | breaker_nine:dH breaker_nine:6H gravel_saint:6H gravel_saint:dH gravel_saint:236L gravel_saint:236M gravel_saint:236H gravel_saint:236MH kiln:dH kiln:6H.q meridian:6H meridian:dH paper_tiger:dH staccato:dH the_curfew:dH understory:dH understory:6H |
-| `slide` | gravel_saint:3M meridian:3M |
-| `slipJab` | paper_tiger:6L paper_tiger:6LL |
-| `somersaultHeel` | staccato:j.2H |
-| `spinningSticks` | staccato:22L staccato:22M staccato:22H staccato:22LM |
-| `sporeBurst` | understory:63214L understory:63214M understory:63214H understory:63214LM |
-| `springKnee` | staccato:6H |
-| `stepJab` | breaker_nine:dL gravel_saint:6L gravel_saint:dL kiln:dL meridian:6L meridian:6LL meridian:dL paper_tiger:dL staccato:dL the_curfew:dL understory:dL understory:6L |
-| `stickCross` | staccato:5LLLL |
-| `stickFlick` | staccato:f5L |
-| `stickFlurry` | staccato:6MM staccato:4M staccato:214L staccato:214M staccato:214H staccato:214LM |
-| `stickHammer` | staccato:c5H |
-| `stickLunge` | staccato:236L staccato:236M staccato:236H staccato:236LM |
-| `stickSweep` | staccato:f5H |
-| `stickTap` | staccato:c5L staccato:5LL staccato:5LLL |
-| `stickTwin` | staccato:6L staccato:6LL |
-| `stickTwirl` | staccato:j.6M |
-| `stickUp` | staccato:4L staccato:4LL staccato:4H |
-| `stomp` | breaker_nine:j.2H gravel_saint:22L gravel_saint:22M gravel_saint:22H gravel_saint:22LM kiln:j.2H the_curfew:j.2H understory:j.2H |
-| `straightLong` | gravel_saint:f5M meridian:f5M paper_tiger:f5M staccato:f5M understory:f5M |
-| `streamerWhip` | paper_tiger:41236L paper_tiger:41236M paper_tiger:41236H paper_tiger:41236LM |
-| `sunbreakRam` | kiln:6H |
-| `sunriseUppercut` | kiln:5MMH kiln:3H |
-| `superCurtainCall` | staccato:236236H |
-| `superEclipse` | kiln:236236H |
-| `superForest` | understory:236236H |
-| `superGrab` | gravel_saint:236236H |
-| `superLongNight` | the_curfew:236236H |
-| `superPartysOver` | paper_tiger:236236H |
-| `superScrapstorm` | breaker_nine:236236H |
-| `superWave` | meridian:236236H |
-| `surpriseBox` | paper_tiger:623L paper_tiger:623M paper_tiger:623H paper_tiger:623MH |
-| `sweep` | breaker_nine:2H gravel_saint:2H meridian:2H staccato:2H the_curfew:2H |
-| `sweepLow` | understory:2H |
-| `sweepSpin` | breaker_nine:1H gravel_saint:1H meridian:1H staccato:1H the_curfew:1H understory:1H |
-| `swingWide` | gravel_saint:f5H meridian:f5H meridian:6HH understory:6HH |
-| `thornRise` | understory:623L understory:623M understory:623H understory:623MH |
-| `throwBack` | breaker_nine:4X gravel_saint:4X kiln:4X meridian:4X paper_tiger:4X staccato:4X the_curfew:4X understory:4X |
-| `throwFlare` | the_curfew:236L the_curfew:236M the_curfew:236H the_curfew:236LM |
-| `throwForward` | breaker_nine:X gravel_saint:X kiln:X meridian:X paper_tiger:X staccato:X the_curfew:X understory:X |
-| `throwRock` | gravel_saint:214L gravel_saint:214M gravel_saint:214H gravel_saint:214LM |
-| `traitAnchor` | breaker_nine:T |
-| `traitBrace` | gravel_saint:T |
-| `traitBurst` | gravel_saint:2T |
-| `traitCordon` | the_curfew:T |
-| `traitCount` | staccato:T |
-| `traitCounter` | the_curfew:2T |
-| `traitDecoy` | paper_tiger:T |
-| `traitDouble` | staccato:2T |
-| `traitField` | breaker_nine:2T |
-| `traitGather` | kiln:2T |
-| `traitPull` | meridian:T |
-| `traitPush` | meridian:2T |
-| `traitRootWalk` | understory:2T |
-| `traitSow` | understory:T |
-| `traitSwap` | paper_tiger:2T |
-| `traitToRadiant` | kiln:T.r |
-| `traitToVoid` | kiln:T |
-| `twinHalos` | kiln:4M |
-| `uppercut` | breaker_nine:5MMH breaker_nine:2MH gravel_saint:5MMH gravel_saint:2MH gravel_saint:3MH gravel_saint:4HH gravel_saint:3H kiln:2MH meridian:5MMH meridian:2MH meridian:3MH meridian:4HH meridian:3H paper_tiger:5MMH paper_tiger:2MH paper_tiger:3H staccato:5MMH staccato:2MH the_curfew:4HH understory:5MMH understory:2MH |
-| `uppercutLow` | understory:3H |
-| `vaultStrike` | staccato:6M |
-| `vineLash` | understory:41236L understory:41236M understory:41236H understory:41236LM |
-| `voidFlick` | kiln:f5L.q |
-| `voidLift` | kiln:4H.q |
-| `voidLow` | kiln:2M.q |
-| `voidPool` | kiln:63214L kiln:63214M kiln:63214H kiln:63214LM |
-| `voidStrike` | kiln:f5M.q |
-| `voidSweep` | kiln:2H.q |
-| `voidSwing` | kiln:f5H.q |
-| `voidTether` | kiln:41236L kiln:41236M kiln:41236H kiln:41236LM |
-| `vowGauntlet` | the_curfew:IX |
-| `vowGround` | understory:IX |
-| `vowHalo` | kiln:IX |
-| `vowLodestone` | breaker_nine:IX |
-| `vowPalm` | gravel_saint:IX meridian:IX |
-| `vowPinky` | paper_tiger:IX |
-| `vowStick` | staccato:IX |
-| `wideSwing` | paper_tiger:f5H |
-| `yoyoUp` | paper_tiger:4L paper_tiger:4LL |
+Motion: the fighter's own note (`animNotes` in its data file), or the shared description in section 22.
+
+| clip | used by | motion |
+|---|---|---|
+| `airBackKick` | breaker_nine:j.4H gravel_saint:j.4H kiln:j.4H meridian:j.4H ninefold:j.4H paper_tiger:j.4H sable_choir:j.4H staccato:j.4H the_curfew:j.4H understory:j.4H | kick behind (cross-ups) |
+| `airBeam` | kiln:j.H | in the air, a beam angled down from both hands |
+| `airChainBehind` | drydock:j.4H | in the air, the chain swung out behind her |
+| `airChainSpin` | drydock:j.6M drydock:j.8H | in the air, the chain whirled once round her in a circle |
+| `airCoronaSpin` | kiln:j.6M | in the air, spins inside a ring of light |
+| `airDropWeight` | ninefold:j.2H | in the air, both hands pressed down; he drops like a stone |
+| `airElbow` | breaker_nine:j.M drydock:j.M gravel_saint:j.M kiln:j.M ledger:j.M meridian:j.M ninefold:j.M paper_tiger:j.M sable_choir:j.M staccato:j.M the_curfew:j.M understory:j.M | elbow forward |
+| `airGirder` | breaker_nine:j.8H | in the air, an overhead girder swing |
+| `airHammer` | breaker_nine:j.H breaker_nine:j.HH drydock:j.H drydock:j.HH gravel_saint:j.H gravel_saint:j.HH kiln:j.HH meridian:j.H meridian:j.HH ninefold:j.H ninefold:j.HH paper_tiger:j.H paper_tiger:j.HH staccato:j.H staccato:j.HH the_curfew:j.H the_curfew:j.HH understory:j.H understory:j.HH | two-hand hammer downward |
+| `airKnee` | breaker_nine:j.L breaker_nine:j.LL drydock:j.L drydock:j.LL gravel_saint:j.L gravel_saint:j.LL kiln:j.L kiln:j.LL ledger:j.L ledger:j.LL meridian:j.L meridian:j.LL ninefold:j.L ninefold:j.LL paper_tiger:j.L paper_tiger:j.LL sable_choir:j.L sable_choir:j.LL staccato:j.L staccato:j.LL the_curfew:j.L the_curfew:j.LL understory:j.L understory:j.LL | knee forward and down |
+| `airKneeDown` | breaker_nine:j.2M drydock:j.2M kiln:j.2M ledger:j.2M meridian:j.2M ninefold:j.2M paper_tiger:j.2M sable_choir:j.2M staccato:j.2M the_curfew:j.2M understory:j.2M | knee straight down while dropping |
+| `airOrbit` | ninefold:j.6M ninefold:j.8H | in the air, one hand circles; small debris orbits him once |
+| `airPinwheel` | paper_tiger:j.6M | in the air, spins a toy pinwheel that hits |
+| `airPunch` | breaker_nine:j.MM drydock:j.MM gravel_saint:j.MM kiln:j.MM meridian:j.MM ninefold:j.MM paper_tiger:j.MM sable_choir:j.MM staccato:j.MM the_curfew:j.MM understory:j.MM | straight punch forward and down |
+| `airReachUp` | paper_tiger:j.8M understory:j.8M | in the air, flails both arms upward |
+| `airScrapOrbit` | breaker_nine:j.6M | in the air, scrap orbits him fast |
+| `airShieldBehind` | ledger:j.4H | In the air, he twists and swings the door behind him at hip height, looking over the shoulder. |
+| `airShieldCast` | ledger:j.236L ledger:j.236M ledger:j.236H ledger:j.236LM | In the air, throws the door downward at an angle with a backhand release; body rotates a quarter turn. |
+| `airShieldDown` | ledger:j.H ledger:j.HH ledger:j.2H | In the air, the door brought down from overhead in a vertical chop, rim leading; knees tucked. |
+| `airShieldPush` | ledger:j.MM | In the air, the door shoved straight forward from the chest with both arms. |
+| `airShieldTurn` | ledger:j.6M ledger:j.8H | In the air, the door swung upward in a half circle over the head, front to top. |
+| `airSpearDive` | sable_choir:j.214L sable_choir:j.214M sable_choir:j.214H sable_choir:j.214LM | in the air, dives down at an angle spear first |
+| `airSpearDown` | sable_choir:j.H sable_choir:j.HH | in the air, spear stabbed down and forward |
+| `airSpearPlunge` | sable_choir:j.2H | in the air, turns the spear point down and drops straight onto it |
+| `airSpearTwirl` | sable_choir:j.6M sable_choir:j.8H | in the air, the spear twirled once in front of her |
+| `airSpin` | gravel_saint:j.6M meridian:j.6M the_curfew:j.6M | spinning two-hit arm swing |
+| `airStickThrow` | staccato:j.214L staccato:j.214M staccato:j.214H staccato:j.214LM | in the air, throws one stick spinning downward, catches the rebound |
+| `airStomp` | gravel_saint:j.2M | heel stomp straight down |
+| `airVoid` | kiln:j.H.q | in the air, drops a fist trailed by a dark copy |
+| `anvilDrop` | paper_tiger:j.2H | in the air, drops a tiny anvil downward |
+| `armThrust` | the_curfew:f5M | long straight jab from a bladed stance, coat tails swing back |
+| `axeKick` | meridian:j.2H | Meridian j.2H: heel raised high, drops straight down |
+| `backflipKick` | staccato:623L staccato:623M staccato:623H staccato:623MH | standing backflip, the rising foot kicks up through them |
+| `backhand` | kiln:5HH meridian:5HH staccato:5HH the_curfew:5HH | spinning backfist, knocks down |
+| `balloonPop` | paper_tiger:4H | a balloon pops upward in a burst over her head |
+| `bananaSlide` | paper_tiger:3M | slides on a banana peel feet first |
+| `bananaSweep` | paper_tiger:2H | tosses a banana peel, sweep follows as they slip |
+| `beamLong` | kiln:f5H | side-on, palm forward: a long horizontal beam |
+| `beamLow` | kiln:2M | crouched, palm down: a low beam skims the floor |
+| `beamSweep` | kiln:2H | crouched spin, a beam sweeps along the ground |
+| `bikeCharge` | drydock:[4]6L drydock:[4]6M drydock:[4]6H drydock:[4]6LM | the Gull, her old shipyard motorbike in green fire, roars in under her; she rides forward and leaves fire behind |
+| `bodySplash` | drydock:j.2H gravel_saint:j.2H | Gravel Saint j.2H: whole body flattens and drops |
+| `boltFlick` | breaker_nine:6L breaker_nine:6LL | flicks a bolt off his palm, quick |
+| `boltUpward` | ledger:623L ledger:623M ledger:623H ledger:623MH | From a crouch, jumps straight up with the door held over the head on the forearm, driving it upward; lands crouched. |
+| `bonk` | paper_tiger:c5H paper_tiger:5HH | a big rubber mallet bonks down on the head |
+| `bracerCharge` | sable_choir:dH sable_choir:6H | rushes in behind a raised bracer, shoulder and forearm forward |
+| `bracerHigh` | sable_choir:4L | bracer snapped up above her head to swat a jumper |
+| `burrowRise` | understory:22L understory:22M understory:22H understory:22LM | sinks into the ground and bursts up under them |
+| `caltropToss` | the_curfew:22L the_curfew:22M the_curfew:22H the_curfew:22LM | scatters a handful of caltrops low across the floor ahead |
+| `canisterRoll` | the_curfew:41236L the_curfew:41236M the_curfew:41236H the_curfew:41236LM | bowls a smoke canister along the floor; smoke trails behind it |
+| `cartwheelKick` | staccato:3M | low cartwheel, heel strikes near the floor |
+| `castForward` | meridian:236L meridian:236M meridian:236H meridian:236LM | both hands thrust forward, projectile leaves at chest height |
+| `castOrb` | kiln:236L kiln:236M kiln:236H kiln:236LM | gathers a small sun between her palms and pushes it out |
+| `castUp` | meridian:22L meridian:22M meridian:22H meridian:22LM | hand raised, sets a hanging bubble ahead |
+| `chainFlick` | drydock:f5L | a short length of burning chain flicked out from the fist |
+| `chainGrab` | drydock:63214L drydock:63214M drydock:63214H drydock:63214LM | chain thrown out, wraps them, she hauls them in hand over hand and swings them over |
+| `chainLash` | drydock:f5M | the chain thrown straight out at chest height, green fire along it |
+| `chainLashFull` | drydock:236L drydock:236M drydock:236H drydock:236MH | whole-body throw of the chain at full length, a line of green fire |
+| `chainLow` | drydock:2M drydock:3M | crouched, the chain whips out along the floor |
+| `chainReturn` | drydock:5MM | snaps the chain back toward her; the hook catches them on the way |
+| `chainRound` | drydock:5HH drydock:4MM | swings the chain round her body once and lets it hit on the way past |
+| `chainSlam` | drydock:22L drydock:22M drydock:22H drydock:22LM | chain slammed into the floor; green fire runs along the floor ahead |
+| `chainSweep` | drydock:2H drydock:1H | crouched, a long circular chain sweep along the floor, fire trailing |
+| `chainSwingWide` | drydock:f5H drydock:6HH | full turn of the shoulders; the burning chain sweeps very wide at waist height |
+| `chainThrowBack` | drydock:4X | grabs, slews round, flings them behind her |
+| `chainThrowForward` | drydock:X | grabs the collar, swings them round on the chain, lets go forward |
+| `chainTug` | drydock:4M | chain thrown and yanked back, twice |
+| `cheapShot` | paper_tiger:c5L | tiny poke with a wink, hand back fast |
+| `cloakSpinAir` | understory:j.6M | in the air, cloak spins and spores puff out |
+| `cloakSwing` | understory:f5H | leaf cloak swings wide, heavy |
+| `cloakTurn` | understory:5HH | turning swing of the cloak, knocks down |
+| `coatBrace` | the_curfew:4M | turns side-on behind the coat, shoulder forward, braced |
+| `coatCharge` | the_curfew:214L the_curfew:214M the_curfew:214H the_curfew:214LM | coat pulled across like a shield, low rush forward |
+| `coatSwing` | the_curfew:f5H the_curfew:6HH | full-body turn, long coat flares out and sweeps wide at chest height |
+| `coronaFlare` | kiln:623L kiln:623M kiln:623H kiln:623MH | rises with a burst of light all around her body |
+| `crawl` | understory:3M | drops flat and slides forward on her belly |
+| `creamPie` | paper_tiger:6H | shoves a cream pie into their face, sends them flying |
+| `cross` | breaker_nine:5LL drydock:5LL gravel_saint:5LL kiln:5LL ledger:5LL meridian:5LL ninefold:5LL paper_tiger:5LL sable_choir:5LL the_curfew:5LL understory:5LL | rear straight, head height |
+| `diveKick` | meridian:j.214L meridian:j.214M meridian:j.214H meridian:j.214LM | angled kick down and forward, travelling |
+| `doorCharge` | the_curfew:6H | two steps and a lowered shoulder, as if through a door |
+| `doubleHook` | breaker_nine:4M meridian:4M paper_tiger:4M | two quick hooks, lead then rear |
+| `dreadGuard` | kiln:22L kiln:22M kiln:22H kiln:22LM | wraps herself in dark, braced; the dark absorbs a hit |
+| `dustCanister` | paper_tiger:22L paper_tiger:22M paper_tiger:22H paper_tiger:22LM | pops open a canister; a pink cloud of laughing dust puffs out |
+| `elbow` | gravel_saint:c5M | short rear elbow, chest height |
+| `fieldLine` | breaker_nine:236L breaker_nine:236M breaker_nine:236H breaker_nine:236LM | traces a line in the air; metal snaps along it to the target |
+| `floatBack` | breaker_nine:214L breaker_nine:214M | floats backward off the ground, feet dangling |
+| `floatDrop` | breaker_nine:214H breaker_nine:214LM | floats up and back, then drops with a stomp |
+| `foresightBurst` | ninefold:623L ninefold:623M ninefold:623H ninefold:623MH | eyes shut, hands spread; a white-gold burst of force flares round him |
+| `gauntletDrop` | the_curfew:c5H | armoured forearm raised high, dropped like a bar onto the head |
+| `gauntletRaise` | the_curfew:4L the_curfew:4LL | forearm snapped up in front of the face to swat a jumper |
+| `giftWrap` | paper_tiger:63214L paper_tiger:63214M paper_tiger:63214H paper_tiger:63214LM | wraps them in ribbon with a flourish and a bow |
+| `girderDrop` | breaker_nine:6M | raises his hand, a girder drops from above onto them |
+| `girderSwing` | breaker_nine:f5H breaker_nine:6HH | swings a floating girder in a wide arc |
+| `grabSlam` | gravel_saint:63214L gravel_saint:63214M gravel_saint:63214H gravel_saint:63214MH | lifts the opponent overhead, slams them down |
+| `grappleFire` | the_curfew:63214L the_curfew:63214M the_curfew:63214H the_curfew:63214LM | aims the grapple gun from the hip, line fires and reels back in |
+| `haftAcross` | sable_choir:5LLL sable_choir:6LL | turns the spear and strikes across with the butt end |
+| `haftHammer` | sable_choir:c5H | spear held across, the haft brought down on them like a bar |
+| `haftSpin` | sable_choir:5HH sable_choir:4MM sable_choir:6HH | spear spun once round her body, the haft hits on the way past |
+| `haftSweep` | sable_choir:2H | crouched, the haft swept round along the floor |
+| `haftSweepSpin` | sable_choir:1H | drops low and spins a full circle with the spear along the floor |
+| `hammerFist` | breaker_nine:c5H gravel_saint:5LLL gravel_saint:c5H gravel_saint:6MM meridian:c5H meridian:6MM the_curfew:6MM understory:c5H understory:6MM | fist clubbing down at chest height |
+| `handToGround` | understory:214L understory:214M understory:214H understory:214LM | palm to the floor; roots snake out ahead |
+| `handspring` | staccato:63214LM | run of handsprings, each landing strikes, last one flips up |
+| `handspringOverhead` | staccato:63214H | higher handspring arcing over, sticks come down on the head |
+| `handspringSlide` | staccato:63214M | handspring into a low slide along the floor |
+| `handspringStrike` | staccato:63214L | forward handspring, lands into a low stick strike |
+| `hoist` | breaker_nine:4H breaker_nine:4HH | magnetic palm lifts them up off the ground |
+| `hook` | breaker_nine:5MM gravel_saint:5MM kiln:5MM ledger:5MM meridian:5MM ninefold:5MM paper_tiger:5MM staccato:5MM the_curfew:5MM understory:5MM | lead hook to chest or head |
+| `hookHammer` | drydock:c5H | the hook in her fist brought down like a hammer at chest height |
+| `hookHeavy` | breaker_nine:5LLL drydock:5LLL kiln:5LLL meridian:5LLL ninefold:5LLL paper_tiger:5LLL the_curfew:5LLL understory:5LLL | big rear hook, steps in, knocks down |
+| `hookOverhead` | drydock:6M | chain swung over her shoulder; the hook drops on the head of someone ahead |
+| `hookUp` | drydock:4L drydock:4H drydock:4HH | the hook swung straight up over her head on a short chain |
+| `hookWhirlDrop` | drydock:214L drydock:214M drydock:214H drydock:214LM | the hook whirls overhead two turns, then drops onto the floor ahead |
+| `jab` | breaker_nine:c5L drydock:c5L gravel_saint:c5L kiln:c5L ledger:c5L meridian:c5L ninefold:c5L sable_choir:c5L the_curfew:c5L understory:c5L | lead hand straight, head height |
+| `jabLong` | gravel_saint:f5L ledger:f5L meridian:f5L paper_tiger:f5L the_curfew:f5L understory:f5L | lead straight, leaning in, full reach |
+| `knee` | breaker_nine:c5M breaker_nine:dM drydock:c5M drydock:dM gravel_saint:dM kiln:c5M kiln:dM ledger:c5M ledger:dM meridian:c5M meridian:dM ninefold:c5M ninefold:dM paper_tiger:c5M paper_tiger:dM sable_choir:c5M sable_choir:dM staccato:c5M staccato:dM the_curfew:c5M the_curfew:dM understory:c5M understory:dM | rising knee to the body |
+| `launchKick` | staccato:3H | from a crouch, a straight-up kick that launches |
+| `leapAxe` | meridian:41236L meridian:41236M meridian:41236H meridian:41236LM | ground special: arcing leap forward, lands in an axe kick |
+| `leapingSlam` | sable_choir:214L sable_choir:214M sable_choir:214H sable_choir:214LM | arcing leap forward, spear raised in both hands, brought down onto the floor ahead |
+| `levitateUppercut` | breaker_nine:3H | he levitates upward with a rising fist |
+| `liftField` | breaker_nine:[2]8L breaker_nine:[2]8M breaker_nine:[2]8H breaker_nine:[2]8LM | palm up, a field lifts scrap and them upward |
+| `liftingHook` | the_curfew:5MMH the_curfew:2MH the_curfew:3H | low crouch, then a rising hook that lifts them off their feet |
+| `lightLance` | kiln:f5M | a spear of light forms in her lead hand and thrusts |
+| `lightThread` | kiln:f5L | reaches out; a thin thread of light extends from her fingertips |
+| `lowJab` | breaker_nine:2L breaker_nine:2LL drydock:2L drydock:2LL gravel_saint:2L gravel_saint:2LL kiln:2L kiln:2LL ledger:2L ledger:2LL meridian:2L meridian:2LL ninefold:2L ninefold:2LL paper_tiger:2L paper_tiger:2LL sable_choir:2L sable_choir:2LL staccato:2L staccato:2LL staccato:2LLL the_curfew:2L the_curfew:2LL understory:2L understory:2LL understory:3L | crouching jab at the shins |
+| `lowKick` | breaker_nine:2M breaker_nine:3L drydock:3L gravel_saint:2M gravel_saint:3L kiln:3L ledger:2M ledger:3L meridian:2M meridian:3L ninefold:3L paper_tiger:2M paper_tiger:3L staccato:2M staccato:3L staccato:3LL the_curfew:2M the_curfew:3L understory:1M | crouching kick along the floor |
+| `lowKickLong` | understory:2M | crouched long kick through the leaf litter |
+| `lowSweepLong` | the_curfew:3M | drops to one knee, long leg sweep along the floor |
+| `mastLightRise` | drydock:623L drydock:623M drydock:623H drydock:623MH | spins the chain straight up over her head inside a column of green mast-fire |
+| `noonDrop` | kiln:6M | small hop, both hands come down as a bar of light |
+| `noonHammer` | kiln:c5H | both glowing fists brought down overhead |
+| `overheadChop` | gravel_saint:6M meridian:6M the_curfew:6M understory:6M | hop forward, arm chops down onto a crouching head |
+| `overheadSmash` | gravel_saint:5HH gravel_saint:6HH | both fists raised and smashed down |
+| `palmHigh` | gravel_saint:4L gravel_saint:4LL meridian:4L meridian:4LL understory:4L understory:4LL | palm swatting upward above the head (anti-jump) |
+| `palmPush` | drydock:6LL gravel_saint:6LL | two-hand shove |
+| `parallaxDrop` | ninefold:421H | fades, reappears high and ahead, drops with both palms down |
+| `parallaxStep` | ninefold:421L ninefold:421M ninefold:421LM | he fades into three offset copies and steps out of the air somewhere else, then strikes |
+| `partyPopper` | paper_tiger:236L paper_tiger:236M paper_tiger:236H paper_tiger:236LM paper_tiger:236T | pulls a party popper; streamers shoot out as a projectile |
+| `pinpointJab` | kiln:6L | one finger jab with a tiny star at the tip |
+| `pocketJab` | the_curfew:6L the_curfew:6LL | short jab from the hip pocket, hand back to the pocket |
+| `polarityBurst` | breaker_nine:22L breaker_nine:22M breaker_nine:22H breaker_nine:22LM | claps hands, a magnetic pulse ring bursts out |
+| `pollenPuff` | understory:236L understory:236M understory:236H understory:236LM | blows a cloud of pink pollen from cupped hands |
+| `pratfallSlide` | paper_tiger:214L paper_tiger:214M paper_tiger:214H paper_tiger:214LM | deliberate pratfall slide along the floor |
+| `prismBurst` | kiln:214L kiln:214M kiln:214H kiln:214LM | opens both hands: light splits into a fan of rays |
+| `pullBack` | breaker_nine:4MM gravel_saint:4MM meridian:4MM paper_tiger:4MM understory:4M | hooks their arm and drags back |
+| `railShot` | breaker_nine:[4]6L breaker_nine:[4]6M breaker_nine:[4]6H breaker_nine:[4]6LM | two hands, a rail of metal fires forward at speed |
+| `rampartRush` | sable_choir:41236L sable_choir:41236M sable_choir:41236H sable_choir:41236LM | advances quickly behind both bracers crossed in front of her face, then a bracer strike |
+| `repelBurst` | breaker_nine:623L breaker_nine:623M breaker_nine:623H breaker_nine:623MH | both palms out, a repelling shock throws them off |
+| `risingArc` | the_curfew:4H | upward backhand arc with the gauntlet over her head |
+| `risingAria` | sable_choir:623L sable_choir:623M sable_choir:623H sable_choir:623MH | spear swung up from the floor in a full rising arc, she rises a little with it |
+| `risingCollar` | the_curfew:623L the_curfew:623M the_curfew:623H the_curfew:623MH | grabs at the collar height and rises with an uppercut, coat trailing |
+| `risingElbow` | gravel_saint:4M | elbow rising above the head (anti-air) |
+| `risingHalo` | kiln:4H | a halo rises over her head and cuts upward |
+| `risingKnee` | breaker_nine:2MM breaker_nine:3LL drydock:2MM drydock:3LL gravel_saint:2MM gravel_saint:3LL kiln:2MM ledger:2MM ledger:3LL meridian:2MM meridian:3LL ninefold:2MM paper_tiger:2MM paper_tiger:3LL sable_choir:2MM staccato:2MM the_curfew:2MM the_curfew:3LL understory:2MM understory:3LL | from a crouch, knee up into the chest |
+| `risingPalm` | gravel_saint:4H meridian:4H understory:4H | palm and forearm rising high (anti-air) |
+| `risingShoulder` | gravel_saint:623L gravel_saint:623M gravel_saint:623H gravel_saint:623MH | Gravel Saint 623: rises with shoulder and forearm, short hop |
+| `risingUppercut` | meridian:623L meridian:623M meridian:623H meridian:623MH | Meridian 623: leaps up with an uppercut inside a water column |
+| `rodLow` | breaker_nine:3M | low long rod thrust skimming the floor |
+| `rodPoke` | breaker_nine:f5L | short metal rod in hand, quick poke |
+| `rodReach` | breaker_nine:f5M | rod extends magnetically to full reach, thrust |
+| `rodUp` | breaker_nine:4L | rod snaps up above his head |
+| `rubberChicken` | paper_tiger:6M paper_tiger:6MM | hop forward and swat down with a rubber chicken |
+| `rugPull` | paper_tiger:1H | pulls a rug out from under them low |
+| `runGrab` | gravel_saint:41236L gravel_saint:41236M gravel_saint:41236H gravel_saint:41236MH | runs forward arms out, grabs and carries |
+| `rushPunch` | meridian:214L meridian:214M meridian:214H meridian:214MH | long lunge forward, straight punch at the end, water chain trailing |
+| `scrapSwing` | breaker_nine:5HH | scrap metal clumps on his arm, heavy swing, knocks down |
+| `shadowDrag` | kiln:1H | low reach, her shadow grabs their ankles and drags |
+| `shieldBackhand` | ledger:5HH ledger:4MM | Return swing of the door, lead side back across, rim first; weight shifts to the back foot. |
+| `shieldBank` | ledger:214L ledger:214M ledger:214H ledger:214LM | Throws the door with a low sidearm release angled at the floor or a wall; head watches it go; empty hand. |
+| `shieldBoss` | ledger:c5H ledger:6LL | Short straight punch with the shield arm: the round dial boss in the middle of the door leads, elbow tight. |
+| `shieldBreach` | ledger:41236L ledger:41236M ledger:41236H ledger:41236LM | Leans behind the raised door and charges forward at a run, legs pumping, head down behind the rim. |
+| `shieldCast` | ledger:236L ledger:236M ledger:236H ledger:236LM | Steps in and throws the door flat and spinning from the rear hip across the body, a discus release at chest height; empty hand follows through. |
+| `shieldDropHop` | ledger:6M | Small hop forward with the door lifted high, landing with the door brought down flat in front; lands on frame 18. |
+| `shieldEdge` | ledger:5LLL | Lead-arm jab that turns into a short forward chop with the shield rim; shield stays on the forearm. |
+| `shieldFloor` | ledger:22L ledger:22M ledger:22H ledger:22LM | Raises the door overhead in both hands and drives it edge-down into the floor in front of him; a shock ring spreads along the floor both ways. |
+| `shieldLift` | ledger:5MMH ledger:2MH ledger:4HH | Shield held flat on the forearm, driven upward from hip to above the head in one rising push; legs straighten. |
+| `shieldRaise` | ledger:4L ledger:4H | Door snapped up overhead at an angle like a roof, both feet planted; the top rim strikes. |
+| `shieldRimTap` | ledger:6L | Quick flick of the shield rim forward at face height, wrist turn only; body stays square. |
+| `shieldShoulder` | ledger:dH ledger:6H | Two steps forward, lead shoulder lowered behind the raised door, body braced; contact at the second step. |
+| `shieldSlide` | ledger:3M | Drops to one knee and slides forward, the door held edge-down along the floor in front like a plough. |
+| `shieldSweep` | ledger:2H ledger:1H | Crouched, the door swept low along the floor in a flat arc at ankle height; rear hand on the floor. |
+| `shieldSwing` | ledger:f5H ledger:6HH | Wide horizontal swing of the door from the rear side across the body, hips turn fully; follow-through to the lead side. |
+| `shieldThrowBack` | ledger:4X | Grabs, turns them under his arm and swings them round behind him off the edge of the door. |
+| `shieldThrowForward` | ledger:X | Grabs the collar with the free hand, pins them on the face of the door, then shoves them off it with the door. |
+| `shieldTwoStrike` | ledger:4M | Boss punch then a short rim chop on the same arm, two beats, small step forward between. |
+| `shoulderCharge` | breaker_nine:dH breaker_nine:6H drydock:dH drydock:6H gravel_saint:6H gravel_saint:dH gravel_saint:236L gravel_saint:236M gravel_saint:236H gravel_saint:236MH kiln:dH kiln:6H.q meridian:6H meridian:dH paper_tiger:dH staccato:dH the_curfew:dH understory:dH understory:6H | lowered shoulder driving forward |
+| `slide` | gravel_saint:3M meridian:3M | feet-first slide along the floor |
+| `slipJab` | paper_tiger:6L paper_tiger:6LL | sleight-of-hand jab, a card appears in her fingers |
+| `somersaultHeel` | staccato:j.2H | front flip in the air, heel drops onto them |
+| `spearChopLeap` | sable_choir:6M | small hop forward, spear chopped down from overhead |
+| `spearDoubleThrust` | sable_choir:4M | two short spear thrusts, one high, one middle |
+| `spearLift` | sable_choir:5MMH sable_choir:2MH sable_choir:3LL sable_choir:3H | spear blade scooped up from low to over her head, lifting them |
+| `spearLow` | sable_choir:2M sable_choir:3L | crouched, spear thrust low along the floor at the shins |
+| `spearLowLunge` | sable_choir:3M | drops into a deep low lunge, spear skimming the floor |
+| `spearLunge` | sable_choir:236L sable_choir:236M sable_choir:236H sable_choir:236LM | long running lunge, spear level, war skirt flaring behind |
+| `spearThrowBack` | sable_choir:4X | grabs, turns on her heel and flings them behind her |
+| `spearThrowForward` | sable_choir:X | hooks them with the spear haft, turns and throws them forward |
+| `spearThrust` | sable_choir:f5M sable_choir:5MM | two-handed straight spear thrust at chest height, back foot planted |
+| `spearThrustLong` | sable_choir:f5H | deep lunge, spear held at the very end of the haft, maximum reach |
+| `spearTip` | sable_choir:f5L sable_choir:6L | quick one-handed jab with the leaf-bladed spear tip at head height |
+| `spearVault` | sable_choir:22L sable_choir:22M sable_choir:22H sable_choir:22LM | plants the spear butt and vaults over it feet first, kicks down as she lands |
+| `spearWheel` | sable_choir:4H sable_choir:4HH | spear wheeled overhead in a full vertical circle in front of her |
+| `spinningSticks` | staccato:22L staccato:22M staccato:22H staccato:22LM | spins in place, sticks blurring around him in a circle |
+| `sporeBurst` | understory:63214L understory:63214M understory:63214H understory:63214LM | a fungus bulb swells on the floor ahead and bursts |
+| `springKnee` | staccato:6H | springs forward off both feet, flying knee to the chest |
+| `stepJab` | breaker_nine:dL drydock:dL drydock:6L gravel_saint:6L gravel_saint:dL kiln:dL ledger:dL meridian:6L meridian:6LL meridian:dL ninefold:dL paper_tiger:dL sable_choir:dL staccato:dL the_curfew:dL understory:dL understory:6L | step forward, then jab |
+| `stickCross` | staccato:5LLLL | both sticks cross-strike in an X at chest height, knocks down |
+| `stickFlick` | staccato:f5L | long flick of the lead stick at head height |
+| `stickFlurry` | staccato:6MM staccato:4M staccato:214L staccato:214M staccato:214H staccato:214LM | rapid alternating stick hits, like a drum roll, last hit bigger |
+| `stickHammer` | staccato:c5H | both sticks raised together and brought down hard |
+| `stickLunge` | staccato:236L staccato:236M staccato:236H staccato:236LM | long lunge with both sticks thrust forward together |
+| `stickSweep` | staccato:f5H | wide horizontal sweep with both sticks, body turning |
+| `stickTap` | staccato:c5L staccato:5LL staccato:5LLL | quick single-stick tap from the wrist, close |
+| `stickTwin` | staccato:6L staccato:6LL | two fast alternating taps, left then right |
+| `stickTwirl` | staccato:j.6M | in the air, both sticks spinning like rotor blades |
+| `stickUp` | staccato:4L staccato:4LL staccato:4H | lead stick snaps upward above the head |
+| `stomp` | breaker_nine:j.2H gravel_saint:22L gravel_saint:22M gravel_saint:22H gravel_saint:22LM kiln:j.2H the_curfew:j.2H understory:j.2H | big foot stomp, shockwave along the floor |
+| `straightLong` | gravel_saint:f5M ledger:f5M meridian:f5M paper_tiger:f5M staccato:f5M understory:f5M | long medium straight in a low stance |
+| `streamerWhip` | paper_tiger:41236L paper_tiger:41236M paper_tiger:41236H paper_tiger:41236LM | a long party streamer whips out and drags back |
+| `sunbreakRam` | kiln:6H | charges, the light behind her bursting forward |
+| `sunriseUppercut` | kiln:5MMH kiln:3H | crouches, then rises with an uppercut trailing a sunrise arc |
+| `superActThree` | sable_choir:214214H | running thrust, six fast thrusts, then a high leap and the spear brought down |
+| `superCompound` | ledger:214214H | Charging strike behind the door, then a flurry of five strikes alternating boss punch, rim chop and shoulder, each one bigger, ending in a full-body overhead door swing. |
+| `superCurtainCall` | staccato:236236H | eight strikes from every side, bouncing off both walls, then a crash down |
+| `superEclipse` | kiln:236236H | light and dark close around them like an eclipse, then burst |
+| `superForest` | understory:236236H | roots, vines and fungus erupt in a line, then the whole floor lifts |
+| `superFullChorus` | sable_choir:236236H | plants the spear, the organ-pipe war horns on her armour blare; visible waves of sound roll across the stage |
+| `superFullThrottle` | drydock:214214H | the Gull in full green fire runs them the length of the stage and wheelies into the wall |
+| `superGrab` | gravel_saint:236236H | Gravel Saint super: palm to the chest, hauls them up and brings them down |
+| `superLongNight` | the_curfew:236236H | grapples off screen, three lit strikes from different angles, drops down behind them |
+| `superMastFire` | drydock:236236H | chain lashes out, wraps them, she hauls them high up the burning chain, every mast-light flares, she brings them down |
+| `superNineMoments` | ninefold:214214H | a short palm, then eight see-through copies of him step out of the air one after another and strike |
+| `superNinthBeat` | ninefold:236236H | hands lowered, every watch on his sleeve chimes; white-gold fire pours out across the stage in waves |
+| `superPaidInFull` | ledger:236236H | Plants the rear foot, winds the door far back over the shoulder and throws it with his whole body; then stands upright, one hand raised to catch it as it comes home. |
+| `superPartysOver` | paper_tiger:236236H | paper decoys pile in from every side with gag weapons, then a cake explodes |
+| `superScrapstorm` | breaker_nine:236236H | all the scrap on the stage tears loose and sweeps across five times, then slams down |
+| `superWave` | meridian:236236H | Meridian super: dashes forward inside a wall of water, ends in an upward crash |
+| `surpriseBox` | paper_tiger:623L paper_tiger:623M paper_tiger:623H paper_tiger:623MH | a jack-in-the-box springs up from the floor in front of her |
+| `sweep` | breaker_nine:2H gravel_saint:2H meridian:2H staccato:2H the_curfew:2H | crouching spin sweep |
+| `sweepLow` | understory:2H | crouched spin sweep, leaves fly |
+| `sweepSpin` | breaker_nine:1H gravel_saint:1H meridian:1H staccato:1H the_curfew:1H understory:1H | long slow full-body sweep |
+| `swingWide` | gravel_saint:f5H meridian:f5H meridian:6HH understory:6HH | huge horizontal swing, very long reach |
+| `thornRise` | understory:623L understory:623M understory:623H understory:623MH | a thorn column erupts as she rises with it |
+| `throwBack` | breaker_nine:4X gravel_saint:4X kiln:4X meridian:4X paper_tiger:4X staccato:4X the_curfew:4X understory:4X | grab, swing round, toss behind (swaps sides) |
+| `throwFlare` | the_curfew:236L the_curfew:236M the_curfew:236H the_curfew:236LM | flicks a flare from the belt underhand; it pops in a bright burst |
+| `throwForward` | breaker_nine:X gravel_saint:X kiln:X meridian:X paper_tiger:X staccato:X the_curfew:X understory:X | grab, turn, toss forward |
+| `throwRock` | gravel_saint:214L gravel_saint:214M gravel_saint:214H gravel_saint:214LM | tears up a rock, lobs it overhand |
+| `tkDrawIn` | ninefold:41236L ninefold:41236M ninefold:41236H ninefold:41236LM | crouched, hand reaches out along the floor and drags back; the floor slides toward him |
+| `tkFlick` | ninefold:f5L ninefold:6L | two fingers flick forward from the chest; the air in front of him ripples out to arm length |
+| `tkFlickDown` | ninefold:6LL | second flick, fingers pointed downward; the ripple drops onto their head |
+| `tkFloorSweep` | ninefold:2H ninefold:1H | crouched, arm swept wide and low; the floor dust whips round in an arc |
+| `tkGrip` | ninefold:214L ninefold:214M ninefold:214H ninefold:214LM | arm out, fingers close slowly into a fist; a grip of air closes far ahead |
+| `tkHurl` | ninefold:236L ninefold:236M ninefold:236H ninefold:236LM | reaches back as a plate lifts beside him, then throws it with a sweep of the arm |
+| `tkLift` | ninefold:5MMH ninefold:3LL ninefold:4HH ninefold:3H | palm turned up and raised from the hip to above the head; the target rises with it |
+| `tkLowPush` | ninefold:2M ninefold:3M | crouched, palm pushed out low along the floor; dust skids ahead |
+| `tkPalm` | ninefold:c5H | short heavy palm at chest height, the air in front of it dents inward |
+| `tkPalmUp` | ninefold:4L ninefold:4H | standing, palm snapped straight up above his head to catch a jumper |
+| `tkPlateDrop` | ninefold:6M | he looks up and lowers one hand; a plate falls from above onto the space ahead |
+| `tkPlateRam` | ninefold:6H | arm thrust forward; a floating plate rams ahead of him at arm length |
+| `tkPlateReturn` | ninefold:5HH | backhand the other way; the plate swings back across |
+| `tkPlateSwing` | ninefold:f5H ninefold:6HH | hand sweeps wide; a floating survey plate swings round in front of him at chest height |
+| `tkPush` | ninefold:f5M | open palm pushed straight out, no step; a pane of rippling air shoves forward |
+| `tkPushPull` | ninefold:4M | pushes out, then closes the hand and draws it back, two pulses |
+| `tkRelease` | ninefold:4MM | opens the hand and turns away; whatever he held is flung off |
+| `tkShove` | ninefold:dH | glides forward, both palms thrust out; a wall of air shoves ahead of him |
+| `tkStill` | ninefold:22L ninefold:22M ninefold:22H ninefold:22LM | two fingers pointed ahead; a small knot of still, shimmering air hangs where he points |
+| `tkThrowBehind` | ninefold:4X | grabs, they float up and drift over his head, dropped behind him |
+| `tkThrowLift` | ninefold:X | grabs the collar, lifts them with his mind above head height, drops them ahead |
+| `traitAnchor` | breaker_nine:T | slams a magnetic anchor spike into the floor ahead |
+| `traitBrace` | gravel_saint:T | Gravel Saint braces, arms crossed, plates rise; ends in a shove |
+| `traitBracers` | sable_choir:T | both bracers crossed in front of her, braced; on contact they flare and she smashes forward with one |
+| `traitBurst` | gravel_saint:2T | Gravel Saint crouches, slate bursts off his body both ways |
+| `traitCatchUp` | ninefold:2T | blinks out and is standing where his echo was; the echo is gone |
+| `traitCordon` | the_curfew:T | fires an anchor into the floor ahead; a taut cable barrier snaps up |
+| `traitCount` | staccato:T | clicks the sticks together four times, nodding the count |
+| `traitCounter` | the_curfew:2T | still, notebook closed, weight back: on a touch she slips and answers with a rising palm |
+| `traitDecoy` | paper_tiger:T | a paper decoy of her unfolds ahead, life-size |
+| `traitDouble` | staccato:2T | spins both sticks fast, grins, bounces on his toes |
+| `traitEcho` | ninefold:T | touches a watch on his sleeve; a see-through copy of him stays where he stood |
+| `traitField` | breaker_nine:2T | arms raised, scrap lifts off the floor around him (hold) |
+| `traitGather` | kiln:2T | hands cupped at the chest, light collects and grows (hold) |
+| `traitHookThrow` | drydock:T | throws the burning hook straight out; on a catch she reels them in |
+| `traitPull` | meridian:T | Meridian holds a hand out and draws the water in (loops while held) |
+| `traitPush` | meridian:2T | Meridian sweeps both arms outward, a wave pushes away |
+| `traitRecall` | ledger:2T | Raises the empty hand, palm open, toward the thrown door; a slight crouch, then the catch on the forearm. |
+| `traitRootWalk` | understory:2T | sinks into moss, rises from a bed elsewhere |
+| `traitSettleUp` | ledger:T | Short sharp shove of the door forward with both arms from a guard stance; feet do not move. |
+| `traitSow` | understory:T | kneels and presses seeds into the floor; moss spreads |
+| `traitStoke` | drydock:2T | braces and draws the chain through her fist; green fire climbs it link by link |
+| `traitSwap` | paper_tiger:2T | puff of confetti, she and her paper decoy swap |
+| `traitToRadiant` | kiln:T.r | she breathes in, light floods back from the core outward |
+| `traitToVoid` | kiln:T | her glow goes out, hair and eyes go dark, a cold pulse |
+| `traitWarCry` | sable_choir:2T | throws her head back and shouts; the war horns on her shoulders blare |
+| `twinHalos` | kiln:4M | two halos spin out from her hands at chest height |
+| `uppercut` | breaker_nine:5MMH breaker_nine:2MH drydock:5MMH drydock:2MH drydock:3H gravel_saint:5MMH gravel_saint:2MH gravel_saint:3MH gravel_saint:4HH gravel_saint:3H kiln:2MH ledger:3H meridian:5MMH meridian:2MH meridian:3MH meridian:4HH meridian:3H ninefold:2MH paper_tiger:5MMH paper_tiger:2MH paper_tiger:3H staccato:5MMH staccato:2MH the_curfew:4HH understory:5MMH understory:2MH | rear uppercut from low, launches |
+| `uppercutLow` | understory:3H | from a crouch, sprouting upward fist |
+| `vaultStrike` | staccato:6M | plants a stick, vaults over it and strikes down on the head |
+| `vineLash` | understory:41236L understory:41236M understory:41236H understory:41236LM | a long vine whips out from her sleeve and snaps back |
+| `voidFlick` | kiln:f5L.q | short flick; a black afterimage snaps back a beat later |
+| `voidLift` | kiln:4H.q | rising palm; shadow claws up after it |
+| `voidLow` | kiln:2M.q | low hollow jab, its shadow lashes along the floor |
+| `voidPool` | kiln:63214L kiln:63214M kiln:63214H kiln:63214LM | pours darkness onto the floor ahead; it boils up |
+| `voidStrike` | kiln:f5M.q | short straight with a dark echo striking again |
+| `voidSweep` | kiln:2H.q | low sweep, the dark ripples out and trips |
+| `voidSwing` | kiln:f5H.q | heavy swing, the shadow of it follows through a second time |
+| `voidTether` | kiln:41236L kiln:41236M kiln:41236H kiln:41236LM | flings a dark tether that hooks them and yanks them in |
+| `vowDrydock` | drydock:IX | slow open palm, the hook held back in the other hand with a mast-light flame on it |
+| `vowGauntlet` | the_curfew:IX | raises the gauntlet, clenches it once, sets her stance |
+| `vowGround` | understory:IX | presses her palm into the ground and holds it |
+| `vowHalo` | kiln:IX | a halo forms over her head, she touches it and it fades |
+| `vowLedger` | ledger:IX | Plants both feet, door held flat in front; taps the dial boss twice with two fingers, then drives a slow straight boss punch forward. |
+| `vowLodestone` | breaker_nine:IX | holds up a lodestone, it hums, he pockets it |
+| `vowNinefold` | ninefold:IX | slow open palm toward their chest, nine watch faces ticking in the air around the hand |
+| `vowPalm` | gravel_saint:IX meridian:IX | slow, deliberate open palm to the chest |
+| `vowPinky` | paper_tiger:IX | holds up a pinky, kisses it, grins |
+| `vowSpear` | sable_choir:IX | slow open palm to their chest, spear held upright in the other hand |
+| `vowStick` | staccato:IX | taps one stick to his chest twice, points it forward |
+| `wideSwing` | paper_tiger:f5H | swings a giant lollipop in a wide arc |
+| `yoyoUp` | paper_tiger:4L paper_tiger:4LL | a yo-yo shoots straight up and snaps back |
 
 <!-- framedata:end -->

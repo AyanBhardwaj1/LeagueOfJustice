@@ -3,7 +3,7 @@
   "name": "Breaker Nine",
   "realName": "Dev Raman",
   "health": 10000,
-  "body": {"height": 188, "build": "rangy", "mass": 1, "colors": ["#1d1d1f", "#f2c200", "#3a8dff"]},
+  "body": {"height": 188, "build": "rangy", "mass": 1, "colors": ["#1d1d1f", "#f2c200", "#3a7bff"]},
   "walk": {"forward": 3.5, "back": 3.3},
   "dash": {"forward": [22, 105], "back": [20, 110, 7]},
   "jump": {"prejump": 5, "height": 145, "frames": 46, "forward": 4, "back": 3.8},
@@ -13,6 +13,7 @@
     "air": [[-22, 10, 44, 124], [-13, 134, 26, 30]]
   },
   "push": {"stand": [-20, 0, 40, 175], "crouch": [-22, 0, 44, 113], "air": [-18, 20, 36, 133]},
+  "fx": {"air": "hover"},
   "moves": [
     {
       "id": "c5L",
@@ -1350,7 +1351,7 @@
           "strength": 0
         }
       ],
-      "cancel": ["chain", "special", "super"],
+      "cancel": ["special", "super"],
       "chain": [],
       "motion": [],
       "invuln": [],
@@ -1997,7 +1998,8 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "rail"
       },
       "onHit": 1,
       "onBlock": -5,
@@ -2045,7 +2047,8 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "rail"
       },
       "onHit": 1,
       "onBlock": -5,
@@ -2093,7 +2096,8 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "rail"
       },
       "onHit": 1,
       "onBlock": -5,
@@ -2143,7 +2147,8 @@
           "juggle": 1,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "rail"
       },
       "onHit": 61,
       "onBlock": -3,
@@ -2190,7 +2195,8 @@
       "onHit": 52,
       "onBlock": -15,
       "anim": "liftField",
-      "tags": ["antiair", "charge"]
+      "tags": ["antiair", "charge"],
+      "fx": {"name": "magnetField", "push": true}
     },
     {
       "id": "[2]8M",
@@ -2232,7 +2238,8 @@
       "onHit": 53,
       "onBlock": -18,
       "anim": "liftField",
-      "tags": ["reversal", "antiair", "charge"]
+      "tags": ["reversal", "antiair", "charge"],
+      "fx": {"name": "magnetField", "push": true}
     },
     {
       "id": "[2]8H",
@@ -2274,7 +2281,8 @@
       "onHit": 53,
       "onBlock": -21,
       "anim": "liftField",
-      "tags": ["reversal", "antiair", "charge"]
+      "tags": ["reversal", "antiair", "charge"],
+      "fx": {"name": "magnetField", "push": true}
     },
     {
       "id": "[2]8LM",
@@ -2333,7 +2341,8 @@
       "onHit": 59,
       "onBlock": -19,
       "anim": "liftField",
-      "tags": ["reversal", "antiair", "charge"]
+      "tags": ["reversal", "antiair", "charge"],
+      "fx": {"name": "magnetField", "push": true}
     },
     {
       "id": "236L",
@@ -2377,7 +2386,8 @@
       "anim": "fieldLine",
       "tags": ["long", "zone"],
       "hurtExtra": [[14, 28, 20, 130, 248, 12]],
-      "note": "Reaches to his nearest anchor ahead when one stands within 400 cm (trait code stretches the box)."
+      "note": "Reaches to his nearest anchor ahead when one stands within 400 cm (trait code stretches the box).",
+      "fx": "magnetField"
     },
     {
       "id": "236M",
@@ -2421,7 +2431,8 @@
       "anim": "fieldLine",
       "tags": ["long", "zone"],
       "hurtExtra": [[15, 29, 20, 100, 248, 12]],
-      "note": "Reaches to his nearest anchor ahead when one stands within 400 cm (trait code stretches the box)."
+      "note": "Reaches to his nearest anchor ahead when one stands within 400 cm (trait code stretches the box).",
+      "fx": "magnetField"
     },
     {
       "id": "236H",
@@ -2465,7 +2476,8 @@
       "anim": "fieldLine",
       "tags": ["long", "zone"],
       "hurtExtra": [[16, 30, 20, 4, 248, 14]],
-      "note": "Reaches to his nearest anchor ahead when one stands within 400 cm (trait code stretches the box)."
+      "note": "Reaches to his nearest anchor ahead when one stands within 400 cm (trait code stretches the box).",
+      "fx": "magnetField"
     },
     {
       "id": "236LM",
@@ -2525,7 +2537,8 @@
       "onBlock": -6,
       "anim": "fieldLine",
       "tags": ["long", "zone"],
-      "hurtExtra": [[13, 29, 20, 120, 268, 14]]
+      "hurtExtra": [[13, 29, 20, 120, 268, 14]],
+      "fx": "magnetField"
     },
     {
       "id": "22L",
@@ -2568,13 +2581,15 @@
           "juggle": 1,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "metal"
       },
       "onHit": 1,
       "onBlock": -5,
       "anim": "polarityBurst",
       "tags": ["projectile", "zone"],
-      "note": "Bursts at the anchor nearest the opponent; with no anchor, around himself."
+      "note": "Bursts at the anchor nearest the opponent; with no anchor, around himself.",
+      "fx": "magnetField"
     },
     {
       "id": "22M",
@@ -2617,13 +2632,15 @@
           "juggle": 1,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "metal"
       },
       "onHit": 61,
       "onBlock": -5,
       "anim": "polarityBurst",
       "tags": ["projectile", "zone"],
-      "note": "Bursts at the anchor nearest the opponent; with no anchor, around himself."
+      "note": "Bursts at the anchor nearest the opponent; with no anchor, around himself.",
+      "fx": "magnetField"
     },
     {
       "id": "22H",
@@ -2666,13 +2683,15 @@
           "juggle": 1,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "metal"
       },
       "onHit": 61,
       "onBlock": -5,
       "anim": "polarityBurst",
       "tags": ["projectile", "zone"],
-      "note": "Bursts at the anchor nearest the opponent; with no anchor, around himself."
+      "note": "Bursts at the anchor nearest the opponent; with no anchor, around himself.",
+      "fx": "magnetField"
     },
     {
       "id": "22LM",
@@ -2718,13 +2737,15 @@
           "juggle": 1,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "metal"
       },
       "onHit": 64,
       "onBlock": -3,
       "anim": "polarityBurst",
       "tags": ["projectile", "zone"],
-      "note": "Bursts at every anchor and around himself."
+      "note": "Bursts at every anchor and around himself.",
+      "fx": "magnetField"
     },
     {
       "id": "214L",
@@ -2767,7 +2788,8 @@
       "onBlock": -4,
       "anim": "floatBack",
       "tags": ["escape"],
-      "hurtExtra": [[15, 23, 12, 0, 58, 22]]
+      "hurtExtra": [[15, 23, 12, 0, 58, 22]],
+      "fx": "hover"
     },
     {
       "id": "214M",
@@ -2810,7 +2832,8 @@
       "onBlock": -4,
       "anim": "floatBack",
       "tags": ["escape"],
-      "hurtExtra": [[17, 26, 12, 60, 54, 50]]
+      "hurtExtra": [[17, 26, 12, 60, 54, 50]],
+      "fx": "hover"
     },
     {
       "id": "214H",
@@ -2853,7 +2876,8 @@
       "onBlock": -4,
       "anim": "floatDrop",
       "tags": ["escape"],
-      "hurtExtra": [[21, 31, 10, 40, 58, 90]]
+      "hurtExtra": [[21, 31, 10, 40, 58, 90]],
+      "fx": "hover"
     },
     {
       "id": "214LM",
@@ -2896,7 +2920,8 @@
       "onBlock": -1,
       "anim": "floatDrop",
       "tags": ["escape", "overhead", "bounce"],
-      "hurtExtra": [[17, 27, 10, 0, 58, 120]]
+      "hurtExtra": [[17, 27, 10, 0, 58, 120]],
+      "fx": "hover"
     },
     {
       "id": "623L",
@@ -2938,7 +2963,8 @@
       "onHit": 44,
       "onBlock": -16,
       "anim": "repelBurst",
-      "tags": ["reversal"]
+      "tags": ["reversal"],
+      "fx": {"name": "magnetField", "push": true}
     },
     {
       "id": "623M",
@@ -2980,7 +3006,8 @@
       "onHit": 45,
       "onBlock": -19,
       "anim": "repelBurst",
-      "tags": ["reversal"]
+      "tags": ["reversal"],
+      "fx": {"name": "magnetField", "push": true}
     },
     {
       "id": "623H",
@@ -3022,7 +3049,8 @@
       "onHit": 45,
       "onBlock": -22,
       "anim": "repelBurst",
-      "tags": ["reversal"]
+      "tags": ["reversal"],
+      "fx": {"name": "magnetField", "push": true}
     },
     {
       "id": "623MH",
@@ -3081,7 +3109,8 @@
       "onHit": 53,
       "onBlock": -18,
       "anim": "repelBurst",
-      "tags": ["reversal"]
+      "tags": ["reversal"],
+      "fx": {"name": "magnetField", "push": true}
     },
     {
       "id": "236236H",
@@ -3208,7 +3237,8 @@
       "anim": "superScrapstorm",
       "tags": ["super", "reversal", "fullscreen"],
       "hurtExtra": [[10, 58, 20, 60, 628, 70]],
-      "note": "Every scrap of metal in the stage tears loose and sweeps across it five times, then slams down. Super flash 40 frames before frame 1."
+      "note": "Every scrap of metal in the stage tears loose and sweeps across it five times, then slams down. Super flash 40 frames before frame 1.",
+      "fx": "magnetField"
     },
     {
       "id": "T",
@@ -3231,7 +3261,8 @@
       "onBlock": null,
       "anim": "traitAnchor",
       "tags": ["trait", "zone"],
-      "note": "Drives a magnetic anchor into the floor 100 cm ahead (at most 2; a third pulls up the oldest)."
+      "note": "Drives a magnetic anchor into the floor 100 cm ahead (at most 2; a third pulls up the oldest).",
+      "fx": "spike"
     },
     {
       "id": "2T",
@@ -3255,7 +3286,8 @@
       "onBlock": null,
       "anim": "traitField",
       "tags": ["trait"],
-      "note": "Hold: charge rises 8 per frame while held; scrap lifts off the floor around him."
+      "note": "Hold: charge rises 8 per frame while held; scrap lifts off the floor around him.",
+      "fx": "magnetField"
     },
     {
       "id": "IX",
@@ -3388,6 +3420,25 @@
     "vars": {"charge": 0, "anchors": 1},
     "start": {"charge": 300, "anchors": 0},
     "max": {"charge": 1000, "anchors": 2},
+    "hits": {
+      "line": {
+        "at": 1,
+        "len": 1,
+        "box": [[-10, 0, 20, 30]],
+        "damage": 250,
+        "chip": 0,
+        "guard": "low",
+        "hitstun": 18,
+        "blockstun": 12,
+        "hitstop": 5,
+        "push": [6, 8],
+        "knock": "none",
+        "launch": [0, 0],
+        "juggle": 1,
+        "meter": [30, 0],
+        "strength": 0
+      }
+    },
     "params": {"bankPerFrame": 8, "liveDrain": 2, "contactCost": 150, "liveMin": 100},
     "rules": {
       "maxAnchors": 2,
@@ -3397,7 +3448,6 @@
       "soloReach": 400,
       "lineHeight": 30,
       "rehitFrames": 40,
-      "lineHit": {"damage": 250, "guard": "low", "hitstun": 18, "blockstun": 12, "hitstop": 5, "juggle": 1},
       "shotStepUp": {"speedPercent": 125, "extraHits": 1},
       "bound": {
         "extraHit": {
@@ -3420,14 +3470,40 @@
   },
   "tag": {"entry": "dH", "assist": "[4]6M"},
   "lines": {
-    "intro": ["Stand clear of the line, please.", "Safety briefing. You're in danger.", "This is going to be a shock. To you.", "Live line. Don't touch."],
+    "intro": ["Stand clear of the line, please.", "Safety briefing. You're in danger.", "Empty your pockets. Seriously. Now.", "Everything here's got iron in it. Including you."],
     "win": ["Power's back on. You're welcome.", "Watt did you expect?"],
     "versus": {
       "redline": "Bea. Get off my pylon.",
-      "ninefold": "Let's talk wavelengths. After.",
-      "the_regent": "You're not on the grid, pal. You're off it."
+      "ninefold": "You lift with your head. I lift with the grid.",
+      "ledger": "Steel door, is it? Lovely. Come here.",
+      "the_regent": "Nine iron moons. Iron, pal."
     },
-    "super": ["Stand clear! Rolling blackout!"],
+    "super": ["Stand clear! Scrapstorm!"],
     "source": "docs/story/fighters/breaker_nine.md"
+  },
+  "animNotes": {
+    "rodPoke": "short metal rod in hand, quick poke",
+    "rodReach": "rod extends magnetically to full reach, thrust",
+    "girderSwing": "swings a floating girder in a wide arc",
+    "scrapSwing": "scrap metal clumps on his arm, heavy swing, knocks down",
+    "airScrapOrbit": "in the air, scrap orbits him fast",
+    "boltFlick": "flicks a bolt off his palm, quick",
+    "rodUp": "rod snaps up above his head",
+    "girderDrop": "raises his hand, a girder drops from above onto them",
+    "rodLow": "low long rod thrust skimming the floor",
+    "hoist": "magnetic palm lifts them up off the ground",
+    "levitateUppercut": "he levitates upward with a rising fist",
+    "airGirder": "in the air, an overhead girder swing",
+    "railShot": "two hands, a rail of metal fires forward at speed",
+    "liftField": "palm up, a field lifts scrap and them upward",
+    "fieldLine": "traces a line in the air; metal snaps along it to the target",
+    "polarityBurst": "claps hands, a magnetic pulse ring bursts out",
+    "floatBack": "floats backward off the ground, feet dangling",
+    "floatDrop": "floats up and back, then drops with a stomp",
+    "repelBurst": "both palms out, a repelling shock throws them off",
+    "superScrapstorm": "all the scrap on the stage tears loose and sweeps across five times, then slams down",
+    "traitAnchor": "slams a magnetic anchor spike into the floor ahead",
+    "traitField": "arms raised, scrap lifts off the floor around him (hold)",
+    "vowLodestone": "holds up a lodestone, it hums, he pockets it"
   }
 }

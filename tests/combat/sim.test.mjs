@@ -19,7 +19,8 @@ if (!fs.existsSync(simPath)) {
   const rules = loadRules();
   const stageFile = path.join(ROOT, 'data', 'stages', 'tidal_lock.json');
   const stage = fs.existsSync(stageFile) ? JSON.parse(fs.readFileSync(stageFile, 'utf8')) : null;
-  const ids = ['meridian', 'gravel_saint'];
+  // the combat desk's kits (slots 1-8) that exist; each attacks Meridian (Meridian attacks Gravel Saint)
+  const ids = ['meridian', 'gravel_saint', 'the_curfew', 'staccato', 'kiln', 'breaker_nine', 'understory', 'paper_tiger'].filter((id) => fs.existsSync(path.join(ROOT, 'data', 'fighters', id + '.json')));
   const data = Object.fromEntries(ids.map((id) => [id, fighter(id)]));
 
   const dirBits = (digit, facing) => {
@@ -73,7 +74,10 @@ if (!fs.existsSync(simPath)) {
   }
 
   for (const aId of ids) {
-    const moves = data[aId].moves.filter((mv) => (mv.kind === 'normal' || mv.kind === 'command') && !mv.chainOnly && mv.from[0] !== 'dash' && mv.hits.length);
+    // moves whose trait requirement is met at round start (Kiln's void twins need stance 1: the sim plays the radiant one)
+    const start = (data[aId].trait && data[aId].trait.start) || {};
+    const ready = (mv) => !mv.requires || ((start[mv.requires.var] ?? 0) >= (mv.requires.min ?? -Infinity) && (start[mv.requires.var] ?? 0) <= (mv.requires.max ?? Infinity));
+    const moves = data[aId].moves.filter((mv) => (mv.kind === 'normal' || mv.kind === 'command') && !mv.chainOnly && mv.from[0] !== 'dash' && mv.hits.length && ready(mv));
     const dId = aId === 'meridian' ? 'gravel_saint' : 'meridian';
     let okHit = 0, okBlock = 0;
     const badHit = [], badBlock = [];

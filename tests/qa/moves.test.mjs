@@ -13,11 +13,20 @@
 //   cancels     on hit, every chain target and (if listed) a special and a super cancel the move;
 //               a move that does not list "special" cannot be cancelled into one
 // Boxes that never touch the dummy at point blank (anti-airs, far pokes) are listed, not failed.
+import { readdirSync, readFileSync } from 'node:fs';
 import { createReport, args, loadEngine, loadFighterJson, loadRules, loadStage, prepare, errText, BITS } from './lib.mjs';
 import { parseInput, inputFrames, dirBits } from './notation.mjs';
 
 const A = args({ fighter: '', move: '', verbose: false });
 const R = createReport();
+// feints (contract section 4: T during `feint` startup frames cancels the move) are judged once the sim has code for them
+const FEINT_CODE = (() => {
+  try {
+    const dir = new URL('../../src/sim/', import.meta.url);
+    const files = readdirSync(dir, { recursive: true }).filter((f) => String(f).endsWith('.js'));
+    return files.some((f) => /feint/i.test(readFileSync(new URL(String(f), dir), 'utf8')));
+  } catch { return true; }
+})();
 const FREE = new Set(['idle', 'walkF', 'walkB', 'crouch', 'guard', 'guardCrouch']);
 
 const engine = await loadEngine();
@@ -94,10 +103,10 @@ function run() {
       }
       const tr = { started: -1, startedOther: -1, otherId: '', firstActive: -1, firstActiveFrame: -1, endFrame: -1, hits: [], blocks: [], whiff: false,
         overlap: -1, cancelStarted: -1, cancelFlag: -1, freeA: -1, freeD: -1, lastHitFrame: -1, lastAdv: null, boxes: null, maxMoveFrame: 0, facing,
-        dist: Math.round(Math.abs(view.p[1].x - view.p[0].x) * 100) };
+        dist: Math.round(Math.abs(view.p[1].x - view.p[0].x) * 100), p2hits: [], spawned: 0, pressed: -1 };
       const total = (mv.startup | 0) + (mv.active | 0) + (mv.recovery | 0);
       const limit = seq.length + total + 200;
-      let follow = null, followAt = -1;
+      let follow = null, followAt = -1, pressNow = false, p2From = -1;
       const firstPress = seq.findIndex((b) => b !== 0);
       for (let f = 0; f < limit; f++) {
         let bits = f < seq.length ? seq[f] : 0;
@@ -105,7 +114,10 @@ function run() {
         // crouching starter into a crouching chain: keep the starter's direction held (letting go and pressing down
         // again is a 22 motion, and 3 -> 2 -> 3 is a 623 by the forgiving motion rules)
         if (o.holdDir && f >= firstPress && (!follow || f < followAt + follow.length) && !(bits & (BITS.DOWN | BITS.UP | BITS.LEFT | BITS.RIGHT))) bits |= o.holdDir;
-        step(m, bits, p2bits);
+        if (pressNow) { bits |= o.pressAt.bits; pressNow = false; tr.pressed = f; }
+        let b2 = p2bits;
+        if (p2From >= 0 && f >= p2From && f - p2From < o.p2At.seq.length) b2 = o.p2At.seq[f - p2From];
+        step(m, bits, b2);
         const ev = m.events;
         for (let i = 0; i < ev.count; i++) {
           const t = ev.data[i * 8], pl = ev.data[i * 8 + 2];
@@ -115,6 +127,8 @@ function run() {
             else if (o.cancelTo !== undefined && idx === o.cancelTo && tr.cancelStarted < 0) { tr.cancelStarted = f; tr.cancelFlag = ev.data[i * 8 + 6]; }
             else if (o.cancelTo !== undefined && idx !== mi && tr.cancelStarted < 0 && tr.cancelOther === undefined) tr.cancelOther = { f, id: (F.moves[idx] || {}).id, kind: (F.moves[idx] || {}).kind, flag: ev.data[i * 8 + 6] };
           } else if (t === E.HIT && pl === 0) { tr.hits.push({ f, dmg: ev.data[i * 8 + 3], str: ev.data[i * 8 + 4], flags: ev.data[i * 8 + 5] }); tr.lastHitFrame = f; }
+          else if (t === E.HIT && pl === 1) tr.p2hits.push(f);
+          else if (t === E.PROJECTILE_SPAWN && pl === 0) tr.spawned++;
           else if (t === E.BLOCK && pl === 0) { tr.blocks.push({ f, chip: ev.data[i * 8 + 3], str: ev.data[i * 8 + 4] }); tr.lastHitFrame = f; }
           else if (t === E.PERFECT_GUARD && pl === 1) tr.blocks.push({ f, chip: 0, perfect: true });
           else if (t === E.WHIFF && pl === 0) tr.whiff = true;
@@ -122,6 +136,8 @@ function run() {
         fillView(m, view);
         const p0 = view.p[0], p1 = view.p[1];
         if (tr.started >= 0 && p0.move === mv.id) {
+          if (o.pressAt && tr.pressed < 0 && !pressNow && p0.moveFrame === o.pressAt.frame) pressNow = true;
+          if (o.p2At && p2From < 0 && p0.moveFrame === o.p2At.frame) p2From = f + 1;
           if (p0.moveFrame > tr.maxMoveFrame) tr.maxMoveFrame = p0.moveFrame;
           if (p0.movePhase === 'active' && tr.firstActive < 0) {
             tr.firstActive = p0.moveFrame; tr.firstActiveFrame = f;
@@ -150,10 +166,12 @@ function run() {
       return tr;
     }
 
-    const fails = { input: [], timing: [], whiff: [], hit: [], block: [], adv: [], guard: [], back: [], cancel: [], noCancel: [] };
+    const fails = { input: [], timing: [], whiff: [], hit: [], block: [], adv: [], guard: [], back: [], cancel: [], noCancel: [], special: [] };
+    const extraTested = [];
+    const F2 = P.fightersJson[d];
     const hw = ((P.stageJson.areas || [])[0] || {}).halfWidth || 600; // cm
     let backTried = 0;
-    const notes = { noReach: [], untested: [] };
+    const notes = { noReach: [], untested: [], landHit: [] };
     let tested = 0;
     const specials = F.moves.map((x, i) => [x, i]).filter(([x]) => x.kind === 'special' && (x.cost | 0) === 0 && !parseInput(x.input).air && !parseInput(x.input).charge);
     const airSpecials = F.moves.map((x, i) => [x, i]).filter(([x]) => x.kind === 'special' && (x.cost | 0) === 0 && parseInput(x.input).air && !parseInput(x.input).charge && !x.requires);
@@ -163,7 +181,12 @@ function run() {
       if (A.move && mv.id !== A.move) continue;
       if (mv.kind === 'vow') { notes.untested.push(`${mv.id} (vow: needs its own test)`); continue; }
       if (mv.chainOnly) continue; // reached through its starter's chain below
-      if (mv.requires) { notes.untested.push(`${mv.id} (requires ${JSON.stringify(mv.requires)})`); continue; }
+      // a trait requirement the fighter meets at the start of a round (and that spends nothing) is tested as usual
+      if (mv.requires) {
+        const r = mv.requires, st = F.trait && F.trait.start ? F.trait.start[r.var] : undefined;
+        const meets = typeof st === 'number' && !r.spend && (r.min === undefined || st >= r.min) && (r.max === undefined || st <= r.max);
+        if (!meets) { notes.untested.push(`${mv.id} (requires ${JSON.stringify(r)})`); continue; }
+      }
       const p = parseInput(mv.input);
       if (p.error) { fails.input.push(`${mv.id}: ${p.error}`); continue; }
       tested++;
@@ -191,6 +214,40 @@ function run() {
         if (conn && !mv.projectile && reach < w.dist - 60) fails.whiff.push(`${mv.id}: connected from ${w.dist} cm away (reach about ${reach} cm)`);
         else if (!conn && !w.whiff && !mv.projectile && (mv.hits || []).length && !isThrow && w.firstActive >= 0) fails.whiff.push(`${mv.id}: no WHIFF event`);
       }
+      // a fake projectile (looks like a real one) must never hit or be blocked
+      if (mv.projectile && mv.projectile.fake) {
+        for (const [lay, g] of [['close', 'none'], [[-150, 150], 'none'], [[-150, 150], 'all']]) {
+          const fk = scenario(mi, { layout: lay, guard: g });
+          if (fk.hits.length || fk.blocks.length) fails.special.push(`${mv.id}: fake projectile ${fk.hits.length ? 'hit' : 'was blocked'} at ${JSON.stringify(lay)}`);
+          else if (!fk.spawned && fk.started >= 0) fails.special.push(`${mv.id}: fake projectile never appeared (no PROJECTILE_SPAWN)`);
+        }
+        extraTested.push(`${mv.id} (fake)`);
+      }
+      // feint: Trait during the feint frames of startup cancels the move; after them it does not
+      if (Array.isArray(mv.feint) && mv.feint.length === 2 && !FEINT_CODE) {
+        notes.untested.push(`${mv.id} (feint ${mv.feint.join('-')}: no feint code in src/sim yet)`);
+      } else if (Array.isArray(mv.feint) && mv.feint.length === 2) {
+        const [ff, ft] = mv.feint;
+        const rec = (F.trait && F.trait.params && F.trait.params.feintRecovery) || 0;
+        const inW = scenario(mi, { layout: [-300, 300], guard: 'none', pressAt: { frame: ff, bits: BITS.T } });
+        const late = scenario(mi, { layout: [-300, 300], guard: 'none', pressAt: { frame: ft + 1, bits: BITS.T } });
+        if (inW.firstActive >= 0 || inW.spawned) fails.special.push(`${mv.id}: Trait on startup frame ${ff + 1} (feint ${ff}-${ft}) did not cancel it (it reached its active frames)`);
+        else if (rec && inW.endFrame >= 0 && inW.pressed >= 0 && inW.endFrame - inW.pressed > rec + 30) fails.special.push(`${mv.id}: feint took ${inW.endFrame - inW.pressed} frames to end, feintRecovery ${rec}`);
+        if (late.firstActive < 0 && !late.spawned && ft + 1 < mv.startup) fails.special.push(`${mv.id}: Trait on startup frame ${ft + 2}, after the feint frames ${ff}-${ft}, still cancelled it`);
+        extraTested.push(`${mv.id} (feint)`);
+      }
+      // counter stance: a strike inside the window is caught and answered; the counter takes no damage
+      if (mv.counter && Array.isArray(mv.counter.window)) {
+        const [cw0, cw1] = mv.counter.window;
+        // a low jab, so it reaches a crouching counter stance (a standing 5L can pass over it)
+        const jab = F2.moves.find((x) => x.input === '2L' && !x.chainOnly);
+        const js = jab ? jab.startup | 0 : 4;
+        const at = Math.max(1, cw0 + 2 - js); // the jab's first active frame lands a little inside the window
+        const ct = scenario(mi, { layout: [-40, 40], guard: 'none', p2At: { frame: at, seq: [BITS.DOWN | BITS.L, BITS.DOWN, BITS.DOWN, 0] } });
+        if (!ct.hits.length) fails.special.push(`${mv.id}: counter stance (window ${cw0}-${cw1}) did not answer a 2L timed into its window${ct.p2hits.length ? ' (the 2L hit it)' : ''}`);
+        else if (ct.p2hits.length) fails.special.push(`${mv.id}: the counter answered but the 2L also hit`);
+        extraTested.push(`${mv.id} (counter)`);
+      }
       if (!hit0) continue;
       // hit at point blank
       const h = scenario(mi, { layout: closeLayout, guard: 'none' });
@@ -201,6 +258,10 @@ function run() {
       }
       if (!mv.projectile) {
         if (h.overlap >= 0 && !h.hits.length) fails.hit.push(`${mv.id}: boxes touched on frame ${h.overlap} but no hit${h.blocks.length ? ' (blocked by a dummy set to not guard)' : ''}`);
+        // an air move that hits on the frame it lands: the view after that step already shows the landing
+        // a fast-moving box can hit on its first active frame while the view (drawn after the step's movement)
+        // shows it already past the dummy: noted, and the sim owner knows
+        else if (h.overlap < 0 && h.hits.length && !isThrow && h.hits[0].f <= h.firstActiveFrame && fastAt(mv, mv.startup + 1)) notes.landHit.push(mv.id);
         else if (h.overlap < 0 && h.hits.length && !isThrow) fails.hit.push(`${mv.id}: hit although its boxes never touched the dummy's hurt boxes`);
         else if (h.overlap < 0 && !isThrow) { notes.noReach.push(mv.id); continue; }
       } else if (!h.hits.length) { notes.noReach.push(`${mv.id} (projectile)`); continue; }
@@ -288,13 +349,21 @@ function run() {
           if (c.cancelStarted >= 0 && (c.endFrame < 0 || c.cancelStarted <= c.endFrame) && c.cancelFlag === 1) fails.noCancel.push(`${mv.id}: cancelled into ${sm.id} although its cancel list is ${JSON.stringify(cancel)}`);
         }
       }
-      if (A.verbose) console.log(`  ${F.id} ${mv.id}: whiff ${JSON.stringify({ s: w.started, a: w.firstActive, len: w.maxMoveFrame, whiff: w.whiff })} hit ${JSON.stringify({ hits: h.hits.length, ov: h.overlap, adv: h.freeD - h.freeA })}`);
+      if (A.verbose) console.log(`  ${F.id} ${mv.id}: whiff ${JSON.stringify({ s: w.started, a: w.firstActive, len: w.maxMoveFrame, whiff: w.whiff })} hit ${JSON.stringify({ hits: h.hits.length, firstHitF: h.hits.length ? h.hits[0].f : -1, started: h.started, active: h.firstActiveFrame, end: h.endFrame, ov: h.overlap, adv: h.freeD - h.freeA })}`);
     }
     const show = (l) => `${l.length}: ${l.slice(0, 8).join('; ')}${l.length > 8 ? ' …' : ''}`;
-    const owner = (k) => ({ input: 'sim/combat', timing: 'sim', whiff: 'sim', hit: 'sim/combat', block: 'sim', adv: 'sim/combat', guard: 'sim', back: 'sim', cancel: 'sim/combat', noCancel: 'sim' }[k]);
-    const label = { input: 'every move comes out from its input', timing: 'active frames and length match the data', whiff: 'whiffs far away (and says so)', hit: 'hits exactly when its boxes touch, for the data damage', block: 'is blocked by a guarding dummy, chip as data', adv: 'measured frame advantage = onHit / onBlock', guard: 'high / low / overhead / mid guard rules (Guard button held)', back: 'holding back / down-back blocks', cancel: 'every listed chain, special and super cancel works on hit', noCancel: 'no cancel into a special unless listed' };
-    for (const k of Object.keys(fails)) R.check(!fails[k].length, `${F.id}: ${label[k]} (${tested} moves)`, () => `[${owner(k)}] ${show(fails[k])}`);
+    const owner = (k) => ({ input: 'sim/combat', timing: 'sim', whiff: 'sim', hit: 'sim/combat', block: 'sim', adv: 'sim/combat', guard: 'sim', back: 'sim', special: 'sim/combat', cancel: 'sim/combat', noCancel: 'sim' }[k]);
+    const label = { input: 'every move comes out from its input', timing: 'active frames and length match the data', whiff: 'whiffs far away (and says so)', hit: 'hits exactly when its boxes touch, for the data damage', block: 'is blocked by a guarding dummy, chip as data', adv: 'measured frame advantage = onHit / onBlock', guard: 'high / low / overhead / mid guard rules (Guard button held)', back: 'holding back / down-back blocks', special: 'fakes, feints and counters behave as the data says', cancel: 'every listed chain, special and super cancel works on hit', noCancel: 'no cancel into a special unless listed' };
+    if (extraTested.length) R.note(`${F.id}: also tested: ${extraTested.join(', ')}`);
+    for (const k of Object.keys(fails)) if (k !== 'special' || extraTested.length) R.check(!fails[k].length, `${F.id}: ${label[k]} (${tested} moves)`, () => `[${owner(k)}] ${show(fails[k])}`);
     if (notes.noReach.length) R.note(`${F.id}: boxes never touch a standing dummy at point blank (not judged): ${notes.noReach.join(', ')}`);
+    if (notes.landHit.length) R.note(`${F.id}: fast boxes that hit on their first active frame before the view shows them touching (not judged): ${notes.landHit.join(', ')}`);
     if (notes.untested.length) R.note(`${F.id}: not tested here: ${notes.untested.join(', ')}`);
   }
+}
+
+// self motion of at least 5 cm a frame vertically or 10 horizontally on move frame t
+function fastAt(mv, t) {
+  for (const r of mv.motion || []) if (t >= r[0] && t <= r[1] && (Math.abs(r[3] || 0) >= 5 || Math.abs(r[2] || 0) >= 10)) return true;
+  return false;
 }

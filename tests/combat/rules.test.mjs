@@ -2,7 +2,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { runner, rules as loadRules, fighterIds, fighter, ROOT } from './lib.mjs';
-import { validateRules, borrowedIn, totalOf } from '../../tools/framedata.mjs';
+import { validateRules, borrowedIn, totalOf, sharedClips } from '../../tools/framedata.mjs';
+const SHARED = sharedClips();
 
 const { test, check, done } = runner();
 const r = loadRules();

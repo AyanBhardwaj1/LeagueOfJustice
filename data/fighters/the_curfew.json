@@ -3,7 +3,7 @@
   "name": "The Curfew",
   "realName": "Ilse Brandt",
   "health": 10000,
-  "body": {"height": 176, "build": "lean", "mass": 0.95, "colors": ["#5d6266", "#9aa1a6", "#e0b020"]},
+  "body": {"height": 176, "build": "lean", "mass": 0.95, "colors": ["#2e3a3f", "#9aa1a6", "#ff6a14"]},
   "walk": {"forward": 3.6, "back": 3},
   "dash": {"forward": [20, 100], "back": [22, 100, 8]},
   "jump": {"prejump": 4, "height": 140, "frames": 44, "forward": 4.2, "back": 3.6},
@@ -1984,7 +1984,8 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "flare"
       },
       "onHit": 5,
       "onBlock": -5,
@@ -2033,7 +2034,8 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "flare"
       },
       "onHit": 5,
       "onBlock": -5,
@@ -2082,7 +2084,8 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "flare"
       },
       "onHit": 5,
       "onBlock": -5,
@@ -2133,7 +2136,8 @@
           "juggle": 1,
           "meter": [0, 0],
           "strength": 3
-        }
+        },
+        "fx": "flare"
       },
       "onHit": 64,
       "onBlock": -3,
@@ -2181,7 +2185,8 @@
       "onBlock": -7,
       "anim": "coatCharge",
       "tags": ["rush", "antizone"],
-      "hurtExtra": [[13, 28, 10, 0, 68, 150]]
+      "hurtExtra": [[13, 28, 10, 0, 68, 150]],
+      "fx": {"name": "smoke", "from": "feet"}
     },
     {
       "id": "214M",
@@ -2224,7 +2229,8 @@
       "onBlock": -7,
       "anim": "coatCharge",
       "tags": ["rush", "antizone"],
-      "hurtExtra": [[15, 30, 10, 0, 68, 150]]
+      "hurtExtra": [[15, 30, 10, 0, 68, 150]],
+      "fx": {"name": "smoke", "from": "feet"}
     },
     {
       "id": "214H",
@@ -2267,7 +2273,8 @@
       "onBlock": -7,
       "anim": "coatCharge",
       "tags": ["rush", "antizone"],
-      "hurtExtra": [[17, 32, 10, 0, 68, 150]]
+      "hurtExtra": [[17, 32, 10, 0, 68, 150]],
+      "fx": {"name": "smoke", "from": "feet"}
     },
     {
       "id": "214LM",
@@ -2327,7 +2334,8 @@
       "onBlock": 0,
       "anim": "coatCharge",
       "tags": ["armor", "wallsplat", "rush"],
-      "hurtExtra": [[12, 32, 10, 0, 68, 150]]
+      "hurtExtra": [[12, 32, 10, 0, 68, 150]],
+      "fx": {"name": "smoke", "from": "feet"}
     },
     {
       "id": "623L",
@@ -2560,7 +2568,8 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "caltrops"
       },
       "onHit": 1,
       "onBlock": -5,
@@ -2609,7 +2618,8 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "caltrops"
       },
       "onHit": 1,
       "onBlock": -5,
@@ -2658,7 +2668,8 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "caltrops"
       },
       "onHit": 1,
       "onBlock": -5,
@@ -2709,7 +2720,8 @@
           "juggle": 1,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "caltrops"
       },
       "onHit": 48,
       "onBlock": -3,
@@ -2758,7 +2770,8 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "canister"
       },
       "onHit": 1,
       "onBlock": -5,
@@ -2807,7 +2820,8 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "canister"
       },
       "onHit": 1,
       "onBlock": -5,
@@ -2856,7 +2870,8 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "canister"
       },
       "onHit": 1,
       "onBlock": -5,
@@ -2906,7 +2921,8 @@
           "juggle": 1,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "canister"
       },
       "onHit": 45,
       "onBlock": -1,
@@ -2954,12 +2970,14 @@
           "juggle": 1,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "bolt"
       },
       "onHit": 39,
       "onBlock": -9,
       "anim": "grappleFire",
-      "tags": ["projectile", "pull"]
+      "tags": ["projectile", "pull"],
+      "fx": {"name": "grappleLine", "to": "target"}
     },
     {
       "id": "63214M",
@@ -3002,12 +3020,14 @@
           "juggle": 1,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "bolt"
       },
       "onHit": 39,
       "onBlock": -9,
       "anim": "grappleFire",
-      "tags": ["projectile", "pull"]
+      "tags": ["projectile", "pull"],
+      "fx": {"name": "grappleLine", "to": "target"}
     },
     {
       "id": "63214H",
@@ -3050,12 +3070,14 @@
           "juggle": 1,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "bolt"
       },
       "onHit": 39,
       "onBlock": -9,
       "anim": "grappleFire",
-      "tags": ["projectile", "pull"]
+      "tags": ["projectile", "pull"],
+      "fx": {"name": "grappleLine", "to": "target"}
     },
     {
       "id": "63214LM",
@@ -3098,12 +3120,14 @@
           "juggle": 1,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "bolt"
       },
       "onHit": 51,
       "onBlock": -7,
       "anim": "grappleFire",
-      "tags": ["projectile", "pull"]
+      "tags": ["projectile", "pull"],
+      "fx": {"name": "grappleLine", "to": "target"}
     },
     {
       "id": "236236H",
@@ -3196,7 +3220,11 @@
       "anim": "superLongNight",
       "tags": ["super", "reversal"],
       "hurtExtra": [[9, 51, 20, 0, 78, 180]],
-      "note": "She grapples across the stage striking from three angles, then drops on them. Super flash 40 frames before frame 1."
+      "note": "She grapples across the stage striking from three angles, then drops on them. Super flash 40 frames before frame 1.",
+      "fx": [
+        {"name": "grappleLine", "to": "ceiling"},
+        {"name": "smoke", "from": "feet"}
+      ]
     },
     {
       "id": "T",
@@ -3239,7 +3267,8 @@
           "juggle": 1,
           "meter": [0, 0],
           "strength": 1
-        }
+        },
+        "fx": "cordon"
       },
       "onHit": 69,
       "onBlock": 1,
@@ -3263,6 +3292,7 @@
       "invuln": [],
       "armor": [],
       "cost": 0,
+      "counter": {"window": [3, 14], "strikesOnly": true, "delay": 4, "recovery": 16, "catchStop": 6, "hit": "counter"},
       "projectile": null,
       "onHit": null,
       "onBlock": null,
@@ -3402,6 +3432,25 @@
     "start": {"cable": 1000, "cordons": 0},
     "max": {"cable": 1000, "cordons": 2},
     "params": {"regenPerFrame": 2},
+    "hits": {
+      "counter": {
+        "at": 1,
+        "len": 3,
+        "box": [[10, 40, 70, 110]],
+        "damage": 500,
+        "chip": 0,
+        "guard": "unblockable",
+        "hitstun": 30,
+        "blockstun": 16,
+        "hitstop": 11,
+        "push": [20, 26],
+        "knock": "launch",
+        "launch": [3, 7],
+        "juggle": 1,
+        "meter": [100, 0],
+        "strength": 3
+      }
+    },
     "rules": {
       "maxCordons": 2,
       "cordonLife": 900,
@@ -3443,7 +3492,29 @@
       "kiln": "Fire is a hazard. You are a fire.",
       "the_regent": "I know exactly what you are. I nearly became it."
     },
-    "super": ["Lights out. All sections."],
+    "super": ["Long night. Lights out, all sections."],
     "source": "docs/story/fighters/the_curfew.md"
+  },
+  "animNotes": {
+    "armThrust": "long straight jab from a bladed stance, coat tails swing back",
+    "liftingHook": "low crouch, then a rising hook that lifts them off their feet",
+    "gauntletDrop": "armoured forearm raised high, dropped like a bar onto the head",
+    "coatSwing": "full-body turn, long coat flares out and sweeps wide at chest height",
+    "pocketJab": "short jab from the hip pocket, hand back to the pocket",
+    "gauntletRaise": "forearm snapped up in front of the face to swat a jumper",
+    "coatBrace": "turns side-on behind the coat, shoulder forward, braced",
+    "lowSweepLong": "drops to one knee, long leg sweep along the floor",
+    "doorCharge": "two steps and a lowered shoulder, as if through a door",
+    "risingArc": "upward backhand arc with the gauntlet over her head",
+    "throwFlare": "flicks a flare from the belt underhand; it pops in a bright burst",
+    "coatCharge": "coat pulled across like a shield, low rush forward",
+    "risingCollar": "grabs at the collar height and rises with an uppercut, coat trailing",
+    "caltropToss": "scatters a handful of caltrops low across the floor ahead",
+    "canisterRoll": "bowls a smoke canister along the floor; smoke trails behind it",
+    "grappleFire": "aims the grapple gun from the hip, line fires and reels back in",
+    "superLongNight": "grapples off screen, three lit strikes from different angles, drops down behind them",
+    "traitCordon": "fires an anchor into the floor ahead; a taut cable barrier snaps up",
+    "traitCounter": "still, notebook closed, weight back: on a touch she slips and answers with a rising palm",
+    "vowGauntlet": "raises the gauntlet, clenches it once, sets her stance"
   }
 }

@@ -73,8 +73,9 @@ function bestRaw(f, rules, opts, tb) {
   const meterMax = R.meter.max;
   const usable = f.moves.filter((m) => hitsOf(m).length && m.kind !== 'vow' && (allowMeter || !metered(m)) && inRange(m, vars));
   // a counter stance's answer can start a combo (never part of one)
-  if (tb.counterHit) for (const m of f.moves) if (m.counter && m.counter.hit && (allowMeter || !metered(m))) usable.push({ id: m.id + '(counter)', name: 'counter', kind: m.kind, input: m.input, from: ['stand'],
-    startup: 0, active: m.counter.hit.len, recovery: m.counter.recovery, starterOnly: true, hits: [{ ...m.counter.hit, at: 1 }], cancel: [], chain: [], motion: [], invuln: [], armor: [], cost: 0 });
+  const counterOf = (m) => (typeof m.counter.hit === 'string' ? ((f.trait && f.trait.hits) || {})[m.counter.hit] : m.counter.hit);
+  if (tb.counterHit) for (const m of f.moves) if (m.counter && counterOf(m) && (allowMeter || !metered(m))) usable.push({ id: m.id + '(counter)', name: 'counter', kind: m.kind, input: m.input, from: ['stand'],
+    startup: 0, active: counterOf(m).len, recovery: m.counter.recovery, starterOnly: true, hits: [{ ...counterOf(m), at: 1 }], cancel: [], chain: [], motion: [], invuln: [], armor: [], cost: 0 });
   // a trap the fighter set up earlier may hit once in any combo: a free move that links whenever the defender is stunned
   if (tb.extraHit) usable.push({ id: '(trap)', name: 'trap', kind: 'trait', input: '-', from: ['any'], startup: 0, active: 1, recovery: 0, trap: true,
     hits: [{ ...tb.extraHit, at: 1, len: 1 }], cancel: [], chain: [], motion: [], invuln: [], armor: [], cost: 0 });

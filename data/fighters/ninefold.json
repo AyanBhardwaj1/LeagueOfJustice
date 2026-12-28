@@ -162,7 +162,7 @@
           "hitstop": 7,
           "push": [20, 22],
           "knock": "down",
-          "launch": [-3, 5],
+          "launch": [3, 5],
           "juggle": 1,
           "meter": [40, 20],
           "strength": 1
@@ -454,7 +454,7 @@
           "hitstop": 10,
           "push": [18, 24],
           "knock": "down",
-          "launch": [-6, 6],
+          "launch": [6, 6],
           "juggle": 2,
           "meter": [60, 30],
           "strength": 2
@@ -1350,7 +1350,7 @@
           "strength": 0
         }
       ],
-      "cancel": ["chain", "special", "super"],
+      "cancel": ["special", "super"],
       "chain": [],
       "motion": [],
       "invuln": [],
@@ -1568,7 +1568,7 @@
           "hitstop": 7,
           "push": [14, 18],
           "knock": "down",
-          "launch": [-5, 5],
+          "launch": [5, 5],
           "juggle": 1,
           "meter": [40, 20],
           "strength": 1
@@ -1856,7 +1856,7 @@
           "hitstop": 10,
           "push": [18, 24],
           "knock": "hard",
-          "launch": [-2, 2],
+          "launch": [2, 2],
           "juggle": 2,
           "meter": [60, 30],
           "strength": 2
@@ -2190,7 +2190,7 @@
           "hitstop": 11,
           "push": [20, 26],
           "knock": "launch",
-          "launch": [-1, 8],
+          "launch": [0, 8],
           "juggle": 1,
           "meter": [80, 40],
           "strength": 3
@@ -2239,7 +2239,7 @@
           "hitstop": 11,
           "push": [20, 26],
           "knock": "launch",
-          "launch": [-1, 8],
+          "launch": [0, 8],
           "juggle": 1,
           "meter": [80, 40],
           "strength": 3
@@ -2288,7 +2288,7 @@
           "hitstop": 11,
           "push": [20, 26],
           "knock": "launch",
-          "launch": [-1, 8],
+          "launch": [0, 8],
           "juggle": 1,
           "meter": [80, 40],
           "strength": 3
@@ -2339,7 +2339,7 @@
           "hitstop": 11,
           "push": [20, 26],
           "knock": "launch",
-          "launch": [-1, 10],
+          "launch": [0, 10],
           "juggle": 1,
           "meter": [80, 40],
           "strength": 3
@@ -2838,7 +2838,7 @@
         {
           "at": 22,
           "len": 4,
-          "box": [[-10, 30, 70, 90]],
+          "box": [[-20, -10, 90, 110]],
           "damage": 650,
           "chip": 60,
           "guard": "overhead",
@@ -2855,7 +2855,7 @@
       ],
       "cancel": ["super"],
       "chain": [],
-      "motion": [[5, 8, 30, 24], [9, 20, 2, -6]],
+      "motion": [[5, 8, 8, 24], [9, 24, 1, -6]],
       "invuln": [[1, 12, "all"]],
       "armor": [],
       "cost": 0,
@@ -2864,7 +2864,7 @@
       "onBlock": -7,
       "anim": "parallaxDrop",
       "tags": ["teleport", "overhead"],
-      "note": "Reappears above them and drops."
+      "note": "Vanishes upward and drops on them from just in front: an overhead."
     },
     {
       "id": "421LM",
@@ -3644,5 +3644,38 @@
     },
     "super": ["All nine at once!"],
     "source": "docs/story/fighters/ninefold.md"
+  },
+  "animNotes": {
+    "airDropWeight": "in the air, both hands pressed down; he drops like a stone",
+    "airOrbit": "in the air, one hand circles; small debris orbits him once",
+    "foresightBurst": "eyes shut, hands spread; a white-gold burst of force flares round him",
+    "parallaxDrop": "fades, reappears high and ahead, drops with both palms down",
+    "parallaxStep": "he fades into three offset copies and steps out of the air somewhere else, then strikes",
+    "superNineMoments": "a short palm, then eight see-through copies of him step out of the air one after another and strike",
+    "superNinthBeat": "hands lowered, every watch on his sleeve chimes; white-gold fire pours out across the stage in waves",
+    "tkDrawIn": "crouched, hand reaches out along the floor and drags back; the floor slides toward him",
+    "tkFlick": "two fingers flick forward from the chest; the air in front of him ripples out to arm length",
+    "tkFlickDown": "second flick, fingers pointed downward; the ripple drops onto their head",
+    "tkFloorSweep": "crouched, arm swept wide and low; the floor dust whips round in an arc",
+    "tkGrip": "arm out, fingers close slowly into a fist; a grip of air closes far ahead",
+    "tkHurl": "reaches back as a plate lifts beside him, then throws it with a sweep of the arm",
+    "tkLift": "palm turned up and raised from the hip to above the head; the target rises with it",
+    "tkLowPush": "crouched, palm pushed out low along the floor; dust skids ahead",
+    "tkPalm": "short heavy palm at chest height, the air in front of it dents inward",
+    "tkPalmUp": "standing, palm snapped straight up above his head to catch a jumper",
+    "tkPlateDrop": "he looks up and lowers one hand; a plate falls from above onto the space ahead",
+    "tkPlateRam": "arm thrust forward; a floating plate rams ahead of him at arm length",
+    "tkPlateReturn": "backhand the other way; the plate swings back across",
+    "tkPlateSwing": "hand sweeps wide; a floating survey plate swings round in front of him at chest height",
+    "tkPush": "open palm pushed straight out, no step; a pane of rippling air shoves forward",
+    "tkPushPull": "pushes out, then closes the hand and draws it back, two pulses",
+    "tkRelease": "opens the hand and turns away; whatever he held is flung off",
+    "tkShove": "glides forward, both palms thrust out; a wall of air shoves ahead of him",
+    "tkStill": "two fingers pointed ahead; a small knot of still, shimmering air hangs where he points",
+    "tkThrowBehind": "grabs, they float up and drift over his head, dropped behind him",
+    "tkThrowLift": "grabs the collar, lifts them with his mind above head height, drops them ahead",
+    "traitCatchUp": "blinks out and is standing where his echo was; the echo is gone",
+    "traitEcho": "touches a watch on his sleeve; a see-through copy of him stays where he stood",
+    "vowNinefold": "slow open palm toward their chest, nine watch faces ticking in the air around the hand"
   }
 }

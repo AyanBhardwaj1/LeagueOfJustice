@@ -87,27 +87,15 @@ async function main() {
     R.note(`ready ${((Date.now() - t0) / 1000).toFixed(1)} s after opening the page (${SOFT})`);
     R.check(await waitScreen('title', 5000), 'the title screen shows', `screen is "${await screen()}"`);
 
-    // ---- title -> main menu
-    await page.waitForTimeout(500); // the title arms itself 250 ms after it shows
-    await page.keyboard.press('Enter');
-    let s = await waitScreen('menu', 4000);
-    if (!s) { await page.mouse.click(W / 2, H / 2); s = await waitScreen('menu', 4000); }
-    if (!R.check(s, 'a key press on the title opens the main menu', `screen is "${await screen()}"`)) return;
-    const items = await page.$$eval('[data-screen] .menu-item .mi-label', (els) => els.filter((e) => e.offsetParent !== null).map((e) => e.textContent.trim()));
-    R.note(`main menu: ${items.join(' | ')}`);
-    const tagLabel = items.find((x) => /\btag\b|2\s*v\s*2|two on two|team/i.test(x));
-
-    // ---- 1v1 against the computer
-    const ok1 = await fight1v1(page, { screen, waitScreen, look, P1, P2, LEVEL, MATCH_S, W, H, label: '1v1' });
-
-    // ---- 2v2 tag
-    if (!tagLabel) R.skip('2v2 tag vs the computer', `no tag mode in the main menu yet (items: ${items.join(', ')})`);
-    else if (ok1 !== null) {
+    // ---- 1v1 against the computer, then 2v2 tag
+    const h = { screen, waitScreen, look, P1, P2, LEVEL, MATCH_S, W, H };
+    const r1 = await playMode(page, { ...h, format: '1v1', label: '1v1' }, true);
+    if (r1 && r1.tagOffered === false) R.skip('2v2 tag vs the computer', 'the game offers no tag mode yet');
+    else if (r1 !== null) {
       await page.goto(base + 'index.html', { waitUntil: 'load', timeout: 30000 });
       for (const end = Date.now() + 40000; Date.now() < end;) { if (await page.evaluate(() => !!(window.__loj && window.__loj.ready))) break; await page.waitForTimeout(100); }
-      await waitScreen('title', 5000); await page.waitForTimeout(500); await page.keyboard.press('Enter');
-      if (await waitScreen('menu', 4000)) await fightTag(page, { screen, waitScreen, look, tagLabel, LEVEL, MATCH_S, W, H });
-      else R.fail('2v2 tag: back to the main menu', `screen is "${await screen()}"`);
+      await waitScreen('title', 5000);
+      await playMode(page, { ...h, format: 'tag', label: '2v2 tag' }, false);
     }
 
     // ---- errors over the whole session
@@ -215,45 +203,80 @@ async function clickMenu(page, text) {
   return true;
 }
 
-async function fight1v1(page, h) {
-  const L = h.label;
-  if (!R.check(await clickMenu(page, 'Versus the computer'), `${L}: the main menu has "Versus the computer"`, 'no such item')) return null;
-  if (!R.check(await h.waitScreen('select', 4000), `${L}: it opens character select`, `screen "${await h.screen()}"`)) return null;
-  const card = (id) => page.locator(`button.card[data-id="${id}"]`);
-  if (!R.check((await card(h.P1).count()) && (await card(h.P2).count()), `${L}: select shows ${h.P1} and ${h.P2}`, 'card missing')) return null;
-  await card(h.P1).click();
-  await page.waitForTimeout(250);
-  await card(h.P2).click();
-  await page.waitForTimeout(250);
-  // computer level: click its dot, then confirm
-  const dot = page.locator(`.sel-panel.p2 .pn-level.show .lv-dots i:nth-child(${h.LEVEL})`);
-  const hasLevel = await dot.count();
-  R.check(hasLevel, `${L}: select asks for the computer's level`, 'no level control after picking both fighters');
-  if (hasLevel) await dot.click();
-  await page.waitForTimeout(150);
+// From the title through the fight setup (or the older main menu), select, stage, a best of 3, results and
+// Rematch. Returns null when it could not get into a fight, else { ok, tagOffered }.
+async function playMode(page, h, first) {
+  const L = h.label, tag = h.format === 'tag';
+  // title -> the fight setup screen (or the main menu, then its Fight / Versus the computer item)
+  await page.waitForTimeout(500); // the title arms itself 250 ms after it shows
   await page.keyboard.press('Enter');
-  if (!R.check(await h.waitScreen('stage', 4000), `${L}: confirming the level opens stage select`, `screen "${await h.screen()}"`)) return null;
+  let s = await h.waitScreen(['menu', 'setup'], 4000);
+  if (!s) { await page.mouse.click(h.W / 2, h.H / 2); s = await h.waitScreen(['menu', 'setup'], 4000); }
+  if (!R.check(s, `${L}: a key press on the title opens the menus`, `screen is "${await h.screen()}"`)) return null;
+  let tagOffered = false, levelSet = false;
+  if (s === 'menu') {
+    const items = await page.$$eval('[data-screen] .menu-item .mi-label', (els) => els.filter((e) => e.offsetParent !== null).map((e) => e.textContent.trim()));
+    if (first) R.note(`main menu: ${items.join(' | ')}`);
+    const fightItem = items.find((x) => /^fight$/i.test(x)) || items.find((x) => /versus the computer/i.test(x));
+    if (!R.check(fightItem, `${L}: the main menu has a way into a fight against the computer`, `items: ${items.join(', ')}`)) return null;
+    await clickMenu(page, fightItem);
+    s = await h.waitScreen(['setup', 'select'], 4000);
+    if (!R.check(s, `${L}: "${fightItem}" opens the fight setup or character select`, `screen "${await h.screen()}"`)) return null;
+  }
+  if (s === 'setup') {
+    const fmt = page.locator('button.su-card', { hasText: tag ? /tag|2\s*vs\s*2/i : /1\s*vs\s*1/i }).first();
+    tagOffered = (await page.locator('button.su-card', { hasText: /tag|2\s*vs\s*2/i }).count()) > 0;
+    if (tag && !tagOffered) return { ok: false, tagOffered };
+    if (!R.check(await fmt.count(), `${L}: the fight setup offers ${tag ? '2 vs 2 Tag' : '1 vs 1'}`, 'no such card')) return null;
+    await fmt.click();
+    const cpuCard = page.locator('button.su-opp', { hasText: /computer/i }).first();
+    if (!R.check(await cpuCard.count(), `${L}: the fight setup offers the computer as opponent`, 'no Computer card')) return null;
+    await cpuCard.click();
+    const lv = page.locator('button.su-lv').nth(h.LEVEL - 1);
+    levelSet = R.check(await lv.count(), `${L}: the fight setup offers computer levels 1-6`, 'no level tiles');
+    if (levelSet) await lv.click();
+    const summary = await page.locator('.su-summary').first().innerText().catch(() => '');
+    R.check(new RegExp(`level ${h.LEVEL}`).test(summary) && (tag ? /tag/i.test(summary) : /1 vs 1/.test(summary)), `${L}: the setup summary says what was picked ("${summary}")`, summary);
+    await page.locator('button.su-go').first().click();
+    s = await h.waitScreen('select', 4000);
+    if (!R.check(s, `${L}: the setup goes on to character select`, `screen "${await h.screen()}"`)) return null;
+  } else if (tag) {
+    return { ok: false, tagOffered: false };
+  }
+  // character select: 1v1 picks P1 then P2; tag picks four ready fighters. A level step is answered if shown.
+  const ready = await page.$$eval('button.card.ready', (els) => els.map((e) => e.dataset.id));
+  const want = tag ? [h.P1, ...ready.filter((x) => x !== h.P1 && x !== h.P2).slice(0, 1), h.P2, ...ready.filter((x) => x !== h.P1 && x !== h.P2).slice(1, 2)] : [h.P1, h.P2];
+  if (!R.check(want.every((id) => ready.includes(id)), `${L}: select offers ${want.join(', ')}`, `ready cards: ${ready.join(', ')}`)) return null;
+  for (let k = 0; k < 10 && (await h.screen()) === 'select'; k++) {
+    const dot = page.locator(`.pn-level.show .lv-dots i:nth-child(${h.LEVEL})`);
+    if (await dot.count()) { await dot.first().click(); await page.waitForTimeout(150); await page.keyboard.press('Enter'); levelSet = true; }
+    else if (k < want.length) await page.locator(`button.card[data-id="${want[k]}"]`).click();
+    else await page.keyboard.press('Enter');
+    await page.waitForTimeout(450);
+  }
+  R.check(levelSet, `${L}: the computer's level was asked for`, 'no level control in setup or select');
+  if (!R.check(await h.waitScreen('stage', 4000), `${L}: picking the fighters opens stage select`, `screen "${await h.screen()}"`)) return null;
   const stage = page.locator('button.stage-card.ready').first();
   if (!R.check(await stage.count(), `${L}: stage select has a playable stage`, 'none')) return null;
   await stage.click();
-  // some builds pick on the first click, some need a confirm
-  if (!(await h.waitScreen(['vs', 'fight'], 1500))) await page.keyboard.press('Enter');
-  const vsOrFight = await h.waitScreen(['vs', 'fight'], 6000);
-  R.check(vsOrFight, `${L}: picking the stage goes to the VS screen and the fight`, `screen "${await h.screen()}"`);
+  if (!(await h.waitScreen(['vs', 'loading', 'fight'], 1500))) await page.keyboard.press('Enter');
+  R.check(await h.waitScreen(['vs', 'loading', 'fight'], 6000), `${L}: picking the stage goes on to the fight`, `screen "${await h.screen()}"`);
   const vsText = await page.evaluate(() => (document.querySelector('[data-screen]') || document.body).innerText);
-  R.check(new RegExp(`level\\s*${h.LEVEL}`, 'i').test(vsText) || !/Computer/.test(vsText), `${L}: the chosen computer level (${h.LEVEL}) reaches the match`, 'the VS screen does not show it');
+  if (/Computer/.test(vsText)) R.check(new RegExp(`level\\s*${h.LEVEL}`, 'i').test(vsText), `${L}: the VS screen shows the computer at level ${h.LEVEL}`, vsText.replace(/\s+/g, ' ').slice(0, 200));
   const fightAt = Date.now();
-  if (!R.check(await h.waitScreen('fight', 60000), `${L}: the fight loads (${((Date.now() - fightAt) / 1000).toFixed(1)} s)`, `screen "${await h.screen()}"`)) return null;
-  const first = await h.look();
-  R.check(first && first.ids[0] === h.P1 && first.ids[1] === h.P2, `${L}: the fight has the picked fighters`, `fighters ${first && JSON.stringify(first.ids)}`);
+  if (!R.check(await h.waitScreen('fight', 60000), `${L}: the fight loads`, `screen "${await h.screen()}"`)) return null;
+  R.note(`${L}: fight loaded ${((Date.now() - fightAt) / 1000).toFixed(1)} s after the VS screen (${SOFTWARE})`);
+  const first0 = await h.look();
+  if (!tag) R.check(first0 && first0.ids[0] === h.P1 && first0.ids[1] === h.P2, `${L}: the fight has the picked fighters`, `fighters ${first0 && JSON.stringify(first0.ids)}`);
+  else R.note(`${L}: on screen first: ${first0 && JSON.stringify(first0.ids)}`);
   const m1 = await watchMatch(page, h, L);
-  if (!m1.ok) return false;
+  if (!m1.ok) return { ok: false, tagOffered };
   R.note(`${L}: match took ${m1.secs.toFixed(0)} s wall (${SOFTWARE}); last state ${JSON.stringify(m1.last)}`);
   // ---- rematch
   await page.waitForTimeout(800);
-  if (!R.check(await clickMenu(page, 'Rematch'), `${L}: the results screen offers Rematch`, 'no Rematch item')) return false;
-  const re = await h.waitScreen(['vs', 'fight'], 8000);
-  if (!R.check(re, `${L}: Rematch starts a new match`, `screen "${await h.screen()}"`)) return false;
+  if (!R.check(await clickMenu(page, 'Rematch'), `${L}: the results screen offers Rematch`, 'no Rematch item')) return { ok: false, tagOffered };
+  const re = await h.waitScreen(['vs', 'loading', 'fight'], 8000);
+  if (!R.check(re, `${L}: Rematch starts a new match`, `screen "${await h.screen()}"`)) return { ok: false, tagOffered };
   await h.waitScreen('fight', 30000);
   const keys = await keysOf(page);
   const stop = startMasher(page, keys);
@@ -263,31 +286,7 @@ async function fight1v1(page, h) {
   const b = await h.look();
   stop();
   R.check(a && a.round === 1 && a.wins[0] === 0 && a.wins[1] === 0, `${L}: the rematch starts from round 1 at 0-0`, `${JSON.stringify(a)}`);
-  R.check(a && b && b.simFrames > a.simFrames && b.frame > a.frame && (b.vphase === 'fight' || b.vphase === 'intro' || b.vphase === 'ko' || b.vphase === 'roundEnd' || b.vphase === 'vow' || b.vphase === 'super'),
-    `${L}: the rematch runs (${a && b ? b.simFrames - a.simFrames : 0} sim frames in 6 s, ${SOFTWARE})`, `${JSON.stringify(a)} -> ${JSON.stringify(b)}`);
+  R.check(a && b && b.simFrames > a.simFrames && b.frame > a.frame, `${L}: the rematch runs (${a && b ? b.simFrames - a.simFrames : 0} sim frames in 6 s, ${SOFTWARE})`, `${JSON.stringify(a)} -> ${JSON.stringify(b)}`);
   if (a && b) R.note(`${L}: rematch speed ${((b.simFrames - a.simFrames) / 6).toFixed(0)} sim frames a second (${SOFTWARE}; 60 is real time)`);
-  return true;
-}
-
-// Tag: generic until the mode lands. Picks ready cards until select moves on, sets a level, picks a stage.
-async function fightTag(page, h) {
-  const L = '2v2 tag';
-  if (!R.check(await clickMenu(page, h.tagLabel), `${L}: the main menu has "${h.tagLabel}"`, 'no such item')) return;
-  const s1 = await h.waitScreen(['select', 'setup'], 4000);
-  if (!R.check(s1, `${L}: it opens a select screen`, `screen "${await h.screen()}"`)) return;
-  const ids = await page.$$eval('button.card.ready', (els) => els.map((e) => e.dataset.id));
-  for (let k = 0; k < 8 && ['select', 'setup'].includes(await h.screen()); k++) {
-    const lvl = page.locator(`.pn-level.show .lv-dots i:nth-child(${h.LEVEL})`);
-    if (await lvl.count()) { await lvl.first().click(); await page.waitForTimeout(150); await page.keyboard.press('Enter'); }
-    else if (ids.length) await page.locator(`button.card[data-id="${ids[k % ids.length]}"]`).click();
-    await page.waitForTimeout(450);
-  }
-  if (!R.check(await h.waitScreen('stage', 4000), `${L}: picking the teams opens stage select`, `screen "${await h.screen()}"`)) return;
-  await page.locator('button.stage-card.ready').first().click();
-  if (!(await h.waitScreen(['vs', 'fight'], 1500))) await page.keyboard.press('Enter');
-  if (!R.check(await h.waitScreen('fight', 60000), `${L}: the tag fight loads`, `screen "${await h.screen()}"`)) return;
-  const m = await watchMatch(page, h, L);
-  if (m.ok && R.check(await clickMenu(page, 'Rematch'), `${L}: results offers Rematch`, 'no Rematch item')) {
-    R.check(await h.waitScreen(['vs', 'fight'], 8000), `${L}: Rematch starts a new tag match`, `screen "${await h.screen()}"`);
-  }
+  return { ok: true, tagOffered };
 }

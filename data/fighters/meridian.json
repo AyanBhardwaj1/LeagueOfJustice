@@ -3524,7 +3524,7 @@
     "intro": ["Hold your breath. This'll be quick.", "I've pulled bigger than you out of the water.", "Come on, then. Tide's turning.", "Last chance to swim for it."],
     "win": ["Breathe. You're all right. You're up.", "Tide always comes back. So do I."],
     "versus": {
-      "velvet_hammer": "Gloves up, Coach. Like you taught me.",
+      "velvet_hammer": "Hands up, Coach. Like you taught me.",
       "drydock": "Hanne. Put the hook down, love.",
       "mirrorjack": "You've got something of mine.",
       "ninefold": "You owe a lot of people an apology. Start with me.",

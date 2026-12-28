@@ -11,19 +11,23 @@ const fs = Object.fromEntries(ids.map((id) => [id, fighter(id)]));
 const half = (f) => Math.max(...f.hurt.stand.map((b) => Math.max(-b[0], b[0] + b[2])));
 const pushHalf = (f) => Math.max(-f.push.stand[0], f.push.stand[0] + f.push.stand[2]);
 
+// One search per attacker at the most generous corner of the roster: the widest defender hurtbox, the closest start,
+// checked against the lowest health on the roster. Every real pairing is no easier than this, so 2 searches per fighter
+// (not 2 x fighters) cover all of them; the test stays fast as the roster grows to 24.
+const widest = Math.max(...ids.map((id) => half(fs[id])));
+const lowest = Math.min(...ids.map((id) => fs[id].health));
+const nearestPush = Math.min(...ids.map((id) => pushHalf(fs[id])));
 for (const a of ids) {
-  for (const d of ids) {
-    const A = fs[a], D = fs[d];
-    const opts = { defHalf: half(D), startDist: pushHalf(A) + pushHalf(D) };
-    const t0 = Date.now();
-    const b = bestCombo(A, rules, opts);
-    const pct = (100 * b.damage) / D.health;
-    console.log(`  ${a} vs ${d}: best meterless ${b.damage} (${pct.toFixed(1)}%) ${b.counter ? 'counter hit, ' : ''}${b.route.join(' > ')} [${Date.now() - t0} ms]`);
-    check(pct <= 55, `${a} vs ${d}: no meterless combo above 55% (${pct.toFixed(1)}%)`);
-    const bm = bestCombo(A, rules, { ...opts, allowMeter: true });
-    console.log(`  ${a} vs ${d}: best with meter ${bm.damage} (${((100 * bm.damage) / D.health).toFixed(1)}%) ${bm.route.join(' > ')}`);
-    check(bm.damage >= b.damage, `${a} vs ${d}: meter adds damage, never less`);
-  }
+  const A = fs[a];
+  const opts = { defHalf: widest, startDist: pushHalf(A) + nearestPush };
+  const t0 = Date.now();
+  const b = bestCombo(A, rules, opts);
+  const pct = (100 * b.damage) / lowest;
+  console.log(`  ${a}: best meterless ${b.damage} (${pct.toFixed(1)}% of ${lowest}) ${b.counter ? 'counter hit, ' : ''}${b.route.join(' > ')} [${Date.now() - t0} ms]`);
+  check(pct <= 55, `${a} vs any defender: no meterless combo above 55% (${pct.toFixed(1)}% of the lowest health, ${lowest})`);
+  const bm = bestCombo(A, rules, { ...opts, allowMeter: true });
+  console.log(`  ${a}: best with meter ${bm.damage} (${((100 * bm.damage) / lowest).toFixed(1)}%) ${bm.route.join(' > ')}`);
+  check(bm.damage >= b.damage, `${a}: meter adds damage, never less`);
 }
 
 // Bread-and-butter routes from docs/combat.md must connect (vs the same fighter, from close range).

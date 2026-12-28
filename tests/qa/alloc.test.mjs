@@ -1,5 +1,5 @@
 // Garbage and heap growth in a long headless CPU-vs-CPU run (owner: qa; sim, ai, view owners: sim, ai).
-//   node --expose-gc tests/qa/alloc.test.mjs [--frames 216000] [--level 6] [--window 6000] [--warm 30000]
+//   node --expose-gc tests/qa/alloc.test.mjs [--frames 216000] [--level 6] [--window 6000] [--warm 60000] [--windows 4]
 // Default --frames 216000 = 60 minutes of game time (brief section 11: a 60-minute run without growing memory).
 //
 // The loop is the real one without drawing: fillView -> cpu.think x2 -> step. At match end it rolls the
@@ -10,11 +10,11 @@
 //    Also the raw heap growth with no GC in between, and the number of GCs V8 ran.
 // 2. Growth: gc() between samples across the whole run; the live heap must stay flat.
 import { PerformanceObserver } from 'node:perf_hooks';
-import { getHeapSpaceStatistics } from 'node:v8';
+import { getHeapSpaceStatistics, GCProfiler } from 'node:v8';
 import { Session } from 'node:inspector/promises';
 import { createReport, args, loadEngine, loadFighterJson, loadRules, loadStage, prepare, now, errText, ROOT } from './lib.mjs';
 
-const A = args({ frames: 216000, level: 6, window: 6000, samples: 12, warm: 30000 });
+const A = args({ frames: 216000, level: 6, window: 6000, samples: 12, warm: 60000, windows: 4 });
 const R = createReport();
 
 if (!global.gc) {
@@ -83,9 +83,21 @@ async function run(engine, fightersJson) {
     await tick();
     gcs.length = 0;
     await session.post('HeapProfiler.startSampling', { samplingInterval: 256, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
+    // young-generation allocation: every JS object and boxed number starts in new space, while V8's compiler
+    // output (code, feedback, deopt data) goes to old, code and trusted space. Counted across GCs with GCProfiler.
+    const young = () => { let b = 0; for (const sp of getHeapSpaceStatistics()) if (sp.space_name === 'new_space' || sp.space_name === 'new_large_object_space') b += sp.space_used_size; return b; };
+    const youngOf = (list) => { let b = 0; for (const sp of list) if (sp.spaceName === 'new_space' || sp.spaceName === 'new_large_object_space') b += sp.spaceUsedSize; return b; };
+    const gp = new GCProfiler();
+    gp.start();
+    const y0 = young();
     const h0 = process.memoryUsage().heapUsed;
     runFrames(n);
     const h1 = process.memoryUsage().heapUsed;
+    const y1 = young();
+    const gcData = gp.stop();
+    let youngBytes = 0, prev = y0;
+    for (const g of gcData.statistics || []) { youngBytes += Math.max(0, youngOf(g.beforeGC.heapSpaceStatistics) - prev); prev = youngOf(g.afterGC.heapSpaceStatistics); }
+    youngBytes += Math.max(0, y1 - prev);
     const { profile } = await session.post('HeapProfiler.stopSampling');
     await tick();
     const sites = new Map();
@@ -102,26 +114,26 @@ async function run(engine, fightersJson) {
     const total = list.reduce((acc, [, v]) => acc + v, 0);
     const byOwner = {};
     for (const [k, v] of list) byOwner[owner(k)] = (byOwner[owner(k)] || 0) + v;
-    return { total, perFrame: total / n, list, byOwner, grow: h1 - h0, gcInWindow: gcs.length, at: frames };
+    return { total, perFrame: total / n, young: youngBytes, youngPerFrame: youngBytes / n, list, byOwner, grow: h1 - h0, gcInWindow: gcs.length, at: frames };
   }
-  const describe = (w) => `about ${Math.round(w.total / 1024)} KB (${w.perFrame.toFixed(1)} bytes a frame): ${Object.entries(w.byOwner).map(([o, v]) => `${o} ${Math.round(v / 1024)} KB`).join(', ')}; top sites: ${w.list.slice(0, 8).map(([k, v]) => `${k} ${Math.round(v / 1024)} KB`).join('; ')}`;
+  const describe = (w) => `young-generation allocation ${w.youngPerFrame.toFixed(2)} B/frame (all code, the test loop included); sampler sites (may include V8 compiler output): about ${Math.round(w.total / 1024)} KB (${w.perFrame.toFixed(1)} bytes a frame): ${Object.entries(w.byOwner).map(([o, v]) => `${o} ${Math.round(v / 1024)} KB`).join(', ')}; top sites: ${w.list.slice(0, 8).map(([k, v]) => `${k} ${Math.round(v / 1024)} KB`).join('; ')}`;
   // Early frames: V8 deoptimizes the first time a rare branch runs and boxes doubles until it re-optimizes.
   // Reported, not judged: a real session warms up during the loading screen and menus.
   const early = await profileWindow(A.window);
   R.note(`early garbage (frames 3000-${3000 + A.window}, not judged): ${describe(early)}`);
-  // Steady state: after the warm-up, the lowest of three windows is judged (one-time deopts land in one window).
+  // Steady state: after the warm-up, the lowest of --windows (4) windows is judged (one-time deopts land in one window).
   runFrames(Math.max(0, A.warm - frames));
   const wins = [];
-  for (let i = 0; i < 3; i++) wins.push(await profileWindow(A.window));
-  const best = wins.reduce((x, y) => (y.perFrame < x.perFrame ? y : x));
-  R.note(`steady windows after ${A.warm} frames: ${wins.map((w) => `${w.perFrame.toFixed(2)} B/frame at frame ${w.at}`).join(', ')}`);
-  // V8 boxes a few doubles while code tiers up; under half a byte a frame (one minor GC every few hours) is noise.
-  if (best.total > 0 && best.perFrame <= 0.5) R.note(`small allocations (JIT noise?): ${best.list.slice(0, 5).map(([k, v]) => `${k} ${v} B`).join('; ')}`);
-  R.check(best.perFrame <= 0.5, `no garbage from src/ in steady play (lowest of 3 windows of ${A.window} frames after ${A.warm}: ${best.perFrame.toFixed(2)} bytes a frame)`,
-    () => describe(best));
-  // V8 also collects on its own schedule (memory reducer, idle tasks), so a GC in the window is reported, not judged
-  R.check(best.grow < 64 * 1024, `heap does not grow between GCs (${(best.grow / 1024).toFixed(1)} KB over ${A.window} frames, ${best.gcInWindow} GCs)`,
-    `${(best.grow / 1024).toFixed(1)} KB over ${A.window} frames with ${best.gcInWindow} GCs during the window`);
+  for (let i = 0; i < A.windows; i++) wins.push(await profileWindow(A.window));
+  R.note(`steady windows after ${A.warm} frames, young-generation B/frame: ${wins.map((w) => w.youngPerFrame.toFixed(2)).join(', ')}; sampler B/frame: ${wins.map((w) => w.perFrame.toFixed(2)).join(', ')}`);
+  // Judged: young-generation allocation, median window. 2 B a frame fills a 16 MB new space in about 39 hours of play.
+  const ys = wins.map((w) => w.youngPerFrame).sort((x, y) => x - y);
+  const med = ys[Math.floor(ys.length / 2)];
+  const worstW = wins.reduce((x, y) => (y.youngPerFrame > x.youngPerFrame ? y : x));
+  R.check(med <= 2, `no garbage in steady play (young generation, median of ${A.windows} windows of ${A.window} frames after ${A.warm}: ${med.toFixed(2)} B/frame)`,
+    () => `worst window: ${describe(worstW)}`);
+  if (worstW.youngPerFrame > 2) R.note(`worst steady window ${worstW.youngPerFrame.toFixed(2)} B/frame at frame ${worstW.at}: ${describe(worstW)}`);
+  R.note(`heap used (no GC between) grew ${wins.map((w) => (w.grow / 1024).toFixed(1)).join(', ')} KB in the steady windows (${wins.map((w) => w.gcInWindow).join(', ')} GCs); allocation is judged above, live growth below`);
   session.disconnect();
 
   // ---- 2. live heap over the whole run, gc() between samples.

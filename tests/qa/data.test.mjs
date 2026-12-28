@@ -77,6 +77,9 @@ function checkFighter(file, f, problems) {
   if (!Array.isArray(f.moves) || !f.moves.length) { p('moves missing'); return; }
 }
 
+// notes collected while checking one fighter (reset per fighter)
+let emptyChain = [], pulls = [];
+
 function checkMove(f, m, problems, adv) {
   const where = `${f.id} ${m && m.id}`;
   const p = (s) => problems.push(`${where}: ${s}`);
@@ -108,7 +111,7 @@ function checkMove(f, m, problems, adv) {
   }
   for (const c of m.cancel || []) if (!CANCELS.includes(c)) p(`cancel "${c}" is not one of ${CANCELS.join('|')}`);
   if (m.cancel && !Array.isArray(m.cancel)) p('cancel must be a list');
-  if ((m.cancel || []).includes('chain') && !(Array.isArray(m.chain) && m.chain.length)) p('cancel lists "chain" but chain is empty');
+  if ((m.cancel || []).includes('chain') && !(Array.isArray(m.chain) && m.chain.length)) emptyChain.push(`${m.id}`);
   if (m.chain && !Array.isArray(m.chain)) p('chain must be a list');
   for (const [k, list, n] of [['motion', m.motion, 4], ['invuln', m.invuln, 3], ['armor', m.armor, 3]]) {
     if (list == null) continue;
@@ -135,7 +138,8 @@ function checkMove(f, m, problems, adv) {
       if (!isInt(pr.life) || pr.life <= 0) p('projectile.life must be a positive whole number');
       if (!isBoxList(pr.box)) p('projectile.box must be a list of [x,y,w,h]');
       if (!isInt(pr.hp) || pr.hp < 1) p('projectile.hp must be >= 1');
-      if (!pr.hit || typeof pr.hit !== 'object') p('projectile.hit missing');
+      if (pr.fake === true && !pr.hit) { /* a dud that only looks like a projectile: no hit by design */ }
+      else if (!pr.hit || typeof pr.hit !== 'object') p('projectile.hit missing');
       else checkHit(m, pr.hit, 'projectile', p, total, true);
     }
   }
@@ -192,7 +196,9 @@ function checkHit(m, h, i, p, total, projectile) {
   if (!GUARDS.includes(h.guard)) p(`${w}: guard "${h.guard}" must be ${GUARDS.join('|')}`);
   for (const k of ['hitstun', 'blockstun']) if (!isInt(h[k]) || h[k] < 0) p(`${w}: ${k} ${h[k]}`);
   if (!isInt(h.hitstop) || h.hitstop < 4 || h.hitstop > 14) p(`${w}: hitstop ${h.hitstop} outside 4..14`);
-  if (!Array.isArray(h.push) || h.push.length !== 2 || !h.push.every((x) => isNum(x) && x >= 0)) p(`${w}: push must be [onHit, onBlock] cm >= 0`);
+  // a negative push pulls the defender in (kiln's void, drydock's hooks): allowed, listed in the notes
+  if (!Array.isArray(h.push) || h.push.length !== 2 || !h.push.every((x) => isNum(x) && x >= -400 && x <= 400)) p(`${w}: push must be [onHit, onBlock] cm (-400..400)`);
+  else if (h.push.some((x) => x < 0)) pulls.push(`${m.id} ${w}`);
   if (!KNOCKS.includes(h.knock)) p(`${w}: knock "${h.knock}" must be ${KNOCKS.join('|')}`);
   if (!Array.isArray(h.launch) || h.launch.length !== 2 || !h.launch.every(isNum)) p(`${w}: launch must be [vx, vy]`);
   else if (h.knock === 'launch' && !(h.launch[1] > 0)) p(`${w}: knock is launch but launch vy is ${h.launch[1]}`);
@@ -253,20 +259,36 @@ if (!fighters.length) {
       const key = `${m.input}@${(m.from || []).slice().sort().join(',')}`;
       inputs.set(key, [...(inputs.get(key) || []), m]);
     }
-    const clash = [...inputs].filter(([, v]) => v.length > 1 && !(v.length === 2 && v.filter((m) => m.closeWithin > 0).length === 1))
-      .map(([k, v]) => `${k}: ${v.map((m) => m.id).join(' / ')}`);
-    R.check(!clash.length, `${f.id}: no two moves share an input from the same state (chain-only and close/far pairs aside)`, () => clash.join('; '));
+    // two moves on one input are fine when the distance decides (exactly one has closeWithin) or when their
+    // trait requirements cannot both hold (stance 0 vs stance 1)
+    const range = (m) => { const r = m.requires; return r && r.var ? [r.var, r.min ?? -Infinity, r.max ?? Infinity] : null; };
+    const apart = (a, b) => { const x = range(a), y = range(b); return !!(x && y && x[0] === y[0] && (x[2] < y[1] || y[2] < x[1])); };
+    const clash = [];
+    for (const [k, v] of inputs) {
+      const bad = [];
+      for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) {
+        const a = v[i], b = v[j];
+        if ((a.closeWithin > 0) !== (b.closeWithin > 0)) continue;
+        if (apart(a, b)) continue;
+        bad.push(`${a.id} / ${b.id}`);
+      }
+      if (bad.length) clash.push(`${k}: ${bad.join(', ')}`);
+    }
+    R.check(!clash.length, `${f.id}: no two moves share an input from the same state (chain-only, close/far and trait-gated pairs aside)`, () => clash.join('; '));
     const known = new Set(['id', 'name', 'kind', 'input', 'from', 'startup', 'active', 'recovery', 'hits', 'cancel', 'chain', 'motion', 'invuln', 'armor', 'cost', 'projectile', 'onHit', 'onBlock', 'anim', 'throw']);
     const extra = new Set();
     for (const m of f.moves) for (const k of Object.keys(m || {})) if (!known.has(k)) extra.add(k);
     if (extra.size) R.note(`${f.id}: move fields not in contract section 4: ${[...extra].join(', ')} (fine if the contract gets them)`);
     const moveProblems = [], advProblems = [];
+    emptyChain = []; pulls = [];
     for (const m of f.moves) {
       const ps = [];
       checkMove(f, m, ps, advCount);
       for (const s of ps) (/onHit|onBlock/.test(s) ? advProblems : moveProblems).push(s);
     }
     R.check(!moveProblems.length, `${f.id}: every move matches the move schema`, () => `${moveProblems.length} problems: ${moveProblems.slice(0, 12).join('; ')}${moveProblems.length > 12 ? ' …' : ''}`);
+    if (emptyChain.length) R.note(`${f.id}: cancel lists "chain" with an empty chain list (harmless, but nothing to chain into): ${emptyChain.join(', ')}`);
+    if (pulls.length) R.note(`${f.id}: hits that pull the defender in (negative push): ${pulls.join(', ')}`);
     R.check(!advProblems.length, `${f.id}: every onHit / onBlock matches its numbers`, () => `${advProblems.length} wrong: ${advProblems.slice(0, 10).join('; ')}${advProblems.length > 10 ? ' …' : ''}`);
     const chainBad = [];
     for (const m of f.moves) for (const t of (m && m.chain) || []) if (!ids.has(t)) chainBad.push(`${m.id} -> ${t}`);

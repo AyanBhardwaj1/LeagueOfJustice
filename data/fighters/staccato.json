@@ -1891,7 +1891,7 @@
           "strength": 2
         }
       ],
-      "cancel": ["chain", "special", "super"],
+      "cancel": ["special", "super"],
       "chain": [],
       "motion": [],
       "invuln": [],
@@ -2963,7 +2963,8 @@
       "onHit": 3,
       "onBlock": -1,
       "anim": "spinningSticks",
-      "tags": ["pressure", "reset"]
+      "tags": ["pressure", "reset"],
+      "fx": "spinRing"
     },
     {
       "id": "22M",
@@ -3005,7 +3006,8 @@
       "onHit": 3,
       "onBlock": -1,
       "anim": "spinningSticks",
-      "tags": ["pressure", "reset"]
+      "tags": ["pressure", "reset"],
+      "fx": "spinRing"
     },
     {
       "id": "22H",
@@ -3047,7 +3049,8 @@
       "onHit": 3,
       "onBlock": -1,
       "anim": "spinningSticks",
-      "tags": ["pressure", "reset"]
+      "tags": ["pressure", "reset"],
+      "fx": "spinRing"
     },
     {
       "id": "22LM",
@@ -3106,7 +3109,8 @@
       "onHit": 68,
       "onBlock": 3,
       "anim": "spinningSticks",
-      "tags": ["pressure", "reset"]
+      "tags": ["pressure", "reset"],
+      "fx": "spinRing"
     },
     {
       "id": "j.214L",
@@ -3151,7 +3155,8 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "stick"
       },
       "onHit": 12,
       "onBlock": 4,
@@ -3201,7 +3206,8 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "stick"
       },
       "onHit": 12,
       "onBlock": 4,
@@ -3251,7 +3257,8 @@
           "juggle": 2,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "stick"
       },
       "onHit": 12,
       "onBlock": 4,
@@ -3303,7 +3310,8 @@
           "juggle": 1,
           "meter": [80, 40],
           "strength": 3
-        }
+        },
+        "fx": "stick"
       },
       "onHit": 59,
       "onBlock": 6,
@@ -3351,7 +3359,8 @@
       "onBlock": -2,
       "anim": "handspringStrike",
       "tags": ["rush", "mixup"],
-      "hurtExtra": [[15, 23, 12, 100, 38, 30]]
+      "hurtExtra": [[15, 23, 12, 100, 38, 30]],
+      "fx": "afterimage"
     },
     {
       "id": "63214M",
@@ -3394,7 +3403,8 @@
       "onBlock": -8,
       "anim": "handspringSlide",
       "tags": ["rush", "mixup"],
-      "hurtExtra": [[19, 31, 12, 0, 48, 22]]
+      "hurtExtra": [[19, 31, 12, 0, 48, 22]],
+      "fx": "afterimage"
     },
     {
       "id": "63214H",
@@ -3437,7 +3447,8 @@
       "onBlock": -8,
       "anim": "handspringOverhead",
       "tags": ["rush", "mixup"],
-      "hurtExtra": [[23, 35, 12, 40, 46, 80]]
+      "hurtExtra": [[23, 35, 12, 40, 46, 80]],
+      "fx": "afterimage"
     },
     {
       "id": "63214LM",
@@ -3514,7 +3525,8 @@
       "onBlock": 0,
       "anim": "handspring",
       "tags": ["rush", "mixup"],
-      "hurtExtra": [[13, 34, 10, 0, 44, 24]]
+      "hurtExtra": [[13, 34, 10, 0, 44, 24]],
+      "fx": "afterimage"
     },
     {
       "id": "236236H",
@@ -3675,7 +3687,8 @@
       "anim": "superCurtainCall",
       "tags": ["super", "reversal"],
       "hurtExtra": [[8, 53, 10, 0, 68, 170]],
-      "note": "Eight strikes from every side, one per beat at double time, bouncing off the walls, then a crash down. Super flash 40 frames before frame 1."
+      "note": "Eight strikes from every side, one per beat at double time, bouncing off the walls, then a crash down. Super flash 40 frames before frame 1.",
+      "fx": "afterimage"
     },
     {
       "id": "T",
@@ -3877,7 +3890,35 @@
       "glasswing": "Drumsticks! They're drumsticks!",
       "the_regent": "Hope you can keep up."
     },
-    "super": ["Drum solo! Everybody down!"],
+    "super": ["Curtain call! Take a bow!"],
     "source": "docs/story/fighters/staccato.md"
+  },
+  "animNotes": {
+    "stickTap": "quick single-stick tap from the wrist, close",
+    "stickFlick": "long flick of the lead stick at head height",
+    "stickHammer": "both sticks raised together and brought down hard",
+    "stickSweep": "wide horizontal sweep with both sticks, body turning",
+    "stickTwirl": "in the air, both sticks spinning like rotor blades",
+    "stickCross": "both sticks cross-strike in an X at chest height, knocks down",
+    "stickTwin": "two fast alternating taps, left then right",
+    "stickUp": "lead stick snaps upward above the head",
+    "vaultStrike": "plants a stick, vaults over it and strikes down on the head",
+    "stickFlurry": "rapid alternating stick hits, like a drum roll, last hit bigger",
+    "cartwheelKick": "low cartwheel, heel strikes near the floor",
+    "springKnee": "springs forward off both feet, flying knee to the chest",
+    "launchKick": "from a crouch, a straight-up kick that launches",
+    "somersaultHeel": "front flip in the air, heel drops onto them",
+    "stickLunge": "long lunge with both sticks thrust forward together",
+    "backflipKick": "standing backflip, the rising foot kicks up through them",
+    "spinningSticks": "spins in place, sticks blurring around him in a circle",
+    "airStickThrow": "in the air, throws one stick spinning downward, catches the rebound",
+    "handspringStrike": "forward handspring, lands into a low stick strike",
+    "handspringSlide": "handspring into a low slide along the floor",
+    "handspringOverhead": "higher handspring arcing over, sticks come down on the head",
+    "handspring": "run of handsprings, each landing strikes, last one flips up",
+    "superCurtainCall": "eight strikes from every side, bouncing off both walls, then a crash down",
+    "traitCount": "clicks the sticks together four times, nodding the count",
+    "traitDouble": "spins both sticks fast, grins, bounces on his toes",
+    "vowStick": "taps one stick to his chest twice, points it forward"
   }
 }
