@@ -14,13 +14,13 @@
 Weighty hits, huge personalities, deep mechanics, stages that break apart.<br/>
 One on one, or two on two with tags and assists, against a friend or the computer.
 
-[Today](#-what-works-today) · [The fight](#-how-a-fight-works) · [Modes](#-modes) · [Controls](#-controls) · [Roster](#-the-roster) · [Stages](#-stages) · [Under the hood](#-under-the-hood) · [Speed](#-speed-budgets) · [Tests](#-done-means-tested) · [Roadmap](#-roadmap) · [Run it](#-run-it)
+[Today](#-what-works-today) · [The fight](#-how-a-fight-works) · [Modes](#-modes) · [Controls](#-controls) · [Roster](#-the-roster) · [Traits](#traits-the-button-that-makes-each-fighter-themselves) · [Stages](#-stages) · [Under the hood](#-under-the-hood) · [Speed](#-speed-budgets) · [Tests](#-done-means-tested) · [Roadmap](#-roadmap) · [Run it](#-run-it)
 
 <br/>
 
-<img src="docs/readme/fight.webp" alt="Meridian lands a six-hit combo on Gravel Saint on the Tidal lock stage" width="88%"/>
+<img src="docs/readme/fight.webp" alt="Meridian blocks Gravel Saint's heavy, punishes with an uppercut and cancels into her super on the Tidal lock stage: 6 hits, 3,570 damage" width="88%"/>
 
-<sub>A real fight, not a mock-up: computer (level 6) against computer (level 6) on Tidal lock, recorded frame by frame from the game itself and played back at 30 frames a second. When it was recorded, Gravel Saint was still a grey-box figure; his body has landed since (it is in the training clip below).</sub>
+<sub>A real fight, not a mock-up: computer (level 6) against computer (level 6) on Tidal lock, both fighters in their full bodies. Meridian blocks Gravel Saint's heavy, punishes with Surfacing and cancels into her super, Fathom crush: <b>6 hits, 3,570 damage</b>. Recorded frame by frame from the game itself and played back at 30 frames a second.</sub>
 
 </div>
 
@@ -42,6 +42,12 @@ For three hundred years the world's powers slept, braided into the oath like the
 
 Twelve chapters, written, and already playable as scenes and fights. Later the scenes become cutscenes in the game engine that cut straight into the fights.
 
+<div align="center">
+<img src="docs/readme/clips/story.webp" alt="Story mode, chapter 1: the last lines of the scene Forty Metres, then the chapter card and the first fight, Meridian against Velvet Hammer on Tidal lock" width="60%"/>
+
+<sub>Story mode today, recorded from the game: the last lines of chapter 1's scene <i>Forty Metres</i>, then the chapter card and its first fight, Meridian against Velvet Hammer on Tidal lock. Scenes are text and portraits for now; here each line is held long enough to read, and the fight runs at real speed.</sub>
+</div>
+
 <br/>
 
 ## ◉ What works today
@@ -49,14 +55,14 @@ Twelve chapters, written, and already playable as scenes and fights. Later the s
 | | Part | State |
 |:-:|:--|:--|
 | ✅ | **1 vs 1** against the computer or a second player, best of three, 90-second rounds | <!-- versus-today:start -->Playable in grey box: 24 fighters, 6 stages and the training room<!-- versus-today:end --> |
-| ✅ | **Computer opponent**, six levels from *Learning* to *Relentless* | Playable; its own unit tests pass |
+| ✅ | **Computer opponent**, six levels from *Learning* to *Relentless* | Playable; measured in Node, level 6 beats levels 1 and 3 in 32 of 32 matches each ([numbers](#-modes)) |
 | ✅ | **Training**: frame data on screen, hit boxes, dummy recording and playback, instant reset | Playable |
 | ✅ | **Deterministic sim**: same inputs, same fight, save and restore in one call | Tested (see [Tests](#-done-means-tested)) |
-| ✅ | **Renderer**: shadowed key light, MSAA, post, dynamic resolution, super camera | Running; <!-- bodies-today:start -->Meridian, Gravel Saint, The Curfew, Staccato, Caber and Carillon in full bodies, the others as grey-box figures<!-- bodies-today:end --> |
+| ✅ | **Renderer**: shadowed key light, MSAA, post, dynamic resolution, super camera | Running; <!-- bodies-today:start -->Meridian, Gravel Saint, The Curfew, Staccato, Kiln, Caber, Carillon and Tremolo in full bodies, the others as grey-box figures<!-- bodies-today:end --> |
 | ✅ | **Sound**: synthesised hits, music that follows the match, announcer | Running |
 | 🟡 | **2 vs 2 Tag**: tags, assists, paid tag cancels, duo supers, red health, shared team meter, KO hand-over | Playable against the computer or a friend; polish under way |
 | 🟡 | **Ladder** and **Lessons** | Screens built; they grow with the roster |
-| 🟡 | **24 fighters** | <!-- fighters-today:start -->24 of 24 playable in grey box; Meridian, Gravel Saint, The Curfew, Staccato, Caber and Carillon in full bodies<!-- fighters-today:end --> |
+| 🟡 | **24 fighters** | <!-- fighters-today:start -->24 of 24 playable in grey box; Meridian, Gravel Saint, The Curfew, Staccato, Kiln, Caber, Carillon and Tremolo in full bodies<!-- fighters-today:end --> |
 | 🟡 | **12 stages** | <!-- stages-today:start -->6 in the game (Neon freight yard, Opera house, Slate quarry, Tidal lock, Forest of glass, Glacier station), all 12 designed, plus a grey-box training room<!-- stages-today:end --> |
 | 🟡 | **Story mode**: 12 chapters | Playable as scenes and fights; the in-engine cutscenes come after the fighting mode is polished |
 | ⚪ | **Speed on a real Mac** | Not measured yet. This build machine has no graphics chip ([why that matters](#-speed-budgets)) |
@@ -103,6 +109,12 @@ Twelve chapters, written, and already playable as scenes and fights. Later the s
 
 <div align="center">
 <img src="docs/readme/oath.svg" alt="The Oath meter: four bars; one for an Oath move, two for Unbind, four for a super" width="100%"/>
+</div>
+
+<div align="center">
+<img src="docs/readme/fx/meter.svg" alt="The Oath meter filling from 0 to 4,000 as real hits and blocks land, a lamp lighting at each full bar, an Oath version spending one bar and the super spending all four" width="100%"/>
+
+<sub>The meter as the sim played it: hits and blocks build it, an Oath move spends one bar, the super spends all four.</sub>
 </div>
 
 <details open>
@@ -162,9 +174,21 @@ Twelve chapters, written, and already playable as scenes and fights. Later the s
 ```
 
 <div align="center">
+<img src="docs/readme/fx/frame-timeline.svg" alt="Meridian's 5L, 214M and 236236H as strips of 60 Hz frames: startup, active and recovery cells, a playhead that stops for hit stop and the super flash, and the advantage on hit and on block" width="100%"/>
+
+<sub>Frame data, played back: Meridian's 5L, 214M and 236236H as 60 Hz cells. The playhead runs on the sim's own trace, so it stops dead for hit stop and for the super flash.</sub>
+</div>
+
+<div align="center">
 <img src="docs/readme/framedata.webp" alt="Training mode: Meridian's six-hit combo shown one sim frame at a time, with hit boxes and a frame-data strip" width="88%"/>
 
 <sub>Training mode with hit boxes on: Meridian's Ankle tap, Short stroke, Keel knee, Hull breaker, Following sea, then the Sounding line special (`2L` `5L` `5M` `5H` `5H` `214H`). Every sim frame, at half speed. The buttons were pressed as real keys, one frame at a time, and the strip underneath is drawn from what the game itself reported on each frame.</sub>
+</div>
+
+<div align="center">
+<img src="docs/readme/fx/hitboxes.svg" alt="Meridian's far 5L and 623M stepping frame by frame: teal hurt boxes, orange hit boxes appearing on their real frames, and the invulnerable frames of the rising reversal" width="100%"/>
+
+<sub>Hit boxes against hurt boxes, frame by frame, recorded from the sim's view: a far 5L, and the strike-invulnerable rise of 623M.</sub>
 </div>
 
 <br/>
@@ -188,7 +212,7 @@ Twelve chapters, written, and already playable as scenes and fights. Later the s
 <div align="center">
 <img src="docs/readme/tag.webp" alt="2 vs 2 tag in the game: Meridian's five-hit string, a tag cancel for one bar into Kiln's Comet shoulder and wall splat, then her Sun orb, 8 hits and 2,416 damage" width="88%"/>
 
-<sub>2 vs 2 Tag in the real game, at real speed: Meridian's five-hit string, then a tag cancel for one bar brings Kiln in with her Comet shoulder (two hits and a wall splat), and her Sun orb ends it: <b>8 hits, 2,416 damage</b>, the same number the headless sim found. The buttons were worked out frame by frame in Node and pressed as real keys; Gravel Saint is standing still on purpose (no blocking), and Kiln is still a grey-box figure.</sub>
+<sub>2 vs 2 Tag in the real game, at real speed: Meridian's five-hit string, then a tag cancel for one bar brings Kiln in with her Comet shoulder (two hits and a wall splat), and her Sun orb ends it: <b>8 hits, 2,416 damage</b>, the same number the headless sim found. The buttons were worked out frame by frame in Node and pressed as real keys; Gravel Saint is standing still on purpose (no blocking), and Kiln was still a grey-box figure when it was recorded.</sub>
 </div>
 
 <details open>
@@ -209,6 +233,12 @@ Twelve chapters, written, and already playable as scenes and fights. Later the s
 <!-- tagrules:end -->
 
 </details>
+
+<div align="center">
+<img src="docs/readme/fx/ai-levels.svg" alt="The six computer levels: a reaction race where each level answers an attack after its real delay in frames, and bars for how often each level blocks, punishes, anti-airs and uses meter" width="100%"/>
+
+<sub>The six computer levels from <code>src/ai/levels.js</code>: a reaction race from 30 frames at level 1 to 13 at level 6, and how often each level blocks, punishes, anti-airs and spends meter.</sub>
+</div>
 
 **Computer opponents.** Six levels, named in the menu: *Learning, Easy, Steady, Sharp, Hard, Relentless*. The computer watches the screen like a person does, late: it reads the fight as it was 30 frames ago at level 1 and 13 frames ago at level 6 (a fast human), plus a little jitter. It never reads the other player's buttons. Low levels drop combos and mash; level 6 punishes, anti-airs, perfect-guards and learns your habits. Every chance below is rolled once per situation (an attack seen, a jump seen), never per frame, from `src/ai/levels.js`:
 
@@ -291,6 +321,12 @@ Twenty-four fighters, from 1.40 m to 2.30 m tall. Each one plays like a classic 
 
 Every fighter has one **Trait** button (`J`) that works like nobody else's. One line each, from the fighter's own data file:
 
+<div align="center">
+<img src="docs/readme/fx/traits.svg" alt="A grid of all 24 fighters, each card cycling through its trait description, its T and 2T moves, and a small animated ring for the trait value and its range" width="100%"/>
+
+<sub>24 fighters, 24 traits: each card cycles through its trait, its T and 2T moves, and the range of its value.</sub>
+</div>
+
 <details open>
 <summary><b>All 24 traits</b></summary>
 
@@ -326,6 +362,19 @@ Every fighter has one **Trait** button (`J`) that works like nobody else's. One 
 <!-- traits:end -->
 
 </details>
+
+**Traits in motion.** Recorded from the game. In the first three the buttons were worked out frame by frame in Node and pressed as real keys, against an opponent who only does what the clip needs; the Regent's clip is level 6 against level 6.
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><img src="docs/readme/clips/tremolo_flight.webp" alt="Tremolo takes off, fires an Air heat note from above, the note rings, then he swoops down with Downstroke and Second stroke" width="100%"/><br/><sub><b>Tremolo · Resonance.</b> Trait takes off and he flies free. An Air heat note from above (2 hits), the note it leaves rings a moment later, then he swoops in with Downstroke and Second stroke and lands: 5 hits, 2,380 damage on a Gravel Saint who stands still.</sub></td>
+<td width="50%" align="center" valign="top"><img src="docs/readme/clips/mirrorjack_encore.webp" alt="Mirrorjack watches Meridian throw her Brine lance, copies it, jumps it, then throws it back at her twice with Encore" width="100%"/><br/><sub><b>Mirrorjack · Understudy.</b> He watches with Mirror as Meridian throws her Brine lance, so the lance is his now. He jumps it, then plays it back at her twice with Encore, at 80%: 560 damage each.</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top"><img src="docs/readme/clips/burr_fetch.webp" alt="Bramble and Burr: Burr dives at Meridian and knocks her down, snatches her closer, then a Bell arrow catches her as she stands" width="100%"/><br/><sub><b>Bramble &amp; Burr · Fetch.</b> Trait sends Burr diving and he knocks Meridian down; Forward + Trait sends him to snatch her closer; a Bell arrow meets her as she stands: 3 hits, 1,350 damage.</sub></td>
+<td width="50%" align="center" valign="top"><img src="docs/readme/clips/regent_decree.webp" alt="The Regent lays down his decree for the round, Short day, and the round clock runs at double speed" width="100%"/><br/><sub><b>The Regent · Decree.</b> Each round he lays down one rule that binds both fighters. Here it is <i>Short day</i>, “I have waited long enough. You needn&#39;t.”: the round clock runs at double speed.</sub></td>
+</tr>
+</table>
 
 <sub>Outlines from the art department's lineup (`docs/art/`). The rule: if a stranger can name a known hero or villain from an outline, a costume, a move name or a line, it gets redesigned.</sub>
 
@@ -376,11 +425,35 @@ Twelve stages, each with life in the background, a mood of its own, things to us
 | Tidal lock | Gate walk | 12.0 m | 36,338 | 4 breaking hits | Lock chamber | 10.4 m | 15,440 |
 | Slate quarry | Arrieta's Terrace | 12.0 m | 28,766 | 4 breaking hits | The old gallery | 10.0 m | 7,732 |
 | Opera house | The stage | 12.4 m | 38,736 | 4 breaking hits | The trap room | 10.4 m | 26,360 |
-| Forest of glass | The Ringing Grove | 12.0 m | 48,276 | 4 breaking hits | The roots | 10.0 m | 8,124 |
-| Neon freight yard | Container row | 12.4 m | 51,628 | 3 breaking hits | Night freight | 10.8 m | 23,886 |
-| Glacier station | Survey deck | 12.0 m | 42,900 | 4 breaking hits | The blue crevasse | 9.6 m | 8,808 |
+| Forest of glass | The Ringing Grove | 12.0 m | 49,584 | 4 breaking hits | The roots | 10.0 m | 7,712 |
+| Neon freight yard | Container row | 12.4 m | 52,136 | 3 breaking hits | Night freight | 10.8 m | 23,886 |
+| Glacier station | Survey deck | 12.0 m | 48,114 | 4 breaking hits | The blue crevasse | 9.6 m | 12,662 |
 
 <!-- stagebuild:end -->
+
+**Every stage in the game, in motion.** Level 6 against level 6, recorded from the game; each clip is a moment the match itself produced.
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src="docs/readme/clips/neon_freight_yard.webp" alt="Neon freight yard: The Curfew punishes Staccato with a six-hit string ending in Coat charge" width="100%"/><br/><sub><b>Neon freight yard.</b> The Curfew punishes Staccato: Kerb tap into a string and Coat charge, 6 hits, 2,173 damage.</sub></td>
+<td width="33%" align="center" valign="top"><img src="docs/readme/clips/opera_house.webp" alt="Opera house: Carillon lands a six-hit counter-hit combo on Staccato" width="100%"/><br/><sub><b>Opera house.</b> Carillon counter-hits Staccato and carries him across the stage: 6 hits, 1,799 damage.</sub></td>
+<td width="33%" align="center" valign="top"><img src="docs/readme/clips/slate_quarry.webp" alt="Slate quarry: Caber punishes Gravel Saint into the quarry wall" width="100%"/><br/><sub><b>Slate quarry.</b> Caber punishes Gravel Saint and Up she goes sends him into the wall: 4 hits, 2,047 damage.</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center" valign="top"><img src="docs/readme/clips/forest_of_glass.webp" alt="Forest of glass: Meridian punishes Carillon into her super, Fathom crush" width="100%"/><br/><sub><b>Forest of glass.</b> Meridian punishes Carillon and cancels into Fathom crush: 5 hits, 2,979 damage.</sub></td>
+<td width="33%" align="center" valign="top"><img src="docs/readme/clips/glacier_station.webp" alt="Glacier station: The Curfew hits Caber with his super and the deck gives way into the crevasse" width="100%"/><br/><sub><b>Glacier station.</b> The Curfew&#39;s super, The long night, lands on Caber, 5 hits, 3,170 damage, and the deck gives way: the fight drops into the blue crevasse.</sub></td>
+<td width="33%" align="center" valign="top"><img src="docs/readme/fight.webp" alt="Tidal lock: Meridian punishes Gravel Saint into Fathom crush" width="100%"/><br/><sub><b>Tidal lock.</b> The clip at the top of this page: Meridian punishes Gravel Saint into Fathom crush, 6 hits, 3,570 damage.</sub></td>
+</tr>
+</table>
+
+**And below the break.** Every stage has a second area. Two of them, as the stage desk's renderer draws them:
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top"><img src="docs/readme/stills/neon_freight_yard_night_freight.jpg" alt="Neon freight yard's second area: Meridian and Gravel Saint on a moving flatcar under a NIGHT RAIL sign, the city behind" width="100%"/><br/><sub><b>Night freight.</b> Break the wall of the container yard and the fight goes on aboard a moving freight train.</sub></td>
+<td width="50%" align="center" valign="top"><img src="docs/readme/stills/opera_house_stage_break.jpg" alt="Opera house: the stage floor caving in under the fighters while the fly tower burns overhead" width="100%"/><br/><sub><b>Opera house.</b> The show goes on while the fly tower burns, until the stage floor caves into the trap room.</sub></td>
+</tr>
+</table>
 
 <br/>
 
@@ -422,10 +495,22 @@ hash(m);                                      // FNV-1a of every byte
 
 The sim, data loader and computer opponent also run in **Node with no browser**, so determinism, combo search and balance are scripts, not opinions.
 
+<div align="center">
+<img src="docs/readme/fx/determinism.svg" alt="The sim state as one Int32Array of 1,063 integers, two runs of the same inputs producing the same hash every frame, and a rollback that saves, plays a wrong guess, restores and replays to the same hashes" width="100%"/>
+
+<sub>One <code>Int32Array</code> of 1,063 integers. Two runs give the same hash on every frame, and a rollback saves, guesses, restores and replays to the same hashes.</sub>
+</div>
+
 ### The loop
 
 <div align="center">
 <img src="docs/readme/loop.svg" alt="The fixed-step loop: display frames, 60 Hz sim steps from an accumulator, and an interpolated draw" width="100%"/>
+</div>
+
+<div align="center">
+<img src="docs/readme/fx/pipeline.svg" alt="One frame of the game: the clock, input poll, the computer opponent, the fixed-step sim, the view and event ring, then audio, renderer and HUD, with the frame budget drawn to scale" width="100%"/>
+
+<sub>One frame, end to end: poll, computer opponent, fixed-step sim, view and events, then sound, renderer and HUD, with the 16.7 ms frame drawn to scale.</sub>
 </div>
 
 One `requestAnimationFrame` per display frame: read input, run as many fixed 16.67 ms steps as the clock owes (at most 4; past that the backlog is dropped so the game never spirals), hand each step's events to sound and effects, then draw once, blending the last two states by the leftover time. On a 120 Hz screen every other frame has no new step and the draw blends halfway.
@@ -455,11 +540,17 @@ stateDiagram-v2
 - **One shadow pass** from a moving key light, **one MSAA scene pass**, resolve, then **post**: filmic tonemap, grade, vignette, flash and dither. Stage light is baked; each fighter gets a rim light.
 - **Dynamic resolution.** The internal picture starts at **0.9 million pixels** whatever the screen density, climbs a step (×1.18) only after **10 steady seconds**, and drops (×0.8) **within half a second** of long frames. The target is allocated once at its largest size; only the viewport changes, so nothing is rebuilt mid-round. Quality presets: *low* (no MSAA, 0.6 MP), *medium* (2× MSAA, 0.9 MP), *high* (4× MSAA, 2.3 MP) and *auto* (4× MSAA, dynamic).
 - **The camera** frames both fighters with a slight, living perspective, pushes in on heavy hits, shakes with trauma (there is an option to reduce it), cuts to a close-up for supers and always eases back before control returns.
-- **Fighters** are skinned meshes from our own offline sculpt pipeline (`tools/charbuild/`), each with a near version of about 45k triangles and a far one of about 12k. <!-- bodies-list:start -->Meridian, Gravel Saint, The Curfew, Staccato, Caber and Carillon<!-- bodies-list:end --> have theirs, 75 bones each; the other fighters play as jointed grey-box figures until their bodies are built.
+- **Fighters** are skinned meshes from our own offline sculpt pipeline (`tools/charbuild/`), each with a near version of about 45k triangles and a far one of about 12k. <!-- bodies-list:start -->Meridian, Gravel Saint, The Curfew, Staccato, Kiln, Caber, Carillon and Tremolo<!-- bodies-list:end --> have theirs, 75 bones each; the other fighters play as jointed grey-box figures until their bodies are built.
 
 ### Input
 
 One 16-bit word per player per frame: `L M H T X G I` buttons, four directions, Start, Tag and Assist. Devices give absolute directions; the sim turns them into forward and back from the fighter's facing. Left and right together count as neither, up and down together as up. A key tapped and released between two frames is latched so the sim still sees it. The target is at most 3 frames from key press to the first visible reaction.
+
+<div align="center">
+<img src="docs/readme/fx/input-buffer.svg" alt="A 236 plus Heavy motion entered during recovery waits in the 8-frame input buffer and Brine lance comes out on the first free frame, with the 15-frame motion window and the 5-frame link window marked" width="100%"/>
+
+<sub>236 + H goes in 6 frames early, waits in the 8-frame buffer, and Brine lance comes out on the first free frame.</sub>
+</div>
 
 The sim keeps the last 32 frames of both players' words inside the fight state, so motions, the buffer and charge are read from the state itself and replay exactly after a restore:
 
@@ -494,7 +585,7 @@ window.requestAnimationFrame = (cb) => { q.push(cb); return q.length; };
 window.__vc = { tick(n) { for (let i = 0; i < n; i++) { now += STEP; const run = q; q = []; for (const cb of run) cb(now); } } };
 ```
 
-Software WebGL is slow on this machine, so the recorder skips drawing to get to the moment it wants (the sim does not care whether anything is drawn), then draws and screenshots one frame at a time. For the training and tag clips, a Node script first searches the headless sim for the exact frame to press each button (`combo.mjs`, `tagcombo.mjs`), then the recorder presses real keys on those frames. Node and the browser agree: both report the training combo as 6 hits for 2,148 damage. The SVG diagrams are drawn by small Python scripts with the game's own fonts turned into outlines; the meter and tag diagrams take their numbers from `data/rules.json` and the lineup from `data/roster.json`.
+Software WebGL is slow on this machine, so the recorder skips drawing to get to the moment it wants (the sim does not care whether anything is drawn), then draws and screenshots one frame at a time. For the training and tag clips, a Node script first searches the headless sim for the exact frame to press each button (`combo.mjs`, `tagcombo.mjs`), then the recorder presses real keys on those frames, for one player or both. Node and the browser agree: both report the training combo as 6 hits for 2,148 damage and the tag combo as 8 hits for 2,416. The computer-against-computer clips need no search: the same URL and seed replay the same fight, so the moment to record is found by playing the match in Node first (a whole fight takes a few seconds there), and the recorder then skips straight to that frame. The SVG diagrams are drawn by small Python scripts with the game's own fonts turned into outlines; the meter and tag diagrams take their numbers from `data/rules.json` and the lineup from `data/roster.json`.
 
 <details>
 <summary><b>Repository layout</b></summary>
@@ -550,6 +641,12 @@ Performance decides what is allowed in the game, and it is checked from the firs
 | Renderer, CPU side (real renderer on a mock WebGL2, with animation and skinning) | 0.063 ms | 2.5 ms |
 | Draw calls | 23.9 | 90 |
 | Garbage in steady play (latest test run) | 4.5 B in the sim, 70 B in the renderer | 1 B |
+
+<div align="center">
+<img src="docs/readme/fx/budgets.svg" alt="Gauges for the speed budgets: script time, GPU time estimate, draw calls, GPU memory, triangles per fighter and stage, save and restore, script by part and garbage per frame by owner, each filled to the latest measurement" width="100%"/>
+
+<sub>The budgets as gauges, each filled to the latest number in the repository. Graphics time is an estimate, because the build machine has no graphics chip; garbage and the largest far models are over budget today, and the gauges show it.</sub>
+</div>
 
 The GPU side can only be estimated here: `node tools/gpucost.mjs` counts the work in every shader and models an M1's 7-core GPU. *An estimate, not a measurement*: about 4.6 ms of the 10 ms budget for a fight, 4.9 ms for a super close-up, 4.7 ms with four fighters in tag.
 

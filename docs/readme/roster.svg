@@ -89,7 +89,8 @@
 <g transform="translate(478.3 316) scale(0.00675 -0.00675)" fill="#f3eee2"><use href="#d800-K" x="0"/><use href="#d800-I" x="1037"/><use href="#d800-L" x="1588"/><use href="#d800-N" x="2456"/></g>
 <g transform="translate(456.3 331) scale(0.00488 -0.00488)" fill="#9aa0bd"><use href="#t500-L" x="0"/><use href="#t500-i" x="1158"/><use href="#t500-g" x="1674"/><use href="#t500-h" x="2943"/><use href="#t500-t" x="4175"/><use href="#t500-a" x="5418"/><use href="#t500-n" x="6581"/><use href="#t500-d" x="7813"/><use href="#t500-v" x="9625"/><use href="#t500-o" x="10802"/><use href="#t500-i" x="12039"/><use href="#t500-d" x="12555"/></g>
 </g>
-<circle cx="490.0" cy="343" r="4" fill="#f3b54a"/>
+<circle cx="490.0" cy="343" r="6.5" fill="none" stroke="#f3b54a" stroke-width="1.5"/>
+<circle cx="490.0" cy="343" r="3.5" fill="#f3b54a"/>
 <g transform="translate(473.9 159.3) scale(0.00464 -0.00464)" class="ht" style="animation-delay:1.60s" fill="#d2a04a"><use href="#t500-one" x="0"/><use href="#t500-six" x="850"/><use href="#t500-five" x="2140"/><use href="#t500-c" x="3921"/><use href="#t500-m" x="5103"/></g>
 <g class="spot" style="animation-delay:2.00s">
 <path d="M 582.0 77 L 652.0 292 L 512.0 292 Z" fill="url(#cone)"/>
@@ -225,7 +226,8 @@
 <g transform="translate(466 586) scale(0.00675 -0.00675)" fill="#f3eee2"><use href="#d800-T" x="0"/><use href="#d800-R" x="889"/><use href="#d800-E" x="1898"/><use href="#d800-M" x="2781"/><use href="#d800-O" x="4282"/><use href="#d800-L" x="5326"/><use href="#d800-O" x="6194"/></g>
 <g transform="translate(444.4 601) scale(0.00488 -0.00488)" fill="#9aa0bd"><use href="#t500-F" x="0"/><use href="#t500-l" x="1207"/><use href="#t500-y" x="1723"/><use href="#t500-i" x="2901"/><use href="#t500-n" x="3417"/><use href="#t500-g" x="4649"/><use href="#t500-p" x="6464"/><use href="#t500-o" x="7730"/><use href="#t500-w" x="8967"/><use href="#t500-e" x="10665"/><use href="#t500-r" x="11868"/><use href="#t500-h" x="12660"/><use href="#t500-o" x="13892"/><use href="#t500-u" x="15129"/><use href="#t500-s" x="16361"/><use href="#t500-e" x="17464"/></g>
 </g>
-<circle cx="490.0" cy="613" r="4" fill="#f3b54a"/>
+<circle cx="490.0" cy="613" r="6.5" fill="none" stroke="#f3b54a" stroke-width="1.5"/>
+<circle cx="490.0" cy="613" r="3.5" fill="#f3b54a"/>
 <g transform="translate(474.4 413.9) scale(0.00464 -0.00464)" class="ht" style="animation-delay:6.40s" fill="#d2a04a"><use href="#t500-one" x="0"/><use href="#t500-seven" x="850"/><use href="#t500-seven" x="2020"/><use href="#t500-c" x="3736"/><use href="#t500-m" x="4918"/></g>
 <g class="spot" style="animation-delay:6.80s">
 <path d="M 582.0 347 L 652.0 562 L 512.0 562 Z" fill="url(#cone)"/>
