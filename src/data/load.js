@@ -150,6 +150,8 @@ export function compileRules(json) {
     oathCost: int(me.oathCost, 1000),
     superCost: int(me.superCost, 4000),
     defenderMeterPct: int(me.defenderPercent, 50),
+    hitMeterPct: int(me.hitGainPercent, 100),
+    blockMeterPct: int(me.blockGainPercent, 100),
     whiffSpecialMeter: int(me.whiffSpecial, 10),
     walkMeterEvery: Math.max(1, int(me.walkForwardEvery, 8)),
     walkMeterGain: int(me.walkForwardGain, 1),
@@ -362,8 +364,11 @@ export const MV_KIND = f(), MV_FROM = f(), MV_STARTUP = f(), MV_ACTIVE = f(), MV
   MV_CROSSOVER = f(), MV_EXIT_AIR = f(), MV_EXIT_VX = f(), MV_EXIT_VY = f(), MV_AIRLOCK = f(), MV_THROW_DMG_AT = f(),
   MV_LAST_HIT_AT = f(), MV_CLOSE = f(), MV_CHAIN_ONLY = f(), MV_UNTIL_LAND = f(), MV_REQ_VAR = f(), MV_REQ_MIN = f(), MV_REQ_MAX = f(),
   MV_REQ_SPEND = f(), MV_P_GROUND = f(), MV_P_HITSMAX = f(), MV_P_HITEVERY = f(), MV_P_COUNT = f(), MV_P_SPREAD0 = f(),
-  MV_P_BOTH = f(), MV_CARRY = f(), MV_SPENDS = f(), MV_VOW = f(), MV_FOLLOW = f(), MV_HAS_LANDING = f(), MV_HAS_HITS = f();
-export const MV_SIZE = 96;
+  MV_P_BOTH = f(), MV_CARRY = f(), MV_SPENDS = f(), MV_VOW = f(), MV_FOLLOW = f(), MV_HAS_LANDING = f(), MV_HAS_HITS = f(),
+  // projectile.fake (+ looksLike: move index drawn instead), feint [from, to], counter {window, strikesOnly, delay, recovery, catchStop, hit}
+  MV_P_FAKE = f(), MV_P_LOOKS = f(), MV_FEINT0 = f(), MV_FEINT1 = f(), MV_CTR = f(), MV_CTR_W0 = f(), MV_CTR_W1 = f(),
+  MV_CTR_DELAY = f(), MV_CTR_STOP = f(), MV_CTR_HIT = f();
+export const MV_SIZE = 112;
 k = 0;
 export const HT_AT = f(), HT_LEN = f(), HT_BOX0 = f(), HT_NBOX = f(), HT_DMG = f(), HT_CHIP = f(), HT_GUARD = f(), HT_HITSTUN = f(),
   HT_BLOCKSTUN = f(), HT_HITSTOP = f(), HT_BLOCKSTOP = f(), HT_PUSH_H = f(), HT_PUSH_B = f(), HT_KNOCK = f(),
@@ -413,6 +418,20 @@ export function compileMoveTable(moves, rules, extra, traitVars, hidden) {
   const nFighter = list.length;
   if (extra) for (const e of extra) list.push(Object.assign({}, e.json, { kind: 'interact', input: 'I', from: ['stand'], id: e.id }));
   if (hidden) for (const h of hidden) list.push(Object.assign({ kind: 'trait', input: '', from: ['any'] }, h));
+  for (let i = 0; i < nFighter; i++) {
+    const m = list[i];
+    const ct = m && m.counter;
+    if (!ct || typeof ct !== 'object') continue;
+    let rec = ct.hit;
+    if (typeof rec === 'string') {
+      const hm = (hidden || []).find((h) => h && h.id === '~hit:' + rec);
+      rec = hm && hm.hits ? hm.hits[0] : null;
+    }
+    if (!rec || typeof rec !== 'object') continue;
+    const at = Math.max(1, int(rec.at, 1)), len = Math.max(1, int(rec.len, 1));
+    list.push({ id: '~ctr:' + m.id, name: (m.name || m.id) + ' (answer)', kind: 'trait', input: '', from: ['any'],
+      startup: at - 1, active: len, recovery: Math.max(0, int(ct.recovery, 12)), hits: [Object.assign({}, rec, { at, len })] });
+  }
   const hitMove = [];
   let curMove = 0;
   const n = list.length;
@@ -584,6 +603,22 @@ export function compileMoveTable(moves, rules, extra, traitVars, hidden) {
       const sp = Array.isArray(p.spread) ? p.spread : [];
       for (let q = 0; q < mv[o + MV_P_COUNT]; q++) spreads.push(cm(sp[q] !== undefined ? sp[q] : (p.vy || 0)));
       mv[o + MV_P_BOTH] = p.both ? 1 : 0;
+      mv[o + MV_P_FAKE] = p.fake ? 1 : 0;
+      mv[o + MV_P_LOOKS] = p.looksLike && idIndex[p.looksLike] !== undefined ? idIndex[p.looksLike] : i;
+    } else mv[o + MV_P_LOOKS] = i;
+    if (Array.isArray(m.feint) && m.feint.length >= 2) {
+      mv[o + MV_FEINT0] = Math.max(1, int(m.feint[0], 0)); mv[o + MV_FEINT1] = int(m.feint[1], 0);
+    }
+    if (m.counter && typeof m.counter === 'object') {
+      const ct = m.counter, w = Array.isArray(ct.window) ? ct.window : [1, startup];
+      const ai = idIndex['~ctr:' + m.id];
+      if (ai !== undefined) {
+        mv[o + MV_CTR] = 1 | (ct.strikesOnly === false ? 0 : 2);
+        mv[o + MV_CTR_W0] = Math.max(1, int(w[0], 1)); mv[o + MV_CTR_W1] = int(w[1], startup);
+        mv[o + MV_CTR_DELAY] = Math.max(1, int(ct.delay, 4));
+        mv[o + MV_CTR_STOP] = Math.max(0, int(ct.catchStop, 6));
+        mv[o + MV_CTR_HIT] = ai;
+      }
     }
     mv[o + MV_HAS_LANDING] = m.landing !== undefined ? 1 : 0;
     mv[o + MV_LANDREC] = int(m.landing, air ? R.landRecAttack : R.landRec);
@@ -714,6 +749,7 @@ export function compileFighter(json, rules) {
     moveIds: table.ids,
     moveNames: table.names,
     trait: { name: String(trait.name || ''), desc: String(trait.desc || ''), vars: traitVars, rules: trait.rules || {}, params: trait.params || {} },
+    feintRecovery: Math.max(1, int((trait.params || {}).feintRecovery, 6)),
     traitStart, traitMax,
     lines: j.lines || {},
     warnings: table.warnings,
