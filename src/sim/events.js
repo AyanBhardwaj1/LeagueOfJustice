@@ -72,7 +72,8 @@ export const STAGE_TRANSITION = 31;
 export const ANNOUNCE = 32;
 // tag (2v2). player = side 0/1.
 //   TAG_OUT     a member leaving, b 1 if paid tag cancel, c 1 if forced by the point's KO
-//   TAG_IN      a member entering, b its entry move index, c 1 if paid tag cancel, d 1 if forced by the point's KO
+//   TAG_IN      a member entering, b its entry move index (its super for a duo), c 1 paid tag cancel, 2 duo super,
+//               d 1 if forced by the point's KO
 //   ASSIST_IN   a member, b its assist move index
 //   ASSIST_OUT  a member, b 1 if it was hit
 //   PARTNER_KO  a member knocked out, b 1 if it was on point (the partner comes in), 0 if hit while assisting/leaving

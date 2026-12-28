@@ -3,7 +3,7 @@ import {
   match, run, resetPositions, setOption, tvar, setVar, pv, traitEvents, eventsOf, makeChecker, fighter, moveIdOf,
   HIT, L, H, T, DOWN, LEFT, RIGHT, P_X, P_HEALTH, P_STATE, pOff,
 } from './_lib.mjs';
-import { ST_BLOCK, P_BLOCKSTUN, P_HITSTOP } from '../../src/sim/layout.js';
+import { ST_BLOCK, ST_KNOCKDOWN, P_BLOCKSTUN, P_HITSTOP, eOff, E_HITS, E_HITMAX, E_ACTIVE } from '../../src/sim/layout.js';
 import { PROJECTILE_SPAWN } from '../../src/sim/events.js';
 
 const { check, done } = makeChecker();
@@ -79,7 +79,7 @@ const until = (m, n, pred, log) => { for (let i = 0; i < n; i++) { const l = [];
   check(tvar(m, 0, CREDIT) === pr.creditPerBlock, `a blocked hit banks ${pr.creditPerBlock} credit`, `credit ${tvar(m, 0, CREDIT)}`);
   const s = setup([-100, -20]); setVar(s, 0, CREDIT, 1);
   const x0 = pv(s, 1, P_X), h0 = pv(s, 1, P_HEALTH), sl = []; run(s, 1, T, 0, sl); run(s, 30, 0, 0, sl);
-  check(traitEvents(sl, 0, 7)[0] && traitEvents(sl, 0, 7)[0][4] === 1 && pv(s, 1, P_X) - x0 >= 11000 - 100 && pv(s, 1, P_HEALTH) === h0 && tvar(s, 0, CREDIT) === 0,
+  check(moveIdOf(s, 0) === '' && pv(s, 1, P_X) - x0 >= 11000 - 100 && pv(s, 1, P_HEALTH) === h0 && tvar(s, 0, CREDIT) === 0,
     'Settle up: spends 1 credit, shoves them 110 cm, no damage', `${(pv(s, 1, P_X) - x0) / 100} cm`);
   const g = setup('close'); setVar(g, 0, CREDIT, 1);
   const gl = []; run(g, 1, LEFT, H, gl);
@@ -100,5 +100,30 @@ const until = (m, n, pred, log) => { for (let i = 0; i < n; i++) { const l = [];
   run(m, 1, DOWN, 0, log); run(m, 1, DOWN | RIGHT, 0, log); run(m, 1, RIGHT, 0, log); run(m, 1, DOWN, 0, log); run(m, 1, DOWN | RIGHT, 0, log); run(m, 1, RIGHT | H, 0, log);
   const sup = moveIdOf(m, 0) === '236236H';
   check(away && sup && traitEvents(log, 0, 3).length === 1, '236236H: an out door is recalled first', JSON.stringify({ away, sup }));
+}
+// 8. the super's last hit is paidLast (a hard knockdown); the earlier ones are its own hit record
+{
+  const m = setup([-100, 50]); setOption(m, 'infiniteMeter', 1); setOption(m, 'dummy', 0);
+  const log = [];
+  run(m, 1, DOWN, 0, log); run(m, 1, DOWN | RIGHT, 0, log); run(m, 1, RIGHT, 0, log); run(m, 1, DOWN, 0, log); run(m, 1, DOWN | RIGHT, 0, log); run(m, 1, RIGHT | H, 0, log);
+  const early = []; let ent = -1;
+  for (let i = 0; i < 80 && ent < 0; i++) { const l = []; run(m, 1, 0, 0, l); early.push(...l); const sp = eventsOf(l, PROJECTILE_SPAWN, 0); if (sp.length) ent = sp[0][3]; }
+  // its first hits: the projectile's own record, no knockdown
+  const firstHit = until(m, 40, (l) => eventsOf(l, HIT, 0).length > 0, early);
+  const first = eventsOf(early, HIT, 0)[0];
+  let downEarly = false; for (let i = 0; i < 12; i++) { run(m, 1); if (pv(m, 1, P_STATE) === ST_KNOCKDOWN) downEarly = true; }
+  check(firstHit > 0 && first && traitEvents(early, 0, 7).length === 0 && !downEarly, "236236H: its early hits use the projectile's own hit (no knockdown)");
+  // jump it to its last hit: the next one is paidLast
+  const m2 = setup([-100, 50]); setOption(m2, 'infiniteMeter', 1); setOption(m2, 'dummy', 0);
+  const l2 = [];
+  run(m2, 1, DOWN, 0, l2); run(m2, 1, DOWN | RIGHT, 0, l2); run(m2, 1, RIGHT, 0, l2); run(m2, 1, DOWN, 0, l2); run(m2, 1, DOWN | RIGHT, 0, l2); run(m2, 1, RIGHT | H, 0, l2);
+  let e2 = -1;
+  for (let i = 0; i < 80 && e2 < 0; i++) { const l = []; run(m2, 1, 0, 0, l); const sp = eventsOf(l, PROJECTILE_SPAWN, 0); if (sp.length) e2 = sp[0][3]; }
+  const eo = eOff(e2); m2.S[eo + E_HITS] = m2.S[eo + E_HITMAX] - 1;
+  const after = []; until(m2, 40, (l) => eventsOf(l, HIT, 0).length > 0, after);
+  let down = false; for (let i = 0; i < 90 && !down; i++) { run(m2, 1); if (pv(m2, 1, P_STATE) === ST_KNOCKDOWN) down = true; }
+  const t7 = traitEvents(after, 0, 7), hit = eventsOf(after, HIT, 0)[0];
+  check(e2 >= 0 && t7.length === 1 && t7[0][4] === 1 && hit && hit[3] === tr.hits.paidLast.damage && down && !m2.S[eo + E_ACTIVE],
+    '236236H: its last hit is trait.hits.paidLast, a hard knockdown', JSON.stringify({ t7: t7.length, dmg: hit && hit[3], down }));
 }
 done();

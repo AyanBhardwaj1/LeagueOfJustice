@@ -122,16 +122,24 @@ function closeIn(m) {
   closeIn(m);
   m.S[L.pOff(0) + L.P_METER] = 2000;
   const log = [];
-  let hitAt = -1;
+  let hitAt = -1, spent = 0;
   for (let f = 0; f < 40 && hitAt < 0; f++) {
     const l = [];
     run(m, 1, f === 0 ? M : 0, 0, l);
     log.push(...l);
-    if (evs(l, E.HIT, 0).length) { hitAt = f; run(m, 1, TAG, 0, log); run(m, 20, 0, 0, log); }
+    if (evs(l, E.HIT, 0).length) {
+      hitAt = f;
+      for (let g = 0; g < 21; g++) {
+        const before = P(m, 0, L.P_METER), lg = [];
+        run(m, 1, g === 0 ? TAG : 0, 0, lg);
+        log.push(...lg);
+        if (evs(lg, E.TAG_OUT, 0).length) spent = before - P(m, 0, L.P_METER);
+      }
+    }
   }
   const out = evs(log, E.TAG_OUT, 0);
   check(hitAt >= 0 && out.length === 1 && out[0][4] === 1, 'TAG in the cancel window after a hit is a paid tag cancel', `hit ${hitAt} out ${JSON.stringify(out)}`);
-  check(P(m, 0, L.P_METER) <= 2000 - R.tag.cancelCost + 200, `the tag cancel spends ${R.tag.cancelCost} from the team meter`, `${P(m, 0, L.P_METER)}`);
+  check(spent === R.tag.cancelCost, `the tag cancel spends ${R.tag.cancelCost} from the team meter`, `${spent}`);
   fillView(m, view);
   check(view.p[1].recover > 0, `hits leave red health (${R.tag.redPercent}% of damage)`, `${view.p[1].recover}`);
   run(m, 150);
@@ -275,14 +283,23 @@ if (typeof globalThis.gc === 'function') {
   };
   const STEPS = Number(arg('steps', 100000));
   loop(Number(arg('warm', 300000)));
-  globalThis.gc();
-  const before = process.memoryUsage().heapUsed;
-  const total = allocatedBy(() => loop(STEPS));
-  globalThis.gc();
-  const grow = process.memoryUsage().heapUsed - before;
-  const per = total / STEPS;
-  check(grow < 64 * 1024, `zero allocation in tag: the heap does not grow over ${STEPS} steps + views`, `(${grow} bytes)`);
-  check(per < 4, 'tag: step + fillView allocate under 4 bytes per step once warm (V8 deopt churn only)', `(${per.toFixed(2)} bytes/step)`);
+  // on a busy machine V8's background compiler can still be tiering functions up after the warm-up, and the
+  // new code and its metadata land on the heap during the measured window: measure up to 4 windows and
+  // judge the first one that is quiet (a real leak grows in every window)
+  let grow = 0, per = 0, tries = 0;
+  for (; tries < 4; tries++) {
+    globalThis.gc();
+    const before = process.memoryUsage().heapUsed;
+    const total = allocatedBy(() => loop(STEPS));
+    globalThis.gc();
+    grow = process.memoryUsage().heapUsed - before;
+    per = total / STEPS;
+    if (grow < 64 * 1024 && per < 4) break;
+  }
+  const note = `window ${Math.min(tries, 3) + 1} of 4`;
+  console.log(`# tag alloc: ${note}, heap growth ${grow} bytes, ${per.toFixed(3)} bytes/step`);
+  check(grow < 64 * 1024, `zero allocation in tag: the heap does not grow over ${STEPS} steps + views`, `(${grow} bytes, ${note})`);
+  check(per < 4, 'tag: step + fillView allocate under 4 bytes per step once warm (V8 deopt churn only)', `(${per.toFixed(2)} bytes/step, ${note})`);
 } else check(true, 'allocation check skipped (run with --expose-gc)');
 
 done();

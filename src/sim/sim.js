@@ -125,8 +125,12 @@ export function createMatch(opts) {
   S[G_MODE] = m.mode === 'training' ? 1 : 0;
   if (tag) {
     S[G_TAG] = 1;
-    m.mem = [0, 1].map((s) => [s, s + 2].map((b) => ({ F: F[b], T: T[b], trait: m.traits[b], tc: m.tc[b],
-      entry: tagMove(T[b], F[b].tagEntry, ['dH', 'dM', 'j.H']), assist: tagMove(T[b], F[b].tagAssist, ['236M', '214M', '22M', '236L']) })));
+    m.mem = [0, 1].map((s) => [s, s + 2].map((b) => {
+      const entry = tagMove(T[b], F[b].tagEntry, ['dH', 'dM', 'j.H']), sup = groundSuper(T[b]);
+      return { F: F[b], T: T[b], trait: m.traits[b], tc: m.tc[b], entry, entryAt: entryAt(T[b], entry),
+        entryTravel: entryTravel(T[b], entry), sup, supAt: entryAt(T[b], sup), supTravel: entryTravel(T[b], sup),
+        assist: tagMove(T[b], F[b].tagAssist, ['236M', '214M', '22M', '236L']) };
+    }));
   }
   S[G_OPT_DUMMY] = 1;
   S[G_MATCH_WINNER] = -2;
@@ -144,6 +148,28 @@ export function snapshotSize(m) { return m.S.length; }
 export function save(m, buf) { const b = buf || new Int32Array(m.S.length); b.set(m.S); return b; }
 export function restore(m, buf) { m.S.set(buf.length === m.S.length ? buf : buf.subarray(0, m.S.length)); if (m.tag) syncTeams(m); }
 
+// the fighter's first standing super (the duo super hands over into it), or -1
+function groundSuper(T) {
+  for (let i = 0; i < T.ids.length; i++) {
+    const io = i * MV_SIZE;
+    if (T.mv[io + MV_KIND] === KIND_SUPER && (T.mv[io + MV_FROM] & FROM_STAND)) return i;
+  }
+  return -1;
+}
+// the entry move's first active frame, and how far forward its own motion carries it before then
+function entryAt(T, i) { return i < 0 ? 0 : T.mv[i * MV_SIZE + MV_STARTUP]; }
+function entryTravel(T, i) {
+  if (i < 0) return 0;
+  const mv = T.mv, io = i * MV_SIZE, su = mv[io + MV_STARTUP], n = mv[io + MV_NMSEG], s0 = mv[io + MV_MSEG0];
+  let d = 0;
+  for (let t = 1; t < su; t++) {
+    for (let k = 0; k < n; k++) {
+      const so = (s0 + k) * 4;
+      if (t >= T.segs[so] && t <= T.segs[so + 1]) { d += T.segs[so + 2]; break; }
+    }
+  }
+  return d > 0 ? d : 0;
+}
 function tagMove(T, id, fallbacks) {
   if (id && T.idIndex[id] !== undefined) return T.idIndex[id];
   for (const f of fallbacks) if (T.idIndex[f] !== undefined) return T.idIndex[f];
@@ -1955,27 +1981,50 @@ function freshBody(m, b) {
 
 // TAG / ASSIST presses of side s (point block s)
 function tagInput(m, s, frozen) {
-  const S = m.S, R = m.R, o = pOff(s), q = pOff(s + 2);
-  // TAG / ASSIST presses are buffered like attack buttons (so a tag pressed during hit stop comes out)
+  const S = m.S, R = m.R, o = pOff(s);
+  // TAG / ASSIST presses are buffered like attack buttons (so a tag pressed during hit stop comes out):
+  // usable on the press frame and the next R.buffer frames that are not frozen
   const pr = S[o + P_PRESS] & (B_TAG | B_ASSIST);
-  if (pr) { S[o + P_TAG_BUF] = pr; S[o + P_TAG_BUF_T] = R.buffer; }
-  else if (S[o + P_TAG_BUF_T] > 0 && !frozen) S[o + P_TAG_BUF_T]--;
+  if (pr) { S[o + P_TAG_BUF] = pr; S[o + P_TAG_BUF_T] = R.buffer + 1; }
   if (frozen || S[o + P_TAG_BUF_T] <= 0) return;
+  tagTry(m, s);
+  if (S[o + P_TAG_BUF_T] > 0) S[o + P_TAG_BUF_T]--;
+}
+function tagTry(m, s) {
+  const S = m.S, R = m.R, o = pOff(s), q = pOff(s + 2);
   const press = S[o + P_TAG_BUF];
   if (S[G_PHASE] !== PH_FIGHT || S[G_FREEZE] > 0 || S[o + P_KO] || S[G_TAGKO_T0 + s] > 0) return;
   if (!partnerCanEnter(m, s) || S[q + P_PRESENT]) return;
   const st = S[o + P_STATE];
   if (press & B_TAG) {
+    // duo super: TAG during your super once it has hit hands over into the partner's super (2 more bars)
+    if (S[o + P_SUPER_MOVE] && st === ST_ATTACK) {
+      const d = pOff(opp(s)), dst = S[d + P_STATE];
+      if (S[o + P_CONTACT] !== 1 || memberOf(m, s + 2).sup < 0 || S[d + P_KO]) return;
+      if (dst !== ST_HIT_HIGH && dst !== ST_HIT_LOW && dst !== ST_HIT_CROUCH && dst !== ST_HIT_AIR && dst !== ST_CRUMPLE &&
+        dst !== ST_WALL_SPLAT) return;
+      if (S[o + P_METER] < R.tag.duoSuperCost && !S[G_OPT_INF_METER]) return;
+      S[o + P_TAG_BUF_T] = 0;
+      tagSwap(m, s, 2, 0, 1);
+      return;
+    }
     if (S[o + P_TAG_CD] > 0) return;
     let paid = 0;
     if (isFreeState(st) || st === ST_DASH_F || st === ST_DASH_B) paid = 0;
     else if (st === ST_ATTACK && cancelOpen(m, s) && (S[o + P_CONTACT] === 1 || S[o + P_CONTACT] === 2)) {
+      // a button pressed before TAG (c5M hits, H then TAG in its hit stop) comes out first, and the tag
+      // waits in the buffer for that move's own hit
+      const bb = S[o + P_BUF_BTN];
+      if (bb && !(bb & BUF_USED) && S[o + P_BUF_AGE] >= R.buffer + 1 - S[o + P_TAG_BUF_T] && resolve(m, s, CTX_CANCEL) >= 0) {
+        S[o + P_TAG_BUF_T] = R.buffer + 1;
+        return;
+      }
       if (S[o + P_METER] < R.tag.cancelCost && !S[G_OPT_INF_METER]) return;
       paid = 1;
     } else return;
     if (paid && !S[G_OPT_INF_METER]) S[o + P_METER] -= R.tag.cancelCost;
     S[o + P_TAG_BUF_T] = 0;
-    tagSwap(m, s, paid, 0);
+    tagSwap(m, s, paid, 0, paid && S[o + P_CONTACT] === 1 ? 1 : 0);
     return;
   }
   // assist: from neutral, while attacking, moving or in the air; not while stunned
@@ -1989,7 +2038,7 @@ function tagInput(m, s, frozen) {
 }
 
 // the partner of side s swaps in: the outgoing fighter runs off (hittable), the new one dashes in
-function tagSwap(m, s, paid, forced) {
+function tagSwap(m, s, paid, forced, onHit) {
   const S = m.S, R = m.R;
   const xOut = S[pOff(s) + P_X], fOut = S[pOff(s) + P_FACING] || ((s & 1) ? -1 : 1);
   const outMember = S[pOff(s) + P_MEMBER];
@@ -2008,9 +2057,34 @@ function tagSwap(m, s, paid, forced) {
   // incoming (now the point)
   freshBody(m, s);
   S[o + P_KO] = 0; S[o + P_OUT] = 0; S[o + P_PRESENT] = 0;
+  // presses made before the tag belong to the fighter who left
+  S[o + P_BUF_BTN] = 0; S[o + P_BUF_MOT] = 0; S[o + P_BUF_AGE] = 0;
+  const mem = memberOf(m, s), d = opp(s), od = pOff(d), ex = S[od + P_X];
+  const duo = paid === 2, ei = duo ? mem.sup : mem.entry;
+  if (paid && ei >= 0) {
+    // a tag cancel: the partner streaks in already in range and its entry attack starts at once, so it
+    // combos from a hit (the defender's hit stun lasts at least until it is active) and resets from a block.
+    // A duo super (paid 2) is the same with the partner's super in place of the entry attack.
+    const f = ex >= xOut ? 1 : -1;
+    S[o + P_X] = ex - f * (pushHalf(m, s) + pushHalf(m, d) + (duo ? mem.supTravel : mem.entryTravel));
+    clampToStage(m, s);
+    S[o + P_FACING] = ex >= S[o + P_X] ? 1 : -1;
+    S[o + P_PT] = 0;
+    S[o + P_TAG_INV] = R.tag.enterFrames;
+    S[o + P_TAG_CD] = R.tag.tagCooldown;
+    S[o + P_OFF_T] = 0;
+    emit(m, E.TAG_IN, s, S[o + P_MEMBER], ei, paid, forced, 0);
+    if (duo && !S[G_OPT_INF_METER]) S[o + P_METER] += m.T[s].mv[ei * MV_SIZE + MV_COST] - R.tag.duoSuperCost;   // startMove charges the super's own cost
+    startMove(m, s, ei, 0);
+    const dst = S[od + P_STATE];
+    if (onHit && !S[od + P_AIR] && (dst === ST_HIT_HIGH || dst === ST_HIT_LOW || dst === ST_HIT_CROUCH)) {
+      const need = (duo ? mem.supAt : mem.entryAt) + R.tag.cancelStunPad;
+      if (S[od + P_HITSTUN] < need) S[od + P_HITSTUN] = need;
+    }
+    return;
+  }
   S[o + P_X] = xOut - fOut * R.tag.entryFrom;
   clampToStage(m, s);
-  const ex = S[pOff(opp(s)) + P_X];
   S[o + P_FACING] = ex >= S[o + P_X] ? 1 : -1;
   setState(m, s, ST_DASH_F);
   S[o + P_DASH_T] = R.tag.enterFrames;
@@ -2019,7 +2093,7 @@ function tagSwap(m, s, paid, forced) {
   S[o + P_TAG_INV] = forced ? R.tag.koEnterInvuln : R.tag.enterFrames;
   S[o + P_TAG_CD] = R.tag.tagCooldown;
   S[o + P_OFF_T] = 0;
-  emit(m, E.TAG_IN, s, S[o + P_MEMBER], memberOf(m, s).entry, paid, forced, 0);
+  emit(m, E.TAG_IN, s, S[o + P_MEMBER], mem.entry, paid, forced, 0);
 }
 
 function isStunned(st) {
@@ -2128,7 +2202,7 @@ function tagFrame(m, live) {
       if (S[o + P_STATE] !== ST_DASH_F) S[o + P_PT] = 0;
       else if (live) {
         const dx = S[pOff(opp(s)) + P_X] - S[o + P_X];
-        const near = (dx < 0 ? -dx : dx) <= R.tag.entryRange + pushHalf(m, s) + pushHalf(m, opp(s));
+        const near = (dx < 0 ? -dx : dx) <= R.tag.entryRange + pushHalf(m, s) + pushHalf(m, opp(s)) + memberOf(m, s).entryTravel;
         if (near || S[o + P_DASH_T] <= 1) {
           S[o + P_PT] = 0;
           const ei = memberOf(m, s).entry;
@@ -2276,6 +2350,7 @@ function applyStrike(m, a, d, h, ent, cx, cy) {
   const body = ent === -1;            // the attacker's own body (not a projectile, ghost or trait trap: ent -2)
   const eo = isProj ? eOff(ent) : 0;
   const own = !isProj || S[eo + E_DATA] === a;   // false for a reflected projectile (move data from its maker)
+  if (isProj && own && a < 2 && m.traits[a].projHit) h = m.traits[a].projHit(m, a, d, h, ent);   // trait swaps the hit record
   const T = m.T[isProj ? S[eo + E_DATA] : a], H = T.hits, ho = h * HT_SIZE;
   const i = isProj ? S[eo + E_MOVE] : (body ? S[oa + P_MOVE] : T.hitMove[h]);
   const mv = T.mv, io = i * MV_SIZE;

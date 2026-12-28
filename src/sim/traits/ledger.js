@@ -11,35 +11,35 @@
 // 2T "Call it home" (the sim checks shield 0): on its first active frame the door flies straight home from wherever it
 //   is, hitting anything on the way (trait.hits.recallHit, once; from behind if they are between).
 // The super 236236H recalls an out door first (caught at once); its own throw then counts as the door going out.
-// Credit: +params.creditPerBlock (1) per hit he blocks. T "Settle up" (the sim checks and spends 1 credit): on its first
-//   active frame a shove pushes them params.shove (110) cm away (half if airborne) if they are within 90 cm in front,
-//   no damage. Guard cancel: T pressed in blockstun with credit >= 1 and the door in hand starts T on the next frame
-//   (the next frame out of hit stop).
+// The super's projectile: its last hit (hitsMax, the sixth) uses trait.hits.paidLast in place of its own hit record
+//   (same numbers, hard knockdown), through the sim's projHit hook.
+// Credit: +params.creditPerBlock (1) per hit he blocks. T "Settle up" (the sim checks and spends 1 credit): the shove is
+//   T's own hit record (data). Guard cancel: T pressed in blockstun with credit >= 1 and the door in hand starts T on
+//   the next frame (the next frame out of hit stop).
 //
 // Trait vars (view.p[i].trait):
 //   0 shield  1 credit  2 outT  3 door (0 in hand, 1 out (projectile), 2 flying home, 3 dropped, sliding home,
 //   4 called home)  4 doorEnt (entity + 1 while out)  5 doorX  6 doorY (units)  7 lastHp  8 used (1 return hit, 2 recall
-//   hit landed)  9 guardCancel (1: start T next frame)  10 shoveStamp  11 recallStamp  12 doorMove (move index + 1)
+//   hit landed)  9 guardCancel (1: start T next frame)  10 unused  11 recallStamp  12 doorMove (move index + 1)
 //   13 prevT (T held last input frame)
 // TRAIT events (a = code): 1 door out (b move index)  2 door turns home (b 2 home 3 dropped 4 called, c x cm)
 //   3 door caught  4 door hits (b 1 hit 2 blocked, c 1 return 2 recall)  5 credit (b new credit)
-//   6 guard cancel  7 shove (b 1 pushed, 0 missed)
+//   6 guard cancel  7 paid in full: the super's last hit strikes with paidLast (b defender)
 import {
-  P_X, P_Y, P_AIR, P_STATE, P_MOVE_T, P_MOVE_F0, P_FACING, P_KO, P_TRAIT, P_PUSH_TOTAL, P_PUSH_K, P_PUSH_N,
-  P_PUSH_XFER, ST_BLOCK, ST_BLOCK_CROUCH, N_ENTS, E_ACTIVE, E_KIND, E_OWNER, E_MOVE, E_X, E_Y, E_HP, E_DATA,
-  pOff, eOff,
+  P_X, P_Y, P_STATE, P_MOVE_T, P_MOVE_F0, P_KO, P_TRAIT, ST_BLOCK, ST_BLOCK_CROUCH, N_ENTS, E_ACTIVE, E_KIND,
+  E_OWNER, E_MOVE, E_X, E_Y, E_HP, E_DATA, E_HITS, E_HITMAX, pOff, eOff,
 } from '../layout.js';
 import { MV_SIZE, MV_STARTUP, MV_P_HIT, HT_SIZE, HT_STR } from '../../data/load.js';
 import { traitApi } from '../sim.js';
 import { B_T, foe, abs, ival, cmval, moveId, inMove, trait, liveHitStrength, entTouches } from './_util.js';
 
-const SHIELD = 0, CREDIT = 1, OUT_T = 2, DOOR = 3, DOOR_E = 4, DX = 5, DY = 6, LAST_HP = 7, USED = 8, GC = 9, SHOVE = 10,
+const SHIELD = 0, CREDIT = 1, OUT_T = 2, DOOR = 3, DOOR_E = 4, DX = 5, DY = 6, LAST_HP = 7, USED = 8, GC = 9,
   RECALL = 11, DOOR_MV = 12, PREV_T = 13;
 const IN_HAND = 0, OUT = 1, HOME = 2, DROPPED = 3, CALLED = 4;
 export const VARS = ['shield', 'credit', 'outT', 'door', 'doorEnt', 'doorX', 'doorY', 'lastHp', 'used', 'guardCancel',
-  'shoveStamp', 'recallStamp', 'doorMove', 'prevT'];
-export const EVENTS = ['', 'doorOut', 'doorTurns', 'doorCaught', 'doorHits', 'credit', 'guardCancel', 'shove'];
-const HAND_Y = 11000, DOOR_HALF = 3400, CATCH = 3000;
+  'unused', 'recallStamp', 'doorMove', 'prevT'];
+export const EVENTS = ['', 'doorOut', 'doorTurns', 'doorCaught', 'doorHits', 'credit', 'guardCancel', 'paidInFull'];
+const DOOR_HALF = 3400, CATCH = 3000;
 
 function isqrt(n) {
   if (n <= 0) return 0;
@@ -94,8 +94,9 @@ export default {
     m.tc[p] = {
       throwMv, sup, shove: moveId(T, 'T'), recall: moveId(T, '2T'),
       speed: cmval(pr, 'returnSpeed', 14), maxOut: ival(pr, 'maxOut', 120), perBlock: ival(pr, 'creditPerBlock', 1),
-      maxCredit: ival(tr.max || {}, 'credit', 3), shoveDist: cmval(pr, 'shove', 110), shoveReach: 9000,
+      maxCredit: ival(tr.max || {}, 'credit', 3), handY: cmval(pr, 'returnHeight', 110),
       returnHit: traitApi.hitIndex(m, p, 'returnHit'), recallHit: traitApi.hitIndex(m, p, 'recallHit'),
+      paidLast: traitApi.hitIndex(m, p, 'paidLast'),
     };
   },
   init(m, p) {
@@ -113,6 +114,13 @@ export default {
     S[v + SHIELD] = 0; S[v + DOOR] = OUT; S[v + DOOR_E] = ent + 1; S[v + DOOR_MV] = i + 1; S[v + OUT_T] = 0; S[v + USED] = 0;
     S[v + DX] = S[eo + E_X]; S[v + DY] = S[eo + E_Y]; S[v + LAST_HP] = S[eo + E_HP];
     trait(m, p, 1, i, 0, 0, 0);
+  },
+  // the super's last hit: paidLast in place of the projectile's own hit record
+  projHit(m, a, d, h, ent) {
+    const S = m.S, t = m.tc[a], eo = eOff(ent);
+    if (t.paidLast < 0 || S[eo + E_MOVE] !== t.sup || S[eo + E_HITS] !== S[eo + E_HITMAX] - 1) return h;
+    trait(m, a, 7, d, 0, 0, 0);
+    return t.paidLast;
   },
   onBlocked(m, p) {
     const S = m.S, v = pOff(p) + P_TRAIT, t = m.tc[p];
@@ -139,19 +147,6 @@ export default {
         (S[o + P_STATE] === ST_BLOCK || S[o + P_STATE] === ST_BLOCK_CROUCH)) { traitApi.startMove(m, p, t.shove, 1); trait(m, p, 6, 0, 0, 0, 0); }
     }
     const mt = S[o + P_MOVE_T], stamp = S[o + P_MOVE_F0] + 1;
-    // Settle up: the shove
-    if (inMove(m, p, t.shove) && mt === mv[t.shove * MV_SIZE + MV_STARTUP] + 1 && S[v + SHOVE] !== stamp) {
-      S[v + SHOVE] = stamp;
-      const q = foe(p), oq = pOff(q), f = S[o + P_FACING], x = S[o + P_X];
-      const x0 = f > 0 ? x : x - t.shoveReach, x1 = f > 0 ? x + t.shoveReach : x;
-      let pushed = 0;
-      if (!S[oq + P_KO] && traitApi.touches(m, q, x0, S[o + P_Y], x1, S[o + P_Y] + 17000)) {
-        const d = S[oq + P_AIR] ? t.shoveDist >> 1 : t.shoveDist;
-        S[oq + P_PUSH_TOTAL] = f * d; S[oq + P_PUSH_K] = 0; S[oq + P_PUSH_N] = m.R.pushFrames; S[oq + P_PUSH_XFER] = 0;
-        pushed = 1;
-      }
-      trait(m, p, 7, pushed, 0, 0, 0);
-    }
     // Call it home
     if (inMove(m, p, t.recall) && mt === mv[t.recall * MV_SIZE + MV_STARTUP] + 1 && S[v + RECALL] !== stamp) {
       S[v + RECALL] = stamp;
@@ -176,7 +171,7 @@ export default {
     }
     // flying home (or sliding along the floor)
     const st = S[v + DOOR];
-    const tx = S[o + P_X], ty = st === DROPPED ? 0 : S[o + P_Y] + HAND_Y;
+    const tx = S[o + P_X], ty = st === DROPPED ? 0 : S[o + P_Y] + t.handY;
     const dx = tx - S[v + DX], dy = ty - S[v + DY], d = isqrt(dx * dx + dy * dy);
     if (d <= t.speed || (abs(dx) < CATCH && abs(dy) < CATCH * 2)) { caught(m, p); return; }
     S[v + DX] += Math.trunc((dx * t.speed) / d); S[v + DY] += Math.trunc((dy * t.speed) / d);
