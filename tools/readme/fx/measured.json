@@ -1,6 +1,6 @@
 {
  "_about": "Written by tools/readme/fx/measure.mjs from the real sim and data. Do not edit by hand.",
- "when": "2026-12-28",
+ "when": "2026-12-29",
  "moves": {
   "c5L": {
    "input": "5L",
@@ -8304,9 +8304,9 @@
   "replayMatches": true,
   "ints": 1063,
   "bytes": 4252,
-  "saveRestoreUs": 0.79,
-  "hashUs": 6.4,
-  "stepUs": 17.6,
+  "saveRestoreUs": 0.19,
+  "hashUs": 6.8,
+  "stepUs": 7.2,
   "machine": "this shared 4-core build machine, Node v22.24.0"
  },
  "layout": {
@@ -8326,75 +8326,219 @@
  "assets": {
   "fighters": [
    {
-    "id": "caber",
-    "near": 44753,
-    "far": 10365,
+    "id": "bramble_and_burr",
+    "near": 39363,
+    "far": 11333,
     "mem": {
-     "textures_bytes": 33554602,
-     "buffers_bytes": 1903572
+     "textures_bytes": 9087658,
+     "buffers_bytes": 1845104
+    }
+   },
+   {
+    "id": "breaker_nine",
+    "near": 35998,
+    "far": 11746,
+    "mem": {
+     "textures_bytes": 9087658,
+     "buffers_bytes": 1722400
+    }
+   },
+   {
+    "id": "caber",
+    "near": 44698,
+    "far": 10372,
+    "mem": {
+     "textures_bytes": 8388778,
+     "buffers_bytes": 2011924
+    }
+   },
+   {
+    "id": "drydock",
+    "near": 40460,
+    "far": 11872,
+    "mem": {
+     "textures_bytes": 9087658,
+     "buffers_bytes": 1920712
     }
    },
    {
     "id": "glasswing",
-    "near": 44853,
-    "far": 12193,
+    "near": 38622,
+    "far": 11582,
     "mem": {
-     "textures_bytes": 36350634,
-     "buffers_bytes": 1826276
+     "textures_bytes": 9087658,
+     "buffers_bytes": 1688936
     }
    },
    {
     "id": "gravel_saint",
-    "near": 44868,
-    "far": 12330,
+    "near": 44779,
+    "far": 11687,
     "mem": {
      "textures_bytes": 9087658,
-     "buffers_bytes": 2068340
+     "buffers_bytes": 2170476
     }
    },
    {
     "id": "kiln",
-    "near": 44720,
-    "far": 12778,
+    "near": 44590,
+    "far": 11526,
     "mem": {
-     "textures_bytes": 36350634,
-     "buffers_bytes": 2051196
+     "textures_bytes": 9087658,
+     "buffers_bytes": 1994168
+    }
+   },
+   {
+    "id": "ledger",
+    "near": 42815,
+    "far": 11913,
+    "mem": {
+     "textures_bytes": 9087658,
+     "buffers_bytes": 2033936
     }
    },
    {
     "id": "meridian",
-    "near": 44756,
-    "far": 11662,
+    "near": 44692,
+    "far": 11628,
     "mem": {
-     "textures_bytes": 36350634,
-     "buffers_bytes": 1911788
+     "textures_bytes": 9087658,
+     "buffers_bytes": 1956704
+    }
+   },
+   {
+    "id": "mirrorjack",
+    "near": 41404,
+    "far": 11890,
+    "mem": {
+     "textures_bytes": 9087658,
+     "buffers_bytes": 1934772
+    }
+   },
+   {
+    "id": "ninefold",
+    "near": 43846,
+    "far": 11544,
+    "mem": {
+     "textures_bytes": 9087658,
+     "buffers_bytes": 2116436
+    }
+   },
+   {
+    "id": "ossuary",
+    "near": 36104,
+    "far": 9682,
+    "mem": {
+     "textures_bytes": 8388778,
+     "buffers_bytes": 1531260
+    }
+   },
+   {
+    "id": "paper_tiger",
+    "near": 43537,
+    "far": 11077,
+    "mem": {
+     "textures_bytes": 9087658,
+     "buffers_bytes": 1839076
+    }
+   },
+   {
+    "id": "redline",
+    "near": 41193,
+    "far": 11175,
+    "mem": {
+     "textures_bytes": 9087658,
+     "buffers_bytes": 1749184
+    }
+   },
+   {
+    "id": "sable_choir",
+    "near": 39501,
+    "far": 9005,
+    "mem": {
+     "textures_bytes": 8388778,
+     "buffers_bytes": 1823708
     }
    },
    {
     "id": "staccato",
-    "near": 44707,
-    "far": 12547,
+    "near": 44357,
+    "far": 11883,
     "mem": {
-     "textures_bytes": 36350634,
-     "buffers_bytes": 1956548
+     "textures_bytes": 9087658,
+     "buffers_bytes": 1937792
+    }
+   },
+   {
+    "id": "svalla",
+    "near": 41105,
+    "far": 11851,
+    "mem": {
+     "textures_bytes": 9087658,
+     "buffers_bytes": 1853896
+    }
+   },
+   {
+    "id": "tangent",
+    "near": 36801,
+    "far": 11471,
+    "mem": {
+     "textures_bytes": 9087658,
+     "buffers_bytes": 1615552
     }
    },
    {
     "id": "the_curfew",
-    "near": 37122,
-    "far": 11156,
+    "near": 39324,
+    "far": 11460,
     "mem": {
-     "textures_bytes": 36350634,
-     "buffers_bytes": 1547556
+     "textures_bytes": 9087658,
+     "buffers_bytes": 1731168
+    }
+   },
+   {
+    "id": "the_regent",
+    "near": 39379,
+    "far": 9815,
+    "mem": {
+     "textures_bytes": 9087658,
+     "buffers_bytes": 1605724
+    }
+   },
+   {
+    "id": "tin_prophet",
+    "near": 32847,
+    "far": 10353,
+    "mem": {
+     "textures_bytes": 8388778,
+     "buffers_bytes": 1389280
     }
    },
    {
     "id": "tremolo",
-    "near": 44759,
-    "far": 12378,
+    "near": 39493,
+    "far": 11887,
     "mem": {
-     "textures_bytes": 36350634,
-     "buffers_bytes": 2080070
+     "textures_bytes": 9087658,
+     "buffers_bytes": 1870744
+    }
+   },
+   {
+    "id": "understory",
+    "near": 41810,
+    "far": 11032,
+    "mem": {
+     "textures_bytes": 9087658,
+     "buffers_bytes": 1831132
+    }
+   },
+   {
+    "id": "velvet_hammer",
+    "near": 40546,
+    "far": 11898,
+    "mem": {
+     "textures_bytes": 9087658,
+     "buffers_bytes": 1848744
     }
    }
   ],
@@ -8647,10 +8791,10 @@
     "name": "char.skin",
     "use": "skinned fighter: skin",
     "fs": {
-     "alu": 470,
+     "alu": 669.5,
      "tex": 7,
      "mat": 1,
-     "br": 3,
+     "br": 4,
      "discard": 0
     },
     "vs": {
@@ -8660,7 +8804,7 @@
      "br": 2,
      "discard": 0
     },
-    "fsScalar": 1191,
+    "fsScalar": 1689.75,
     "vsScalar": 289
    },
    {
@@ -8707,7 +8851,7 @@
     "name": "char.haircap",
     "use": "skinned fighter: haircap",
     "fs": {
-     "alu": 214,
+     "alu": 264,
      "tex": 7,
      "mat": 1,
      "br": 2,
@@ -8720,14 +8864,14 @@
      "br": 2,
      "discard": 0
     },
-    "fsScalar": 551,
+    "fsScalar": 676,
     "vsScalar": 289
    },
    {
     "name": "char.strand",
     "use": "skinned fighter: strand",
     "fs": {
-     "alu": 186.5,
+     "alu": 203.5,
      "tex": 5,
      "mat": 1,
      "br": 3,
@@ -8740,17 +8884,17 @@
      "br": 2,
      "discard": 0
     },
-    "fsScalar": 482.25,
+    "fsScalar": 524.75,
     "vsScalar": 289
    },
    {
     "name": "char.gear",
     "use": "skinned fighter: gear",
     "fs": {
-     "alu": 338,
+     "alu": 479.5,
      "tex": 7,
      "mat": 1,
-     "br": 7,
+     "br": 9,
      "discard": 0
     },
     "vs": {
@@ -8760,7 +8904,7 @@
      "br": 2,
      "discard": 0
     },
-    "fsScalar": 861,
+    "fsScalar": 1214.75,
     "vsScalar": 289
    },
    {
@@ -8799,25 +8943,25 @@
       "pass": "char.skin",
       "coverage": 0.035,
       "mpx": 0.035280000000000006,
-      "aluMs": 0.08154342723004697,
+      "aluMs": 0.1156910211267606,
       "texMs": 0.006274007682458388,
-      "ms": 0.08781743491250536
+      "ms": 0.12196502880921899
      },
      {
       "pass": "char.gear",
       "coverage": 0.07,
       "mpx": 0.07056000000000001,
-      "aluMs": 0.11789906103286388,
+      "aluMs": 0.16633900625978093,
       "texMs": 0.012548015364916777,
-      "ms": 0.13044707639778066
+      "ms": 0.17888702162469772
      },
      {
       "pass": "char.haircap",
       "coverage": 0.008,
       "mpx": 0.008064000000000002,
-      "aluMs": 0.00862284820031299,
+      "aluMs": 0.010579029733959314,
       "texMs": 0.0014340588988476315,
-      "ms": 0.010056907099160623
+      "ms": 0.012013088632806946
      },
      {
       "pass": "char.eye",
@@ -8839,9 +8983,9 @@
       "pass": "char.strand",
       "coverage": 0.01,
       "mpx": 0.010080000000000002,
-      "aluMs": 0.009433685446009392,
+      "aluMs": 0.010265062597809078,
       "texMs": 0.0012804097311139566,
-      "ms": 0.010714095177123349
+      "ms": 0.011545472328923036
      },
      {
       "pass": "fx",
@@ -8884,7 +9028,7 @@
       "ms": 0.7337254901960785
      }
     ],
-    "total": 4.503117483010894,
+    "total": 4.58849258081997,
     "budget": 10
    },
    "super": {
@@ -8901,25 +9045,25 @@
       "pass": "char.skin",
       "coverage": 0.12,
       "mpx": 0.12096000000000001,
-      "aluMs": 0.27957746478873247,
+      "aluMs": 0.39665492957746484,
       "texMs": 0.021510883482714474,
-      "ms": 0.3010883482714469
+      "ms": 0.4181658130601793
      },
      {
       "pass": "char.gear",
       "coverage": 0.2,
       "mpx": 0.20160000000000003,
-      "aluMs": 0.3368544600938968,
+      "aluMs": 0.4752543035993741,
       "texMs": 0.03585147247119078,
-      "ms": 0.3727059325650876
+      "ms": 0.5111057760705648
      },
      {
       "pass": "char.haircap",
       "coverage": 0.03,
       "mpx": 0.030240000000000003,
-      "aluMs": 0.03233568075117371,
+      "aluMs": 0.03967136150234742,
       "texMs": 0.0053777208706786185,
-      "ms": 0.03771340162185233
+      "ms": 0.045049082373026045
      },
      {
       "pass": "char.eye",
@@ -8941,9 +9085,9 @@
       "pass": "char.strand",
       "coverage": 0.05,
       "mpx": 0.05040000000000001,
-      "aluMs": 0.04716842723004695,
+      "aluMs": 0.051325312989045385,
       "texMs": 0.006402048655569783,
-      "ms": 0.05357047588561674
+      "ms": 0.05772736164461517
      },
      {
       "pass": "fx",
@@ -8986,7 +9130,7 @@
       "ms": 0.7337254901960785
      }
     ],
-    "total": 4.900144184888828,
+    "total": 5.167114059693209,
     "budget": 10
    },
    "tag4": {
@@ -9003,25 +9147,25 @@
       "pass": "char.skin",
       "coverage": 0.07,
       "mpx": 0.07056000000000001,
-      "aluMs": 0.16308685446009394,
+      "aluMs": 0.2313820422535212,
       "texMs": 0.012548015364916777,
-      "ms": 0.17563486982501073
+      "ms": 0.24393005761843797
      },
      {
       "pass": "char.gear",
       "coverage": 0.14,
       "mpx": 0.14112000000000002,
-      "aluMs": 0.23579812206572776,
+      "aluMs": 0.33267801251956186,
       "texMs": 0.025096030729833553,
-      "ms": 0.26089415279556133
+      "ms": 0.35777404324939543
      },
      {
       "pass": "char.haircap",
       "coverage": 0.016,
       "mpx": 0.016128000000000003,
-      "aluMs": 0.01724569640062598,
+      "aluMs": 0.021158059467918627,
       "texMs": 0.002868117797695263,
-      "ms": 0.020113814198321246
+      "ms": 0.02402617726561389
      },
      {
       "pass": "char.eye",
@@ -9043,9 +9187,9 @@
       "pass": "char.strand",
       "coverage": 0.02,
       "mpx": 0.020160000000000004,
-      "aluMs": 0.018867370892018783,
+      "aluMs": 0.020530125195618157,
       "texMs": 0.0025608194622279133,
-      "ms": 0.021428190354246698
+      "ms": 0.02309094465784607
      },
      {
       "pass": "fx",
@@ -9088,7 +9232,7 @@
       "ms": 0.7337254901960785
      }
     ],
-    "total": 4.7164637345097855,
+    "total": 4.887213930127939,
     "budget": 10
    }
   },
@@ -9149,7 +9293,7 @@
    {
     "name": "char.skin",
     "flags": [
-     "heavy: ~1191 scalar instructions a pixel"
+     "heavy: ~1690 scalar instructions a pixel"
     ]
    },
    {
@@ -9161,43 +9305,43 @@
    {
     "name": "char.haircap",
     "flags": [
-     "heavy: ~551 scalar instructions a pixel"
+     "heavy: ~676 scalar instructions a pixel"
     ]
    },
    {
     "name": "char.strand",
     "flags": [
-     "heavy: ~482 scalar instructions a pixel"
+     "heavy: ~525 scalar instructions a pixel"
     ]
    },
    {
     "name": "char.gear",
     "flags": [
-     "heavy: ~861 scalar instructions a pixel"
+     "heavy: ~1215 scalar instructions a pixel"
     ]
    }
   ]
  },
  "perf": {
-  "when": "2026-12-28",
+  "when": "2026-12-29",
   "lines": [
    "ok GL calls a frame 320 (budget 500): uniform3f 72.0, uniform3fv 28.0, activeTexture 22.0, drawElements 21.0, useProgram 19.8, bindTexture 19.0, enable 16.0, bindVertexArray 14.4",
    "ok draw calls a frame 25.4 (budget 90)",
-   "ok sim script time 0.017 ms a frame (median 0.003, 99th 0.045; budget 0.6)",
-   "ok ai script time 0.016 ms a frame (median 0.002, 99th 0.030; budget 0.6)",
-   "ok audio script time 0.001 ms a frame (median 0.000, 99th 0.011; budget 0.4)",
-   "ok render script time 0.223 ms a frame (median 0.077, 99th 8.137; budget 2.5)",
-   "ok all parts together 0.257 ms a frame (budget 4, HUD not included: measured in the browser)",
-   "FAIL render: garbage 3.18 bytes a frame in steady play (budget 1): src/render/camera.js:26 cameraHit 1.8 B/frame; src/render/renderer.js:560 processEvents 1.2 B/frame; src/render/camera.js:35 cameraShake 0.2 B/frame",
-   "ok anim: garbage 0.10 bytes a frame in steady play (budget 1)",
-   "FAIL chartech: garbage 22.60 bytes a frame in steady play (budget 1): src/render/char/retarget.js:37 jdir 21.0 B/frame; src/render/char/skeleton.js:146 mulInto 1.6 B/frame",
-   "FAIL sim: garbage 6.27 bytes a frame in steady play (budget 1): src/sim/sim.js:974 startJump 5.7 B/frame; src/sim/sim.js:2674 applyStrike 0.3 B/frame; src/sim/sim.js:1021 jumpPct 0.1 B/frame; src/sim/sim.js:1029 startDash 0.1 B/frame",
-   "ok audio: garbage 0.77 bytes a frame in steady play (budget 1)",
-   "ok ai: garbage 0.10 bytes a frame in steady play (budget 1)"
+   "ok sim script time 0.009 ms a frame (median 0.005, 99th 0.049; budget 0.6)",
+   "ok ai script time 0.006 ms a frame (median 0.004, 99th 0.037; budget 0.6)",
+   "ok audio script time 0.001 ms a frame (median 0.001, 99th 0.018; budget 0.4)",
+   "ok render script time 0.150 ms a frame (median 0.151, 99th 0.527; budget 2.5)",
+   "ok all parts together 0.166 ms a frame (budget 4, HUD not included: measured in the browser)",
+   "FAIL render: garbage 35.53 bytes a frame in steady play (budget 1): src/render/renderer.js:1015 frame 21.1 B/frame; src/render/fx.js:74 updatePool 9.7 B/frame; src/render/renderer.js:438 fixCharState 1.7 B/frame; src/render/renderer.js:564 processEvents 1.6 B/frame",
+   "FAIL chartech: garbage 1.51 bytes a frame in steady play (budget 1): src/render/char/skeleton.js:44 setWorld 1.5 B/frame",
+   "FAIL sim: garbage 6.18 bytes a frame in steady play (budget 1): src/sim/sim.js:974 startJump 5.8 B/frame; src/sim/sim.js:2674 applyStrike 0.3 B/frame; src/sim/sim.js:1029 startDash 0.1 B/frame",
+   "ok audio: garbage 0.86 bytes a frame in steady play (budget 1)",
+   "ok anim: garbage 0.00 bytes a frame in steady play (budget 1)",
+   "ok ai: garbage 0.00 bytes a frame in steady play (budget 1)"
   ]
  },
  "ai": {
-  "when": "2026-12-28",
+  "when": "2026-12-29",
   "reaction": {
    "1": {
     "earliest": 34,
@@ -9278,7 +9422,7 @@
    "ok 2M is down + Medium held 2 frames",
    "ok 4X is back + Throw",
    "ok IX (Vow) presses Interact and Throw together",
-   "ok think() costs 2.35 microseconds per frame (budget 50)",
+   "ok think() costs 2.77 microseconds per frame (budget 50)",
    "ok level 6 techs most throws (83% inside the 7-frame window, needs 75%)",
    "ok level 1 rarely techs (0%)",
    "ok throw techs rise with the level (0% < 25% < 64% < 83%)",

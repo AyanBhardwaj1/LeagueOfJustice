@@ -36,10 +36,12 @@ def state(f):
 
 
 LABEL = {'playable': '✅ playable', 'greybox': '✅ grey box, playable', 'data': '🟡 move list in data', 'planned': '⚪ planned'}
+has_body = lambda f: os.path.exists(os.path.join(ROOT, 'assets', 'fighters', f['id'], 'model.json'))
 rows = ['| # | Fighter | Hero type | How they fight | State |', '|:-:|:--|:--|:--|:--|']
 for i, f in enumerate(fighters, 1):
     style = f.get('style', '').replace('|', '/')
-    rows.append('| %d | **%s** | %s | %s | %s |' % (i, f['name'], HERO.get(f['id'], ''), style, LABEL[state(f)]))
+    label = LABEL[state(f)] + (', full body' if has_body(f) and state(f) in ('playable', 'greybox') else '')
+    rows.append('| %d | **%s** | %s | %s | %s |' % (i, f['name'], HERO.get(f['id'], ''), style, label))
 n_play = sum(1 for f in fighters if state(f) in ('playable', 'greybox'))
 n_data = sum(1 for f in fighters if state(f) == 'data')
 real_stages = [s for s in offered if s != 'greybox']
@@ -60,6 +62,27 @@ for st in roster.get('stages', []):
 
 bodies = [f['name'] for f in fighters if os.path.exists(os.path.join(ROOT, 'assets', 'fighters', f['id'], 'model.json'))]
 names_and = lambda xs: xs[0] if len(xs) == 1 else ', '.join(xs[:-1]) + ' and ' + xs[-1]
+ALL = len(bodies) == len(fighters)
+
+# ---- the built models (assets/fighters/<id>/model.json, written by tools/charbuild/build.py)
+mrow_ = ['| Fighter | Height | Near triangles | Far triangles | Vertices (near) | Bones | Materials | Textures on the GPU | Mesh buffers |',
+         '|:--|:-:|--:|--:|--:|:-:|:-:|--:|--:|']
+model_stats = []
+for f in fighters:
+    mp = os.path.join(ROOT, 'assets', 'fighters', f['id'], 'model.json')
+    if not os.path.exists(mp):
+        continue
+    J = json.load(open(mp))
+    L = J['lods']
+    model_stats.append((L[0]['triangles'], L[-1]['triangles'], J['memory']['textures_bytes'] + J['memory']['buffers_bytes']))
+    mrow_.append('| **%s** | %.2f m | %s | %s | %s | %d | %d | %.1f MB | %.1f MB |' % (
+        f['name'], J['height'], format(L[0]['triangles'], ','), format(L[-1]['triangles'], ',') if len(L) > 1 else '',
+        format(L[0]['vertexCount'], ','), len(J['bones']), len(J['materials']), J['memory']['textures_bytes'] / 1048576,
+        J['memory']['buffers_bytes'] / 1048576))
+if model_stats:
+    near = [a for a, _, _ in model_stats]; far = [b for _, b, _ in model_stats]
+    mrow_.append('| *all %d* | | *%s–%s* | *%s–%s* | | | | | |' % (len(model_stats), format(min(near), ','), format(max(near), ','),
+                                                         format(min(far), ','), format(max(far), ',')))
 RULES = json.load(open(os.path.join(ROOT, 'data', 'rules.json')))
 fmt = lambda n: format(n, ',')
 pc = lambda x: '%d%%' % round(x * 100)
@@ -181,8 +204,9 @@ except Exception:
 
 blocks = {
     'roster': '\n'.join(rows),
-    'fighters-today': ('%d of %d playable in grey box' % (n_play, len(fighters))) + (', %d more move lists in data' % n_data if n_data else '') + ('; %s in full bodies' % names_and(bodies) if bodies else ''),
-    'bodies-today': ('%s in full bodies, the others as grey-box figures' % names_and(bodies)) if bodies else 'every fighter as a grey-box figure',
+    'fighters-today': ('%d of %d playable in grey box' % (n_play, len(fighters))) + (', %d more move lists in data' % n_data if n_data else '') + (('; all %d in full skinned bodies' % len(bodies)) if ALL else ('; %s in full bodies' % names_and(bodies)) if bodies else ''),
+    'bodies-today': ('all %d fighters in full skinned bodies' % len(bodies)) if ALL else ('%s in full bodies, the others as grey-box figures' % names_and(bodies)) if bodies else 'every fighter as a grey-box figure',
+    'models': '\n'.join(mrow_),
     'versus-today': 'Playable in grey box: %d fighters, %d stages and the training room' % (n_play, len(real_stages)),
     'stages-today': '%d in the game (%s), all %d designed, plus a grey-box training room' % (len(real_stages), ', '.join(stage_names.get(s, s) for s in real_stages) or 'none', len(roster.get('stages', []))),
     'stages': '\n'.join(srows),
@@ -193,7 +217,7 @@ blocks = {
     'input': '\n'.join(irows),
     'tagrules': '\n'.join(grows),
     'stagebuild': '\n'.join(brows),
-    'bodies-list': names_and(bodies),
+    'bodies-list': ('All %d fighters' % len(bodies)) if ALL else names_and(bodies),
 }
 
 if words:
@@ -207,7 +231,7 @@ for k, v in blocks.items():
     if not pat.search(s):
         print('no marker for', k)
         continue
-    nl = '\n\n' if k in ('roster', 'stages', 'traits', 'cpu', 'meter', 'combo', 'input', 'tagrules', 'stagebuild') else ''
+    nl = '\n\n' if k in ('roster', 'stages', 'traits', 'cpu', 'meter', 'combo', 'input', 'tagrules', 'stagebuild', 'models') else ''
     s = pat.sub(lambda mm: mm.group(1) + nl + v + nl + mm.group(3), s)
 open(p, 'w').write(s)
 print('synced: %d playable, %d in data, stages offered: %s' % (n_play, n_data, ', '.join(offered)))

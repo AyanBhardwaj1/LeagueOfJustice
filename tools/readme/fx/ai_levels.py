@@ -1,5 +1,5 @@
 """Builds docs/readme/fx/ai-levels.svg: the six CPU levels. Reaction delay, jitter and chances come from
-src/ai/levels.js (read by Node, not copied); the earliest reaction and the throw-tech rates were measured by
+src/ai/levels.js (read by Node, not copied); each level's name and one-line description are the ones the menu shows (src/ui/catalog.js CPU_LEVELS); the earliest reaction and the throw-tech rates were measured by
 tests/ai/cpu.test.mjs and tests/ai/skill.test.mjs (run by measure.mjs --ai). Run: python3 tools/readme/fx/ai_levels.py
 Owner: readme-fx."""
 import json, os, subprocess
@@ -7,9 +7,14 @@ from fxkit import (T, f, doc, header, measured, wrap, anim_linear, anim_discrete
                    GOLD, MUTED, DIM, CARD, EDGE, EMBER, SKY, VIOLET, SPARK, GOLDG)
 
 src = ("import { LEVELS, LEVEL_INFO } from './src/ai/levels.js';"
-       "process.stdout.write(JSON.stringify({ LEVELS, LEVEL_INFO }));")
+       "import { CPU_LEVELS } from './src/ui/catalog.js';"
+       "process.stdout.write(JSON.stringify({ LEVELS, LEVEL_INFO, CPU_LEVELS }));")
 LV = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', src], cwd=ROOT))
 LEVELS, INFO = LV['LEVELS'], LV['LEVEL_INFO']
+MENU = {c['n']: c for c in LV['CPU_LEVELS']}   # the names and lines a player sees in the menu
+for inf in INFO:
+    if inf['level'] in MENU:
+        inf['name'], inf['about'] = MENU[inf['level']]['name'], MENU[inf['level']]['line']
 AI = measured().get('ai') or {}
 W, H = 1280, 600
 SLOW = 4.0                     # the reaction race runs 4x slower than the game
@@ -79,5 +84,5 @@ if tt:
 add(T('Chances are per situation (per attack seen, per jump seen), never per frame. Numbers: src/ai/levels.js. Tests run %s.' % (AI.get('when') or ''), 11.5,
       weight=500, font='text', x=40, y=yy + 20, fill=DIM))
 doc('ai-levels.svg', W, H, 'Six computer levels',
-    'The six CPU levels from Rookie to Legend: a reaction race where each level responds to an attack after its real delay in frames, and bars for how often each level blocks, punishes, anti-airs and uses meter',
+    'The six CPU levels from %s to %s: a reaction race where each level responds to an attack after its real delay in frames, and bars for how often each level blocks, punishes, anti-airs and uses meter' % (INFO[0]['name'], INFO[-1]['name']),
     '', p, defs=SPARK + GOLDG)

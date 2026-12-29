@@ -14,7 +14,7 @@
 Weighty hits, huge personalities, deep mechanics, stages that break apart.<br/>
 One on one, or two on two with tags and assists, against a friend or the computer.
 
-[Today](#-what-works-today) · [The fight](#-how-a-fight-works) · [Modes](#-modes) · [Controls](#-controls) · [Roster](#-the-roster) · [Traits](#traits-the-button-that-makes-each-fighter-themselves) · [Stages](#-stages) · [Under the hood](#-under-the-hood) · [Speed](#-speed-budgets) · [Tests](#-done-means-tested) · [Roadmap](#-roadmap) · [Run it](#-run-it)
+[Story](#-the-story) · [Today](#-what-works-today) · [The fight](#-how-a-fight-works) · [Modes](#-modes) · [Controls](#-controls) · [Models](#-the-models) · [Roster](#-the-roster) · [Traits](#traits-the-button-that-makes-each-fighter-themselves) · [Stages](#-stages) · [Under the hood](#-under-the-hood) · [Speed](#-speed-budgets) · [Tests](#-done-means-tested) · [Roadmap](#-roadmap) · [Run it](#-run-it)
 
 <br/>
 
@@ -28,6 +28,56 @@ One on one, or two on two with tags and assists, against a friend or the compute
 
 > [!IMPORTANT]
 > **League of Justice is being built right now, in the open.** This page describes the game we are making and says plainly what exists today and what does not. Every number on it comes from the code, the data files, the tests or the design documents. Nothing is called finished until a script has tested it.
+
+<details>
+<summary><b>Contents</b></summary>
+
+<table>
+<tr>
+<td valign="top" width="33%">
+
+**The game**
+
+- [The story](#-the-story)
+- [What works today](#-what-works-today)
+- [How a fight works](#-how-a-fight-works)
+  - [Seven buttons, plus two for tag](#seven-buttons-plus-two-for-tag)
+  - [The rules that make it deep](#the-rules-that-make-it-deep)
+- [Modes](#-modes)
+- [Controls](#-controls)
+
+</td>
+<td valign="top" width="33%">
+
+**The cast and the world**
+
+- [The models](#-the-models)
+  - [How a model is built](#how-a-model-is-built)
+  - [Every model in numbers](#every-model-in-numbers)
+- [The roster](#-the-roster)
+  - [Traits](#traits-the-button-that-makes-each-fighter-themselves)
+- [Stages](#-stages)
+- [Originality](#-originality)
+
+</td>
+<td valign="top" width="33%">
+
+**The engine**
+
+- [Under the hood](#-under-the-hood)
+  - [The simulation](#the-simulation-one-typed-array-60-steps-a-second)
+  - [The loop](#the-loop) · [Phases](#phases-of-a-match)
+  - [Rendering](#rendering) · [Input](#input) · [Sound](#sound)
+  - [How the clips are made](#how-the-clips-on-this-page-are-made)
+- [Speed budgets](#-speed-budgets)
+- [Done means tested](#-done-means-tested)
+- [Roadmap](#-roadmap) · [Run it](#-run-it)
+
+</td>
+</tr>
+</table>
+
+</details>
 
 <br/>
 
@@ -43,9 +93,9 @@ For three hundred years the world's powers slept, braided into the oath like the
 Twelve chapters, written, and already playable as scenes and fights. Later the scenes become cutscenes in the game engine that cut straight into the fights.
 
 <div align="center">
-<img src="docs/readme/clips/story.webp" alt="Story mode, chapter 1: the last lines of the scene Forty Metres, then the chapter card and the first fight, Meridian against Velvet Hammer on Tidal lock" width="60%"/>
+<img src="docs/readme/clips/story.webp" alt="Story mode, chapter 1: the last line of the scene Forty Metres, then the chapter card and the first fight, Meridian against Velvet Hammer on Tidal lock" width="60%"/>
 
-<sub>Story mode today, recorded from the game: the last lines of chapter 1's scene <i>Forty Metres</i>, then the chapter card and its first fight, Meridian against Velvet Hammer on Tidal lock. Scenes are text and portraits for now; here each line is held long enough to read, and the fight runs at real speed.</sub>
+<sub>Story mode today, recorded from the game: the closing line of chapter 1's scene <i>Forty Metres</i>, then the chapter card and its first fight, Meridian against Velvet Hammer on Tidal lock, both in their full bodies. Scenes are text and portraits for now; the line and the card are held long enough to read, and the fight runs at real speed.</sub>
 </div>
 
 <br/>
@@ -58,11 +108,11 @@ Twelve chapters, written, and already playable as scenes and fights. Later the s
 | ✅ | **Computer opponent**, six levels from *Learning* to *Relentless* | Playable; measured in Node, level 6 beats levels 1 and 3 in 32 of 32 matches each ([numbers](#-modes)) |
 | ✅ | **Training**: frame data on screen, hit boxes, dummy recording and playback, instant reset | Playable |
 | ✅ | **Deterministic sim**: same inputs, same fight, save and restore in one call | Tested (see [Tests](#-done-means-tested)) |
-| ✅ | **Renderer**: shadowed key light, MSAA, post, dynamic resolution, super camera | Running; <!-- bodies-today:start -->Meridian, Gravel Saint, The Curfew, Staccato, Kiln, Caber, Carillon and Tremolo in full bodies, the others as grey-box figures<!-- bodies-today:end --> |
+| ✅ | **Renderer**: shadowed key light, MSAA, post, dynamic resolution, super camera | Running; <!-- bodies-today:start -->all 24 fighters in full skinned bodies<!-- bodies-today:end --> |
 | ✅ | **Sound**: synthesised hits, music that follows the match, announcer | Running |
 | 🟡 | **2 vs 2 Tag**: tags, assists, paid tag cancels, duo supers, red health, shared team meter, KO hand-over | Playable against the computer or a friend; polish under way |
 | 🟡 | **Ladder** and **Lessons** | Screens built; they grow with the roster |
-| 🟡 | **24 fighters** | <!-- fighters-today:start -->24 of 24 playable in grey box; Meridian, Gravel Saint, The Curfew, Staccato, Kiln, Caber, Carillon and Tremolo in full bodies<!-- fighters-today:end --> |
+| 🟡 | **24 fighters** | <!-- fighters-today:start -->24 of 24 playable in grey box; all 24 in full skinned bodies<!-- fighters-today:end --> |
 | 🟡 | **12 stages** | <!-- stages-today:start -->6 in the game (Neon freight yard, Opera house, Slate quarry, Tidal lock, Forest of glass, Glacier station), all 12 designed, plus a grey-box training room<!-- stages-today:end --> |
 | 🟡 | **Story mode**: 12 chapters | Playable as scenes and fights; the in-engine cutscenes come after the fighting mode is polished |
 | ⚪ | **Speed on a real Mac** | Not measured yet. This build machine has no graphics chip ([why that matters](#-speed-budgets)) |
@@ -212,7 +262,7 @@ Twelve chapters, written, and already playable as scenes and fights. Later the s
 <div align="center">
 <img src="docs/readme/tag.webp" alt="2 vs 2 tag in the game: Meridian's five-hit string, a tag cancel for one bar into Kiln's Comet shoulder and wall splat, then her Sun orb, 8 hits and 2,416 damage" width="88%"/>
 
-<sub>2 vs 2 Tag in the real game, at real speed: Meridian's five-hit string, then a tag cancel for one bar brings Kiln in with her Comet shoulder (two hits and a wall splat), and her Sun orb ends it: <b>8 hits, 2,416 damage</b>, the same number the headless sim found. The buttons were worked out frame by frame in Node and pressed as real keys; Gravel Saint is standing still on purpose (no blocking), and Kiln was still a grey-box figure when it was recorded.</sub>
+<sub>2 vs 2 Tag in the real game, at real speed: Meridian's five-hit string, then a tag cancel for one bar brings Kiln in with her Comet shoulder (two hits and a wall splat), and her Sun orb ends it: <b>8 hits, 2,416 damage</b>, the same number the headless sim found. The buttons were worked out frame by frame in Node and pressed as real keys; Gravel Saint is standing still on purpose (no blocking), and both teams are in their full bodies.</sub>
 </div>
 
 <details open>
@@ -280,25 +330,81 @@ Everything can be remapped in Settings, and the choice is saved. Two players fit
 
 ## ◆ The models
 
-<p align="center"><img src="docs/readme/models.webp" alt="All 24 fighters as skinned 3D models, front view, in a 6 by 4 grid" width="100%"></p>
+<div align="center">
+<img src="docs/readme/turntable.webp" alt="Eight of the fighters' 3D models turning on the spot in a four by two grid: Meridian, Gravel Saint, The Curfew, Caber, Sable Choir, Tin Prophet, Velvet Hammer and The Regent" width="100%"/>
 
-Every fighter is a full skinned 3D model. Each one is built entirely from code by `tools/charbuild/build.py <id>`, with no sculpting tool and no bought assets. A costume file, `tools/charbuild/costumes/<id>.py`, describes the body, face, hair, clothing layers and props. The builder then turns that into a game-ready mesh:
+<sub>Eight of the 24, turning in the fighter viewer under the game's own Tidal lock light (a shadow-mapped key, a fill and two rims): 48 steps of 7.5°, each a real render of the near model (33k to 45k triangles, 75 bones, relaxed pose). Recorded by <code>tools/readme/turntable.cjs</code>.</sub>
+</div>
+
+Every fighter is a full skinned 3D model. Each one is built entirely from code by `tools/charbuild/build.py <id>`, with no sculpting tool and no bought assets. A costume file, `tools/charbuild/costumes/<id>.py`, describes the body, face, hair, clothing layers and props, and the builder turns it into a game-ready mesh, textures and rig in `assets/fighters/<id>/`.
+
+### How a model is built
 
 | Stage | What happens |
-|---|---|
+|:--|:--|
 | **Body** | Signed-distance fields for a 75-bone skeleton. Body types differ: men get wider shoulders (×1.07), narrower hips (×0.92), a thicker neck and arms, and stronger lats. Everyone gets fuller deltoids, biceps and forearms. |
 | **Face** | A head mesh of about 9.3k triangles, shaped from the fighter's art sheet: face width and height, cheekbones, jaw, nose projection and brow ridge. Mouth parts are built separately. Short, dense beards with dark roots; hair caps that cut cleanly around the ears and sit under headwear. |
 | **Costume** | Cloth, leather, metal and props, each modelled with real thickness, seams and folds. Layered gear such as harnesses, bandoliers, coats, aprons and armour sits on top. |
 | **Mesh** | Marching cubes, then edge-length-limited simplification with flip and sliver checks, so cloth has no long shards. Two levels of detail: at most 45k triangles near and 12k far. |
 | **Textures** | UV charts packed without overlapping texels. Painted skin, hair and gear maps in two colour sets (A and B). |
 | **Shading** | Matte skin (roughness 0.56–0.62, oilier T-zone, moist lips), a soft subsurface fill on the shadow side, and fine pores in close-ups. Each cloth material has its own roughness floor, plus weave, knit and leather-grain detail. |
+| **Rig** | 75 bones, linear-blend skinning on the GPU; four poses (bind, relaxed, guard, punch) and five face expressions (effort, pain, contempt, triumph, blink) blended in at run time. |
 
-Trait effects are drawn on top of the model in `src/render/kitfx.js`. For example, the Regent's pitted iron moons orbit on three tilted rings, and star-freckle constellations cover her face and hands.
+Trait effects are drawn on top of the model in `src/render/kitfx.js`. For example, the Regent's pitted iron moons orbit his head on three tilted rings, and star-freckle constellations cover his face and hands.
+
+<div align="center">
+<img src="docs/readme/models.webp" alt="All 24 fighters as skinned 3D models, front view, in a 6 by 4 grid" width="100%"/>
+
+<sub>All 24, front view, in the fighter viewer (<code>tools/charbuild/viewer.html</code>), under the game's own Tidal lock key light.</sub>
+</div>
+
+### Every model in numbers
+
+<details>
+<summary><b>Triangles, vertices, bones and memory for all 24</b> (read from <code>assets/fighters/*/model.json</code>)</summary>
+
+<!-- models:start -->
+
+| Fighter | Height | Near triangles | Far triangles | Vertices (near) | Bones | Materials | Textures on the GPU | Mesh buffers |
+|:--|:-:|--:|--:|--:|:-:|:-:|--:|--:|
+| **Meridian** | 1.82 m | 44,692 | 11,628 | 36,949 | 75 | 15 | 8.7 MB | 1.9 MB |
+| **Gravel Saint** | 2.01 m | 44,779 | 11,687 | 42,364 | 75 | 15 | 8.7 MB | 2.1 MB |
+| **The Curfew** | 1.76 m | 39,324 | 11,460 | 32,905 | 75 | 15 | 8.7 MB | 1.7 MB |
+| **Staccato** | 1.71 m | 44,357 | 11,883 | 36,671 | 75 | 15 | 8.7 MB | 1.8 MB |
+| **Kiln** | 1.65 m | 44,590 | 11,526 | 37,940 | 75 | 15 | 8.7 MB | 1.9 MB |
+| **Breaker Nine** | 1.88 m | 35,998 | 11,746 | 32,564 | 75 | 15 | 8.7 MB | 1.6 MB |
+| **Understory** | 1.74 m | 41,810 | 11,032 | 34,695 | 75 | 15 | 8.7 MB | 1.7 MB |
+| **Paper Tiger** | 1.68 m | 43,537 | 11,077 | 34,997 | 75 | 15 | 8.7 MB | 1.8 MB |
+| **Ninefold** | 1.85 m | 43,846 | 11,544 | 42,734 | 75 | 15 | 8.7 MB | 2.0 MB |
+| **Drydock** | 1.96 m | 40,460 | 11,872 | 35,951 | 75 | 15 | 8.7 MB | 1.8 MB |
+| **Sable Choir** | 1.80 m | 39,501 | 9,005 | 35,515 | 75 | 15 | 8.0 MB | 1.7 MB |
+| **Ledger** | 1.90 m | 42,815 | 11,913 | 40,327 | 75 | 15 | 8.7 MB | 1.9 MB |
+| **Tangent** | 1.70 m | 36,801 | 11,471 | 29,560 | 75 | 15 | 8.7 MB | 1.5 MB |
+| **Caber** | 2.15 m | 44,698 | 10,372 | 40,924 | 75 | 15 | 8.0 MB | 1.9 MB |
+| **Carillon** | 1.60 m | 38,622 | 11,582 | 31,367 | 75 | 15 | 8.7 MB | 1.6 MB |
+| **Velvet Hammer** | 1.72 m | 40,546 | 11,898 | 34,635 | 75 | 15 | 8.7 MB | 1.8 MB |
+| **Tremolo** | 1.77 m | 39,493 | 11,887 | 35,336 | 75 | 15 | 8.7 MB | 1.8 MB |
+| **Svalla** | 1.69 m | 41,105 | 11,851 | 34,428 | 75 | 15 | 8.7 MB | 1.8 MB |
+| **Mirrorjack** | 1.83 m | 41,404 | 11,890 | 37,003 | 75 | 15 | 8.7 MB | 1.8 MB |
+| **Tin Prophet** | 2.22 m | 32,847 | 10,353 | 24,853 | 75 | 15 | 8.0 MB | 1.3 MB |
+| **Ossuary** | 1.86 m | 36,104 | 9,682 | 28,844 | 75 | 15 | 8.0 MB | 1.5 MB |
+| **Redline** | 1.66 m | 41,193 | 11,175 | 32,925 | 75 | 15 | 8.7 MB | 1.7 MB |
+| **Bramble & Burr** | 1.40 m | 39,363 | 11,333 | 34,698 | 75 | 15 | 8.7 MB | 1.8 MB |
+| **The Regent** | 2.30 m | 39,379 | 9,815 | 30,721 | 75 | 15 | 8.7 MB | 1.5 MB |
+| *all 24* | | *32,847–44,779* | *9,005–11,913* | | | | | |
+
+<!-- models:end -->
+
+</details>
+
+<br/>
 
 ## ◈ The roster
 
 <div align="center">
-<img src="docs/readme/roster.svg" alt="The 24 fighters as black outlines at true height, with their hero types" width="100%"/>
+<img src="docs/readme/roster.svg" alt="The 24 fighters as black outlines at true height, traced from their built 3D models, with their hero types" width="100%"/>
+
+<sub>Each outline is traced from the fighter's built model (front view, to scale by the model's own height), so the line-up is the cast as it plays. The rule: if a stranger can name a known hero or villain from an outline, a costume, a move name or a line, it gets redesigned.</sub>
 </div>
 
 Twenty-four fighters, from 1.40 m to 2.30 m tall. Each one plays like a classic comic-book hero type, and each one is entirely our own: name, face, costume, colours, emblem, moves and voice. Each is designed with 45+ normals and strings, 6 specials with stronger Oath versions, 2 throws, a Trait, a super, an entrance, 2 victory poses, a finisher, 3 costumes and an ending.
@@ -307,30 +413,30 @@ Twenty-four fighters, from 1.40 m to 2.30 m tall. Each one plays like a classic 
 
 | # | Fighter | Hero type | How they fight | State |
 |:-:|:--|:--|:--|:--|
-| 1 | **Meridian** | Ocean champion | All-rounder; her Trait turns the pull of the stage towards her | ✅ grey box, playable |
-| 2 | **Gravel Saint** | Stone-skinned strongman | Grappler; every blocked hit adds armour, throws spend it | ✅ grey box, playable |
-| 3 | **The Curfew** | Night detective, no powers | Gadget fighter; grapple line, smoke, caltrops, shutter traps and counters | ✅ grey box, playable |
-| 4 | **Staccato** | Stick acrobat, the detective's former partner | Two-stick rushdown; flips, wall bounces, hits that land on the beat | ✅ grey box, playable |
-| 5 | **Kiln** | Golden hero with a dark half | Two stances: radiant (flight and light) and void (pull and dread) | ✅ grey box, playable |
-| 6 | **Breaker Nine** | Magnetism master | Zoner; pulls and throws metal, magnetic fields, levitation | ✅ grey box, playable |
-| 7 | **Understory** | Plant controller | Traps; vines, spores, and pollen that charms | ✅ grey box, playable |
-| 8 | **Paper Tiger** | Chaos trickster | Chaos trickster; gag weapons, paper decoys, clouds of laughing dust | ✅ grey box, playable |
-| 9 | **Ninefold** | Psychic | Setup; telekinetic throws, a mind echo, a burning overload super | ✅ grey box, playable |
-| 10 | **Drydock** | Hellfire rider | Heavy; burning chain pulls, fire trails, a motorbike charge | ✅ grey box, playable |
-| 11 | **Sable Choir** | Warrior princess | Warrior; spear reach, bracer deflects, leaping slams, war cry | ✅ grey box, playable |
-| 12 | **Ledger** | Super-soldier with a thrown shield | Shield fighter; thrown vault-door shield that rebounds, block counters | ✅ grey box, playable |
-| 13 | **Tangent** | Sorcerer | Sorcerer; doorways, binding lines, mirror shards | ✅ grey box, playable |
-| 14 | **Caber** | Rage giant | Rage giant; the more he is hit, the bigger and harder he hits | ✅ grey box, playable |
-| 15 | **Carillon** | Line-swinging wall-crawler | Swinger; swings, zips, sticky lines, wall cling | ✅ grey box, playable |
-| 16 | **Velvet Hammer** | Storm fighter with a war hammer | Thunder fighter; lightning, maul throw and recall, flight | ✅ grey box, playable |
-| 17 | **Tremolo** | Flying powerhouse | Flying powerhouse; flight, heat note, frost note, huge throws | ✅ grey box, playable |
-| 18 | **Svalla** | Frost elemental | Frost elemental; ice floors, slides, ice armour | ✅ grey box, playable |
-| 19 | **Mirrorjack** | Shape-shifter | Shape-shifter; copies moves and looks, stretch strikes | ✅ grey box, playable |
-| 20 | **Tin Prophet** | Armoured genius | Armoured; palm blasts, flight, swappable arm modules | ✅ grey box, playable |
-| 21 | **Ossuary** | Clawed berserker who heals | Berserker; bone claw flurries, healing that makes him reckless | ✅ grey box, playable |
-| 22 | **Redline** | Speedster | Speedster; the fastest in the game, afterimages, heat-streak dash | ✅ grey box, playable |
-| 23 | **Bramble & Burr** | Trick archer and a hunting hawk | Pair; trick arrows while the hawk dives and harries | ✅ grey box, playable |
-| 24 | **The Regent** | Cosmic tyrant, final boss | Final boss; changes one rule of the match each round | ✅ grey box, playable |
+| 1 | **Meridian** | Ocean champion | All-rounder; her Trait turns the pull of the stage towards her | ✅ grey box, playable, full body |
+| 2 | **Gravel Saint** | Stone-skinned strongman | Grappler; every blocked hit adds armour, throws spend it | ✅ grey box, playable, full body |
+| 3 | **The Curfew** | Night detective, no powers | Gadget fighter; grapple line, smoke, caltrops, shutter traps and counters | ✅ grey box, playable, full body |
+| 4 | **Staccato** | Stick acrobat, the detective's former partner | Two-stick rushdown; flips, wall bounces, hits that land on the beat | ✅ grey box, playable, full body |
+| 5 | **Kiln** | Golden hero with a dark half | Two stances: radiant (flight and light) and void (pull and dread) | ✅ grey box, playable, full body |
+| 6 | **Breaker Nine** | Magnetism master | Zoner; pulls and throws metal, magnetic fields, levitation | ✅ grey box, playable, full body |
+| 7 | **Understory** | Plant controller | Traps; vines, spores, and pollen that charms | ✅ grey box, playable, full body |
+| 8 | **Paper Tiger** | Chaos trickster | Chaos trickster; gag weapons, paper decoys, clouds of laughing dust | ✅ grey box, playable, full body |
+| 9 | **Ninefold** | Psychic | Setup; telekinetic throws, a mind echo, a burning overload super | ✅ grey box, playable, full body |
+| 10 | **Drydock** | Hellfire rider | Heavy; burning chain pulls, fire trails, a motorbike charge | ✅ grey box, playable, full body |
+| 11 | **Sable Choir** | Warrior princess | Warrior; spear reach, bracer deflects, leaping slams, war cry | ✅ grey box, playable, full body |
+| 12 | **Ledger** | Super-soldier with a thrown shield | Shield fighter; thrown vault-door shield that rebounds, block counters | ✅ grey box, playable, full body |
+| 13 | **Tangent** | Sorcerer | Sorcerer; doorways, binding lines, mirror shards | ✅ grey box, playable, full body |
+| 14 | **Caber** | Rage giant | Rage giant; the more he is hit, the bigger and harder he hits | ✅ grey box, playable, full body |
+| 15 | **Carillon** | Line-swinging wall-crawler | Swinger; swings, zips, sticky lines, wall cling | ✅ grey box, playable, full body |
+| 16 | **Velvet Hammer** | Storm fighter with a war hammer | Thunder fighter; lightning, maul throw and recall, flight | ✅ grey box, playable, full body |
+| 17 | **Tremolo** | Flying powerhouse | Flying powerhouse; flight, heat note, frost note, huge throws | ✅ grey box, playable, full body |
+| 18 | **Svalla** | Frost elemental | Frost elemental; ice floors, slides, ice armour | ✅ grey box, playable, full body |
+| 19 | **Mirrorjack** | Shape-shifter | Shape-shifter; copies moves and looks, stretch strikes | ✅ grey box, playable, full body |
+| 20 | **Tin Prophet** | Armoured genius | Armoured; palm blasts, flight, swappable arm modules | ✅ grey box, playable, full body |
+| 21 | **Ossuary** | Clawed berserker who heals | Berserker; bone claw flurries, healing that makes him reckless | ✅ grey box, playable, full body |
+| 22 | **Redline** | Speedster | Speedster; the fastest in the game, afterimages, heat-streak dash | ✅ grey box, playable, full body |
+| 23 | **Bramble & Burr** | Trick archer and a hunting hawk | Pair; trick arrows while the hawk dives and harries | ✅ grey box, playable, full body |
+| 24 | **The Regent** | Cosmic tyrant, final boss | Final boss; changes one rule of the match each round | ✅ grey box, playable, full body |
 
 <!-- roster:end -->
 
@@ -392,8 +498,6 @@ Every fighter has one **Trait** button (`J`) that works like nobody else's. One 
 <td width="50%" align="center" valign="top"><img src="docs/readme/clips/regent_decree.webp" alt="The Regent lays down his decree for the round, Short day, and the round clock runs at double speed" width="100%"/><br/><sub><b>The Regent · Decree.</b> Each round he lays down one rule that binds both fighters. Here it is <i>Short day</i>, “I have waited long enough. You needn&#39;t.”: the round clock runs at double speed.</sub></td>
 </tr>
 </table>
-
-<sub>Outlines from the art department's lineup (`docs/art/`). The rule: if a stranger can name a known hero or villain from an outline, a costume, a move name or a line, it gets redesigned.</sub>
 
 <br/>
 
@@ -496,9 +600,9 @@ Plain WebGL2 and JavaScript modules. No engine, no bundler, no packages at runti
   | Stage objects | 6 × 4 | the things to use in the current area: ready, busy, cooling down or gone |
   | Input history | 2 × 32 | the last 32 raw input words of each player |
 
-- **Save and restore are one `set()` call.** The tests require under 1 ms; on this build machine a save plus a restore takes about 0.3 µs. That is what makes instant training resets, replays and, later, rollback netcode cheap.
+- **Save and restore are one `set()` call.** The tests require under 1 ms; on this build machine a save plus a restore takes about 0.2 µs. That is what makes instant training resets, replays and, later, rollback netcode cheap.
 - **`hash()`** is a 32-bit FNV-1a over the whole state. Two runs with the same inputs must give the same hash on every frame.
-- **Nothing allocates in a round.** No `new`, no array or object literals, no closures, no string building inside `step()`, the renderer's `frame()`, the HUD's `update()` or the CPU's `think()`. Pools are made up front. The tests check the heap. The latest full test run measured 4.5 bytes a frame in the sim (most of it in `hash()`) and 70 bytes a frame in the renderer, against a budget of 1, so this one is not done yet.
+- **Nothing allocates in a round.** No `new`, no array or object literals, no closures, no string building inside `step()`, the renderer's `frame()`, the HUD's `update()` or the CPU's `think()`. Pools are made up front. The tests check the heap. The latest full test run measured 4.5 bytes a frame in the sim (most of it in `hash()`), 30 in the renderer and 21 in skinning, against a budget of 1, so this one is not done yet.
 - **Readers never touch the state.** After each step, `fillView()` writes a pre-allocated *view* (metres as floats, names as interned strings) and the sim writes an *event ring* (up to 64 records of 8 integers: hits, blocks, KOs, wall splats, supers). The renderer, audio, interface and computer opponent read only those two.
 
 ```js
@@ -557,7 +661,7 @@ stateDiagram-v2
 - **One shadow pass** from a moving key light, **one MSAA scene pass**, resolve, then **post**: filmic tonemap, grade, vignette, flash and dither. Stage light is baked; each fighter gets a rim light.
 - **Dynamic resolution.** The internal picture starts at **0.9 million pixels** whatever the screen density, climbs a step (×1.18) only after **10 steady seconds**, and drops (×0.8) **within half a second** of long frames. The target is allocated once at its largest size; only the viewport changes, so nothing is rebuilt mid-round. Quality presets: *low* (no MSAA, 0.6 MP), *medium* (2× MSAA, 0.9 MP), *high* (4× MSAA, 2.3 MP) and *auto* (4× MSAA, dynamic).
 - **The camera** frames both fighters with a slight, living perspective, pushes in on heavy hits, shakes with trauma (there is an option to reduce it), cuts to a close-up for supers and always eases back before control returns.
-- **Fighters** are skinned meshes from our own offline sculpt pipeline (`tools/charbuild/`), each with a near version of about 45k triangles and a far one of about 12k. <!-- bodies-list:start -->Meridian, Gravel Saint, The Curfew, Staccato, Kiln, Caber, Carillon and Tremolo<!-- bodies-list:end --> have theirs, 75 bones each; the other fighters play as jointed grey-box figures until their bodies are built.
+- **Fighters** are skinned meshes from our own offline sculpt pipeline (`tools/charbuild/`), each with a near version of about 45k triangles and a far one of about 12k. <!-- bodies-list:start -->All 24 fighters<!-- bodies-list:end --> have theirs, 75 bones each. A match waits up to 6 seconds (`RENDER_WAIT_MS` in `src/main.js`) for the models to stream in; on a slow connection it starts on jointed grey-box stand-ins and swaps in the full bodies when they arrive.
 
 ### Input
 
@@ -603,6 +707,34 @@ window.__vc = { tick(n) { for (let i = 0; i < n; i++) { now += STEP; const run =
 ```
 
 Software WebGL is slow on this machine, so the recorder skips drawing to get to the moment it wants (the sim does not care whether anything is drawn), then draws and screenshots one frame at a time. For the training and tag clips, a Node script first searches the headless sim for the exact frame to press each button (`combo.mjs`, `tagcombo.mjs`), then the recorder presses real keys on those frames, for one player or both. Node and the browser agree: both report the training combo as 6 hits for 2,148 damage and the tag combo as 8 hits for 2,416. The computer-against-computer clips need no search: the same URL and seed replay the same fight, so the moment to record is found by playing the match in Node first (a whole fight takes a few seconds there), and the recorder then skips straight to that frame. The SVG diagrams are drawn by small Python scripts with the game's own fonts turned into outlines; the meter and tag diagrams take their numbers from `data/rules.json` and the lineup from `data/roster.json`.
+
+**Re-recorded, not re-edited.** Rendering is not part of the sim, so when the models were rebuilt every clip could be shot again from the same URL, seed and key presses, and the fight came out frame for frame the same: each new capture's own log (`frames.json`: frame, phase, health, combo and move for every shot) matches the old one, which is how the numbers in the captions are checked.
+
+**The turntable and the outlines** come from the fighter viewer, `tools/charbuild/viewer.html`, driven by `tools/readme/turntable.cjs` under the same kind of virtual clock: it turns the camera round the model in 7.5° steps and screenshots each one, and `turntable.py` lays the eight turning fighters out as one grid. With `--mask` it skips the viewer's floor and clears to pure magenta instead; `modelsil.py` keys that out, traces the edge with marching squares, simplifies it (Douglas–Peucker, 0.55 px) and scales it by the viewer's own camera (30° field of view from 2.05 heights away), which gives `roster.svg` its outlines in true centimetres.
+
+<details>
+<summary><b>Every clip on this page, and the run that made it</b></summary>
+
+| Clip | Run | Recorded | Frames | The log says |
+|:--|:--|:--|:-:|:--|
+| Hero, Tidal lock (`fight.webp`) | `?mode=versus&test=cpu&level=6&seed=3` Meridian v Gravel Saint | from frame 4,040, every 2nd frame | 110 | 6 hits, 3,570 |
+| Training combo (`framedata.webp`) | `?mode=training`, boxes on, close reset; 205 key frames from `combo.mjs` | every frame, half speed | 122 | 6 hits, 2,148 |
+| 2 vs 2 tag (`tag.webp`) | `?mode=tag`, no computer on either side; player 1's key frames from `tagcombo.mjs` | every 2nd frame after 221 skipped | 106 | 8 hits, 2,416 |
+| Tremolo · Resonance | `?mode=versus` Tremolo v Gravel Saint, keys found in Node | every 2nd frame | 125 | 5 hits, 2,380 |
+| Mirrorjack · Understudy | `?mode=versus` Mirrorjack v Meridian, keys for both | every 2nd frame | 131 | 2 × 560 |
+| Bramble & Burr · Fetch | `?mode=versus` Bramble & Burr v Meridian, keys found in Node | every 2nd frame | 145 | 3 hits, 1,350 |
+| The Regent · Decree | `?mode=versus&test=cpu&level=6&seed=3` The Regent v Meridian | from the round call, every 2nd frame | 120 | Short day |
+| Neon freight yard | `?mode=versus&test=cpu&level=6&seed=3` The Curfew v Staccato | from frame 7,030 | 100 | 6 hits, 2,173 |
+| Opera house | `?mode=versus&test=cpu&level=6&seed=3` Staccato v Carillon | from frame 6,670 | 95 | 6 hits, 1,799 |
+| Slate quarry | `?mode=versus&test=cpu&level=6&seed=3` Gravel Saint v Caber | from frame 3,725 | 90 | 4 hits, 2,047 |
+| Forest of glass | `?mode=versus&test=cpu&level=6&seed=3` Carillon v Meridian | from frame 4,900 | 100 | 5 hits, 2,979 |
+| Glacier station | `?mode=versus&test=cpu&level=6&seed=3` Caber v The Curfew | from frame 4,700 | 120 | 5 hits, 3,170 |
+| Story, chapter 1 | `?mode=story&chapter=1&resume=1`, a save put in localStorage | every 3rd frame, the line and card held | 38 | – |
+| Turntable (`turntable.webp`) | `tools/charbuild/viewer.html`, 8 fighters | 48 angles each | 48 | – |
+
+Every clip is an animated WebP, 3.6 to 6 seconds long and under 2.6 MB: fights at 30 frames a second (the story at 20, the turntable at 12.5), 480 to 960 pixels wide.
+
+</details>
 
 <details>
 <summary><b>Repository layout</b></summary>
@@ -653,11 +785,11 @@ Performance decides what is allowed in the game, and it is checked from the firs
 
 | Measured on this machine's CPU, in Node | Per frame | Budget |
 |:--|--:|--:|
-| Sim step and view | 0.003 ms | 0.6 ms |
-| Both computer players | 0.003 ms | 0.6 ms |
-| Renderer, CPU side (real renderer on a mock WebGL2, with animation and skinning) | 0.063 ms | 2.5 ms |
-| Draw calls | 23.9 | 90 |
-| Garbage in steady play (latest test run) | 4.5 B in the sim, 70 B in the renderer | 1 B |
+| Sim step and view | 0.009 ms | 0.6 ms |
+| Both computer players | 0.006 ms | 0.6 ms |
+| Renderer, CPU side (real renderer on a mock WebGL2, with animation and skinning of the full bodies) | 0.150 ms | 2.5 ms |
+| Draw calls | 25.4 | 90 |
+| Garbage in steady play (latest test run) | 4.5 B in the sim, 30 B in the renderer, 21 B in skinning | 1 B |
 
 <div align="center">
 <img src="docs/readme/fx/budgets.svg" alt="Gauges for the speed budgets: script time, GPU time estimate, draw calls, GPU memory, triangles per fighter and stage, save and restore, script by part and garbage per frame by owner, each filled to the latest measurement" width="100%"/>
@@ -665,7 +797,7 @@ Performance decides what is allowed in the game, and it is checked from the firs
 <sub>The budgets as gauges, each filled to the latest number in the repository. Graphics time is an estimate, because the build machine has no graphics chip; garbage and the largest far models are over budget today, and the gauges show it.</sub>
 </div>
 
-The GPU side can only be estimated here: `node tools/gpucost.mjs` counts the work in every shader and models an M1's 7-core GPU. *An estimate, not a measurement*: about 4.6 ms of the 10 ms budget for a fight, 4.9 ms for a super close-up, 4.7 ms with four fighters in tag.
+The GPU side can only be estimated here: `node tools/gpucost.mjs` counts the work in every shader and models an M1's 7-core GPU. *An estimate, not a measurement*: about 4.6 ms of the 10 ms budget for a fight, 5.2 ms for a super close-up, 4.9 ms with four fighters in tag.
 
 <br/>
 
@@ -685,7 +817,7 @@ These are the bars the release has to clear, each checked by a script, not by ey
 
 The boxes stay empty until the whole roster passes; today the checks run on the fighters that exist.
 
-**Latest full run** (28 December 2026, 10:53 UTC, on this build machine, browser tests not run): **80 test files, 6,330 checks passed, 4 failed, 9 skipped**, in 518 seconds.
+**Latest full run** (29 December 2026, 10:35 UTC, on this build machine, browser tests not run): **80 test files, 6,329 checks passed, 6 failed, 9 skipped**, in 405 seconds.
 
 | Area | Files | Passed | Failed | What it covers |
 |:--|:-:|--:|:-:|:--|
@@ -699,12 +831,12 @@ The boxes stay empty until the whole roster passes; today the checks run on the 
 | Story | 1 | 106 | 0 | every chapter file to the format, the scene player |
 | Renderer | 4 | 85 | 0 | models, poses, camera, effects |
 | Computer opponent | 5 | 71 | 0 | reaction times, skill per level, tag play, no garbage |
-| Sound | 2 | 34 | 0 | synthesis, cues, mixing |
-| Speed and garbage | 3 | 30 | 3 | module timings, steady-play garbage, the speed test |
+| Sound | 2 | 35 | 0 | synthesis, cues, mixing |
+| Speed and garbage | 3 | 28 | 5 | module timings, steady-play garbage, the speed test |
 | Browser smoke | 6 | 26 | 0 | the parts that run without a browser (4 browser files skipped) |
 | Animation, core | 2 | 35 | 0 | poses for every move, the fixed-step loop |
 
-The four failures at that moment: steady play still makes garbage, **4.5 bytes a frame in the sim** (most of it in `hash()`) and **70 bytes a frame in the renderer**, against a budget of 1; the speed-test loop makes 40 bytes a frame; and the combo search ran out of its 180 seconds on a machine shared with many other jobs. Many desks work on the tree at once; the quality desk keeps the live list in [`tests/qa/STATUS.md`](tests/qa/STATUS.md), including everything not yet tested.
+The six failures at that moment are all garbage or time, none of them a rule of the fight: steady play still makes garbage, **4.5 bytes a frame in the sim** (most of it in `hash()`), **30 in the renderer's effects** (`debrisStep`, `updatePool`), **21 in skinning** (`skeleton.js` `setWorld`, new with the full bodies) and **1.0 in sound**, against a budget of 1 each; the speed-test loop makes 40 bytes a frame; and the combo search ran out of its 180 seconds on a machine shared with many other jobs. Many desks work on the tree at once; the quality desk keeps the live list in [`tests/qa/STATUS.md`](tests/qa/STATUS.md), including everything not yet tested.
 
 <br/>
 
@@ -717,9 +849,9 @@ The four failures at that moment: steady play still makes garbage, **4.5 bytes a
 | 2 | **Fighting mode first**: 1 vs 1 and 2 vs 2 Tag against the computer, polished, best of three | 🟡 now: both play in grey box; polish under way |
 | 3 | **Speed build** measured on a real M1 Air | 🟡 the speed test is built; waiting for a Mac |
 | 4 | **Meridian and Gravel Saint finished** on a finished Tidal lock | 🟡 both bodies and the stage are in; the finishing pass is under way |
-| 5 | 8 fighters, 4 stages, ladder, versus | 🟡 the fights are in: 24 fighters and 4 stages play in grey box; most bodies still to build |
+| 5 | 8 fighters, 4 stages, ladder, versus | 🟡 the fights are in: 24 fighters and 6 stages play, every fighter in a full skinned body; polish under way |
 | 6 | 16 fighters, 8 stages, first half of the story | 🟡 the story plays through as scenes and fights |
-| 7 | All 24, all 12 stages, the whole story, lessons, trials | 🟡 every move list is written; stages, bodies and cutscenes to come |
+| 7 | All 24, all 12 stages, the whole story, lessons, trials | 🟡 every move list is written and every body is built; 6 more stages and the cutscenes to come |
 | 8 | Balance, polish, long tests, release | ⚪ |
 
 Every step ends with a playable build. The game is never left broken overnight.

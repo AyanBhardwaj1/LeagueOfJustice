@@ -1,5 +1,6 @@
-"""Builds docs/readme/roster.svg: the 24 as black silhouettes (art's own outlines, docs/art/src/fighters.mjs)
-under a spotlight that walks the line. Names and status from data/roster.json; the hero type is the play
+"""Builds docs/readme/roster.svg: the 24 as black silhouettes under a spotlight that walks the line. The outlines
+are traced from the built 3D models (tools/readme/modelsil.json, made by tools/readme/modelsil.py); a fighter
+with no traced model falls back to art's own outline (docs/art/src/fighters.mjs). Names and status from data/roster.json; the hero type is the play
 fantasy from docs/RECAST.md in our own words. Run: python3 tools/readme/roster.py   Owner: readme."""
 import json, os, re, subprocess
 from svgkit import T, glyph_defs, write, REDUCED, GOLD, ROOT
@@ -7,6 +8,9 @@ from svgkit import T, glyph_defs, write, REDUCED, GOLD, ROOT
 sil = json.loads(subprocess.check_output(['node', os.path.join(ROOT, 'tools', 'readme', 'silhouettes.mjs')], cwd=ROOT))
 roster = json.load(open(os.path.join(ROOT, 'data', 'roster.json')))['fighters']
 by_id = {s['id']: s for s in sil}
+TRACED = os.path.join(ROOT, 'tools', 'readme', 'modelsil.json')
+if os.path.exists(TRACED):
+    by_id.update({s['id']: s for s in json.load(open(TRACED))})
 
 TYPE = {
     'meridian': 'Ocean champion', 'gravel_saint': 'Stone strongman', 'the_curfew': 'Night detective',
@@ -42,7 +46,7 @@ def lean(svg):
 body = []
 add = body.append
 add(T('THE 24', 15, weight=800, tracking=0.28, x=40, y=44, fill=GOLD))
-add(T('Every fighter at true height, in character-select order. Each one must read from a black outline alone.', 14, weight=500, font='text', x=40, y=68, fill='#8f97b8'))
+add(T('Every fighter at true height, in character-select order, traced from the built 3D model. Each one must read from its outline alone.', 14, weight=500, font='text', x=40, y=68, fill='#8f97b8'))
 BODY = {r['id'] for r in roster if os.path.exists(os.path.join(ROOT, 'assets', 'fighters', r['id'], 'model.json'))}
 PLAY = {r['id'] for r in roster if r.get('status') in ('playable', 'greybox')}
 add('<g transform="translate(%d 50)">' % (W - 40))
