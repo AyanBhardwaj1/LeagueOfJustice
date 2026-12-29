@@ -13,7 +13,7 @@ from costume import Kit, Part, lin, paint_material, FABRIC, CLOTH, LEATHER, META
 from sdf import V, nrm, length, ss, gs, smax, Fn, Union, Capsule, RBox, Ellipsoid
 from facepaint import noise, fbm
 
-PAL = dict(navy='#26324a', hivis='#e8641e', silver='#c4c8cc', steel='#a8b0b4', blued='#4a5a74', cap='#3a3c40', band='#161618', boot='#2a2420',
+PAL = dict(navy='#26324a', hivis='#e8641e', silver='#c4c8cc', steel='#a8b0b4', blued='#6a82a8', cap='#3a3c40', band='#161618', boot='#2a2420',
            pad='#1a1a1c', cord='#d0a838', chalk='#e6e2d8', torch='#24262a', note='#d8d0b0', card='#e8e6e0', lanyard='#24346a', bag='#3a3a3c')
 
 def hand_frame_R(B):
@@ -127,10 +127,10 @@ def build(B, S, spec):
         rib = .9*np.sin(np.arctan2(q[:, 0], q[:, 2])*60.)*ss(36., 31., h)                                         # the turned-up ribbed cuff
         return 9.+5.*ss(20., 100., q[:, 1])+7.5*ss(37., 32., h)+rib+1.0*noise(q, 14., 31), h
     def cap_mm(q):
-        b = hbase(q); th, h = cap_th(q); return smax(np.abs(b-(th+3.2)/2)-(th-3.2)/2, -h, 2.)    # 3.2 mm clear of the scalp: the thin hair cap sits under it
+        b = hbase(q); th, h = cap_th(q); return smax(b-th, -h, 2.)                  # solid down into the head: one outer surface, nothing to fold
     cap = Fn(lambda p: cap_mm(k.head_mm(p))*hs)
     clo, chi = k.from_head_mm(V(-125, -40, -135)), k.from_head_mm(V(125, 190, 125))
-    parts.append(Part('cap', cap, np.minimum(clo, chi), np.maximum(clo, chi), .0012, 1200, FABRIC, rigid='head'))
+    parts.append(Part('cap', cap, np.minimum(clo, chi), np.maximum(clo, chi), .0010, 1900, FABRIC, rigid='head'))
     cups = []; ends = []; cupc = []
     for s in (1, -1):
         e0 = k.from_head_mm(V(0., -6., -16.)); a = V(s, 0, 0)
@@ -156,11 +156,11 @@ def build(B, S, spec):
     up = nrm(up*np.cos(np.radians(16))+back*np.sin(np.radians(16)))                          # leaned out past the back of the hand: hanging at her side it clears her face
     hx = nrm(fing-up*(fing@up)); vv = nrm(np.cross(hx, up))
     butt = grip-up*.45; yoke_c = butt+up*1.26; tip = butt+up*2.10; RY = .110
-    handle = [k.cyl(butt+up*.01, yoke_c-up*RY+up*.01, .0165, .0150), k.cyl(butt-up*.012, butt+up*.030, .0215, .020),     # the forged handle and its butt knob
+    handle = [k.cyl(butt+up*.01, yoke_c-up*RY+up*.01, .0200, .0185), k.cyl(butt-up*.012, butt+up*.030, .0215, .020),     # the forged handle and its butt knob
               k.cyl(grip-up*.15, grip+up*.15, .0205, .0205), k.cyl(grip-up*.162, grip-up*.146, .0235, .0235), k.cyl(grip+up*.146, grip+up*.162, .0235, .0235)]
     Ry = np.stack([hx, up, vv], 1)
-    yoke = Fn(lambda p: smax(Union([k.ring(yoke_c, vv, RY, .0190)])(p), (p-yoke_c)@up, .004), yoke_c-.15, yoke_c+.15)   # the U: the lower half of a ring
-    LT = float((tip-yoke_c)@up); tines = [RBox(yoke_c+s*hx*RY+up*(LT/2), (.0195, LT/2, .0160), .006, Ry) for s in (1, -1)]
+    yoke = Fn(lambda p: smax(Union([k.ring(yoke_c, vv, RY, .0235)])(p), (p-yoke_c)@up, .004), yoke_c-.15, yoke_c+.15)   # the U: the lower half of a ring
+    LT = float((tip-yoke_c)@up); tines = [RBox(yoke_c+s*hx*RY+up*(LT/2), (.0235, LT/2, .0190), .007, Ry) for s in (1, -1)]
     collar = k.cyl(yoke_c-up*(RY+.03), yoke_c-up*(RY-.012), .0215, .0190)
     fb = np.array([butt, tip, yoke_c+hx*.15, yoke_c-hx*.15])
     parts.append(Part('prop_fork', Union(handle+[yoke, collar]+tines, k=.004), fb.min(0)-.12, fb.max(0)+.12, .0018, 1300, METAL, rigid='hand_R'))
@@ -244,12 +244,12 @@ def painter(spec, info, body):
             elif nm == 'prop_fork':
                 t = (p-info['butt'])@info['up']; s_ = (p-info['yoke_c'])@info['hx']; grip_ = np.abs(t-.45) < .15
                 hammer_ = .5+.5*noise(q, 6., 41); temper = ss(1.5, 2.1, t)
-                c = C_['blued']*(.72+.35*hammer_[:, None]); c = c*(1-.25*temper[:, None])+lin('#5a4a7a')*.25*temper[:, None]
+                c = C_['blued']*(.80+.35*hammer_[:, None]); c = c*(1-.25*temper[:, None])+lin('#5a4a7a')*.25*temper[:, None]
                 hi = np.clip(.5+.6*k1, 0, 1)*(1-grip_); c = c*(1+.15*hi[:, None])
                 stamp = (np.abs(t-1.04) < .030)*(np.sin(t*2*np.pi/.010) > .3)*(np.abs((p-info['butt'])@info['vv']) > .010)*(np.abs(np.sin(((p-info['butt'])@info['hx'])*900)) > .5)
                 ridge = np.sin(t*2*np.pi/.011)
                 c = np.where(grip_[:, None], C_['pad']*(1+.15*ridge[:, None]), c*(1-.55*stamp[:, None]))
-                C[m] = c; H[m] = np.where(grip_, .12e-3*ridge, -.06e-3*stamp+.02e-3*hammer_); R[m] = np.where(grip_, .75, .28+.12*hammer_)
+                C[m] = c; H[m] = np.where(grip_, .12e-3*ridge, -.06e-3*stamp+.02e-3*hammer_); R[m] = np.where(grip_, .75, .20+.10*hammer_)
             else:
                 C[m], H[m], R[m] = paint_material(FABRIC, V(.3, .3, .3), p, Nm)
         return dict(albedo=np.clip(C, 0, 1), height=H, rough=np.clip(R, .05, 1), ao=AO)

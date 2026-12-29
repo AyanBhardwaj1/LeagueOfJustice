@@ -5,14 +5,14 @@
  "stride": 32,
  "box": {
   "lo": [
-   -0.83112,
-   -0.001992,
-   -0.678342
+   -0.79856,
+   -0.002301,
+   -0.672342
   ],
   "hi": [
-   0.65606,
-   1.799321,
-   1.458364
+   0.656064,
+   1.799441,
+   1.46538
   ]
  },
  "bones": [
@@ -1145,76 +1145,76 @@
  "lods": [
   {
    "vertexOffset": 0,
-   "vertexCount": 38615,
-   "indexOffset": 1235680,
-   "indexCount": 134517,
+   "vertexCount": 35515,
+   "indexOffset": 1136480,
+   "indexCount": 118503,
    "indexType": "uint16",
-   "triangles": 44839,
+   "triangles": 39501,
    "submeshes": [
     {
      "material": 0,
      "first": 0,
-     "count": 54381
+     "count": 47901
     },
     {
      "material": 1,
-     "first": 54381,
+     "first": 47901,
      "count": 5304
     },
     {
      "material": 2,
-     "first": 59685,
-     "count": 7164
+     "first": 53205,
+     "count": 6480
     },
     {
      "material": 4,
-     "first": 66849,
+     "first": 59685,
      "count": 13488
     },
     {
      "material": 7,
-     "first": 80337,
-     "count": 8970
+     "first": 73173,
+     "count": 9087
     },
     {
      "material": 8,
-     "first": 89307,
-     "count": 45210
+     "first": 82260,
+     "count": 36243
     }
    ]
   },
   {
-   "vertexOffset": 1504716,
-   "vertexCount": 14474,
-   "indexOffset": 1967884,
-   "indexCount": 39501,
+   "vertexOffset": 1373488,
+   "vertexCount": 12381,
+   "indexOffset": 1769680,
+   "indexCount": 27015,
    "indexType": "uint16",
-   "triangles": 13167,
+   "triangles": 9005,
    "submeshes": [
     {
      "material": 0,
      "first": 0,
-     "count": 10521
+     "count": 15597
     },
     {
      "material": 1,
-     "first": 10521,
-     "count": 714
+     "first": 15597,
+     "count": 960
     },
     {
      "material": 2,
-     "first": 11235,
-     "count": 3450
+     "first": 16557,
+     "count": 2856
     },
     {
      "material": 7,
-     "first": 14685,
-     "count": 4674
+     "first": 19413,
+     "count": 2703
     },
     {
      "material": 8,
-     "first": 19359,
-     "count": 20142
+     "first": 22116,
+     "count": 4899
     }
    ]
   }
@@ -1358,26 +1358,26 @@
  "textures": {
   "skin_a": {
    "file": "skin_a.webp",
-   "width": 2048,
-   "height": 1024,
+   "width": 1024,
+   "height": 512,
    "srgb": false
   },
   "skin_b": {
    "file": "skin_b.webp",
-   "width": 2048,
-   "height": 1024,
+   "width": 1024,
+   "height": 512,
    "srgb": false
   },
   "gear_a": {
    "file": "gear_a.webp",
-   "width": 1024,
-   "height": 1024,
+   "width": 512,
+   "height": 512,
    "srgb": false
   },
   "gear_b": {
    "file": "gear_b.webp",
-   "width": 1024,
-   "height": 1024,
+   "width": 512,
+   "height": 512,
    "srgb": false
   },
   "hair_a": {
@@ -1840,126 +1840,126 @@
     "r": [
      0,
      0,
-     6
+     3
     ]
    },
    "index1_R": {
     "r": [
      0,
      0,
-     6
+     3
     ]
    },
    "index2_L": {
     "r": [
      0,
      0,
-     8
+     4
     ]
    },
    "index2_R": {
     "r": [
      0,
      0,
-     8
+     4
     ]
    },
    "index3_L": {
     "r": [
      0,
      0,
-     4
+     2
     ]
    },
    "index3_R": {
     "r": [
      0,
      0,
-     4
+     2
     ]
    },
    "middle1_L": {
     "r": [
      0,
      0,
-     6
+     4
     ]
    },
    "middle1_R": {
     "r": [
      0,
      0,
-     6
+     4
     ]
    },
    "middle2_L": {
     "r": [
      0,
      0,
-     10
+     6
     ]
    },
    "middle2_R": {
     "r": [
      0,
      0,
-     10
+     6
     ]
    },
    "middle3_L": {
     "r": [
      0,
      0,
-     4.5
+     3
     ]
    },
    "middle3_R": {
     "r": [
      0,
      0,
-     4.5
+     3
     ]
    },
    "ring1_L": {
     "r": [
      0,
      0,
-     6
+     5
     ]
    },
    "ring1_R": {
     "r": [
      0,
      0,
-     6
+     5
     ]
    },
    "ring2_L": {
     "r": [
      0,
      0,
-     12
+     8
     ]
    },
    "ring2_R": {
     "r": [
      0,
      0,
-     12
+     8
     ]
    },
    "ring3_L": {
     "r": [
      0,
      0,
-     5
+     3.5
     ]
    },
    "ring3_R": {
     "r": [
      0,
      0,
-     5
+     3.5
     ]
    },
    "pinky1_L": {
@@ -1980,28 +1980,28 @@
     "r": [
      0,
      0,
-     12
+     9
     ]
    },
    "pinky2_R": {
     "r": [
      0,
      0,
-     12
+     9
     ]
    },
    "pinky3_L": {
     "r": [
      0,
      0,
-     6.5
+     4.5
     ]
    },
    "pinky3_R": {
     "r": [
      0,
      0,
-     6.5
+     4.5
     ]
    },
    "hand_L": {
@@ -2345,7 +2345,7 @@
   "stoop_deg": 0.0
  },
  "memory": {
-  "textures_bytes": 33554602,
-  "buffers_bytes": 2046884
+  "textures_bytes": 8388778,
+  "buffers_bytes": 1823708
  }
 }

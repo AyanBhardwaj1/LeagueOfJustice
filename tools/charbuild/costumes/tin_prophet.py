@@ -76,17 +76,17 @@ def build(B, S, spec):
         dent = 1.2*noise(qq*V(1, 1, 1), 38., 77)                                                   # two hundred years of dents
         seam = -.8*gs(x/1.6, 1)*ss(0, 30, z)*ss(-140, -100, y)*ss(130, 110, y)
         e = (qq-hc0)/hr; lat = np.arcsin(np.clip(e[:, 1]/np.maximum(length(e), 1e-6), -1, 1)); lon = np.arctan2(e[:, 0], e[:, 2])
-        band = 2.2*ss(.060, .048, np.abs(lat-.30))                                                  # a riveted bronze brow band stands proud
+        band = 2.6*ss(.090, .075, np.abs(lat-.30))                                                  # a riveted bronze brow band stands proud
         seams = -.9*gs((lat-.05)/.012, 1)-.9*gs((np.abs(lon)-1.75)/.012, 1)*ss(.85, .6, lat)       # plate seams: across under the brow, down each side
         riv = np.full(len(qq), 9.)
-        for la, n_, l0, l1 in ((.30-.030, 16, -2.6, 2.6), (.30+.030, 16, -2.6, 2.6), (.05, 12, -2.9, 2.9)):
+        for la, n_, l0, l1 in ((.30-.050, 16, -2.6, 2.6), (.30+.050, 16, -2.6, 2.6), (.05, 12, -2.9, 2.9)):
             for lo in np.linspace(l0, l1, n_):
                 if abs(lo) < .12: continue
-                c_ = hc0+hr*V(np.cos(la)*np.sin(lo), np.sin(la), np.cos(la)*np.cos(lo)); riv = np.minimum(riv, length(qq-c_)-3.2)
-        return np.minimum(d+dent*.4+seam+seams-band, riv)
+                c_ = hc0+hr*V(np.cos(la)*np.sin(lo), np.sin(la), np.cos(la)*np.cos(lo)); riv = np.minimum(riv, length(qq-c_)-4.2)
+        return smin(d+dent*.4+seam+seams-band, riv, 1.6)
     shell = Fn(lambda p: shell_mm(k.head_mm(p))*hs)
     hlo, hhi = k.from_head_mm(hc0-hr-12), k.from_head_mm(hc0+hr+12)
-    parts.append(Part('head', shell, np.minimum(hlo, hhi)-.02, np.maximum(hlo, hhi)+.02, .0014, 1300, METAL, rigid='head'))
+    parts.append(Part('head', shell, np.minimum(hlo, hhi)-.02, np.maximum(hlo, hhi)+.02, .0012, 2400, METAL, rigid='head'))
     regions['head'] = lambda p: ell(k.head_mm(p))*hs
     # ================================================================== the halo: a monstrance sunburst behind the head
     hcn = k.from_head_mm(V(0., 45., -150.)); hz = nrm(k.from_head_mm(V(0., 45., -50.))-hcn); hy = k.from_head_mm(V(0., 145., -150.))-hcn
@@ -126,7 +126,7 @@ def build(B, S, spec):
         return np.maximum.reduce([d-band, ybot-y, y-ytop])
     zfr = lambda y: np.interp(y, yy, zcb)+np.interp(y, yy, az)                                     # the bell's front at x = 0
     wv0, wv1, ww = Y['chest']-.245, Y['chest']+.095, .070
-    def win2(p): return lancet(p[:, 0], p[:, 1], 0, wv0, wv1)
+    def win2(p): return lancet(p[:, 0], p[:, 1], ww, wv0, wv1)
     yl = ytop+.004; lip_c = V(0., yl, float(np.interp(ytop, yy, zcb)))
     def lip(p):
         x, y, z = p[:, 0], p[:, 1], p[:, 2]-lip_c[2]; e = np.hypot(x/.40, z/.235)
@@ -148,12 +148,17 @@ def build(B, S, spec):
         out = np.minimum.reduce([body_, frame, mu])
         out = np.maximum(out, neck_hole(p))
         return np.minimum(out, np.minimum(sockets[0](p), sockets[1](p)))
-    parts.append(Part('bell', Fn(bell), V(-.48, ybot-.04, -.34), V(.48, yl+.05, .34), .0026, 2100, METAL, rigid='spine3'))
+    parts.append(Part('bell', Fn(bell), V(-.48, ybot-.04, -.34), V(.48, yl+.05, .34), .0024, 3600, METAL, rigid='spine3'))
     regions['bell'] = bell_solid
+    # an undersuit of dark riveted iron plate under everything: no skin shows between the pieces anywhere
+    us_reg = k.torso(bottom=Y['crotch']-.06, neck_mm=-90., armhole=1.06)
+    def us_th(p): return .0045+.0012*(np.sin(p[:, 1]*2*np.pi/.045) > .7)                         # overlapping bands
+    parts.append(k.part('undersuit', k.layer(us_reg, us_th), (-.40, Y['crotch']-.10, -.30), (.40, k.from_head_mm(V(0, -60, 0))[1], .30), .0024, 1600, METAL, keep_out=False))
+    regions['undersuit'] = us_reg
     def window(p):
         zf = zfr(p[:, 1]); return np.maximum(win2(p)-.004, np.abs(p[:, 2]-(zf-.014))-.0035)
     wc = V(0., (wv0+wv1)/2, float(zfr(np.array([(wv0+wv1)/2]))[0]))
-    parts.append(Part('window', Fn(window), wc-V(.10, .23, .09), wc+V(.10, .23, .09), .0014, 120, GLOW, rigid='spine3'))
+    parts.append(Part('window', Fn(window), wc-V(.10, .23, .09), wc+V(.10, .23, .09), .0012, 500, GLOW, rigid='spine3'))
     # ================================================================== two bellows on the back, nozzles down
     def zback(x, y):
         a, b, c, s = prof(y); return c-b*np.sqrt(np.clip(1-(x/a)**2, .05, 1))
@@ -190,8 +195,8 @@ def build(B, S, spec):
         return base+rise*ss(.05, .80, fr)*ss(1., .90, fr)                                       # each lame rises to an overlapping lip
     def arm_th(p):
         side = np.where(p[:, 0] > 0, 1, -1); t = np.where(side > 0, k.arm_t(p, 1)[0], k.arm_t(p, -1)[0])
-        return np.where(t < 1, lame(t, .12, .86, 4, .010, .007), lame(t, 1.10, 1.84, 4, .009, .007))
-    arm_reg = lambda p: np.maximum(k.sleeves(.12, 1.84)(p), -k.sleeves(.88, 1.08)(p))
+        return np.where(t < 1, lame(t, .0, .92, 4, .010, .007), lame(t, 1.04, 2.00, 5, .009, .007))
+    arm_reg = k.sleeves(0., 2.00)
     elbows = []; ebr = []
     for s in (1, -1):
         sd = 'L' if s > 0 else 'R'; c = k.bone('forearm_'+sd)
@@ -208,16 +213,24 @@ def build(B, S, spec):
         for c, r_, bn in ebr:
             m = length(v-c) < r_+.004; W[m] = onehot(S, m.sum(), bn)
         m = length(v-pcen) < .055; W[m] = onehot(S, m.sum(), 'hand_L'); return W
-    parts.append(k.part('arm_plates', arms, (-.95, Y['crotch']-.25, -.30), (.95, Y['neck']+.06, .40), .0017, 1100, METAL, keep_out=False, weights=arm_w))
+    parts.append(k.part('arm_plates', arms, (-.95, Y['crotch']-.25, -.30), (.95, Y['neck']+.06, .40), .0016, 2600, METAL, keep_out=False, weights=arm_w))
     regions['arms'] = arm_reg
+    def hands_reg(p):                                                                            # the long tin hands, jointed like the arms
+        out = np.full(len(p), 1.)
+        for s_ in (1, -1):
+            t, d = k.arm_t(p, s_); out = np.minimum(out, np.where((p[:, 0]*s_ > .1) & (d < .14) & (t < 3.0), (1.96-t)*.25, 1.))
+        return out
+    def hand_th(p): return .0024+.0010*(np.sin(np.minimum(k.arm_t(p, 1)[0], k.arm_t(p, -1)[0])*40.) > .6)
+    parts.append(k.part('gauntlets', k.layer(hands_reg, hand_th), (-.95, Y['crotch']-.45, -.30), (.95, Y['chest'], .40), .0010, 2200, METAL, keep_out=False))
+    regions['hands'] = hands_reg
     def leg_th(p):
         t = np.where(p[:, 0] > 0, k.leg_t(p, 1)[0], k.leg_t(p, -1)[0])
         bulk = .008*gs((t-.45)/.35, 1)+.007*gs((t-1.35)/.25, 1)                                      # thigh and calf plates swell like the muscle under them
-        return np.where(t < 1, lame(t, .06, .84, 5, .013, .008), lame(t, 1.14, 1.80, 4, .011, .008))+bulk
+        return np.where(t < 1, lame(t, .0, .92, 5, .013, .008), lame(t, 1.04, 1.95, 4, .011, .008))+bulk
     def leg_reg(p):
         out = np.full(len(p), 1.)
         for s in (1, -1):
-            t, d = k.leg_t(p, s); out = np.minimum(out, np.where((p[:, 0]*s > -.005) & (d < .16), np.maximum.reduce([.06-t, t-1.80, -np.minimum(t-.84, 1.14-t)])*.25, 1.))
+            t, d = k.leg_t(p, s); out = np.minimum(out, np.where((p[:, 0]*s > -.005) & (d < .16), np.maximum(-.02-t, t-1.95)*.25, 1.))
         return out
     knees = []; kbr = []
     for s in (1, -1):
@@ -230,7 +243,7 @@ def build(B, S, spec):
         for c, bn in kbr:
             m = length(v-c) < .085; W[m] = onehot(S, m.sum(), bn)
         return W
-    parts.append(k.part('leg_plates', legs, (-.36, .15, -.25), (.36, Y['waist'], .28), .0018, 1100, METAL, keep_out=False, weights=leg_w))
+    parts.append(k.part('leg_plates', legs, (-.36, .10, -.25), (.36, Y['waist'], .28), .0017, 2600, METAL, keep_out=False, weights=leg_w))
     regions['legs'] = leg_reg
     # ================================================================== square stone plinths for feet
     PT = .136; pl = []; plc = []
@@ -320,7 +333,7 @@ def painter(spec, info, body):
                 polish = np.clip(gs(np.hypot((X-48)/26, (Yh+38)/30), 1)*ss(30, 60, Z)+gs(np.hypot(X/40, (Yh-62)/22), 1)*ss(40, 70, Z), 0, 1)
                 seam = gs(qh[:, 0]/1.4, 1)*ss(20, 40, Z)
                 e = (qh-info['hc0'])/info['hr']; lat = np.arcsin(np.clip(e[:, 1]/np.maximum(length(e), 1e-6), -1, 1)); lon = np.arctan2(e[:, 0], e[:, 2])
-                band = ss(.060, .048, np.abs(lat-.30)); crown = ss(.75, .85, lat)                     # bronze brow band and crown cap over the tin
+                band = ss(.090, .075, np.abs(lat-.30)); crown = ss(.75, .85, lat)                     # bronze brow band and crown cap over the tin
                 verd = np.clip(fbm(q, 6., 4)*1.4-.35, 0, 1)*(1-polish)
                 c = C_['tin']*(.70+.10*k1[:, None]+.34*polish[:, None]); c = c*(1-.45*seam[:, None])
                 bz_ = np.maximum(band, crown); bc = C_['bronze']*(1.1+.25*k1[:, None]); bc = bc*(1-verd[:, None]*.7)+C_['verd']*verd[:, None]*.7
@@ -366,12 +379,17 @@ def painter(spec, info, body):
                 wax = (noise(q, 7., 66) > .78) & (z > 0)
                 c = np.where(thread[:, None], C_['gold']*(1+.3*k1[:, None]), c); c = np.where(fray[:, None], c*.75, c); c = np.where(wax[:, None], C_['wax'], c)
                 C[m] = c; H[m] = h+.10e-3*thread; R[m] = np.where(thread, .45, np.where(wax, .35, r))
+            elif nm == 'undersuit':
+                c, h, r = paint_material(METAL, C_['iron']*1.6, p, Nm, wear=.5, seed=13); band = np.sin(y*2*np.pi/.045) > .7
+                C[m] = c*(1-.25*band[:, None]); H[m] = h+.1e-3*band; R[m] = np.clip(r, .45, .7)
+            elif nm == 'gauntlets':
+                c, h, r = paint_material(METAL, C_['tin'], p, Nm, wear=.4, seed=12); C[m] = c*(.85+.15*k1[:, None]); H[m] = h; R[m] = np.clip(r, .3, .6)
             elif nm in ('arm_plates', 'leg_plates'):
                 if nm == 'arm_plates':
-                    t = np.where(x > 0, k.arm_t(p, 1)[0], k.arm_t(p, -1)[0]); idx = np.floor(np.where(t < 1, (t-.12)/.74*4, 10+(t-1.10)/.74*4)); fr = np.where(t < 1, (t-.12)/.74*4, (t-1.10)/.74*4) % 1.
+                    t = np.where(x > 0, k.arm_t(p, 1)[0], k.arm_t(p, -1)[0]); idx = np.floor(np.where(t < 1, t/.92*4, 10+(t-1.04)/.96*5)); fr = np.where(t < 1, t/.92*4, (t-1.04)/.96*5) % 1.
                     palm = length(p-info['pcen']) < .055
                 else:
-                    t = np.where(x > 0, k.leg_t(p, 1)[0], k.leg_t(p, -1)[0]); idx = np.floor(np.where(t < 1, (t-.06)/.78*5, 10+(t-1.14)/.66*4)); fr = np.where(t < 1, (t-.06)/.78*5, (t-1.14)/.66*4) % 1.
+                    t = np.where(x > 0, k.leg_t(p, 1)[0], k.leg_t(p, -1)[0]); idx = np.floor(np.where(t < 1, t/.92*5, 10+(t-1.04)/.91*4)); fr = np.where(t < 1, t/.92*5, (t-1.04)/.91*4) % 1.
                     palm = np.zeros(len(p), bool)
                 bronze = (idx % 2 == 1) | palm; ang = np.arctan2(x-np.sign(x)*.1, z)
                 rivet = (fr > .10) & (fr < .22) & (np.abs(np.sin(ang*4)) < .12)
@@ -383,7 +401,7 @@ def painter(spec, info, body):
                     qq = p-c0; bolt |= ((np.abs(np.abs(qq[:, 0])-(half[0]-.026)) < .012) & (np.abs(np.abs(qq[:, 2])-(half[2]-.030)) < .012) & (qq[:, 1] > half[1]-.006))
                     bolt |= (length(np.c_[np.abs(qq[:, 0])-(half[0]-.032), qq[:, 1]+.012, qq[:, 2]-half[2]]) < .012)
                     vent |= (np.abs(qq[:, 0]) < .042) & (np.abs(qq[:, 1]+.005) < .024) & (qq[:, 2] < -half[2]+.012)
-                c, h, r = paint_material(STONE, C_['stone'], p, Nm, seed=8); c = c*(1-.15*ss(.02, .0, y)[:, None])
+                c, h, r = paint_material(STONE, C_['stone']*.62, p, Nm, seed=8); c = c*(1-.15*ss(.02, .0, y)[:, None])
                 c = np.where(bolt[:, None], C_['iron']*(1+.4*k2[:, None]), c); c = np.where(vent[:, None], C_['brass'], c)
                 C[m] = c; H[m] = np.where(bolt | vent, 0, h); R[m] = np.where(vent, .3, np.where(bolt, .6, r))
             elif nm == 'bell_fist':

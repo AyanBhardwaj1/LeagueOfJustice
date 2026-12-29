@@ -122,30 +122,30 @@ def build(B, S, spec):
         W[hip] = 0.; W[hip, S['pelvis']] = 1.; return W
     # ---------------------------------------------------------------- full-brim hard hat (head millimetres), visor flipped up, headlamp clip
     Fc = B['face']; base = Fc.base if hasattr(Fc, 'base') else Fc.field
-    hc = V(0., 40., -18.); Eo = Ellipsoid(hc, (96., 92., 122.)); Ei = Ellipsoid(hc, (92.5, 88.5, 118.5))
-    Ev0, Ev1 = Ellipsoid(hc, (98.5, 94.5, 124.5)), Ellipsoid(hc, (104., 100., 130.))
+    hc = V(0., 40., -18.); Eo = Ellipsoid(hc, (101., 97., 127.)); Ei = Ellipsoid(hc, (96.5, 92.5, 122.5))
+    Ev0, Ev1 = Ellipsoid(hc, (108., 104., 134.)), Ellipsoid(hc, (113., 109., 139.))
     y_rim = lambda q: 42.-10.*ss(40., -100., q[:, 2])
     def arc(xx, a0, a1, n=24):
-        a = np.linspace(a0, a1, n); fct = np.sqrt(max(1-(xx/96.)**2, .05))
-        return np.stack([np.full(n, xx), hc[1]+92.*fct*np.sin(a), hc[2]+122.*fct*np.cos(a)], 1)
+        a = np.linspace(a0, a1, n); fct = np.sqrt(max(1-(xx/101.)**2, .05))
+        return np.stack([np.full(n, xx), hc[1]+97.*fct*np.sin(a), hc[2]+127.*fct*np.cos(a)], 1)
     ridge, ribs = arc(0., .12*np.pi, .88*np.pi), [arc(42., .16*np.pi, .84*np.pi), arc(-42., .16*np.pi, .84*np.pi)]
-    lamp_u = nrm(V(.40, .42, .81)); lamp_p = hc+V(96., 92., 122.)*lamp_u; lamp_n = nrm(lamp_u/V(96., 92., 122.)); lamp_R = frame_from(lamp_n, V(0, 1, 0))
+    lamp_u = nrm(V(.40, .42, .81)); lamp_p = hc+V(101., 97., 127.)*lamp_u; lamp_n = nrm(lamp_u/V(101., 97., 127.)); lamp_R = frame_from(lamp_n, V(0, 1, 0))
     clip0 = RBox(V(0, 0, 0), (13., 10., 5.), 2.)
-    pivots = [V(s_*99., 52., 20.) for s_ in (1, -1)]
+    pivots = [V(s_*110., 52., 20.) for s_ in (1, -1)]
     def hat_mm(q):
         yr = y_rim(q); ei = Ei(q)
-        dome = np.maximum(np.maximum(Eo(q), -ei), (yr-2.)-q[:, 1])
+        dome = smax(Eo(q), (yr-2.)-q[:, 1], 2.)                                           # solid: no inner shell to fold
         d_, _ = _seg_dist(q, ridge); dome = smin(dome, d_-6.0, 3.)
         for rb in ribs: d_, _ = _seg_dist(q, rb); dome = smin(dome, d_-3.6, 2.)
-        ex = q[:, 0]/134.; ez = (q[:, 2]+18.)/174.; e = (np.sqrt(ex**2+ez**2)-1.)*134.
+        ex = q[:, 0]/139.; ez = (q[:, 2]+18.)/179.; e = (np.sqrt(ex**2+ez**2)-1.)*139.
         yb_ = yr-3.+14.*np.clip(ex, -1, 1)**2
-        brim = np.maximum(np.maximum(np.abs(q[:, 1]-yb_)-2.2, e), -ei)
-        lip = np.maximum(np.hypot(q[:, 1]-yb_, e+2.6)-3.0, -ei)                                # rolled outer edge
+        brim = np.maximum(np.abs(q[:, 1]-yb_)-3.2, e)
+        lip = np.hypot(q[:, 1]-yb_, e+3.4)-4.2                                # rolled outer edge
         hat = smin(dome, np.minimum(brim, lip), 4.)
         # visor flipped up over the dome front, its arms running back to two side pivots
         th_ = np.arctan2(q[:, 1]-52., q[:, 2]-20.); ax_ = np.abs(q[:, 0]); w = ss(64., 78., ax_)
         a0 = .38+.32*w; a1 = 1.19-.30*w
-        vis = smax(smax(np.maximum(Ev1(q), -Ev0(q)), np.maximum((a0-th_)*95., (th_-a1)*95.), 2.), ax_-104., 2.)
+        vis = smax(smax(np.maximum(Ev1(q), -Ev0(q)), np.maximum((a0-th_)*95., (th_-a1)*95.), 2.), ax_-113., 2.)
         piv = np.minimum(*[np.maximum(np.hypot(q[:, 1]-c[1], q[:, 2]-c[2])-9., np.abs(q[:, 0]-c[0])-5.) for c in pivots])
         ql = (q-lamp_p)@lamp_R; lamp = np.minimum(clip0(ql), np.maximum(np.hypot(ql[:, 0], ql[:, 1])-8., np.abs(ql[:, 2]-8.)-6.))
         return np.minimum.reduce([hat, vis, piv, lamp])
@@ -223,7 +223,7 @@ def build(B, S, spec):
         Part('boots', boots, (-.26, -.005, -.15), (.26, boot_top+.02, .34), .0019, 1100, LEATHER, keep=None),
         Part('leather', leather, (-.30, yb-.17, -.22), (.30, y['shoulder']+.07, .22), .0013, 1150, LEATHER, keep=None, weights=lea_w),
         Part('hardware', hw, (-.30, -.01, -.22), (.30, yb+.06, .26), .0010, 650, METAL, keep=None, weights=hw_w),
-        Part('hardhat', hat, hat_lo, hat_hi, .0013, 1900, RUBBER, rigid='head', keep=None),
+        Part('hardhat', hat, hat_lo, hat_hi, .0012, 2300, RUBBER, rigid='head', keep=None),
         Part('crossarm', cross, V(-.40, y_m0-.05, z_bar-.10), V(.40, y_bar+.12, z_bar+.06), .0016, 650, METAL, rigid='spine3', keep=None),
         Part('insulators', insul, V(-.42, y_bar-.42, z_s-.09), V(.42, y_bar, z_bar+.05), .0013, 950, STONE, rigid='spine3', keep=None),
     ]
@@ -308,9 +308,9 @@ def painter(spec, info, body):
                 under_ = (nn[:, 1] < -.3) & (qh[:, 1] < info['y_rim'](qh)+4.); c = np.where(under_[:, None], c*.55, c)
                 lp, lR = info['lamp']; ql = (qh-lp)@lR; lampm = (np.abs(ql[:, 0]) < 15.) & (np.abs(ql[:, 1]) < 12.) & (ql[:, 2] > -1.)
                 lens = lampm & (ql[:, 2] > 12.5) & (np.hypot(ql[:, 0], ql[:, 1]) < 6.)
-                pv = np.min([np.hypot(qh[:, 1]-c_[1], qh[:, 2]-c_[2])+np.maximum(np.abs(qh[:, 0])-95., 0)*100. for c_ in info['pivots']], 0) < 10.
-                dv = length((qh-info['hc'])/V(99.5, 95.5, 125.5)); th_v = np.arctan2(qh[:, 1]-52., qh[:, 2]-20.); wv = ss(64., 78., np.abs(qh[:, 0]))
-                visor = (dv > .975) & (dv < 1.06) & (th_v > .36+.32*wv) & (th_v < 1.21-.30*wv) & (np.abs(qh[:, 0]) < 103.)
+                pv = np.min([np.hypot(qh[:, 1]-c_[1], qh[:, 2]-c_[2])+np.maximum(np.abs(qh[:, 0])-106., 0)*100. for c_ in info['pivots']], 0) < 10.
+                dv = length((qh-info['hc'])/V(108., 104., 134.)); th_v = np.arctan2(qh[:, 1]-52., qh[:, 2]-20.); wv = ss(64., 78., np.abs(qh[:, 0]))
+                visor = (dv > .985) & (dv < 1.06) & (th_v > .36+.32*wv) & (th_v < 1.21-.30*wv) & (np.abs(qh[:, 0]) < 103.)
                 c = np.where(visor[:, None], lin('#6f7f80')*(1+.05*g2[:, None]), c); r = np.where(visor, .08, r)
                 c = np.where((lampm | pv)[:, None], lin('#222224'), c); r = np.where(lampm | pv, .45, r)
                 c = np.where(lens[:, None], lin('#e8e2c8'), c); r = np.where(lens, .1, r)

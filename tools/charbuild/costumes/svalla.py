@@ -65,7 +65,10 @@ def coat_weights(k, S, B, yw, stiff=.5):
     (pelvis and the nearer thigh, never the calves) over the ten centimetres below the waist."""
     import rig
     def w(v):
-        a = ss(yw, yw-.10, v[:, 1])[:, None]; return (1-a)*rig.weights(S, B, v)[0]+a*k.skirt_weights(v, stiff=stiff)
+        a = ss(yw, yw-.10, v[:, 1])
+        for s_ in (1, -1):                                                                   # the sleeves hang below the waist in the bind pose: they stay on the arm
+            t_, d_ = k.arm_t(v, s_); a = np.where((v[:, 0]*s_ > .05) & (t_ > .2) & (d_ < .13), 0., a)
+        a = a[:, None]; return (1-a)*rig.weights(S, B, v)[0]+a*k.skirt_weights(v, stiff=stiff)
     return w
 
 def build(B, S, spec):
@@ -140,8 +143,8 @@ def build(B, S, spec):
         cr = [Fn(lambda p, g=gem(top+V(s*.012, -.010, 0), (.080, .032, .070), 11, 7+s): smax(g(p), -(po(p)-.003), .002), top-.15, top+.15),   # a clear slab grown over the shoulder
               gem(top+V(s*.060, -.048, .010), (.034, .044, .044), 9, 11+s)]
         rng = np.random.default_rng(3+s)
-        for i in range(4):
-            ang = -.9+i*.60; ax = nrm(V(s*(.45+.30*np.cos(ang*2)), .80, .55*np.sin(ang))); L = .055+.035*rng.random()
+        for i in range(3):
+            ang = -.7+i*.70; ax = nrm(V(s*(.45+.30*np.cos(ang*2)), .80, .55*np.sin(ang))); L = .055+.035*rng.random()
             cr.append(crystal(top+V(s*(.010+.02*rng.random()), .010, .045*np.sin(ang)), ax, L, .020+.010*rng.random(), roll=rng.random()))
         parts.append(Part('pauldron_'+sd, Union(cr, k=.006), top-.22, top+.22, .0013, 650, NACRE, rigid='clavicle_'+sd))
     el, wr = k.bone('forearm_L'), k.bone('hand_L'); fa = nrm(wr-el); ice = []
@@ -150,7 +153,7 @@ def build(B, S, spec):
         t = .22+.16*i; c0 = el+(wr-el)*t
         for j, ang in enumerate((0., 2.1, 4.2)):
             o = nrm(np.cos(ang+i*.6)*nrm(V(0, 1, .4)-fa*(fa@V(0, 1, .4)))+np.sin(ang+i*.6)*nrm(np.cross(fa, V(0, 1, .4))))
-            c = march(po, c0, o, .15); g = gem(c+o*.004, (.026, .022, .026), 12, 50+i*3+j)
+            c = march(po, c0, o, .15); g = gem(c+o*.002, (.022, .016, .022), 10, 50+i*3+j)
             ice.append(Fn(lambda p, g=g: smax(g(p), -(po(p)-.002), .002), c-.06, c+.06))
         c = march(po, c0, nrm(V(0, 1, .4)-fa*(fa@V(0, 1, .4))), .15)
         if i in (1, 3): ice.append(crystal(c-fa*.01, nrm(nrm(V(0, 1, .4))*.5-fa*.85), .040, .012))
@@ -159,7 +162,6 @@ def build(B, S, spec):
         for i in range(3):
             c = kn+(an-kn)*(.22+.22*i); c = march(lambda p: f(p)-tr_t(p), c, V(0, 0, 1), .15)
             ice.append(RBox(c+V(0, 0, .002), (.024-.003*i, .030, .005), .002, k.frame(V(0, 0, 1), up=-la)))
-            ice.append(crystal(c+V(0, .01, 0), nrm(V(0, .7, 1.)), .022, .007)) if i == 0 else None
     def ice_w(v):                                                                            # rigid pieces: the gauntlet on the forearm, each shin plate on its calf
         arm = v[:, 1] > Y['knee']+.25
         return {'forearmTw_L': arm*1., 'calf_L': (~arm)*(v[:, 0] > 0)*1., 'calf_R': (~arm)*(v[:, 0] <= 0)*1.}
@@ -248,8 +250,8 @@ def painter(spec, info, body):
                 steel = (y < .022) | (z > float(k.J['toe'][2])+.004); c = np.where(steel[:, None], C_['steel'], C_['char']*(1+.1*k1[:, None]))
                 C[m] = c; H[m] = 0; R[m] = np.where(steel, .3, .7)
             elif nm in ('pauldron_L', 'pauldron_R', 'ice'):
-                frac = np.clip(noise(q*V(1, 1, 1), 9., 41)*1.5-.4, 0, 1); bub = noise(q, 1.5, 42) > .7
-                c = C_['ice']*(.80+.25*np.clip(Nm[:, 1], 0, 1)[:, None]); c = c*(1-frac[:, None])+V(.95, .97, 1.)*frac[:, None]; c = np.where(bub[:, None], c*1.1, c)
+                frac = np.clip(noise(q*V(1, 1, 1), 9., 41)*1.5-.8, 0, 1)*.6; bub = noise(q, 1.5, 42) > .7
+                c = lin('#7fc8e8')*(.75+.30*np.clip(Nm[:, 1], 0, 1)[:, None]); c = c*(1-frac[:, None])+V(.95, .97, 1.)*frac[:, None]; c = np.where(bub[:, None], c*1.1, c)
                 C[m] = c; H[m] = 0; R[m] = .06+.2*frac
             elif nm == 'prop_axe':
                 t = (p-info['head'])@info['hx']; grip = (t > .37) & (t < .53); C[m] = np.where(grip[:, None], C_['blue'], C_['steel']*(.85+.2*k1[:, None])); R[m] = np.where(grip, .7, .28); H[m] = 0

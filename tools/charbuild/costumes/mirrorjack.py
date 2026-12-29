@@ -41,6 +41,8 @@ def coat_weights(k, S, B, yw, stiff=.5):
     (pelvis and the nearer thigh, never the calves) over the ten centimetres below the waist."""
     import rig
     def w(v):
+        vin = k.f(v) < -.002; v = v.copy()
+        if vin.any(): v[vin] = k.on(v[vin], .0)                         # cut faces buried in the body take the weights of the skin nearest them
         a = ss(yw, yw-.10, v[:, 1])[:, None]; return (1-a)*rig.weights(S, B, v)[0]+a*k.skirt_weights(v, stiff=stiff)
     return w
 
@@ -59,11 +61,11 @@ def build(B, S, spec):
     Fc = B['face']; hbase = Fc.base if hasattr(Fc, 'base') else Fc.field
     xarm = abs(k.bone('upperarm_L')[0])-.01
     # ================================================================== shirt (open neck) and waistcoat: only what the coat shows
-    sh_reg = lambda p: np.maximum.reduce([k.torso(bottom=Y['chest']-.04, neck_mm=-150., armhole=.9)(p), np.abs(p[:, 0])-.12, -p[:, 2]+.01])
+    sh_reg = lambda p: np.maximum.reduce([k.torso(bottom=Y['waist']-.06, neck_mm=-150., armhole=.9)(p), np.abs(p[:, 0])-.17, -p[:, 2]+.01])
     def sh_open(p): return np.where(p[:, 2] > 0, (.018+.035*ss(Y['chest']+.02, Y['neck'], p[:, 1]))-np.abs(p[:, 0]), -1.)
     shirt_reg = lambda p: np.maximum(sh_reg(p), sh_open(p))
     shirt_out = lambda p: f(p)-.0022
-    parts.append(k.part('shirt', k.layer(shirt_reg, .0022), (-.20, Y['chest']-.06, -.05), (.20, Y['neck']+.08, .26), .0016, 500, CLOTH, keep_out=False))
+    parts.append(k.part('shirt', k.layer(shirt_reg, .0022), (-.22, Y['waist']-.08, -.05), (.22, Y['neck']+.08, .26), .0016, 900, CLOTH, keep_out=False))
     regions['shirt'] = shirt_reg
     yvt = Y['chest']-.045
     wc_t = k.torso(bottom=Y['waist']-.075, neck_mm=-150., armhole=.9)
@@ -77,7 +79,13 @@ def build(B, S, spec):
     def gap(y): return .070+.060*ss(Y['chest']-.05, Y['neck'], y)
     def edge_saw(y): return .006*saw(y/.020)                       # the scale teeth along the open edges
     opening = lambda p: np.where(p[:, 2] > 0, gap(p[:, 1])+edge_saw(p[:, 1])-np.abs(p[:, 0]), -1.)
-    ctor = k.torso(bottom=Y['waist']-.03, neck_mm=-152., armhole=1.0); cslv = k.sleeves(0., 1.90)
+    ctor = k.torso(bottom=Y['waist']-.03, neck_mm=-152., armhole=1.0)
+    def cslv(p):                                                       # sleeves held close to the arm: never a hand, hip or thigh beside the cuff
+        out = np.full(len(p), 1.)
+        for s_ in (1, -1):
+            t, d = k.arm_t(p, s_); reach = np.where(t < 1, k.arm_reach, .085)
+            out = np.minimum(out, np.where((p[:, 0]*s_ > .02*k.sw) & (d < reach), np.maximum(-t, t-1.88)*.25, 1.))
+        return out
     creg = lambda p: np.maximum(np.minimum(ctor(p), cslv(p)), opening(p))
     def ct(p):
         t = np.minimum(k.arm_t(p, 1)[0], k.arm_t(p, -1)[0]); arm = np.abs(p[:, 0]) > xarm
@@ -139,11 +147,11 @@ def build(B, S, spec):
     regions['gloves'] = hands_only(k)
     # ================================================================== the quiff (head millimetres): swept up off the hairline and back over the crown
     def quiff_mm(q):
-        b = hbase(q); front = Ellipsoid(V(0., 122., 58.), (50., 44., 42.), (-.55, 0, 0))(q); mid = Ellipsoid(V(0., 128., 14.), (58., 42., 56.))(q)
+        b = hbase(q); front = Ellipsoid(V(0., 128., 84.), (50., 46., 44.), (-.75, 0, 0))(q); mid = Ellipsoid(V(0., 130., 28.), (58., 44., 60.))(q)
         back = Ellipsoid(V(0., 104., -34.), (64., 34., 58.))(q); sides = Ellipsoid(V(0., 70., -10.), (80., 40., 78.))(q)
         m = smin(smin(smin(front, mid, 18.), back, 18.), sides, 14.)
         m = m+1.6*np.sin(q[:, 0]*.35+q[:, 2]*.05)*ss(60., 120., q[:, 1])                      # combed ridges swept back
-        return smax(smax(m, -(b-7.), 4.), -q[:, 2]-110., 2.)
+        return smax(m, -(b-7.), 4.)
     qf = Fn(lambda p: quiff_mm(k.head_mm(p))*hs); qlo, qhi = k.from_head_mm(V(-100, 10, -120)), k.from_head_mm(V(100, 185, 120))
     parts.append(Part('quiff', qf, np.minimum(qlo, qhi), np.maximum(qlo, qhi), .0013, 1600, HAIRVOL, rigid='head'))
     # ================================================================== the double-headed coin, spinning above his left palm
@@ -173,14 +181,14 @@ def painter(spec, info, body):
         for nm in np.unique(part):
             m = part == nm; p = P[m]; q = mm[m]; Nm = N[m]; k1 = g1[m]; x, y, z = p[:, 0], p[:, 1], p[:, 2]
             if nm == 'coat':
-                inside, rim, dome = scales(p, Nm); steel = C_['steel']*(.62+.40*dome[:, None]+.10*k1[:, None])
+                inside, rim, dome = scales(p, Nm, .034); steel = C_['steel']*(.62+.40*dome[:, None]+.10*k1[:, None])
                 c = np.where(inside[:, None], steel, C_['navy']*.8); c = np.where(rim[:, None], steel*.45, c)
                 C[m] = c; H[m] = (.45e-3*np.sqrt(dome)+.15e-3)*inside; R[m] = np.where(inside, .14+.08*(1-dome), .85); AO[m] = np.where(inside, 1., .6)
             elif nm in ('epaulette_L', 'epaulette_R'):
                 C[m] = C_['steel']*(.80+.25*np.clip(Nm[:, 1], 0, 1)[:, None]); H[m] = 0; R[m] = .15
             elif nm == 'trousers':
-                c, h, r = paint_material(FABRIC, C_['navy'], p, Nm, seed=6); sc_ = body(p) > .0042
-                inside, rim, dome = scales(p, Nm, .016); c = np.where((sc_ & inside)[:, None], C_['steel']*(.7+.3*dome[:, None]), c)
+                c, h, r = paint_material(FABRIC, C_['navy'], p, Nm, seed=6); sc_ = np.zeros(len(p), bool)
+                inside, rim, dome = scales(p, Nm, .024); c = np.where((sc_ & inside)[:, None], C_['steel']*(.7+.3*dome[:, None]), c)
                 C[m] = c; H[m] = h; R[m] = np.where(sc_ & inside, .2, r)
             elif nm == 'waistcoat':
                 c, h, r = paint_material(FABRIC, C_['waist'], p, Nm, seed=4); C[m] = c; H[m] = h; R[m] = r

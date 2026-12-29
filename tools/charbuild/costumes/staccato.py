@@ -5,7 +5,7 @@ the fists; a bleached top knot on a shaved head. Sheet: docs/art/fighters/stacca
 import numpy as np
 import rig
 from costume import Kit, Part, lin, paint_material, FABRIC, CLOTH, LEATHER, METAL, RUBBER, HAIRVOL, _seg_dist
-from sdf import V, nrm, ss, gs, smin, length, Fn, Union, Capsule, Ellipsoid, RBox, Sphere
+from sdf import V, nrm, ss, gs, smin, smax, length, Fn, Union, Capsule, Ellipsoid, RBox, Sphere
 from limbs import Torso, Limb
 from facepaint import noise, fbm
 
@@ -57,7 +57,7 @@ def build(B, S, spec):
                 a = max(a0*sc, (r[0]+r[1])/2+.014); b = max(b0*sc, (r[2]+r[3])/2+.014); st.append((sf, a, b, -s_*(r[0]-r[1])/2, (r[2]-r[3])/2))
             else: st.append((sf, a0*sc, b0*sc, 0., 0.))
         tubes.append(Limb(axis, V(0, 0, 1), st, cap0='flat', cap1='flat'))
-    waist_t = y['waist']-.01; hemT = .032
+    waist_t = y['waist']-.01; hemT = .046
     pk = []                                                                                  # cargo pockets on the outer thighs
     for s_, sd in ((1, 'L'), (-1, 'R')):
         hp, kn = k.bone('thigh_'+sd), k.bone('calf_'+sd); c = hp+(kn-hp)*.58; pk.append((c, s_))
@@ -73,7 +73,7 @@ def build(B, S, spec):
         for c, s_ in pk:                                                                    # bellows pocket: a raised box on the outside of the thigh
             q = p-c; box = np.maximum.reduce([np.abs(q[:, 1])-.085*sc, np.abs(q[:, 2])-.055*sc, .060*sc-q[:, 0]*s_])
             u = np.minimum(u, np.maximum(tt-.010, box))
-        hemy = hemT+.030*ss(-.02, .10, p[:, 2]-k.bone('foot_L')[2])                         # the hem breaks over the shoe: higher over the instep, low at the heel
+        hemy = hemT+.040*ss(-.02, .10, p[:, 2]-k.bone('foot_L')[2])                         # the hem breaks over the shoe: higher over the instep, low at the heel
         return np.maximum(u, np.maximum(p[:, 1]-waist_t, hemy-p[:, 1]))
     trousers = Fn(trous_f)
     # ---------------------------------------------------------------- chunky white high-tops
@@ -130,15 +130,17 @@ def build(B, S, spec):
     metro = Union([Fn(chain, chp.min(0)-.01, chp.max(0)+.01), pyr, Capsule(mc+V(0, .025, 0), mc+V(0, .031, 0), .0035, .0035)], k=.0015)
     # ---------------------------------------------------------------- bleached top knot (head millimetres): a combed-up crown and the knot
     Fc = B['face']; base = Fc.base if hasattr(Fc, 'base') else Fc.field
-    kc = V(0., 118., -32.)                                                                  # knot centre: on the crown, a little back
+    kc = V(0., 142., -28.)                                                                  # knot centre: on the crown, a little back
     def hair_mm(q):
-        b = base(q); up = ss(52., 92., q[:, 1]+.25*q[:, 2])                                     # the crown patch that is long and pulled up
-        th = (4.2+5.5*ss(70., 108., q[:, 1]))*up; crown = np.maximum(b-th, -(b+1.5)); crown = np.maximum(crown, .5-up*1.)
-        qq = q-kc; knot = Ellipsoid(V(0, 0, 0), (26., 21., 24.), (0., 0., .18))(qq)
-        tie = Capsule(V(0, -16, 0), V(0, -4, 0), 10.5, 11.)(qq)
+        b = base(q); lv = q[:, 1]+.22*q[:, 2]            # the bleached crown: a clean border all round
+        th = 3.2+4.0*ss(85., 112., q[:, 1]); crown = np.maximum(b-th, -(b+1.5)); crown = smax(crown, (84.-lv)*.6, 1.2)
+        qq = q-kc; knot = Ellipsoid(V(0, 0, 0), (29., 23., 27.), (0., 0., .18))(qq)
+        tie = Capsule(V(0, -24, 0), V(0, -10, 0), 9.5, 10.5)(qq)
+        rise = Capsule(V(0, -34, 2), V(0, -16, 0), 14., 10.)(qq)                     # hair gathered up into the knot
+        knot = smin(knot, rise, 5.)
         return smin(smin(crown, knot, 6.), tie, 3.)
     hair = Fn(lambda p: hair_mm(k.head_mm(p))*hs)
-    hr_lo, hr_hi = k.from_head_mm(V(-80, 30, -110)), k.from_head_mm(V(80, 160, 80))
+    hr_lo, hr_hi = k.from_head_mm(V(-80, 30, -110)), k.from_head_mm(V(80, 180, 80))
     # ---------------------------------------------------------------- silver ring through the left lower lip (the ear hoops come from the sheet's jewellery)
     xl = 11.; yl = .5*(Fc.mouthline(np.array([xl]))[0]+Fc.lipdn(np.array([xl]))[0])-1.5
     zs_ = np.arange(130., 60., -.25); fz_ = Fc.field(np.c_[np.full(len(zs_), xl), np.full(len(zs_), yl), zs_]); zl = zs_[np.argmax(fz_ < 0)]
@@ -168,7 +170,7 @@ def build(B, S, spec):
 
 def painter(spec, info, body):
     k = info['k']; cov = k.covers; prp = k.props
-    satin = lin(cov.get('cropped bomber', {}).get('color', '#b8663a')); black = lin('#1b1b1e'); rib = lin('#141416'); white = lin(cov.get('high-tops', {}).get('color', '#ecebe6'))
+    satin = lin(cov.get('cropped bomber', {}).get('color', '#b8663a')); black = lin('#1b1b1e'); rib = lin('#5a2e16'); white = lin(cov.get('high-tops', {}).get('color', '#ecebe6'))
     tapec = lin(cov.get('hand tape', {}).get('color', '#e6e2d8')); chrome = lin(prp.get('drumsticks x2', {}).get('color', '#d8dde0')); copper = lin('#b8663a')
     brass = lin(prp.get('metronome on chain', {}).get('color', '#b08a3c')); hairc = lin(spec.get('hair', {}).get('color', '#e6d3a0')); roots = lin(spec.get('hair', {}).get('roots', '#1a120c'))
     hem0, hem1 = info['hem0'], info['hem1']
@@ -254,7 +256,7 @@ def painter(spec, info, body):
             elif nm == 'topknot':
                 qh = k.head_mm(p); kc = info['kc']; toward = nrm(kc[None]-qh)                                      # strands run up into the knot
                 c, h, r = paint_material(HAIRVOL, hairc, p, nn, wear=toward)
-                dark = ss(75., 62., qh[:, 1]); c = c*(1-dark[:, None])+roots*dark[:, None]
+                dark = ss(84., 80., qh[:, 1]+.22*qh[:, 2])*.6; c = c*(1-dark[:, None])+roots*dark[:, None]
                 C[m] = c; H[m] = h; R[m] = r
             else:
                 c, h, r = paint_material(FABRIC, black, p, nn); C[m] = c; H[m] = h; R[m] = r

@@ -87,7 +87,7 @@ def build(B, S, spec):
         bottom = yb-np.where(front, .040*ss(.02, .10, x), 0.)                         # the front points dip below the waist
         return np.maximum.reduce([vest_t(p), vee, bottom-p[:, 1]])
     def vest_f(p):
-        so = shirt_out(p); lapel = .0022*ss(.030, .008, -vest_reg(p))                 # edges rolled a little thicker
+        so = shirt_out(p); lapel = .0030*ss(.030, .008, -vest_reg(p))                 # edges rolled a little thicker
         return np.maximum(so-.0085-lapel-.0007*noise(p*1000, 30., 5), vest_reg(p))
     yst = yb+.075                                                     # the back strap and its little buckle, across the small of the back
     def vstrap(p):
@@ -188,7 +188,7 @@ def build(B, S, spec):
         dors = B['hand'][3][:, 1].copy(); dors[0] *= sx; dors = nrm(dors-fd*(dors@fd)); return el, wr, fd, Lf, dors, np.cross(fd, dors)
     for sx, sd in ((-1, 'R'), (1, 'L')):
         el, wr, fd, Lf, u0, u1 = arm_frame(sd, sx); big = 1. if sx < 0 else .82
-        nrow = 7
+        nrow = 9
         for i in range(nrow):
             tt = .06+.88*i/(nrow-1); a = el+fd*Lf*tt
             nang = 8; off = (i % 2)*.5
@@ -196,10 +196,10 @@ def build(B, S, spec):
             rr = _ray_radius(f, a, dirs, .20)
             for j in range(nang):
                 if np.cos(angs[j]) < -.80: continue                   # the inside of the wrist stays bare
-                th = big*(.0040+.0055*ss(.0, 1., tt))*(1+.25*rng.random())
+                th = big*(.0030+.0030*ss(.0, 1., tt))*(1+.20*rng.random())
                 circ = 2*np.pi*rr[j]/nang
-                n_ = nrm(dirs[j]+.22*fd); c = a+dirs[j]*(rr[j]+th*.55-.002)
-                add_plate(c, n_, fd, circ*.62*(1+.15*rng.random()), Lf*.090*(1+.2*rng.random()), th, sd+'f', spin=(rng.random()-.5)*.35)
+                n_ = nrm(dirs[j]+.10*fd); c = a+dirs[j]*(rr[j]+th*.50-.0015)
+                add_plate(c, n_, fd, circ*.60*(1+.12*rng.random()), Lf*.075*(1+.15*rng.random()), th, sd+'f', spin=(rng.random()-.5)*.20)
         # the back of the hand: two or three plates over the knuckles
         Rh = B['hand'][3].copy()
         fdir, back, thumb = Rh[:, 0].copy(), Rh[:, 1].copy(), Rh[:, 2].copy()
@@ -227,7 +227,7 @@ def build(B, S, spec):
         def r(p):
             t, d = k.arm_t(p, sx); return np.maximum.reduce([(1.05-t)*.2, (t-2.0)*.2, d-.14, .10-p[:, 0]*sx])
         return r
-    base_th = lambda p: .0035
+    base_th = lambda p: .0025
     base = Fn(lambda p: np.maximum(f(p)-base_th(p), np.minimum(fore_reg(-1)(p), fore_reg(1)(p))))
     slate = Union([base]+plates, k=.0018)
     groups = [g for _, _, g in pinfo]; cents = np.array([c for c, _, _ in pinfo])
@@ -258,13 +258,12 @@ def build(B, S, spec):
     parts = [
         k.part('shirt', shirt_all, torso_lo, torso_hi, .0022, 2800, FABRIC, weights=rw),
         k.part('rolls', Fn(roll_f), (-.9, y['shoulder']-.5, -.25), (.9, y['shoulder']+.05, .25), .0018, 500, FABRIC, weights=rw),
-        k.part('waistcoat', vest, (-.45, yb-.08, -.38), torso_hi, .0022, 1900, LEATHER, weights=rw),
+        k.part('waistcoat', vest, (-.45, yb-.08, -.38), torso_hi, .0016, 3600, LEATHER, weights=rw),
         Part('trousers', trousers, (-.40, hemT-.01, -.30), (.40, waist_t+.02, .32), .0024, 2300, LEATHER, keep=lambda p: f(p) > -.002),
         Part('belt', Fn(belt_f), (-.5, yB-.06, -.4), (.5, yB+.06, .45), .0014, 750, LEATHER),
-        Part('apron', apron, (-.30, y['knee']-.02, -.05), (.30, y['waist'], .45), .0020, 800, LEATHER, weights=apron_w),
         Part('boots', boots, (-.38, -.005, -.22), (.38, boot_top+.03, .45), .0022, 1400, LEATHER),
         Part('slate', slate, sl_lo, sl_hi, .0016, 2400, STONE, weights=slate_w),
-        Part('sheets', sheets_f, root-.62*s, root+.62*s, .0022, 1100, STONE, rigid='spine3'),
+        Part('sheets', sheets_f, root-.62*s, root+.62*s, .0015, 2600, STONE, rigid='spine3'),
         Part('brass', Union([whistle, buckle, tongue]+pins, k=.001), (-.2, yB-.06, -.1), (.2, y['chest']+.05, .45), .0009, 650, METAL, weights=rw),
         Part('cord', cord, (-.3, yv-.04, -.3), (.3, k.from_head_mm(V(0, -140, 0))[1], .45), .0011, 320, ROPE),
     ]
@@ -301,7 +300,7 @@ def painter(spec, info, body):
                 belly = ss(.06, .0, np.abs(yy-(info['yb']+.08)))*ss(0, .06, z)
                 c, h, r = paint_material(LEATHER, leather, p, nn, wear=.25+.6*belly, seed=2)
                 crz = gs(fbm(q, 3.)/.05, 1); c = c*(1+.45*crz[:, None]*belly[:, None]); h = h-crz*.02e-3
-                c = c*(1.08-.18*np.clip(fbm(q, 2.5)+.2, 0, 1)[:, None])*V(1.05, .95, .85)                 # waxed: mottled, a warmer brown than the trousers
+                c = c*(1.08-.18*np.clip(fbm(q, 2.5)+.2, 0, 1)[:, None])*V(.62, .52, .44)                 # waxed: mottled, a warmer brown than the trousers
                 edge = ss(.012, .004, np.abs(np.abs(x)-.012))*(z > 0); c = c*(1+.3*edge[:, None])
                 h -= .05e-3*stitch(np.abs(np.abs(x)-.022), yy)*(z > 0)                         # stitching along the front
                 for sx in (1, -1):                                                         # two welt pockets

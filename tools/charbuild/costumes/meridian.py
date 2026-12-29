@@ -11,12 +11,20 @@ from facepaint import noise, fbm
 MORE = dict(vest=5200, legs=3800, boots=2200, harness=4400, plate=900, bezel=700, metal=1000, tank=1900, rope=2100, bracer=1500, knife=800)
 
 
+class _thick:
+    def __init__(s, g, d): s.g, s.d = g, d
+    def __call__(s, p): return s.g(p)-s.d
+    def __getattr__(s, a): return getattr(s.g, a)
+
+
 def build(B, S, spec):
     parts, regions, info = CO.build_meridian(B, S, spec)
     for P in parts:
         if P.name in MORE: P.tris = MORE[P.name]
         if P.name in ('vest', 'legs'): P.h = min(P.h, .0018)
         if P.name in ('metal', 'bezel'): P.h = min(P.h, .0007)
+        if P.name in ('harness', 'rope'):                  # a touch thicker and finer: thin straps fold into shards when decimated
+            g = P.field; P.field = _thick(g, .0012); P.h = min(P.h, .0010)
     info['_f'] = B['field']
     return parts, regions, info
 
@@ -38,6 +46,15 @@ def painter(spec, info, body):
                 c = brass*(.70+.35*edge[:, None])*(1+.10*g[:, None]); grime = np.clip(.35-g*1.2, 0, 1)*(1-edge)
                 c = c*(1-grime[:, None])+patina*grime[:, None]*.6
                 C[m] = c; R[m] = .22+.30*(1-edge)+.15*grime; H[m] = .006e-3*noise(q, .6, 32); AO[m] *= .80+.20*up
+            elif nm == 'plate':                                # nacre: growth rings, an angle-dependent pink-green-blue sheen, a darker worn rim
+                pc, n0, Rp = info['plate']; lq = (p-pc)@Rp; rr = np.hypot(lq[:, 0]/.055, lq[:, 1]/.040)
+                behind = ss(-.0005, -.0025, (p-pc)@n0)
+                grow = .5+.5*np.sin(rr*38.+fbm(q, 6.)*3.); ang = np.clip(nn@n0, -1, 1)
+                irid = np.stack([.5+.5*np.cos(6.*ang+grow*2.), .5+.5*np.cos(6.*ang+2.1+grow*2.), .5+.5*np.cos(6.*ang+4.2+grow*2.)], 1)
+                c = pearl*(.50+.14*grow[:, None]-.16*ss(.6, 1., rr)[:, None])+irid*.10
+                rim = ss(.82, .98, rr); c = c*(1-.55*rim[:, None])
+                c = c*(1-behind[:, None])+C[m]*behind[:, None]
+                C[m] = c; H[m] = (.012e-3*grow-.05e-3*rim)*(1-behind); R[m] = np.where(behind > .5, R[m], .18+.10*rim)
             elif nm == 'tank':                                 # rust-and-pearl: pitted rust, a chipped pearl band, rust streaks running down from the rivets
                 t = ((p-a)@ax)/L; band = ss(.30, .33, t)*ss(.72, .69, t)
                 pit = np.clip(fbm(q, 4.)*1.6, 0, 1); streak = np.clip(noise(np.c_[q[:, 0], q[:, 1]*.12, q[:, 2]], 2.5, 33)*1.5, 0, 1)

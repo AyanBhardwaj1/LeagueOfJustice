@@ -105,7 +105,7 @@ def build(B, S, spec):
         toe = np.min(np.stack([Ellipsoid(k.bone('toe_'+sd)+V(0, .010, .040*sc), (.052*sc, .040*sc, .075*sc))(p) for sd in ('L', 'R')], 1), 1)
         u = smin(fb-loose, toe, .02)
         sole = np.maximum(smin(f(np.c_[p[:, 0], np.maximum(yy, .018), p[:, 2]])-.013, toe+.002, .01), yy-.016); sole = np.maximum(sole, -yy)
-        u = np.minimum(u, sole); u = np.maximum(u, -np.maximum(u+.0085, (y['ankle']+.03)-yy))   # hollow in the loose shaft only: open at the top
+        u = np.minimum(u, sole)                                                     # solid: the hollow shaft shredded   # hollow in the loose shaft only: open at the top
         return np.maximum.reduce([u, yy-boot_top, np.abs(p[:, 0])-.30])
     boots = Fn(boot_f)
     # ---------------------------------------------------------------- knit fingerless gloves
@@ -121,7 +121,7 @@ def build(B, S, spec):
     def puffs_mm(q):
         o = np.full(len(q), 1e3)
         for c in pc:
-            r = np.array([54., 50., 52.]); e = length((q-c)/r); lump = .070*noise(q, 17., 7)+.040*noise(q, 7., 9)+.030*np.abs(noise(q, 3.2, 11))
+            r = np.array([54., 50., 52.]); e = length((q-c)/r); lump = .045*noise(q, 22., 7)+.050*np.abs(noise(q, 9., 9))+.022*np.abs(noise(q, 4.5, 11))   # clustered curls, not rocks
             o = np.minimum(o, (e-1.-lump)*46.)
         return o
     puffs = Fn(lambda p: puffs_mm(k.head_mm(p))*hs, k.from_head_mm(V(-130, 55, -90)), k.from_head_mm(V(130, 185, 50)))
@@ -188,7 +188,7 @@ def build(B, S, spec):
         Part('dungarees', dung, (-.30, y_sh-.02, -.22), (.30, y['chest']+.06, .24), .0016, 800, FABRIC, keep=None),
         Part('boots', boots, (-.28, -.005, -.16), (.28, boot_top+.02, .30), .0018, 1200, RUBBER, keep=None),
         Part('gloves', gloves, (-.70, .40, -.25), (.70, 1.05, .30), .0010, 700, FABRIC, keep=None),
-        Part('puffs', puffs, k.from_head_mm(V(-130, 55, -90)), k.from_head_mm(V(130, 185, 50)), .0016, 800, HAIRVOL, rigid='head', keep=None),
+        Part('puffs', puffs, k.from_head_mm(V(-130, 55, -90)), k.from_head_mm(V(130, 185, 50)), .0011, 1800, HAIRVOL, rigid='head', keep=None),
         Part('pack', pack, (-.30, y['chest']-.30, -.40), (.30, cbr[1]+.09, .25), .0018, 1400, FABRIC, rigid='spine2', keep=None),
         Part('gear', gear, np.minimum(qb, wb)-V(.08, .08, .10), np.maximum(qt+qa*.25, wt)+V(.09, .09, .06), .0010, 1100, METAL, rigid='spine2', keep=None),
         Part('prop_bow', bow, bow_lo, bow_hi, .0012, 1200, METAL, rigid='hand_L', keep=None),

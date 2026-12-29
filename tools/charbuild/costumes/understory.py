@@ -80,9 +80,9 @@ def build(B, S, spec):
             k0 = length(q/rr); k1 = length(q/rr**2); return k0*(k0-1.)/np.maximum(k1, 1e-9)
         return fn
     for i in range(5):                                                                         # per the turnaround: 37 cm wide at the top down to 25, 19 cm out to 12
-        yi = y['shoulder']-.070*sc-i*.130*sc; xi = (.010 if i % 2 else -.010)*sc
+        yi = y['shoulder']-.070*sc-i*.130*sc; xi = (.028 if i % 2 else -.022)*sc
         zo = float(np.interp(yi, ys, z_env))+float(wr_y(yi))*(xi/float(w_y(yi)))**2-t_cl
-        rx, ry, rz = (.185-.015*i)*sc, (.052-.004*i)*sc, (.190-.018*i)*sc; c = V(xi, yi, zo+.008)   # rooted in the cloak, standing out behind it
+        rx, ry, rz = (.175-.016*i)*sc, (.050-.004*i)*sc, (.125-.012*i)*sc; c = V(xi, yi, zo+.008)   # rooted in the cloak, standing out behind it
         b1 = bracket(c, (rx, ry*.62, rz)); b2 = bracket(c+V(0, ry*.35, rz*.35), (rx*.68, ry*1.05, rz*.55)); b3 = bracket(c+V(0, -ry*.45, rz*.15), (rx*.82, ry*.45, rz*.78))
         def top(p, b1=b1, b2=b2, b3=b3, c=c):                                                     # tiers of growth: thick at the root, thin lobed lip
             q = p-c; lob = .006*np.sin(np.arctan2(q[:, 0], -q[:, 2])*7.+i)+.0015*noise(p*1000., 9., 5+i)
@@ -104,17 +104,19 @@ def build(B, S, spec):
         flap = np.maximum(np.abs(ax_-.080*sc)-.043*sc, np.abs(p[:, 1]-(yc_+.046*sc))-.013*sc)
         plk = np.maximum(ax_-.014, (y['waist']-.07)-p[:, 1])
         return fr*(.0026*ss(.002, -.002, box)+.0022*ss(.002, -.002, flap)+.0012*ss(.002, -.002, plk))
-    sth = lambda p: .0030+.0045*ss(t_sl-.16, t_sl-.06, side_t(p))*(side_d(p) < .16)+.0034*gs((hy(p)+180.)/9., 1)+pocket(p)
+    sth = lambda p: .0060+.0045*ss(t_sl-.16, t_sl-.06, side_t(p))*(side_d(p) < .16)+.0034*gs((hy(p)+180.)/9., 1)+pocket(p)
     shirt = k.layer(sreg, sth)
     boot_top = y['ankle']+.140*sc
     knees = [k.bone('calf_'+sd)+V(0, .012, .052) for sd in 'LR']
     def tth(p):
-        pad = np.maximum(*[ss(1.05, .9, length((p-c)/V(.050, .060, .045))) for c in knees]); return .0040+.0014*pad
+        pad = np.maximum(*[ss(1.05, .9, length((p-c)/V(.050, .060, .045))) for c in knees])
+        cargo = ss(.004, -.004, np.maximum(np.abs(np.abs(p[:, 0])-.115*sc)-.045*sc, np.abs(p[:, 1]-(y['knee']+.17))-.060*sc))*(np.abs(p[:, 0]) > .07)   # cargo pockets on the outer thighs
+        return .0085+.0016*pad+.0050*cargo+.0012*np.sin(p[:, 1]*2*np.pi/.07)*ss(y['knee']+.1, y['knee']-.1, p[:, 1])
     treg = k.legs(top=y['waist']+.02, bottom=boot_top-.015)
     trousers = k.layer(treg, tth)
     # ---------------------------------------------------------------- canvas belt, knife in a sheath on the right hip, seed pouches on the left
     yb = y['waist']-.005; bh = .019*sc
-    belt = Fn(lambda p: np.maximum.reduce([np.abs(f(p)-.0068)-.0028, np.abs(p[:, 1]-yb)-bh, np.abs(p[:, 0])-.40]))
+    belt = Fn(lambda p: np.maximum.reduce([np.abs(f(p)-.0125)-.0030, np.abs(p[:, 1]-yb)-bh, np.abs(p[:, 0])-.40]))
     def gradn(c):
         e = 4e-4; return nrm(np.array([f(c[None]+e*np.eye(3)[j])[0]-f(c[None]-e*np.eye(3)[j])[0] for j in range(3)]))
     kn_c = k.on(V(-.150*sc, yb-.065*sc, .030)[None], .015)[0]; kn_n = gradn(kn_c); kn_R = frame_from(kn_n, V(0, 1, 0))
@@ -144,7 +146,7 @@ def build(B, S, spec):
         ex = q[:, 0]/92.; ez = (q[:, 2]+16.)/114.; rr = np.sqrt(ex**2+ez**2); s_ = np.clip((rr-1.)/.72, 0, 1.2)
         th = np.arctan2(ex, ez); droop = 24.*s_**1.6+6.*np.sin(4.*th+.6)*s_-6.*ss(.3, -.5, np.cos(th))*s_
         yb_ = yr-2.-droop
-        brim = smax(smax(np.abs(q[:, 1]-yb_)-3.0, (rr-1.72)*60., 2.), -(Ei(q)), 1.5)
+        brim = smax(smax(np.abs(q[:, 1]-yb_)-4.0, (rr-1.72)*60., 2.), -(Ei(q)), 1.5)
         band = np.maximum(np.maximum(Eo(q)-2.4, -Ei(q)), np.abs(q[:, 1]-(yr+8.))-7.)
         return smin(np.minimum(crown, band), brim, 3.)
     hat = Fn(lambda p: hat_mm(k.head_mm(p))*hs)
@@ -216,24 +218,24 @@ def painter(spec, info, body):
             m = part == nm; p = P[m]; nn = N[m]; q = p*1000.; g1, g2, g3 = noise(q, 2.2, 1), fbm(q, 30.), noise(q, .45, 3)
             x, yy, z = p[:, 0], p[:, 1], p[:, 2]; idx = np.where(m)[0]
             if nm == 'cloak':
-                mix = np.clip(.5+.9*fbm(q, 9.)+.3*g1, 0, 1); c = moss1*(1-mix[:, None])+moss2*mix[:, None]
-                tufts = np.clip(noise(q, 1.1, 11)*1.4, -1, 1); c = c*(.80+.25*tufts[:, None])
+                mix = np.clip(.4+.6*fbm(q, 9.)+.2*g1, 0, 1); c = moss1*(1-mix[:, None])+moss2*mix[:, None]
+                tufts = np.clip(fbm(q, 2.2)*1.6+.4*noise(q, 1.1, 11), -1, 1); c = c*(.80+.25*tufts[:, None])
                 bare = np.clip(fbm(q, 4.)*1.6-.9, 0, 1)*ss(info['y_hem']+.30, info['y_hem'], yy)        # worn wool showing at the hem
                 c = c*(1-bare[:, None])+wool*bare[:, None]
                 inside = nn[:, 2] > .4; c = np.where((inside & (z < -.05))[:, None], wool*(1+.1*g2[:, None]), c)
                 fern = (yy < info['y_hem']+.12)*(np.clip(noise(q, .08, 13), 0, 1) > .55)                 # small ferns at the hem
                 c = np.where(fern[:, None], lin('#5a8a34')*(1+.2*g1[:, None]), c)
-                C[m] = c; H[m] = .45e-3*tufts+.10e-3*g3; R[m] = .92; AO[idx] *= .85+.15*np.clip(tufts+.5, 0, 1)
+                C[m] = c*.85; H[m] = .55e-3*tufts+.05e-3*g3; R[m] = .95; AO[idx] *= .85+.15*np.clip(tufts+.5, 0, 1)
             elif nm == 'fungi':
                 c = cream*(1+.05*g2[:, None]); r = np.full(len(p), .85)
                 for (cc, rx, rz) in info['sh_info']:
                     near = length((p-cc)/V(rx+.01, .05, rz+.01)) < 1.2
                     rad = length(((p-cc)*V(1, 0, 1))/V(rx, 1, rz)); ring = gs(np.sin(rad*2*np.pi*9.), .35)*near
                     c = c*(1-.35*ring[:, None])+tanr*.35*ring[:, None]; edge = ss(.85, .98, rad)*near; c = c*(1+.10*edge[:, None])
-                    under = near & (p[:, 1] < cc[1]-.002); c = np.where(under[:, None], lin('#d8e8a0')*(1+.08*g1[:, None]), c)
+                    under = near & (nn[:, 1] < -.3); c = np.where(under[:, None], lin('#8a7658')*(1+.08*g1[:, None]), c)
                 C[m] = c; H[m] = .03e-3*g3; R[m] = r
             elif nm == 'gills':
-                C[m] = lin('#cfd8a8')*.16*(1+.15*g2[:, None]); R[m] = .8
+                C[m] = lin('#6a5a40')*(1+.15*g2[:, None]); R[m] = .9
             elif nm == 'shirt':
                 c, h, r = paint_material(FABRIC, olive, p, nn, seed=3); fade = np.clip(.5+fbm(q, 5.), 0, 1); c = c*(1+.12*fade[:, None])
                 ta = np.where(x >= 0, k.arm_t(p, 1)[0], k.arm_t(p, -1)[0]); roll = (ta > info['t_sl']-.18) & (ta < info['t_sl']+.05)

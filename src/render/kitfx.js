@@ -1469,14 +1469,14 @@ function upOrbit(K, i, O, p, ctx) {
   if (n <= 0 && gk <= 0.02) return;
   jp(K, i, F_HEAD, 0);
   // three tilted rings of three, 36-46 cm out, so they clear the head, the shoulders and a high collar
-  const hx = V3[0], hy = V3[1] + 0.10, hz = V3[2], r = 0.036 * O.size;
+  const hx = V3[0], hy = V3[1] + 0.03, hz = V3[2], r = 0.040 * O.size;   // centred on the head joint (between the ears)
   markColor(K, O, i);
   const nn = gk > 0.02 ? n + 1 : n;
   for (let m = 0; m < nn; m++) {
     const rm = m === n ? r * gk : r;   // the newest one, still forming
     const g = m % 3, j = (m / 3) | 0;
     const R = (0.46 - 0.05 * g) * O.radius / 0.34 * O.size;
-    const a = K.t * (0.55 + 0.18 * g) * (g === 1 ? -1 : 1) + (j * 6.2832) / 3 + g * 1.1;
+    const a = K.t * (0.38 + 0.12 * g) * (g === 1 ? -1 : 1) + (j * 6.2832) / 3 + g * 1.1;
     const tl = ORBIT_TILT[g], yw = ORBIT_YAW[g], ct = Math.cos(tl), st = Math.sin(tl), cy = Math.cos(yw), sy = Math.sin(yw);
     const lx = Math.cos(a) * R, lz = Math.sin(a) * R;                 // on the ring's own plane
     const ty = lz * st, tz = lz * ct;                                 // tilted about the ring's x
@@ -1486,8 +1486,8 @@ function upOrbit(K, i, O, p, ctx) {
     BQ[4] = 1; BQ[5] = 0; BQ[6] = 0; BQ[7] = 0; BQ[8] = 1; BQ[9] = 0; BQ[10] = 0; BQ[11] = 0; BQ[12] = 1;
     BQ[13] = rm; BQ[14] = rm * 0.96; BQ[15] = rm * 0.98;              // a little out of round: cast iron, not a bead
     // dark pitted iron with a faint warm glow from inside, so they read against the black mantle and a dark stage
-    BQ[16] = 3; BQ[17] = m === n ? 0.5 * (1 - gk) + 0.12 : (O.glow ? 0.4 : 0.16);
-    BQ[18] = TMP[0] + 0.07; BQ[19] = TMP[1] + 0.04; BQ[20] = TMP[2] - 0.01; BQ[21] = 0.45;
+    BQ[16] = 3; BQ[17] = m === n ? 2.2 * (1 - gk) : (O.glow ? 0.9 : 0.0);   // dark and cold; only the one still forming glows
+    BQ[18] = m === n ? 0.30 : 0.050; BQ[19] = m === n ? 0.16 : 0.044; BQ[20] = m === n ? 0.06 : 0.038; BQ[21] = 0.2;   // #3e3a35 pitted iron, rough
     blobQ(Bb);
   }
 }

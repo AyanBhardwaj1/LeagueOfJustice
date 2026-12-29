@@ -11,7 +11,7 @@ pressure gauge and a steam valve). Never a short square hammer, no cape, no helm
 Palette (docs/art/fighters/velvet_hammer.md): velvet #5c1426, black #141214, brass #b08a3c, tape #3a0e18, wraps and
 towel #e8e2d6, boots #c8c2b8, signal #a0505f. Body metres, +x is the fighter's LEFT."""
 import numpy as np
-from costume import Kit, Part, lin, paint_material, FABRIC, LEATHER, METAL, CLOTH, RUBBER, _seg_dist, _poly, project
+from costume import Kit, Part, lin, paint_material, FABRIC, LEATHER, METAL, CLOTH, RUBBER, HAIRVOL, _seg_dist, _poly, project
 from sdf import V, nrm, length, ss, gs, Fn, Union, Capsule, Cut, RBox, Sphere
 from limbs import Torso
 from facepaint import noise, fbm
@@ -33,6 +33,22 @@ def drape(f, y0, y1, zc, NT=120, NY=48):
         i0 = i0 % NT; i1 = (i0+1) % NT
         return T[i0, j0]*(1-a)*(1-b)+T[i1, j0]*a*(1-b)+T[i0, j0+1]*(1-a)*b+T[i1, j0+1]*a*b
     return R, yy, tab
+
+GLYPH = {'V': [(0, 1, .5, 0), (.5, 0, 1, 1)], 'E': [(0, 0, 0, 1), (0, 1, 1, 1), (0, .5, .8, .5), (0, 0, 1, 0)], 'L': [(0, 1, 0, 0), (0, 0, 1, 0)],
+         'T': [(0, 1, 1, 1), (.5, 1, .5, 0)], 'H': [(0, 0, 0, 1), (1, 0, 1, 1), (0, .5, 1, .5)], 'A': [(0, 0, .5, 1), (.5, 1, 1, 0), (.22, .42, .78, .42)],
+         'M': [(0, 0, 0, 1), (0, 1, .5, .45), (.5, .45, 1, 1), (1, 1, 1, 0)],
+         'R': [(0, 0, 0, 1), (0, 1, .7, 1), (.7, 1, 1, .82), (1, .82, .7, .55), (.7, .55, 0, .55), (.45, .55, 1, 0)]}
+def letters(u, v, h=.048, w=.032, gap=.044, lead=.066):
+    """Distance (metres) to the strokes of VELVET over HAMMER, centred on u = 0, the first line's base at v = 0."""
+    d = np.full(len(u), 9.)
+    for line, v0 in (('VELVET', 0.), ('HAMMER', -lead)):
+        u0 = -(len(line)*gap-(gap-w))/2
+        for i, ch in enumerate(line):
+            ox = u0+i*gap
+            for x0, y0, x1, y1 in GLYPH[ch]:
+                ax, ay, bx, by = ox+x0*w, v0+y0*h, ox+x1*w, v0+y1*h; dx, dy = bx-ax, by-ay
+                t = np.clip(((u-ax)*dx+(v-ay)*dy)/max(dx*dx+dy*dy, 1e-12), 0, 1); d = np.minimum(d, np.hypot(u-ax-t*dx, v-ay-t*dy))
+    return d
 
 def rint(a, b, r):
     """Intersection of two distance fields, the edge rounded to radius r."""
@@ -129,15 +145,16 @@ def build(B, S, spec):
     # ================================================================== towel round the neck, ends hanging inside the collar
     TP = k.path([(.085, Y['chest']-.02, fz(.085, Y['chest']-.02)), (.095, ys-.02, fz(.095, ys-.02)), (.10, ys+.040, .0), (.06, Y['neck']+.02, bz(.06, Y['neck']+.02)),
                  (0, Y['neck']+.025, bz(0, Y['neck']+.025)), (-.06, Y['neck']+.02, bz(-.06, Y['neck']+.02)), (-.10, ys+.040, .0), (-.095, ys-.02, fz(-.095, ys-.02)),
-                 (-.085, Y['chest']-.05, fz(-.085, Y['chest']-.05))], 120, .016, field=Fn(lambda p: np.minimum(robe_out(p), collar_f(p))))
+                 (-.085, Y['chest']-.05, fz(-.085, Y['chest']-.05))], 120, .022, field=Fn(lambda p: np.minimum(robe_out(p), collar_f(p))))
     def towel_f(p):
-        d, t = _seg_dist(p, TP); return d-(.017-.004*ss(.15, 0., t)-.004*ss(.85, 1., t))
-    parts.append(Part('towel', Fn(towel_f), TP.min(0)-.04, TP.max(0)+.04, .0018, 700, FABRIC, keep=lambda p: f(p) > -.002))
+        d, t = _seg_dist(p, TP); fl = .0025*np.sin(t*160.)                                       # a thick soft roll, a little squashed
+        return d-(.024-.006*ss(.15, 0., t)-.006*ss(.85, 1., t))+fl
+    parts.append(Part('towel', Fn(towel_f), TP.min(0)-.05, TP.max(0)+.05, .0018, 1100, FABRIC, keep=lambda p: f(p) > -.002))
     # ================================================================== knee supports, boxing boots with rolled socks
     def knee_reg(p):
         out = np.full(len(p), 1.)
         for s in (1, -1):
-            t = k.leg_t(p, s)[0]; out = np.minimum(out, np.where(p[:, 0]*s > 0, np.maximum(.86-t, t-1.16)*.3, 1.))
+            t = k.leg_t(p, s)[0]; out = np.minimum(out, np.where(p[:, 0]*s > 0, np.maximum(.93-t, t-1.10)*.3, 1.))
         return out
     parts.append(k.part('knees', k.layer(knee_reg, .0040), (-.30, yknee-.12, -.18), (.30, yknee+.12, .20), .0019, 400, CLOTH, keep_out=False))
     regions['knees'] = knee_reg
@@ -162,18 +179,35 @@ def build(B, S, spec):
     def wrap_t(p): return .0024+.0010*(np.sin((p[:, 0]+p[:, 1]*1.4+p[:, 2])*2*np.pi/.022) > .55)    # the edge of each turn
     parts.append(k.part('wraps', k.layer(wrap_reg, wrap_t), (-.80, Y['crotch']-.25, -.15), (.80, Y['chest'], .35), .0011, 900, FABRIC, keep_out=False))
     regions['wraps'] = wrap_reg
-    # ================================================================== reading glasses pushed up on her head
-    g = []
+    # ================================================================== short tight set curls, silver, over the sheet's scalp cap
+    Fc = B['face']; hbase = Fc.base if hasattr(Fc, 'base') else Fc.field; hs = k.hd.s/1000.
+    def curls_mm(q):
+        x, y, z = q[:, 0], q[:, 1], q[:, 2]
+        line = np.interp(z, [-120., -60., 0., 50., 90.], [-62., -40., -8., 22., 34.])                   # the hairline: nape, behind the ears, temples, forehead
+        th = 6.+3.*ss(0., 80., y)
+        cell = 1.8*(np.sin(x*.62+1.3*np.sin(y*.21))*np.sin(y*.62+1.1*np.sin(z*.23))*np.sin(z*.62+1.2*np.sin(x*.19)))
+        sh = hbase(q)-th-cell
+        return rint(sh, line-y, 5.)
+    curls = Fn(lambda p: curls_mm(k.head_mm(p))*hs)
+    clo, chi = k.from_head_mm(V(-120, -80, -140)), k.from_head_mm(V(120, 150, 130))
+    parts.append(Part('curls', curls, np.minimum(clo, chi), np.maximum(clo, chi), .0013, 1700, HAIRVOL, rigid='head'))
+    # ================================================================== reading glasses pushed up on her curls, the arms going back into the hair
+    hfield = Fn(lambda p: (hbase(k.head_mm(p))-14.)*hs)
+    g = []; lens = []; lc = []
     for sx in (1, -1):
-        c0 = k.from_head_mm(V(sx*30, 78, 72)); n0 = nrm(c0-k.from_head_mm(V(sx*8, 10, 0))); g.append(k.ring(c0+n0*.016, n0, .0180, .0018))
-    g.append(Capsule(k.from_head_mm(V(-13, 80, 82))+V(0, 0, .016), k.from_head_mm(V(13, 80, 82))+V(0, 0, .016), .0016, .0016))
-    for sx in (1, -1): g.append(Capsule(k.from_head_mm(V(sx*48, 76, 62))+V(sx*.02, .02, .02), k.from_head_mm(V(sx*76, 40, -30))+V(sx*.015, .02, 0), .0014, .0014))
-    glo = k.from_head_mm(V(-110, 0, -60)); ghi = k.from_head_mm(V(110, 140, 130))
-    parts.append(Part('glasses', Union(g, k=.001), np.minimum(glo, ghi)-.03, np.maximum(glo, ghi)+.03, .0007, 200, METAL, rigid='head'))
+        c0 = project(hfield, k.from_head_mm(V(sx*31, 74, 120))[None], .0045)[0]; n0 = k.from_head_mm(V(sx*31, 74, 120))-k.from_head_mm(V(sx*20, 40, 0)); n0 = nrm(n0)
+        e = 2e-4; gr = np.array([float(hfield((c0+d)[None])[0]-hfield((c0-d)[None])[0]) for d in np.eye(3)*e]); n0 = nrm(gr)
+        g.append(k.ring(c0, n0, .0185, .0021)); lens.append(k.cyl(c0-n0*.0009, c0+n0*.0009, .0175, .0175)); lc.append((c0, n0))
+        arm = k.path([k.from_head_mm(V(sx*52, 72, 108)), k.from_head_mm(V(sx*70, 56, 60)), k.from_head_mm(V(sx*80, 36, 0)), k.from_head_mm(V(sx*80, 22, -40))], 20, .0005, field=hfield)
+        g.append(Fn((lambda P_: lambda p: _seg_dist(p, P_)[0]-.0016)(arm), arm.min(0)-.01, arm.max(0)+.01))
+    br = k.path([lc[1][0]+nrm(lc[0][0]-lc[1][0])*.0185, (lc[0][0]+lc[1][0])/2+(lc[0][1]+lc[1][1])*.002, lc[0][0]-nrm(lc[0][0]-lc[1][0])*.0185], 8, .002, field=hfield)
+    g.append(Fn(lambda p: _seg_dist(p, br)[0]-.0018))
+    glo = k.from_head_mm(V(-110, 0, -60)); ghi = k.from_head_mm(V(110, 140, 150))
+    parts.append(Part('glasses', Union(g+lens, k=.001), np.minimum(glo, ghi)-.03, np.maximum(glo, ghi)+.03, .0006, 500, METAL, rigid='head'))
     # ================================================================== the pile maul in her right hand
     fing, back, thumb = hand_frame_R(B); fing = nrm(fing); back = nrm(back-fing*(back@fing)); up = nrm(np.cross(fing, back)); up = up if up@thumb > 0 else -up
     grip = k.bone('hand_R')+fing*.050*sc-back*.022*sc
-    up = nrm(up+V(-.22, 0, .04)); butt = grip-up*.36; top = butt+up*1.10   # the haft: 110 cm, her fist 36 cm up it, leaning out from her shoulder
+    up = nrm(up+V(-.12, 0, .03)); butt = grip-up*.26; top = butt+up*1.10   # the haft: 110 cm, her fist 36 cm up it, leaning out from her shoulder
     hx_ = nrm(fing-up*(fing@up)); vv = nrm(np.cross(hx_, up)); head_c = top+up*.062
     haft = Union([k.cyl(butt+up*.012, top+up*.03, .0170, .0160), k.cyl(butt-up*.004, butt+up*.045, .0205, .0190)], k=.002)   # oak haft, iron butt cap
     L2 = .185; RH = .086; a_ = head_c-hx_*L2; b_ = head_c+hx_*L2
@@ -191,7 +225,7 @@ def build(B, S, spec):
     parts.append(Part('prop_maul_haft', haft, np.minimum(butt, top)-.06, np.maximum(butt, top)+.06, .0016, 250, LEATHER, rigid='hand_R'))
     hb = np.array([a_, b_, head_c+up*(RH+.06), head_c-up*.12, gauge_c+vv*.04])
     parts.append(Part('prop_maul_head', Union(head+[socket, gauge, valve], k=.003), hb.min(0)-.12, hb.max(0)+.12, .0018, 1800, METAL, rigid='hand_R'))
-    info = dict(yw=yw, y0=y0, zc=zc, CP=CP, TP=TP, yboot=yboot, butt=butt, up=up, hx=hx_, vv=vv, gauge_c=gauge_c, ychest=Y['chest'])
+    info = dict(lens=lc, yw=yw, y0=y0, zc=zc, CP=CP, TP=TP, yboot=yboot, butt=butt, up=up, hx=hx_, vv=vv, gauge_c=gauge_c, ychest=Y['chest'])
     return parts, regions, info
 
 def painter(spec, info, body):
@@ -207,11 +241,10 @@ def painter(spec, info, body):
             m = part == nm; p = P[m]; q = mm[m]; Nm = N[m]; k1, k2, k3 = g1[m], g2[m], g3[m]; x, y, z = p[:, 0], p[:, 1], p[:, 2]
             if nm in ('robe', 'skirt'):
                 c, h, r = velvet(C_['velvet'], q)
-                if nm == 'robe':                                  # VELVET HAMMER stitched in faded gold across the back: a band of couched letter strokes
-                    back = (z < -.02)*ss(.10, .08, np.abs(x)); yl = info['ychest']+.025; inb = ss(.022, .018, np.abs(y-yl))*back
-                    strokes = (np.sin(x*2*np.pi/.0165+1.3) > .15)*(np.abs(np.sin((y-yl)*2*np.pi/.040)) > .3)*inb
-                    strokes = strokes*(1-(np.abs(x) < .010)*inb)*(1-ss(.65, .8, fbm(q, 5.)*.5+.5))      # the word gap, worn letters
-                    c = c*(1-strokes[:, None])+C_['gold']*.8*strokes[:, None]; h = h+strokes*.15e-3; r = np.where(strokes > .5, .45, r)
+                if nm == 'robe':                                  # VELVET HAMMER couched in faded gold thread across the back, two lines
+                    back = (z < -.03)*(Nm[:, 2] < -.2); d = letters(-x, y-(info['ychest']+.005))
+                    strokes = ss(.0040, .0028, d)*back*(1-.6*ss(.6, .85, fbm(q, 5.)*.5+.5))              # worn letters
+                    c = c*(1-strokes[:, None])+C_['gold']*.85*strokes[:, None]; h = h+strokes*.18e-3; r = np.where(strokes > .5, .45, r)
                 else:
                     c = c*(1-.2*ss(info['y0']+.012, info['y0']+.002, y)[:, None])
                 C[m] = c; H[m] = h; R[m] = r
@@ -235,7 +268,13 @@ def painter(spec, info, body):
                 turn = np.sin((x+y*1.4+z)*2*np.pi/.022); grey = np.clip(.3+.5*k2+.3*ss(.5, .9, noise(q, 6., 5)), 0, 1)
                 C[m] = C_['wrap']*(.80+.08*turn[:, None])*(1-.28*grey[:, None]); H[m] = .03e-3*turn+.02e-3*k3; R[m] = .9
             elif nm == 'glasses':
-                C[m] = C_['glasses']*(1+.2*k1[:, None]); H[m] = 0; R[m] = .3
+                ln_ = np.zeros(len(p), bool)
+                for c0, n0 in info['lens']: ln_ |= (length(np.cross(p-c0, n0[None])) < .0168) & (np.abs((p-c0)@n0) < .0012)
+                C[m] = np.where(ln_[:, None], lin('#9aa6aa'), C_['glasses']*(1+.2*k1[:, None])); H[m] = 0; R[m] = np.where(ln_, .03, .3)
+            elif nm == 'curls':
+                c, h, r = paint_material(HAIRVOL, lin('#9a9a9e'), p, Nm, wear=nrm(V(0, -.3, -1.)))
+                cell = np.sin(q[:, 0]*.62)*np.sin(q[:, 1]*.62)*np.sin(q[:, 2]*.62)
+                C[m] = c*(.80+.22*cell[:, None]+.08*k2[:, None]); H[m] = h+.2e-3*cell; R[m] = r
             elif nm == 'prop_maul_haft':
                 t = (p-info['butt'])@info['up']; cap = ss(.050, .042, t); wrapz = ss(.06, .07, t)*ss(1.10, 1.0, t)
                 tape = np.sin(t*2*np.pi/.028+np.arctan2(x, z)); tc = C_['tape']*(.80+.15*tape[:, None])*(1+.15*k2[:, None])

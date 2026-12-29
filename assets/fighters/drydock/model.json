@@ -5,14 +5,14 @@
  "stride": 32,
  "box": {
   "lo": [
-   -0.766658,
-   -0.005488,
-   -0.386714
+   -0.768566,
+   -0.010014,
+   -0.379038
   ],
   "hi": [
-   0.759137,
-   2.539585,
-   0.694672
+   0.758176,
+   2.539605,
+   0.689717
   ]
  },
  "bones": [
@@ -1145,126 +1145,126 @@
  "lods": [
   {
    "vertexOffset": 0,
-   "vertexCount": 37444,
-   "indexOffset": 1198208,
-   "indexCount": 134517,
+   "vertexCount": 35951,
+   "indexOffset": 1150432,
+   "indexCount": 121380,
    "indexType": "uint16",
-   "triangles": 44839,
+   "triangles": 40460,
    "submeshes": [
     {
      "material": 0,
      "first": 0,
-     "count": 51462
+     "count": 47628
     },
     {
      "material": 1,
-     "first": 51462,
+     "first": 47628,
      "count": 5304
     },
     {
      "material": 2,
-     "first": 56766,
-     "count": 6660
+     "first": 52932,
+     "count": 6552
     },
     {
      "material": 3,
-     "first": 63426,
-     "count": 7800
+     "first": 59484,
+     "count": 7797
     },
     {
      "material": 4,
-     "first": 71226,
-     "count": 13968
+     "first": 67281,
+     "count": 13944
     },
     {
      "material": 6,
-     "first": 85194,
-     "count": 3939
+     "first": 81225,
+     "count": 4191
     },
     {
      "material": 7,
-     "first": 89133,
-     "count": 3768
+     "first": 85416,
+     "count": 7371
     },
     {
      "material": 8,
-     "first": 92901,
-     "count": 15828
+     "first": 92787,
+     "count": 15141
     },
     {
      "material": 11,
-     "first": 108729,
-     "count": 20214
+     "first": 107928,
+     "count": 2130
     },
     {
      "material": 13,
-     "first": 128943,
-     "count": 4623
+     "first": 110058,
+     "count": 11082
     },
     {
      "material": 14,
-     "first": 133566,
-     "count": 951
+     "first": 121140,
+     "count": 240
     }
    ]
   },
   {
-   "vertexOffset": 1467244,
-   "vertexCount": 13488,
-   "indexOffset": 1898860,
-   "indexCount": 37365,
+   "vertexOffset": 1393192,
+   "vertexCount": 14259,
+   "indexOffset": 1849480,
+   "indexCount": 35616,
    "indexType": "uint16",
-   "triangles": 12455,
+   "triangles": 11872,
    "submeshes": [
     {
      "material": 0,
      "first": 0,
-     "count": 6336
+     "count": 14508
     },
     {
      "material": 1,
-     "first": 6336,
+     "first": 14508,
      "count": 936
     },
     {
      "material": 2,
-     "first": 7272,
-     "count": 2856
+     "first": 15444,
+     "count": 2532
     },
     {
      "material": 3,
-     "first": 10128,
-     "count": 1506
+     "first": 17976,
+     "count": 1947
     },
     {
      "material": 6,
-     "first": 11634,
-     "count": 1599
+     "first": 19923,
+     "count": 3891
     },
     {
      "material": 7,
-     "first": 13233,
-     "count": 1488
+     "first": 23814,
+     "count": 2511
     },
     {
      "material": 8,
-     "first": 14721,
-     "count": 3588
+     "first": 26325,
+     "count": 3117
     },
     {
      "material": 11,
-     "first": 18309,
-     "count": 16308
+     "first": 29442,
+     "count": 1476
     },
     {
      "material": 13,
-     "first": 34617,
-     "count": 1869
+     "first": 30918,
+     "count": 4464
     },
     {
      "material": 14,
-     "first": 36486,
-     "count": 879
+     "first": 35382,
+     "count": 234
     }
    ]
   }
@@ -1408,38 +1408,38 @@
  "textures": {
   "skin_a": {
    "file": "skin_a.webp",
-   "width": 2048,
-   "height": 1024,
+   "width": 1024,
+   "height": 512,
    "srgb": false
   },
   "skin_b": {
    "file": "skin_b.webp",
-   "width": 2048,
-   "height": 1024,
+   "width": 1024,
+   "height": 512,
    "srgb": false
   },
   "gear_a": {
    "file": "gear_a.webp",
-   "width": 1024,
-   "height": 1024,
+   "width": 512,
+   "height": 512,
    "srgb": false
   },
   "gear_b": {
    "file": "gear_b.webp",
-   "width": 1024,
-   "height": 1024,
+   "width": 512,
+   "height": 512,
    "srgb": false
   },
   "hair_a": {
    "file": "hair_a.webp",
-   "width": 512,
-   "height": 512,
+   "width": 256,
+   "height": 256,
    "srgb": false
   },
   "hair_b": {
    "file": "hair_b.webp",
-   "width": 512,
-   "height": 512,
+   "width": 256,
+   "height": 256,
    "srgb": false
   }
  },
@@ -1890,126 +1890,126 @@
     "r": [
      0,
      0,
-     6
+     3
     ]
    },
    "index1_R": {
     "r": [
      0,
      0,
-     6
+     3
     ]
    },
    "index2_L": {
     "r": [
      0,
      0,
-     8
+     4
     ]
    },
    "index2_R": {
     "r": [
      0,
      0,
-     8
+     4
     ]
    },
    "index3_L": {
     "r": [
      0,
      0,
-     4
+     2
     ]
    },
    "index3_R": {
     "r": [
      0,
      0,
-     4
+     2
     ]
    },
    "middle1_L": {
     "r": [
      0,
      0,
-     6
+     4
     ]
    },
    "middle1_R": {
     "r": [
      0,
      0,
-     6
+     4
     ]
    },
    "middle2_L": {
     "r": [
      0,
      0,
-     10
+     6
     ]
    },
    "middle2_R": {
     "r": [
      0,
      0,
-     10
+     6
     ]
    },
    "middle3_L": {
     "r": [
      0,
      0,
-     4.5
+     3
     ]
    },
    "middle3_R": {
     "r": [
      0,
      0,
-     4.5
+     3
     ]
    },
    "ring1_L": {
     "r": [
      0,
      0,
-     6
+     5
     ]
    },
    "ring1_R": {
     "r": [
      0,
      0,
-     6
+     5
     ]
    },
    "ring2_L": {
     "r": [
      0,
      0,
-     12
+     8
     ]
    },
    "ring2_R": {
     "r": [
      0,
      0,
-     12
+     8
     ]
    },
    "ring3_L": {
     "r": [
      0,
      0,
-     5
+     3.5
     ]
    },
    "ring3_R": {
     "r": [
      0,
      0,
-     5
+     3.5
     ]
    },
    "pinky1_L": {
@@ -2030,28 +2030,28 @@
     "r": [
      0,
      0,
-     12
+     9
     ]
    },
    "pinky2_R": {
     "r": [
      0,
      0,
-     12
+     9
     ]
    },
    "pinky3_L": {
     "r": [
      0,
      0,
-     6.5
+     4.5
     ]
    },
    "pinky3_R": {
     "r": [
      0,
      0,
-     6.5
+     4.5
     ]
    },
    "hand_L": {
@@ -2395,7 +2395,7 @@
   "stoop_deg": 0.0
  },
  "memory": {
-  "textures_bytes": 36350634,
-  "buffers_bytes": 1973588
+  "textures_bytes": 9087658,
+  "buffers_bytes": 1920712
  }
 }

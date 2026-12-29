@@ -138,5 +138,5 @@ def moustache(F, rng, n=900, L=(13, 20), walrus=True):
     out = np.sign(p[:, 0])*(.08+.40*(x/(w+6))**1.5); d = nrm(np.stack([out, -1+0*x, .30+0*x], -1)); d = nrm(d-g*(d*g).sum(-1, keepdims=True)*.85+g*.25)
     L_ = rng.uniform(*L, len(p))*(1.0 if walrus else .6)*(1-.25*(x/(w+6))**2); P = [p-g*.3]; K = 4
     for i in range(1, K):
-        q = P[-1]+d*(L_/(K-1))[:, None]; gg = grad(F.field, q, .8); q = q+gg*np.maximum(1.1*i+.4-F.field(q), 0)[:, None]; P.append(q); d = nrm(d+V(0, -.35, .05)+rng.normal(0, .06, d.shape))
+        q = P[-1]+d*(L_/(K-1))[:, None]; gg = grad(F.field, q, .8); fq = F.field(q); q = q+gg*(np.maximum(1.1*i+.4-fq, 0)-np.maximum(fq-((2.6+2.4*i) if walrus else (1.8+1.3*i)), 0))[:, None]; P.append(q); d = nrm(d+V(0, -.35, .05)+rng.normal(0, .06, d.shape))   # combed flat: no spikes
     P = np.stack(P, 1); return dict(p=P, w=np.outer(rng.uniform(.9, 1.5, len(p)), [1.0, 1, .75, .30]), up=np.repeat(g[:, None], K, 1)+rng.normal(0, .2, (len(p), 1, 3)), seed=rng.random(len(p)), shade=rng.uniform(.55, 1.05, len(p)))

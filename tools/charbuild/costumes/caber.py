@@ -66,8 +66,8 @@ def build(B, S, spec):
         return T[i0, j0]*(1-a)*(1-b)+T[i1, j0]*a*(1-b)+T[i0, j0+1]*(1-a)*b+T[i1, j0+1]*a*b
     TH0 = .95; EDGE = -.62                                    # pleats behind |theta| > TH0; the apron's free edge on his right front
     def pleat(th, y, Rk):
-        back = ss(TH0, TH0+.25, np.abs(th)); deep = .0140*ss(yseat+.04, yseat-.12, y); ph = th*Rk/.064
-        s = ph-np.floor(ph); prof = ss(.0, .16, s)*ss(1., .84, s)                                 # box pleats: flat faces, rounded narrow folds between
+        back = ss(TH0, TH0+.25, np.abs(th)); deep = .0170*ss(yseat+.06, yseat-.08, y); ph = th*Rk/.064
+        s = ph-np.floor(ph); prof = ss(.0, .24, s)*ss(1., .76, s)                                 # box pleats: flat faces, rounded narrow folds between
         return back*deep*prof
     def hem_y(th):
         c = np.stack([np.cos(th)*80, np.sin(th)*80, np.zeros_like(th)], -1)
@@ -81,10 +81,15 @@ def build(B, S, spec):
         return th, rr, Rk+pleat(th, y, Rk)+apron
     def kilt_f(p):
         th, rr, Rk = kilt_geo(p); y = p[:, 1]
-        return np.maximum.reduce([np.abs(rr-Rk-TK/2)-TK/2, hem_y(th)-y, y-ytop])
+        return np.maximum.reduce([rr-Rk-TK, Rk-.022-rr, hem_y(th)-y, y-ytop])    # a thick wall: no thin sheet for the decimator to fold through
     def kilt_solid(p):                                          # the kilt's outside as a solid (for things that sit on it)
         th, rr, Rk = kilt_geo(p); y = p[:, 1]; return np.maximum.reduce([rr-Rk-TK, hem_y(th)-y, y-ytop])
-    parts.append(k.part('kilt', Fn(kilt_f), (-.46, yhem-.06, -.40), (.46, ytop+.01, .40), .0020, 4200, FABRIC, keep_out=False, weights=lambda v: k.skirt_weights(v, stiff=.6)))
+    fringe = []                                                # the fringed free edge of the front apron, down his right front
+    for y_ in np.linspace(yhem+.015, ytop-.05, 22):
+        th_e = np.array([EDGE]); r_e = float(tab(R, th_e, np.array([y_]))[0])+TK*.6
+        p0 = V(r_e*np.sin(EDGE), y_, zc+r_e*np.cos(EDGE)); tg = V(np.cos(EDGE), 0, -np.sin(EDGE))
+        fringe.append(Capsule(p0-tg*.002, p0-tg*.016+V(0, -.006, 0), .0024, .0018))
+    parts.append(k.part('kilt', Union([Fn(kilt_f)]+fringe, k=.002), (-.46, yhem-.06, -.40), (.46, ytop+.01, .40), .0020, 4200, FABRIC, keep_out=False, weights=lambda v: k.skirt_weights(v, stiff=.6)))
     # skin under the kilt and belt: the hips, and the thighs down to a hand above the hem (they show when he kicks)
     regions['kilt'] = lambda p: np.maximum.reduce([p[:, 1]-ytop+.004, (yhem+.15)-p[:, 1], np.abs(p[:, 0])-.40])
     # ================================================================== belt, buckle, kilt pin
@@ -98,7 +103,7 @@ def build(B, S, spec):
     pin_c = np.array([[np.sin(EDGE+.16)*.3, yhem+.12, zc+np.cos(EDGE+.16)*.3]]); pin_c = project(Fn(kilt_solid), pin_c, .004)[0]
     pin = Union([Capsule(pin_c+V(0, -.040, 0), pin_c+V(0, .040, 0), .0026, .0026), Capsule(pin_c+V(0, .040, 0), pin_c+V(.004, .048, .003), .0050, .0045),
                  Capsule(pin_c+V(0, -.040, 0), pin_c+V(-.004, -.052, .003), .0040, .0036)], k=.002)
-    parts.append(k.part('belt', Fn(belt_f), (-.46, yb-BH-.01, -.40), (.46, yb+BH+.01, .40), .0016, 500, LEATHER))
+    parts.append(k.part('belt', Fn(belt_f), (-.46, yb-BH-.01, -.40), (.46, yb+BH+.01, .40), .0014, 1200, LEATHER))
     parts.append(Part('irons', Union([buckle, pin], k=.001), np.minimum(bc, pin_c)-.08, np.maximum(bc, pin_c)+.08, .0009, 350, METAL))
     # ================================================================== sash: left shoulder, across the bare chest, to the right hip
     base = lambda p: np.minimum(f(p), np.minimum(kilt_solid(p), belt_f(p)))
@@ -110,9 +115,9 @@ def build(B, S, spec):
     SP = k.path(pts, 160, .003, field=base); SL = np.r_[0, np.cumsum(length(np.diff(SP, axis=0)))]
     def sash_f(p):
         d, t = _seg_dist(p, SP); w = .050+.016*ss(.40, .25, np.abs(t-.47))      # gathered narrow over the shoulder, spread on the chest and back
-        b = base(p); qa = np.abs(b-.0048)-.0040+.003; qb = d-w+.003
+        b = base(p); qa = np.abs(b-.0060)-.0055+.003; qb = d-w+.003
         return length(np.c_[np.maximum(qa, 0), np.maximum(qb, 0)])+np.minimum(np.maximum(qa, qb), 0)-.003   # rounded edges: no hard creases
-    parts.append(Part('sash', Fn(sash_f), SP.min(0)-.09, SP.max(0)+.09, .0020, 900, FABRIC, keep=lambda p: f(p) > -.002))
+    parts.append(Part('sash', Fn(sash_f), SP.min(0)-.09, SP.max(0)+.09, .0016, 2200, FABRIC, keep=lambda p: f(p) > -.002))
     # the end hanging over the kilt at the right hip, finished in a long fringe
     e0 = V(xh+.006, yh+.035, .00); e1 = V(xh-.010, yhem+.17, .025); efr = yhem+.17
     kb_f = lambda p: np.minimum(kilt_solid(p), belt_f(p))
@@ -174,12 +179,12 @@ def build(B, S, spec):
     hose = k.layer(hose_reg, .0030)
     def cuff_f(p):
         b = f(p); y = p[:, 1]; roll = .0022*gs((y-ytopH+.004)/.006, 1)
-        return np.maximum.reduce([np.abs(b-.0052-roll)-.0024-roll*.5, y-ytopH, ycuf-.004-y])
+        return np.maximum.reduce([b-.0076-roll*1.5, -b-.003, y-ytopH, ycuf-.004-y])
     flashes = []
     for sx in (1, -1):
         yf = ycuf+.010; c_ = project(f, np.array([[sx*(abs(k.bone('calf_L')[0])+.08), yf, .012]]), .0082)[0]; Rf = k.frame(nrm(V(sx, 0, .25)), (0, 1, 0))
         for dz_ in (-.014, .014): flashes.append(RBox(c_+V(0, -.030, dz_), (.0115, .036, .0018), .0012, Rf))
-    parts.append(k.part('hose', Union([hose, Fn(cuff_f)], k=.002), (-.40, yshoe-.04, -.25), (.40, ytopH+.02, .25), .0021, 800, FABRIC, keep_out=False))
+    parts.append(k.part('hose', Union([hose, Fn(cuff_f)], k=.002), (-.40, yshoe-.04, -.25), (.40, ytopH+.02, .25), .0018, 2400, FABRIC, keep_out=False))
     parts.append(Part('flashes', Union(flashes, k=.001), (-.40, ycuf-.10, -.12), (.40, ycuf+.04, .14), .0010, 100, FABRIC))
     regions['hose'] = lambda p: np.maximum(hose_reg(p), p[:, 1]-(ycuf-.015))
     # ================================================================== heavy ghillie brogues
@@ -188,13 +193,13 @@ def build(B, S, spec):
         y = p[:, 1]; b = f(p); shell = np.maximum(b-.0050-.0010*ss(yshoe-.02, yshoe, y), y-yshoe)
         sole = np.maximum.reduce([f(np.c_[p[:, 0], np.maximum(y, .022), p[:, 2]])-.0085, y-.021, -y-.0004])
         welt = np.maximum(f(np.c_[p[:, 0], np.full(len(p), .026), p[:, 2]])-.0105, np.abs(y-.024)-.0035)
-        tongue = np.maximum.reduce([np.abs(b-.0068)-.0022, np.abs(np.abs(p[:, 0])-fx)-.030, p[:, 2]-(J['ankle'][2]+.075), (J['ankle'][2]+.01)-p[:, 2], y-(yshoe+.030), yank-.03-y])
+        tongue = np.maximum.reduce([np.maximum(b-.0092, .0020-b), np.abs(np.abs(p[:, 0])-fx)-.030, p[:, 2]-(J['ankle'][2]+.075), (J['ankle'][2]+.01)-p[:, 2], y-(yshoe+.030), yank-.03-y])
         lx = np.abs(p[:, 0])-fx; lz = p[:, 2]-J['ankle'][2]; thong = np.full(len(p), 1.)   # crossed thongs round the ankle, over the hose
         for yl, sl in ((yshoe+.022, .55), (yshoe+.022, -.55), (yshoe+.055, .45), (yshoe+.055, -.45)):
-            thong = np.minimum(thong, np.maximum(np.abs(b-.0060)-.0022, np.abs(y-yl-sl*lx*np.sign(lz+.04))-.0028))
+            thong = np.minimum(thong, np.maximum(np.maximum(b-.0084, .0010-b), np.abs(y-yl-sl*lx*np.sign(lz+.04))-.0028))
         thong = np.maximum(thong, y-(yshoe+.075))
         return np.minimum.reduce([shell, sole, welt, tongue, thong])
-    parts.append(k.part('brogues', Fn(shoe_f), (-.40, -.005, -.20), (.40, yshoe+.09, .40), .0017, 800, LEATHER))
+    parts.append(k.part('brogues', Fn(shoe_f), (-.40, -.005, -.20), (.40, yshoe+.09, .40), .0014, 1800, LEATHER))
     regions['brogues'] = lambda p: np.maximum(p[:, 1]-yshoe+.002, np.abs(p[:, 0])-.40)
     # ================================================================== leather strap on the left wrist
     def wrist_f(p):
@@ -208,9 +213,9 @@ def build(B, S, spec):
         ye = -84.+70.*ss(36, 66, x); ze = -12.-33.*ss(-110, -150, y)                         # the cheek line and the back edge under the ear
         w = ss(ye, ye-16., y)*ss(ze, ze+14., z)*ss(-172., -150., y)                              # thin at the edges, so the beard grows out of the face
         th = (1.4+(10.6+9.*ss(-40, -120, y)+2.*noise(q, 12., 11))*w)*mm2m
-        return np.maximum.reduce([f(p)-th, (y-ye-1.)*mm2m, (ze-1.-z)*mm2m, (-174.-y)*mm2m])     # jaw, chin and throat only: the blobs hang below
+        return rmax([f(p)-th, (y-ye-1.)*mm2m, (ze-1.-z)*mm2m, (-174.-y)*mm2m], .006)      # rounded: no flat cut faces under the jaw     # jaw, chin and throat only: the blobs hang below
     blobs = []
-    for i, (w_, d_) in enumerate(((.080, .042), (.098, .046), (.100, .044), (.092, .040), (.076, .032), (.052, .024))):
+    for i, (w_, d_) in enumerate(((.078, .038), (.090, .040), (.084, .036), (.062, .028))):      # a full but shorter beard; the braid carries the length
         y_ = chin[1]-.030-i*.036; z_ = k.front_z(0., y_)+d_*.45; blobs.append(Ellipsoid(V(0, y_, z_), (w_, .046, d_)))
     def beard_f(p):
         d = Union([Fn(jaw_f, chin-V(.18, .18, .22), chin+.18)]+blobs, k=.030)(p); q = p*1000.
@@ -223,9 +228,9 @@ def build(B, S, spec):
     lo_ = np.minimum(np.minimum(blo, bhi), V(-.17, ybeard-.07, -.06)); hi_ = np.maximum(np.maximum(blo, bhi), V(.17, chin[1], .32))   # roomy: a box that clips the mass leaves a flat wall
     parts.append(Part('beard', Fn(beard_f), lo_, hi_, .0018, 2400, HAIRVOL, keep=lambda p: f(p) > -.002, weights=beard_w))
     # ================================================================== the braid from the beard's lower centre, ending in the iron plough ring
-    ytip = Y['chest']-.150; y_b0 = chin[1]-.17
+    ytip = Y['chest']-.170; y_b0 = chin[1]-.10
     zb0 = blobs[-2].c[2]+blobs[-2].r[2]*.55
-    bp = [(0., y, k.front_z(0.004, y)+.014+(zb0-k.front_z(0.004, y_b0)-.014)*ss(ytip+.06, y_b0, y)) for y in np.linspace(y_b0, ytip, 12)]
+    bp = [(0., y, k.front_z(0.004, y)+.026+(zb0-k.front_z(0.004, y_b0)-.014)*ss(ytip+.06, y_b0, y)) for y in np.linspace(y_b0, ytip, 12)]
     bp = _poly(bp, 60)
     tt = np.linspace(0, 1, len(bp)); tang = nrm(np.gradient(bp, axis=0)); side = -nrm(np.cross(tang, V(0, 0, 1))); fwd = nrm(np.cross(side, tang))
     wid = .025-.007*tt; strands = []; turns = 6.5
@@ -323,8 +328,8 @@ def painter(spec, info, body):
                     t = np.zeros(len(p)); sd = nrm(np.c_[x*1.2, -np.ones(len(p)), (z-info['chin'][2])*.4])
                 fl = q-sd*(q*sd).sum(1, keepdims=True)                                          # across the strands only: long streaks, sized for the 2.7 mm texel
                 st = noise(fl, 6., 21)*.6+noise(fl, 14., 22)*.4; c = C_['hair']*(.80+.30*np.clip(.5+st, 0, 1))[:, None]
-                streak = ss(.15, .55, noise(fl, 11., 4))*.70
-                c = c*(1-streak[:, None])+C_['white']*.85*streak[:, None]; h = .05e-3*st; r = .55+.10*np.clip(st, -1, 1)
+                streak = ss(.25, .65, noise(fl, 11., 4))*.35
+                c = c*(1-streak[:, None])+C_["white"]*.85*streak[:, None]; h = .16e-3*st; r = .78+.08*np.clip(st, -1, 1)
                 if nm == 'braid': c[t > .985] = C_['leather']*.7
                 C[m] = c; H[m] = h; R[m] = r
             else:

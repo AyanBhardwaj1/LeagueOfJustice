@@ -27,8 +27,9 @@ def build(B, S, spec):
     def sreg(p): return np.minimum(tor(p), arm_reg(p, -.2, t_roll))
     def sth(p):
         ta = side_t(p); arm = side_d(p) < .16
-        roll = ss(t_roll-.18, t_roll-.13, ta)*arm; rib = .0050*np.cos((ta-t_roll)*np.pi/.055)**2*roll
-        return .0038+.0085*roll+rib
+        roll = ss(t_roll-.18, t_roll-.13, ta)*arm; rib = .0065*np.cos((ta-t_roll)*np.pi/.050)**2*roll
+        lump = .0030*np.clip(noise(p*1000., 18., 7), -1, 1)*roll                              # bunched, uneven turns of cloth
+        return .0038+.0110*roll+rib+lump
     def collar(p):                                                                         # a soft collar standing at the back of the neck
         q = k.head_mm(p); r = np.maximum.reduce([q[:, 1]-(-176.), -200.-q[:, 1], q[:, 2]-(-10.)])*hs; return np.maximum(f(p)-.0060, r)
     shirt = Fn(lambda p: np.minimum(np.maximum(f(p)-sth(p), sreg(p)), collar(p)))
@@ -54,7 +55,7 @@ def build(B, S, spec):
     def ap_reg(p):                                                                         # the front panel's outline
         yy = p[:, 1]; w = np.interp(yy, ys_, [.250*sc, .205*sc, .165*sc, .118*sc, .108*sc]); zcut = np.interp(yy, ys_, [-.035, -.025, -.012, .02, .03])
         return np.maximum.reduce([np.abs(p[:, 0])-w, zcut-p[:, 2], hem-yy, yy-y_top])
-    t_ap = .0052; y_join = y['waist']-.06
+    t_ap = .0085; y_join = y['waist']-.06
     def apron_solid(p, fb=None):
         fb = f(p) if fb is None else fb
         u = smin(fb-.0115, hull(p)-.009, .012); u = np.where(p[:, 1] > y_join, u, 1.)
@@ -68,13 +69,17 @@ def build(B, S, spec):
         ns.append(k.path([V(s_*.098*sc, y_top-.006, k.front_z(s_*.098*sc, y_top)+.01), V(s_*.085*sc, y['neck']-.005, .02), V(s_*.070*sc, y['neck']+.030, -.010),
                           V(s_*.040*sc, y['neck']+.040, -.055), V(0, y['neck']+.040, -.068)], 30, .0055))
     yt = y['waist']-.01
+    for s_ in (1, -1):                                                                     # cross-back straps from the neck loop down to the waist tie
+        ns.append(k.path([V(s_*.040*sc, y['neck']+.040, -.055), V(-s_*.06*sc, y['chest']+.02, k.back_z(-s_*.06*sc, y['chest']+.02)-.004),
+                          V(-s_*.13*sc, yt+.01, k.back_z(-s_*.13*sc, yt+.01)-.006)], 30, .0055))
     tie = k.path([V(.165*sc, yt, -.02), V(.12*sc, yt, k.back_z(.12*sc, yt)-.01), V(0, yt, k.back_z(0, yt)-.01), V(-.12*sc, yt, k.back_z(-.12*sc, yt)-.01), V(-.165*sc, yt, -.02)], 40, .0050)
     knot_c = k.on(V(0, yt, k.back_z(0, yt))[None], .012)[0]
-    bow = Union([Ellipsoid(knot_c, (.014, .011, .009)), Capsule(knot_c, knot_c+V(.03, -.11, -.008), .009, .007), Capsule(knot_c, knot_c+V(-.022, -.13, -.006), .009, .007)], k=.005)
+    kb = knot_c+V(0, 0, -.006); bow = Union([Ellipsoid(kb, (.018, .014, .011)), Ellipsoid(kb+V(.028, .004, -.002), (.026, .013, .008)), Ellipsoid(kb+V(-.028, .004, -.002), (.026, .013, .008)),
+                 Capsule(kb, kb+V(.03, -.12, -.010), .010, .008), Capsule(kb, kb+V(-.022, -.14, -.008), .010, .008)], k=.005)
     def straps(p):
         fb = f(p); o = np.full(len(p), 1.)
-        for P in ns: d, _ = _seg_dist(p, P); o = np.minimum(o, np.maximum(d-.0095, np.abs(fb-.0065)-.0028))
-        d, _ = _seg_dist(p, tie); o = np.minimum(o, np.maximum(d-.0115, np.abs(fb-.0060)-.0026))
+        for P in ns: d, _ = _seg_dist(p, P); o = np.minimum(o, np.maximum(d-.0105, np.abs(fb-.0085)-.0032))
+        d, _ = _seg_dist(p, tie); o = np.minimum(o, np.maximum(d-.0130, np.abs(fb-.0085)-.0032))
         return np.minimum(o, bow(p))
     # sling: a leather strap from the pipe over the right shoulder and across the chest (computed with the pipe below)
     # ---------------------------------------------------------------- blowpipe across the back, gather up behind the left shoulder
@@ -82,10 +87,10 @@ def build(B, S, spec):
     p_top = V(.30*sc, y['shoulder']+.30*sc, 0.); p_bot = V(-.27*sc, y['hip']-.33*sc, 0.)
     p_top[2] = bz(.12*sc, y['shoulder'])-.020; p_bot[2] = bz(-.10*sc, y['hip'])-.01
     pd = nrm(p_top-p_bot); mid = (p_top+p_bot)/2; Lp = 1.50*sc; a_ = mid-pd*Lp/2; b_ = mid+pd*Lp/2
-    pipe = Union([k.cyl(a_, b_, .0135*sc, .0118*sc), k.cyl(a_+pd*.02, a_+pd*.10, .0170*sc, .0150*sc), k.cyl(a_+pd*.32, a_+pd*.62, .0185*sc, .0165*sc),
-                  Capsule(a_-pd*.006, a_+pd*.03, .0105, .0075)], k=.003)
+    pipe = Union([k.cyl(a_, b_, .0135*sc, .0118*sc), k.cyl(b_-pd*.02, b_-pd*.10, .0170*sc, .0150*sc), k.cyl(b_-pd*.32, b_-pd*.62, .0185*sc, .0165*sc),
+                  Capsule(b_+pd*.006, b_-pd*.03, .0105, .0075)], k=.003)
     gc = b_+pd*.070*sc; gx = nrm(np.cross(pd, V(0, 0, 1))); gR = np.stack([gx, pd, np.cross(gx, pd)], 1)
-    gc = b_+pd*.045*sc; gather = Union([Ellipsoid(gc, (.052*sc, .046*sc, .048*sc), gR), Capsule(b_-pd*.02, gc, .016, .030)], k=.015)
+    gc = a_-pd*.045*sc; gather = Union([Ellipsoid(gc, (.052*sc, .046*sc, .048*sc), gR), Capsule(a_+pd*.02, gc, .016, .030)], k=.015)
     sl = k.path([a_+pd*.40, V(-.14*sc, y['chest'], k.back_z(-.14*sc, y['chest'])-.006), V(-.12*sc, y['shoulder']+.03, -.03), V(-.10*sc, y['shoulder']-.02, .05),
                  V(-.02*sc, y['chest']-.02, k.front_z(-.02*sc, y['chest']-.02)+.012), V(.10*sc, y['waist']+.06, k.front_z(.10*sc, y['waist']+.06)+.014), a_+pd*1.12], 60, .0130)
     def sling(p):
@@ -108,16 +113,21 @@ def build(B, S, spec):
     # fused glass scales over the front of the apron: thin pointed lozenges lying on the leather, lifted at the lower tip,
     # overlapping like scales and densest toward the hem
     scales = []
-    for i in range(70):
-        yy = hem+.03+(y_top-.06-hem-.03)*(1-np.sqrt(rng.random())); w_ = float(np.interp(yy, ys_, [.250*sc, .205*sc, .165*sc, .118*sc, .108*sc]))*.80
-        x0 = (rng.random()*2-1)*w_*1.15; c0 = k.on(V(x0, yy, .30)[None], .0016, field=ap_s)[0]
-        if c0[2] < .0 or abs(c0[1]-yy) > .03: continue
-        e = 3e-4; g = nrm(np.array([ap_s((c0+e*np.eye(3)[j])[None])[0]-ap_s((c0-e*np.eye(3)[j])[None])[0] for j in range(3)]))
-        tilt = rng.normal(0, .45); dn = nrm(V(np.sin(tilt)*.7, -1., 0)-g*(V(np.sin(tilt)*.7, -1., 0)@g)); no = nrm(g-dn*.20); sd = nrm(np.cross(dn, no)); nz = np.cross(sd, dn)
-        R_ = np.stack([sd, dn, nz], 1); L = (.026+.026*rng.random())*sc*(1+.5*ss(y['waist'], hem, yy)); W_ = L*(.30+.22*rng.random())
-        cc = c0+dn*L*.25+no*.0012; box = RBox(cc, (W_, L*.5, .0017), .0008, R_)
-        scales.append(Fn(lambda p, cc=cc, R_=R_, L=L, W_=W_, box=box: np.maximum(box(p), np.abs(((p-cc)@R_)[:, 0])-W_*(.62-((p-cc)@R_)[:, 1]/L*.9)), cc-L, cc+L))
-        shard_info.append((cc, R_, L, W_, int(rng.integers(0, 6))))
+    nrow = 13; row_y = np.linspace(y_top-.05, hem+.05, nrow)
+    for ri, yy in enumerate(row_y):                                                       # regular overlapping rows, brick-offset, over the whole front
+        w_ = float(np.interp(yy, ys_, [.250*sc, .205*sc, .165*sc, .118*sc, .108*sc]))*1.12
+        dy_ = (row_y[0]-row_y[-1])/(nrow-1); L = dy_*1.55*(.72+.50*ss(y['chest'], hem, yy)); pitch = L*.70; ncol = max(3, int(2*w_/pitch))
+        for ci in range(ncol):
+            x0 = -w_+(ci+.5+.5*(ri % 2))*(2*w_/ncol)+rng.normal(0, .003)
+            if abs(x0) > w_*.97 or (yy > y['chest']-.04 and rng.random() < .40): continue   # leather shows between the scales on the bib
+            c0 = k.on(V(x0, yy, .30)[None], .0016, field=ap_s)[0]
+            if c0[2] < .0 or abs(c0[1]-yy) > .03: continue
+            e = 3e-4; g = nrm(np.array([ap_s((c0+e*np.eye(3)[j])[None])[0]-ap_s((c0-e*np.eye(3)[j])[None])[0] for j in range(3)]))
+            tilt = rng.normal(0, .12); dv = V(np.sin(tilt), -1., 0); dn = nrm(dv-g*(dv@g)); no = nrm(g-dn*.30); sd = nrm(np.cross(dn, no)); nz = np.cross(sd, dn)
+            R_ = np.stack([sd, dn, nz], 1); Ls = L*(.92+.16*rng.random()); W_ = Ls*.46
+            cc = c0+dn*Ls*.20+no*(.0020+.0026*(ri % 2)); box = RBox(cc, (W_, Ls*.5, .0034), .0014, R_)
+            scales.append(Fn(lambda p, cc=cc, R_=R_, L=Ls, W_=W_, box=box: np.maximum(box(p), np.abs(((p-cc)@R_)[:, 0])-W_*(.70-((p-cc)@R_)[:, 1]/L*.95)), cc-Ls, cc+Ls))
+            shard_info.append((cc, R_, Ls, W_, int(rng.integers(0, 6))))
     glass = Union(shards+scales, k=.0006)
     gl_lo = np.min([s[0] for s in shard_info], 0)-.09; gl_hi = np.max([s[0] for s in shard_info], 0)+.09
     # ---------------------------------------------------------------- trousers, spats and steel-toe boots
@@ -174,7 +184,7 @@ def build(B, S, spec):
     parts = [
         Part('shirt', shirt, (-.55, y['pelvis']-.06, -.20), (.55, k.from_head_mm(V(0, -170, 0))[1], .20), .0020, 2700, FABRIC, keep=lambda p: (f(p) > -.002) & ((apron_solid(p) > -.002) | (ap_reg(p) > -.012))),
         Part('apron', apron, (-.32, hem-.01, -.26), (.32, y['shoulder']+.09, .24), .0016, 5000, LEATHER, keep=keep_out, weights=ap_w),
-        Part('glass', glass, gl_lo, gl_hi, .0008, 3200, NACRE, keep=None, weights=ap_w),
+        Part("glass", glass, gl_lo, gl_hi, .0008, 7000, NACRE, keep=None, weights=ap_w),
         Part('trousers', trousers, (-.30, y['boot']-.06, -.20), (.30, y['waist']+.04, .20), .0024, 1100, FABRIC, keep=lambda p: (f(p) > -.002) & ((apron_solid(p) > -.001) | (ap_reg(p) > -.012))),
         Part('boots', boots, (-.25, -.005, -.14), (.25, spat_top+.02, .32), .0017, 1600, LEATHER, keep=keep_out),
         Part('glove', glove, (-.75, .60, -.20), (-.25, 1.15, .30), .0010, 900, LEATHER, keep=keep_out),
@@ -195,7 +205,7 @@ def painter(spec, info, body):
     bootc = lin(cov.get('spats + boots', {}).get('color', '#3a2a1e')); red = lin(cov.get('bandana', {}).get('color', '#c0392b')); glovec = lin(cov.get('glove', {}).get('color', '#a07a52'))
     steel = lin(prp.get('blowpipe', {}).get('color', '#b8c0c4')); brass = lin('#b08a3c'); gogc = lin(prp.get('goggles', {}).get('color', '#6a5a3a')); gold = lin('#ff8a2a')
     wood = lin('#7a5232'); hairc = lin(spec.get('hair', {}).get('color', '#120c0a'))
-    glass_cols = np.stack([lin('#b07a34'), lin('#5a7a44'), lin('#a8b8b8'), lin('#7a4030'), lin('#c09a4a'), lin('#4a6a72')])
+    glass_cols = np.stack([lin('#c8801e'), lin('#3f8a3a'), lin('#2a4aa8'), lin('#c8d4d0'), lin('#d09a30'), lin('#5a4c44')])   # amber, bottle green, cobalt, clear
     hem, y_top = info['hem'], info['y_top']
 
     def paint(P, N, mat, part):
@@ -216,10 +226,15 @@ def painter(spec, info, body):
                 grit = on & (seed < dens*.25); c = np.where(grit[:, None], c*.6+gc*.25, c); r = np.where(grit, .25, r)   # melted glass grit and burns, not printed scales
                 C[m] = c; H[m] = h; R[m] = r
             elif nm == 'glass':
-                c = np.tile(glass_cols[2], (len(p), 1)); r = np.full(len(p), .06)
-                for (cc, Rr, L, W_, gi) in info['shards']:
-                    near = length(p-cc) < L*.9; c[near] = glass_cols[(gi*2) % 6]*(1.0+.35*g1[near, None])
-                C[m] = c; H[m] = .03e-3*g3; R[m] = r
+                from scipy.spatial import cKDTree
+                cs_ = np.array([s_[0] for s_ in info['shards']]); gi_ = np.array([s_[4] for s_ in info['shards']])
+                dd, ii = cKDTree(cs_).query(p, 1); col = glass_cols[np.array([0, 3, 5, 4, 1, 2])[gi_[ii]]]; col = col*.7+(col@V(.3, .6, .1))[:, None]*.3   # mostly amber and clear, some green, a little cobalt
+                fac = np.clip(.5+.5*nn@nrm(V(.3, .8, .5)), 0, 1)                           # thick fused glass: deep in the body, bright on the facets
+                c = col*(.30+.22*fac[:, None])*(1+.12*g1[:, None])
+                edge = ss(.35, .05, np.abs(nn[:, 2]))
+                c = c+lin('#f0e0b8')*.12*edge[:, None]
+                c = c+lin('#fff4dc')*.30*ss(.5, .15, np.abs(nn[:, 2]))[:, None]*ss(.08, .30, np.abs(nn[:, 1]))[:, None]
+                C[m] = c; H[m] = .02e-3*g3; R[m] = .07+.05*edge
             elif nm == 'shirt':
                 c, h, r = paint_material(FABRIC, shirtc, p, nn, seed=14)
                 ta = np.where(x >= 0, k.arm_t(p, 1)[0], k.arm_t(p, -1)[0]); roll = (ta > info['t_roll']-.16) & (ta < 1.0)
@@ -259,7 +274,7 @@ def painter(spec, info, body):
                 c = steel*(1+.05*g2[:, None]); r = .22+.08*np.clip(g2, 0, 1)
                 grip = (t > .21) & (t < .42); c = np.where(grip[:, None], wood*(1+.15*g1[:, None]), c); r = np.where(grip, .7, r)
                 mouth = t < .075; c = np.where(mouth[:, None], brass*(1+.1*g2[:, None]), c); r = np.where(mouth, .3, r)
-                heat = ss(.80, 1.0, t); c = c*(1-heat[:, None]*.55)+heat[:, None]*lin('#4a3a5a')*.35          # heat tint toward the gather
+                heat = ss(.20, .0, t); c = c*(1-heat[:, None]*.55)+heat[:, None]*lin('#4a3a5a')*.35          # heat tint toward the gather
                 C[m] = c; H[m] = .003e-3*g3; R[m] = r
             elif nm == 'gather':
                 core = np.clip(.6+.6*fbm(q, 18.), 0, 1); C[m] = gold*(.55+.30*core[:, None])+lin('#ffd890')*.25*ss(.7, 1., core)[:, None]; R[m] = .1

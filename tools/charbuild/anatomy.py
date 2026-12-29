@@ -135,13 +135,13 @@ def build(spec, head_face=None):
     side.append(Capsule(V(.115*s, y(.705), -.066*s), sh+du*.075*s+V(0, -.010, -.022)*s, .025*s*(.8+.4*m), .013*s))
     G0 = len(side)
     # ---- arm: one axis through shoulder, elbow, wrist; sections in (s, half side width, half front depth)
-    a = ar*(.93+.22*m)
+    a = ar*(.90+.36*m)
     arm = Limb([sh-du*.050*s, (sh+el)/2+V(0, .0, .004), el, (el+wr)/2, wr+(wr-el)/np.linalg.norm(wr-el)*.004], V(0, 0, 1),
         [(0, .030*a, .032*a), (.06, .044*a, .047*a), (.14, .046*a, .049*a), (.30, .043*a, .047*a), (.44, .040*a, .044*a), (.53, .038*a, .038*a), (.58, .041*a, .036*a),
          (.64, .041*a, .040*a), (.72, .037*a, .036*a), (.84, .028*a, .029*a), (.94, .0205, .0275), (1, .0195, .0272)],
-        bumps=[(.27, 0, .09, 48, .0075*m), (.30, 180, .12, 45, .0060*m), (.22, 140, .07, 30, .0045*m),    # biceps, triceps long and lateral heads
-               (.36, 95, .07, 22, -.0025*m),                                                    # groove between biceps and triceps on the outside
-               (.67, 60, .08, 32, .0055*m), (.68, -40, .08, 40, .0042*m), (.66, 160, .09, 40, .003*m),   # brachioradialis, flexors, extensors
+        bumps=[(.27, 0, .09, 48, .0075*m*a**.8), (.30, 180, .12, 45, .0060*m*a**.8), (.22, 140, .07, 30, .0045*m*a**.8),    # biceps, triceps long and lateral heads
+               (.36, 95, .07, 22, -.0025*m*a**.8),                                                    # groove between biceps and triceps on the outside
+               (.67, 60, .08, 32, .0055*m*a**.8), (.68, -40, .08, 40, .0042*m*a**.8), (.66, 160, .09, 40, .003*m*a**.8),   # brachioradialis, flexors, extensors
                (.57, 180, .015, 30, .004), (.56, 95, .018, 18, .0025), (.56, -90, .018, 18, .0030)],     # olecranon and the two epicondyles
         name='arm', cap0=.02, cap1='flat')
     side.append(arm)

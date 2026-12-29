@@ -34,7 +34,10 @@ def coat_weights(k, S, B, yw, stiff=.5):
     (pelvis and the nearer thigh, never the calves) over the ten centimetres below the waist."""
     import rig
     def w(v):
-        a = ss(yw, yw-.10, v[:, 1])[:, None]; return (1-a)*rig.weights(S, B, v)[0]+a*k.skirt_weights(v, stiff=stiff)
+        a = ss(yw, yw-.10, v[:, 1])
+        for s_ in (1, -1):                                                                   # the sleeves hang below the waist in the bind pose: they stay on the arm
+            t_, d_ = k.arm_t(v, s_); a = np.where((v[:, 0]*s_ > .05) & (t_ > .2) & (d_ < .13), 0., a)
+        a = a[:, None]; return (1-a)*rig.weights(S, B, v)[0]+a*k.skirt_weights(v, stiff=stiff)
     return w
 
 def build(B, S, spec):
@@ -51,7 +54,12 @@ def build(B, S, spec):
     upper = k.layer(creg, ct)
     # the skirt: faceted panels from the waist, the hem on the diagonal (knee in front, calf behind), open at the front
     yw = Y['waist']-.010; ykn = Y['knee']+.02; ycalf = Y['knee']-.20; zc = float(J['hip'][2])
-    R, yy, th_ = drape(f, ycalf-.05, yw+.04, zc); R = R+(.0065+.016*ss(yw, ykn, yy)+.020*ss(Y['hip'], ycalf, yy)**2)[None, :]
+    def f_noarm(p):                                                                        # the skirt hangs from the hips, not round the hands
+        o = f(p)
+        for s_ in (1, -1):
+            t_, d_ = k.arm_t(p, s_); o = np.where((p[:, 0]*s_ > xarm-.04) & (t_ > .35) & (d_ < np.where(t_ > 1.8, .26, .10)), np.maximum(o, .05), o)
+        return o
+    R, yy, th_ = drape(f_noarm, ycalf-.05, yw+.04, zc); R = R+(.0065+.016*ss(yw, ykn, yy)+.020*ss(Y['hip'], ycalf, yy)**2)[None, :]
     NF = 14; fa = np.linspace(-np.pi, np.pi, NF, endpoint=False)+np.pi/NF                       # facet corners
     RF = np.stack([np.interp(fa, th_, R[:, j], period=2*np.pi) for j in range(len(yy))], 1)
     def Rk(th, y):
@@ -63,7 +71,7 @@ def build(B, S, spec):
     def skirt_f(p):
         x, y, z = p[:, 0], p[:, 1], p[:, 2]-zc; th = np.arctan2(x, z); rr = np.hypot(x, z)
         hem = ykn+(ycalf-ykn)*(1-np.cos(th))/2
-        gapw = .05+.20*ss(yw, ykn, y)                                                      # radians either side of the front
+        gapw = .025+.11*ss(yw, ykn, y)                                                      # radians either side of the front
         return np.maximum.reduce([np.abs(rr-Rk(th, y)-.0036)-.0036, hem-y, y-(yw+.02), gapw-np.abs(th)])
     shoulders = []
     for s in (1, -1):                                                                        # hard folded-card shoulders standing past the deltoid, sewn into the coat
@@ -93,10 +101,11 @@ def build(B, S, spec):
     regions['boots'] = boot_reg
     # ================================================================== hijab: close round the face, smooth over the neck to the shoulders and top of the chest
     def face_open(q):                                                                          # the oval the face shows through
-        return 1.-np.sqrt((q[:, 0]/64.)**2+((q[:, 1]+38.)/(92.))**2)
+        return 1.-np.sqrt((q[:, 0]/57.)**2+((q[:, 1]+27.)/(77.))**2)
     def hij_mm(q):
         b = hbase(q); th = 8.+3.*ss(40., 110., q[:, 1])
-        head = b-th
+        fold = 2.5*gs((np.abs(q[:, 0])-58.)/5., 1)*ss(-10., 20., q[:, 1])*ss(80., 30., q[:, 1])*(q[:, 2] > -10.)   # a crisp fold at each temple
+        head = np.maximum(b-th-fold, -(b-1.5))                                                # a shell over the head, hollow inside
         return smax(head, np.where(q[:, 2] > 20., face_open(q)*40., -1.), 4.)
     neck_c = V(0., Y['neck']+.015, float(k.bone('neck')[2]))
     def hij(p):
@@ -105,7 +114,8 @@ def build(B, S, spec):
         rx = .060+.110*cone_y**.8; rz = .065+.060*cone_y**.8
         dd = np.hypot(p[:, 0]/rx, (p[:, 2]-neck_c[2]-.010*cone_y)/rz)-1.; drape_ = dd*np.minimum(rx, rz)
         drape_ = np.maximum.reduce([drape_, (Y['shoulder']-.075)-p[:, 1], p[:, 1]-(neck_c[1]+.10)])
-        shell = smin(h, drape_, .025)
+        neckw = np.maximum.reduce([f(p)-.0105, (Y['shoulder']-.06)-p[:, 1], (k.head_mm(p)[:, 1]+60.)*hs])   # wrapped snug round the throat and nape
+        shell = smin(smin(h, drape_, .025), neckw, .015)
         open_ = np.where(k.head_mm(p)[:, 2] > 20., face_open(q)*40.*hs, -1.)
         return smax(np.maximum(shell, -(f(p)-.0035)), open_, .004)
     hlo = np.minimum(k.from_head_mm(V(-125, -260, -130)), V(-.22, Y['shoulder']-.10, -.20)); hhi = np.maximum(k.from_head_mm(V(125, 160, 130)), V(.22, Y['neck'], .20))
@@ -155,8 +165,8 @@ def painter(spec, info, body):
                 a = np.stack([x, x*.5+y*.866, -x*.5+y*.866], 1)/.13; fr = np.abs(a-np.round(a))                # a triangular panel lattice
                 seam = (fr.min(1) < .020); cell = np.floor(a).astype(int)@np.array([7, 13, 29]); shade = ((cell*2654435761) % 997)/997.
                 grid = (np.abs(np.sin(x*2*np.pi/.025)) < .05) | (np.abs(np.sin(y*2*np.pi/.025)) < .05)          # faint drafting lines
-                c = c*(1-.05*shade[:, None]); c = np.where(grid[:, None], c*.97+C_['line']*.03, c); c = np.where(seam[:, None], C_['seam'], c)
-                C[m] = c; H[m] = h-.04e-3*seam; R[m] = .75
+                c = c*(.90+.10*shade[:, None])*(1-.05*np.clip(-Nm[:, 1], 0, 1)[:, None]); c = np.where(grid[:, None], c*.97+C_['line']*.03, c); c = np.where(seam[:, None], C_['seam'], c)
+                C[m] = c; H[m] = h-.16e-3*seam+.05e-3*shade; R[m] = .75
             elif nm == 'hijab':
                 c, h, r = paint_material(CLOTH, C_['hijab'], p, Nm, seed=5); C[m] = c; H[m] = h; R[m] = .8
             elif nm == 'trousers':

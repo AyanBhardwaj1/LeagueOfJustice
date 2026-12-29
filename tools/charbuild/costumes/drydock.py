@@ -58,7 +58,8 @@ def build(B, S, spec):
     def th_t(p):
         t = np.minimum(k.arm_t(p, 1)[0], k.arm_t(p, -1)[0]); arm = np.abs(p[:, 0]) > xarm
         bunch = .0060*ss(1.04, 1.12, t)*(1+.5*np.sin(t*60+3*noise(p*1000., 25., 5)))
-        return .0030+arm*bunch
+        delt = gs((t-.10)/.22, 1)*arm
+        return .0045+.0030*delt+arm*bunch
     th_out = lambda p: f(p)-th_t(p)
     parts.append(k.part('thermal', k.layer(th_reg, th_t), (-.85, Y['waist']-.10, -.28), (.85, Y['neck']+.10, .28), .0021, 1400, CLOTH, keep_out=False))
     regions['thermal'] = th_reg
@@ -83,11 +84,11 @@ def build(B, S, spec):
         ptc = ss(.006, -.002, np.abs(t-1.02)-.16)*ss(-.01, .03, q[:, 2])*ss(.058, .044, np.abs(q[:, 0]))   # knee patches, front of the knee
         pk_ = ss(.004, -.002, np.maximum(np.abs(p[:, 0])-.080, np.abs(p[:, 1]-(Y['chest']-.035))-.060))*(p[:, 2] > .02)
         hp = ss(.004, -.002, np.maximum(np.abs(p[:, 1]-(Y['hip']-.10))-.075, np.abs(q[:, 2]+.005)-.055))*ss(.01, .04, q[:, 0]*side)*leg   # thigh tool pockets
-        return .0060+leg*(wide+fold+brk)+.0030*ptc*leg+.0028*pk_+.0026*hp
+        return .0078+leg*(wide+fold+brk)+.0030*ptc*leg+.0028*pk_+.0026*hp
     def leg_tube(p):                                            # wide straight duck legs: a tube round each leg's axis from mid-thigh down, cuffed at the hem
         ax, t = leg_axis(k, p); q = p-ax; d = np.hypot(q[:, 0], q[:, 2])
         ang = np.arctan2(q[:, 0]*np.sign(p[:, 0]+1e-9), q[:, 2])
-        Rw = .086+.006*np.sin(ang*3+t*1.7+2.*noise(p*1000., 110., 13))+.0075*gs((p[:, 1]-(yhem+.028))/.014, 1)
+        Rw = .094+.006*np.sin(ang*3+t*1.7+2.*noise(p*1000., 110., 13))+.0075*gs((p[:, 1]-(yhem+.028))/.014, 1)
         return np.where((t > .25) & (p[:, 1] < Y['crotch']), d-Rw*ss(.25, .75, t)-(1-ss(.25, .75, t))*.0, 1.)
     ov_out = lambda p: smin(ov_base(p)-ov_t(p), leg_tube(p), .030)
     ov_solid = lambda p: np.maximum(ov_out(p), ov_reg(p))
@@ -113,9 +114,9 @@ def build(B, S, spec):
     zback = min(bz(0., y_) for y_ in np.linspace(ymast0, Y['shoulder'], 9)); zm = zback-.020-.055
     yoke = []; YPs = []
     for s in (1, -1):
-        pts = [(s*.05, Y['shoulder']-.08, zback-.01), (s*.09, Y['shoulder']+.03, bz(s*.09, Y['shoulder']+.03)), (s*.10, Y['shoulder']+.045, -.01),
-               (s*.13, Y['shoulder']-.01, fz(s*.13, Y['shoulder']-.01)*.7), (s*.16, Y['chest']-.05, fz(s*.16, Y['chest']-.05)), (s*.20, Y['chest']-.07, .0),
-               (s*.12, Y['chest']-.07, bz(s*.12, Y['chest']-.07)), (s*.04, Y['chest']-.07, zback-.005)]
+        pts = [(s*.035, Y['shoulder']-.08, zback-.01), (s*.060, Y['shoulder']+.035, bz(s*.06, Y['shoulder']+.035)), (s*.068, Y['shoulder']+.060, -.005),
+               (s*.075, Y['shoulder']+.010, fz(s*.075, Y['shoulder']+.010)), (s*.085, Y['chest']-.02, fz(s*.085, Y['chest']-.02)), (s*.17, Y['chest']-.075, fz(s*.17, Y['chest']-.075)*.8),
+               (s*.21, Y['chest']-.085, .0), (s*.13, Y['chest']-.085, bz(s*.13, Y['chest']-.085)), (s*.04, Y['chest']-.085, zback-.005)]
         YPs.append(k.path(pts, 90, .004, field=lambda p: np.minimum(th_out(p), ov_solid(p))))
     ywb = Y['waist']-.015; YPs.append(k.path([(x_, ywb, bz(x_, ywb)) for x_ in np.linspace(-.16, .16, 9)], 40, .004, field=ov_solid))
     for P_ in YPs: yoke.append(Fn((lambda P_: lambda p: smax(np.abs(np.minimum(th_out(p), ov_solid(p))-.0135)-.0048, _seg_dist(p, P_)[0]-.026, .003))(P_), P_.min(0)-.04, P_.max(0)+.04))

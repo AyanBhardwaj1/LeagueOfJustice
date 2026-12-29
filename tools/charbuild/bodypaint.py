@@ -142,25 +142,26 @@ class Painter:
                     out = []
                     for _ in range(n_):
                         x0, y0 = cx+rng.normal(0, spread), cy+rng.normal(0, spread*.7); a0 = rng.uniform(0, 6.283)
-                        for k_ in range(rng.integers(4, 8)):
-                            out.append((x0, y0, rng.uniform(.35, .75)*(1.5 if k_ == 0 else 1.))); a0 += rng.normal(0, .9); st_ = rng.uniform(3., 6.5); x0 += np.cos(a0)*st_; y0 += np.sin(a0)*st_
+                        for k_ in range(rng.integers(3, 7)):
+                            out.append((x0, y0, rng.uniform(.16, .42)*(1.6 if k_ == 0 else 1.)*(1.4 if rng.random() < .15 else 1.))); a0 += rng.normal(0, .9); st_ = rng.uniform(3., 6.5); x0 += np.cos(a0)*st_; y0 += np.sin(a0)*st_
                     return [(proj, o) for o in out]
                 S_ = []
-                if 'nose' in where: S_ += stars(0., -22., 2, 6., 'f')
+                if 'nose' in where: S_ += stars(0., -22., 1, 5., 'f')
                 if 'cheek' in where:
-                    for sd in (1., -1.): S_ += stars(sd*44., -20., 3, 7., 'f')
+                    for sd in (1., -1.): S_ += stars(sd*42., -18., 2, 7., 'f')
                 if 'temple' in where:
-                    for sd in (1., -1.): S_ += stars(sd*30., 22., 2, 6., 's' if sd > 0 else 'S')    # side view: (z, y)
+                    for sd in (1., -1.): S_ += stars(sd*30., 22., 1, 6., 's' if sd > 0 else 'S')    # side view: (z, y)
                 for pr, (u0, v0, r_) in S_:
                     if pr == 'f': dd = np.hypot(X-u0, Y-v0); ok = Z > 30
                     else: sd = 1. if pr == 's' else -1.; dd = np.hypot(Z-u0, Y-v0); ok = (X*sd > 45)
-                    dots = np.maximum(dots, ss(r_+.35, r_-.25, dd)*ok)
+                    dots = np.maximum(dots, ss(r_+.30, r_-.15, dd)*ok*rng.uniform(.5, 1.))
                 if 'hand' in where:                                     # backs of the hands, in the hand's own frame (mm)
                     hq_ = s.hand_space(p)*1000.; back = (hq_[:, 1] > 0)&(hq_[:, 0] > 5)&(hq_[:, 0] < 85)
-                    for (u0, v0, r_) in [o for _, o in stars(45., 0., 3, 10., 'h')]:
+                    for (u0, v0, r_) in [o for _, o in stars(45., 0., 2, 10., 'h')]:
                         dots = np.maximum(dots, ss(r_+.35, r_-.25, np.hypot(hq_[:, 0]-u0, hq_[:, 2]-v0))*back)
                 dots *= np.clip(.75+.5*noise(p*1000, .6, 19), 0, 1)
-                C[:] = C*(1-dots[:, None]*.85)+col*(dots[:, None]*.85); rough[:] = rough+.04*dots
+                col = col*.55+(C@V(.3, .6, .1))[:, None]*V(.62, .52, .46)*.45     # warm grey-brown, soft against pale skin
+                C[:] = C*(1-dots[:, None]*.55)+col*(dots[:, None]*.55); rough[:] = rough+.03*dots
             if 'vein' in what and 'temple' in where:                     # a faint blue vein at the temples, under thin skin
                 X = np.abs(q[:, 0]); Y, Z = q[:, 1], q[:, 2]; path = 30.+8.*np.sin(Z*.09+1.)+3.*noise(p*1000, 4., 16)
                 v_ = gs((Y-path)/1.1, 1)*ss(52, 62, X)*ss(-25, -5, Z)*ss(45, 25, Z)

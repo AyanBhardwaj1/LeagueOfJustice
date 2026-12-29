@@ -231,9 +231,25 @@ def main(fid, fast=False):
     else:
         hv_, ht_ = band_mesh(Fn(capf), (-104, -96, -150), (104, 158, 112), 1.6 if fast else 1.3); keepc = F.base(hv_)[ht_].max(1) > -.6; ht_ = ht_[keepc]
         hv_, ht_ = compact(hv_, ht_); hv_, ht_, _ = qem.simplify(hv_, ht_, 2600, klen=1e-3); hv_ = fit_to(capf, hv_, 1.); hairn = sgrad(capf, hv_, 1.2)
+        # headwear (hats, hijabs, bandanas, hoods): the cap goes wherever it is inside a costume part or within 4 mm of one,
+        # so it can't come through the crown in shards. info['hides_hair'] = field adds a region of the costume's own.
+        hlo, hhi = hm(V(-110, -120, -160)), hm(V(110, 170, 125)); wear_ = [P_.field for P_ in parts if P_.mat != HAIRVOL and (np.asarray(P_.lo) < hhi).all() and (np.asarray(P_.hi) > hlo).all()]
+        if info.get('hides_hair') is not None: wear_.append(info['hides_hair'])
+        if wear_:                                              # only real headwear: a part over at least 8% of the cap (not glasses or an earring)
+            pb_ = hm(hv_); wear_ = [w_ for w_ in wear_ if (np.asarray(w_(pb_)).reshape(-1) < .004).mean() > .08 or w_ is info.get('hides_hair')]
+        def worn(qh):
+            if not wear_: return np.zeros(len(qh), bool)
+            pb = hm(qh); return np.minimum.reduce([np.asarray(w_(pb)).reshape(-1) for w_ in wear_]) < .004
+        if wear_:
+            wv = worn(hv_); kc = ~wv[ht_].any(1); n0_ = len(ht_)
+            if (~kc).any(): ht_ = ht_[kc]; used_ = np.unique(ht_); mp_ = np.full(len(hv_), -1); mp_[used_] = np.arange(len(used_)); hv_, hairn, ht_ = hv_[used_], hairn[used_], mp_[ht_]; log('hair cap under headwear: kept', len(ht_), 'of', n0_)
         edge = ss(-.1, .75, F.base(hv_)); hair = dict(q=hv_, t=ht_, n=hairn, edge=edge); log('hair cap', len(ht_))
+        if not len(ht_): hair = None
         if not HL['sleek']:                                    # sleek hair has a clean hairline: no fuzz
-            fz = HG.fringe_fuzz(F, rng, line, 520, up=.6 if HL['coils'] else .25, L=(2.5, 5.) if HL['coils'] else (3., 7.)); strands.append(('fuzz', 0, fz))
+            fz = HG.fringe_fuzz(F, rng, line, 520, up=.6 if HL['coils'] else .25, L=(2.5, 5.) if HL['coils'] else (3., 7.))
+            if wear_:
+                kf = ~worn(fz['p'][:, 0]) & ~worn(fz['p'][:, -1]); fz = {k_: (v_[kf] if isinstance(v_, np.ndarray) and len(v_) == len(kf) else v_) for k_, v_ in fz.items()}
+            if len(fz['p']): strands.append(('fuzz', 0, fz))
     if HL['moustache']:
         mo = HG.moustache(F, rng, 720 if HL['walrus'] else 420, L=(.75*HL['facial_len'], 1.05*HL['facial_len']) if HL['walrus'] else (6, 10), walrus=HL['walrus']); strands.append(('moustache', 0, mo))
     if HL['beard']:                                            # strands for the first 6 cm; a longer beard's bulk is a HAIRVOL costume part
@@ -244,16 +260,25 @@ def main(fid, fast=False):
     cscale = min(1., (44800-used)/max(want, 1)); log('triangles without costume', used, '; costume asks', want, '; scale', round(cscale, 3))   # LOD0 budget 45k
     cmesh = []
     for P_ in parts:
-        tt = time.time(); v, t = band_mesh(P_.field, P_.lo, P_.hi, P_.h*(1.25 if fast else 1.))
+        tt = time.time(); fld = P_.field
+        # thin hard shells (hat crowns, gauntlets, visors) fold when a few big triangles span both faces: dark and white shards.
+        # A part that still has many folded faces after the guard is rebuilt thicker (1.5 mm, then 3 mm round its own surface).
+        for inflate in (0., .0015, .003):
+            if inflate: fld = (lambda f0, e: Fn(lambda p: f0(p)-e, np.asarray(P_.lo, float), np.asarray(P_.hi, float)))(P_.field, inflate)
+            v, t = band_mesh(fld, P_.lo, P_.hi, P_.h*(1.25 if fast else 1.))
+            if len(t) == 0: break
+            if P_.keep is not None: kk = P_.keep(v); t = t[kk[t].any(1)]
+            hid_ = info.get('hides', {}).get(P_.name)                 # a layer under another (a shirt under a waistcoat): drop what can't show
+            if hid_ is not None: inn = hid_(v) < -.010; t = t[~inn[t].all(1)]
+            v, t = compact(v, t); v, t = keep_big(v, t, 60)
+            tgt = max(int(P_.tris*cscale), 40)
+            if len(t) > tgt: v, t, _ = qem.simplify(v, t, tgt, klen=1e-3)
+            v, t, g = snap_to_field(fld, v, t, P_.name); nf_ = _FOLDS[0]
+            if nf_ <= max(20, .015*len(t)) or inflate >= .003: break
+            log(f'  !! {P_.name}: {nf_} folded faces ({100*nf_/max(len(t), 1):.1f}%): a shell too thin for {len(t)} triangles; rebuilding {1000*(inflate+.0015):.1f} mm thicker')
         if len(t) == 0: log('  empty', P_.name); continue
-        if P_.keep is not None: kk = P_.keep(v); t = t[kk[t].any(1)]
-        hid_ = info.get('hides', {}).get(P_.name)                 # a layer under another (a shirt under a waistcoat): drop what can't show
-        if hid_ is not None: inn = hid_(v) < -.010; t = t[~inn[t].all(1)]
-        v, t = compact(v, t); v, t = keep_big(v, t, 60)
-        tgt = max(int(P_.tris*cscale), 40)
-        if len(t) > tgt: v, t, _ = qem.simplify(v, t, tgt, klen=1e-3)
-        v, t, g = snap_to_field(P_.field, v, t, P_.name)
-        cmesh.append(dict(name=P_.name, v=v, t=t, n=g, mat=P_.mat, rigid=P_.rigid, field=P_.field, weights=getattr(P_, 'weights', None))); log(' ', P_.name, len(t), f'{time.time()-tt:.1f}s')
+        if _FOLDS[0] > max(20, .015*len(t)): log(f'  !! WARNING {P_.name}: still {_FOLDS[0]} folded faces: make the shell thicker (8-10 mm) with rounded edges, or give it more triangles')
+        cmesh.append(dict(name=P_.name, v=v, t=t, n=g, mat=P_.mat, rigid=P_.rigid, field=fld, weights=getattr(P_, 'weights', None))); log(' ', P_.name, len(t), f'{time.time()-tt:.1f}s')
     tot = used+sum(len(c['t']) for c in cmesh)                 # qem can stop short of a target: trim the big parts to fit
     if tot > 44900:
         big = [c for c in cmesh if len(c['t']) > 600]; cut_ = (tot-44900)/max(sum(len(c['t']) for c in big), 1)
@@ -293,7 +318,13 @@ def main(fid, fast=False):
         if not len(sel): continue                                 # front of the chin (dark patches); they get ordinary charts instead
         w3 = np.stack([_headwrap(hq(sk_v[sk_t[sel, k_]]), sd_) for k_ in range(3)], 1); e1_, e2_ = w3[:, 1]-w3[:, 0], w3[:, 2]-w3[:, 0]
         a2 = e1_[:, 0]*e2_[:, 1]-e1_[:, 1]*e2_[:, 0]; a3 = np.linalg.norm(np.cross(sk_v[sk_t[sel, 1]]-sk_v[sk_t[sel, 0]], sk_v[sk_t[sel, 2]]-sk_v[sk_t[sel, 0]]), axis=1)/mm2m**2
-        sg = np.sign(np.median(a2)); r_ = a2*sg/np.maximum(a3, 1e-9); wrap[sel[r_ < .30*np.median(r_)]] = False
+        sg = np.sign(np.median(a2)); r_ = a2*sg/np.maximum(a3, 1e-9); bad_ = r_ < .30*np.median(r_)
+        # a surface hidden behind another one at the same wrap position (the front of the neck under the chin) would share
+        # its texels with the chin: per 3 mm cell of the wrap, only the outermost layer stays in the wrap
+        cq = hq(sk_v[sk_t[sel]].mean(1)); cw = _headwrap(cq, sd_); rr_ = np.hypot(cq[:, 0], cq[:, 2]+12.)
+        key_ = np.floor(cw[:, 0]/3.).astype(np.int64)*100003+np.floor(cw[:, 1]/3.).astype(np.int64); uk_, inv_ = np.unique(key_, return_inverse=True)
+        mx_ = np.full(len(uk_), -1e9); np.maximum.at(mx_, inv_, rr_); bad_ |= rr_ < mx_[inv_]-4.
+        wrap[sel[bad_]] = False
     reg[wrap & front_tri] = HF; reg[wrap & ~front_tri] = HB
     HS = 1002; under_hair = tri_head & (line(cen_q) > .75); reg[under_hair] = HS; frames[HS] = np.eye(3); dens[HS] = .30; frames[HF] = frames[HB] = np.eye(3); dens[HF] = 3.6; dens[HB] = 1.2
     ch, charts = UV.make_charts(sk_v, sk_t, reg, frames, dens, min_tris=30)
@@ -448,6 +479,7 @@ def main(fid, fast=False):
     log('done', [l['triangles'] for l in js['lods']], 'tris; GPU textures', round(gpu/2**20, 1), 'MB; buffers', round(vb/2**20, 2), 'MB; disk', round(disk/2**20, 2), 'MB')
 
 def F_EYER(F): return HP_EYER
+_FOLDS = [0]
 def snap_to_field(field, v, t, name=''):
     """Projects a simplified shell back onto its field without folding it. On thin shells a vertex that qem left nearer
     the far face would snap onto it and flip its triangles (dark glossy shards): those vertices keep their unprojected
@@ -464,7 +496,7 @@ def snap_to_field(field, v, t, name=''):
     for _ in range(3):
         if not fl.any(): break
         bv = np.unique(t[fl]); v[bv] = v0[bv]; fl = flipped(v)
-    n1 = int(fl.sum())
+    n1 = int(fl.sum()); _FOLDS[0] = n1
     if n1 and n1 < .03*len(t): t = t[~fl]; v, t = compact(v, t)
     n = BK.gradf(field, v, 2e-4)
     fn = np.cross(v[t[:, 1]]-v[t[:, 0]], v[t[:, 2]]-v[t[:, 0]]); vn = np.zeros_like(v)

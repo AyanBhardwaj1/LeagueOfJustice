@@ -5,12 +5,12 @@
  "stride": 32,
  "box": {
   "lo": [
-   -0.609193,
+   -0.60934,
    -0.003437,
-   -0.233554
+   -0.256347
   ],
   "hi": [
-   0.60998,
+   0.609477,
    1.68698,
    0.225092
   ]
@@ -1145,66 +1145,66 @@
  "lods": [
   {
    "vertexOffset": 0,
-   "vertexCount": 35023,
-   "indexOffset": 1120736,
-   "indexCount": 130602,
+   "vertexCount": 34997,
+   "indexOffset": 1119904,
+   "indexCount": 130611,
    "indexType": "uint16",
-   "triangles": 43534,
+   "triangles": 43537,
    "submeshes": [
     {
      "material": 0,
      "first": 0,
-     "count": 47796
+     "count": 47814
     },
     {
      "material": 1,
-     "first": 47796,
+     "first": 47814,
      "count": 5304
     },
     {
      "material": 2,
-     "first": 53100,
+     "first": 53118,
      "count": 6516
     },
     {
      "material": 3,
-     "first": 59616,
+     "first": 59634,
      "count": 7797
     },
     {
      "material": 4,
-     "first": 67413,
+     "first": 67431,
      "count": 14004
     },
     {
      "material": 7,
-     "first": 81417,
+     "first": 81435,
      "count": 2097
     },
     {
      "material": 8,
-     "first": 83514,
+     "first": 83532,
      "count": 2085
     },
     {
      "material": 13,
-     "first": 85599,
-     "count": 34803
+     "first": 85617,
+     "count": 34794
     },
     {
      "material": 15,
-     "first": 120402,
+     "first": 120411,
      "count": 10200
     }
    ]
   },
   {
-   "vertexOffset": 1381940,
-   "vertexCount": 12294,
-   "indexOffset": 1775348,
-   "indexCount": 33234,
+   "vertexOffset": 1381128,
+   "vertexCount": 12234,
+   "indexOffset": 1772616,
+   "indexCount": 33231,
    "indexType": "uint16",
-   "triangles": 11078,
+   "triangles": 11077,
    "submeshes": [
     {
      "material": 0,
@@ -1239,11 +1239,11 @@
     {
      "material": 13,
      "first": 25731,
-     "count": 4803
+     "count": 4800
     },
     {
      "material": 15,
-     "first": 30534,
+     "first": 30531,
      "count": 2700
     }
    ]
@@ -2376,6 +2376,6 @@
  },
  "memory": {
   "textures_bytes": 9087658,
-  "buffers_bytes": 1841816
+  "buffers_bytes": 1839076
  }
 }

@@ -311,6 +311,8 @@ def painter(spec, info, body):
                 wax = np.clip(.55+.9*fbm(q, 9.)+.4*g1, 0, 1); bloom = np.clip(.5+1.2*g3, 0, 1)*ss(.2, .9, nn[:, 1]*.5+.5)
                 c = c*(.84+.08*wax[:, None])+V(.022, .025, .024)*bloom[:, None]*.6
                 r = .84+.08*wax-.04*bloom                                                  # waxed cotton: a dull, low sheen
+                shoulder = ss(info['yb'], k.y['shoulder'], yy)*ss(-.2, .6, nn[:, 1]*.7-nn[:, 2]*.3)   # oilskin catches the light across the back and shoulders
+                c = c*(1+.18*shoulder[:, None]); r = r-.16*shoulder
                 crease = gs(np.sin(q[:, 1]*.09+fbm(q, 60.)*3.)*1., .25)*ss(hem+.30, hem, yy)*.6   # soft hanging folds toward the hem
                 h = h-.12e-3*crease
                 # centre-front placket with dark horn buttons (above the belt and down the skirt)

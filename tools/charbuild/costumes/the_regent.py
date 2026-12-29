@@ -143,10 +143,10 @@ def build(B, S, spec):
         off = 4.+3.*ss(80., 40., q[:, 1])+4.*ss(45., 70., ax)*gs((q[:, 1]+15.)/40., 1)
         part = 1.5*gs(q[:, 0]/3., 1)*ss(40., 90., q[:, 1])                                         # the centre parting
         sh = base(q)-off+part
-        front = q[:, 2]-(24.-.38*np.clip(15.-q[:, 1], 0, 80))
+        front = q[:, 2]-(-18.+30.*ss(30., 80., q[:, 1]))                                          # behind the ears; over the crown it meets the scalp cap
         u = rint(sh, front, 6.)
         return rint(u, -70.-q[:, 1], 8.)*hs
-    y_hd = k.from_head_mm(V(0, -60, 0))[1]; y_end = y['shoulder']-.36*sc
+    y_hd = k.from_head_mm(V(0, 35, 0))[1]; y_end = y['shoulder']-.36*sc
     ys = np.linspace(y_end-.05, k.from_head_mm(V(0, 80, 0))[1], 160)
     zo = np.array([k.back_z(0, yy) for yy in ys])-.016
     zo = np.where(ys < y_top+.01, zo-.026, zo)                                                     # over the coat's back
@@ -162,7 +162,7 @@ def build(B, S, spec):
         d = np.abs(z-zc)/np.sqrt(1+sl_**2)-(.005+.010*(1-np.clip(x/w, -1, 1)**2))+.0012*np.sin(x*260.)
         yend = y_end+.050*sc*np.clip(x/w, -1, 1)**2+.030*np.abs(np.sin(x*70.+.4))+.012*np.abs(np.sin(x*190.))   # uneven tips, shorter at the sides
         return rint(rint(d, np.abs(x)-w, .005), np.maximum(yend-yy, yy-(y_hd+.02)), .005)
-    hair = Fn(lambda p: smin(hhead(p), hcur(p), .014))
+    hair = Fn(hcur)                                                                              # the sheet's scalp cap is the hair on the skull; this falls from the back of it
     def hair_w(v):
         W = np.zeros((len(v), len(S.names))); a = ss(y_top-.01, y_top+.07, v[:, 1]); W[:, S['head']] = a; W[:, S['spine3']] = 1-a; return W
     # ---------------------------------------------------------------- black iron ring on the left forefinger
@@ -239,7 +239,7 @@ def painter(spec, info, body):
                 u = np.arctan2(x, z-info['zc0'])*.30; v = yy
                 if nm == 'train': u = x; v = 1.6+(info['z_root']-z)*.9
                 ln, dt = stars(u, v); c = c*(1-ln[:, None])+silver*ln[:, None]*.8; c = c*(1-dt[:, None])+silver*dt[:, None]
-                if nm == 'train': c = c*.75; r = np.full(len(p), .62)
+                if nm == 'train': c = c*.40; r = np.full(len(p), .70)
                 hem = ss(.045, .035, yy) if nm == 'gown' else np.zeros(len(p))                          # gold hem band
                 if nm == 'train':
                     w = info['wtr'](z); hem = np.maximum(ss(.030, .020, w-np.abs(x)), (nn[:, 1] < -.3)*1.)

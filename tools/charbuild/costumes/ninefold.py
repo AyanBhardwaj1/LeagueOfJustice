@@ -14,7 +14,7 @@ from costume import Kit, Part, lin, paint_material, FABRIC, CLOTH, LEATHER, META
 from sdf import V, nrm, length, ss, gs, smax, smin, Fn, Union, Capsule, RBox, Ellipsoid
 from facepaint import noise, fbm
 
-PAL = dict(suit='#5c6066', dastar='#2f3236', patka='#5a5e66', shirt='#f2f0ea', tie='#1f5c63', shoe='#1a1614', tort='#4a2a14', tort2='#a8682a',
+PAL = dict(suit='#4c5057', dastar='#2f3236', patka='#5a5e66', shirt='#f2f0ea', tie='#1f5c63', shoe='#1a1614', tort='#4a2a14', tort2='#a8682a',
            brass='#c8a454', gold='#d8b45a', steel='#b4b8bc', dial='#ece4d0', dial2='#1c1c1e', pen='#141418')
 CASES = ['brass', 'steel', 'gold', 'steel', 'brass', 'gold', 'steel', 'brass', 'gold']
 DIALS = ['dial', 'dial2', 'dial', 'dial', 'dial2', 'dial', 'dial2', 'dial', 'dial']
@@ -74,7 +74,7 @@ def build(B, S, spec):
         return smax(d, rim-q[:, 1], 3.)
     dastar = Fn(lambda p: dastar_mm(k.head_mm(p))*hs)
     dlo, dhi = k.from_head_mm(V(-135, -80, -145)), k.from_head_mm(V(135, 215, 150))
-    parts.append(Part('dastar', dastar, np.minimum(dlo, dhi), np.maximum(dlo, dhi), .0014, 2000, FABRIC, rigid='head'))
+    parts.append(Part('dastar', dastar, np.minimum(dlo, dhi), np.maximum(dlo, dhi), .0011, 3200, FABRIC, rigid='head'))
     # ================================================================== round tortoiseshell glasses, 12 mm in front of the eyes
     gl = []; lc = []
     for s in (1, -1):
@@ -120,16 +120,16 @@ def build(B, S, spec):
     def f_noarm(p):                                          # the body without its arms and hands: the skirt must not wrap the hands
         near = np.zeros(len(p), bool)
         for sd_ in (1, -1):
-            t_, d_ = k.arm_t(p, sd_); near |= (d_ < .075) & (p[:, 0]*sd_ > .05)
+            t_, d_ = k.arm_t(p, sd_); near |= ((d_ < .078) | ((t_ > 1.6) & (d_ < .15))) & (p[:, 0]*sd_ > .05)
         return np.where(near, .03, f(p))
     yhem = Y['crotch']+.020; zc = float(J['hip'][2]); R, yy, tab = drape(f_noarm, yhem-.04, Y['waist']+.02, zc)
     R = R+(.0068+.010*ss(Y['waist'], yhem, yy))[None, :]
     def skirt_f(p):
         x, y, z = p[:, 0], p[:, 1], p[:, 2]-zc; th = np.arctan2(x, z); rr = np.hypot(x, z); Rk = tab(R, th, y)
         vent = np.where((z < 0) & (y < yhem+.17), .006-np.abs(x), -1.)                       # a centre vent at the back
-        return np.maximum.reduce([np.abs(rr-Rk-.0034)-.0034, yhem-y, y-(Y['waist']-.010), opening(p), vent])
+        return np.maximum.reduce([np.abs(rr-Rk-.0050)-.0050, yhem-y, y-(Y['waist']-.010), opening(p), vent])
     jout = lambda p: f(p)-jt(p)
-    jsolid = lambda p: np.minimum(np.maximum(jout(p), jreg_up(p)), skirt_f(p)+.0034)
+    jsolid = lambda p: np.minimum(np.maximum(jout(p), jreg_up(p)), skirt_f(p)+.0050)
     def lapel_f(p):                                             # lapels: a second layer folded back along the V above the top button, notched under the collar
         x, y, z = p[:, 0], p[:, 1], p[:, 2]; g = gap(y); w = .060*ss(yb1-.005, yb1+.10, y)*ss(Y['neck']+.01, Y['chest']+.05, y)
         notch = gs((y-(Y['chest']+.075))/.010, 1)*.030
@@ -147,7 +147,7 @@ def build(B, S, spec):
     bp = project(jsolid, np.array([[.100, Y['chest']-.005, k.front_z(.100, Y['chest']-.005)+.03]]), .0)[0]; bn = grad(jsolid, bp); bR = k.frame(bn)
     welt = k.plate(bp+bn*.0016, (.050, .0085, .0016), bR, .0012)
     jacket = Union([upper, Fn(skirt_f), Fn(lapel_f), Fn(collar_f, CP.min(0)-.05, CP.max(0)+.05)]+buttons+flaps+[welt], k=.0015)
-    parts.append(k.part('jacket', jacket, (-.85, yhem-.05, -.30), (.85, Y['neck']+.16, .32), .0020, 3100, FABRIC, keep_out=False, weights=coat_weights(k, S, B, Y['waist']-.01, .4)))
+    parts.append(k.part('jacket', jacket, (-.85, yhem-.05, -.30), (.85, Y['neck']+.16, .32), .0020, 3900, FABRIC, keep_out=False, weights=coat_weights(k, S, B, Y['waist']-.01, .4)))
     regions['jacket'] = lambda p: np.maximum(np.minimum(jtor(p), jslv(p)), opening(p)+.02)
     info = dict(hides={'shirt': regions['jacket']})
     pen_a = bp+bR[:, 1]*.004+bn*.006; pen_b = pen_a+bR[:, 1]*.034             # the fountain pen clipped in the breast pocket
@@ -206,7 +206,7 @@ def painter(spec, info, body):
                 c, h, r = paint_material(CLOTH, C_['shirt'], p, Nm, seed=2); C[m] = c*(1-.06*(fbm(q, 10., 2)[:, None]*.5+.5)); H[m] = h; R[m] = .7
             elif nm == 'tie':
                 diag = np.sin((x+y)*2*np.pi/.009) > .55
-                C[m] = C_['tie']*(.85+.25*np.abs(Nm[:, 1:2]))*(1-.12*diag[:, None]); H[m] = .02e-3*diag; R[m] = .35
+                C[m] = C_['tie']*(.80+.15*np.abs(Nm[:, 1:2]))*(1-.12*diag[:, None]); H[m] = .03e-3*diag; R[m] = .58
             elif nm == 'jacket':
                 c, h, r = paint_material(FABRIC, C_['suit'], p, Nm, seed=4)
                 bd = np.min([length(p-b) for b in info['btns']], 0); but = bd < .0100; c = np.where(but[:, None], lin('#2a2624')*(1+.3*k1[:, None]), c)

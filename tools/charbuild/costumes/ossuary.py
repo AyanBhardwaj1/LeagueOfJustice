@@ -54,7 +54,7 @@ def build(B, S, spec):
     vreg = k.torso(bottom=yr-.02, neck_mm=-172., armhole=.86)
     vest = k.layer(vreg, .0026)
     # ---------------------------------------------------------------- brass corselet: yoke, rim bead, wing-nut studs, threaded neck ring (rigid to the chest)
-    zn = k.bone('neck')[2]; ax_, az_ = .245*sc, .195*sc                                       # out over the deltoids, as on the turnaround
+    zn = k.bone('neck')[2]; ax_, az_ = .215*sc, .190*sc                                       # out over the deltoids, as on the turnaround
     def yoke_r(p): return ((np.abs(p[:, 0])/ax_)**2.4+(np.abs(p[:, 2]-zn)/az_)**2.4)**(1/2.4)-1.
     ylo = lambda x: y['shoulder']-.170*sc+.135*sc*np.clip(np.abs(x)/ax_, 0, 1)**2          # the lower edge: deep at front and back, up over the arms
     y_low = y['shoulder']-.170*sc; R_hole = .088*sc
@@ -80,14 +80,14 @@ def build(B, S, spec):
         q = p-Cc; r = np.maximum(length(q), 1e-4); th = np.arccos(np.clip(q[:, 1]/r, -1, 1)); ph = np.arctan2(q[:, 0], q[:, 2])
         Rr = _bil(Rg, th, ph); sl = np.hypot(_bil(gth, th, ph), _bil(gph, th, ph)/np.maximum(np.sin(th), .25))/r
         return (r-Rr)/np.sqrt(1.+sl**2)
-    ring_c = V(0, y['neck'], zn+.004)
+    ring_c = V(0, y['neck']+.058*sc, zn+.004)
     def collar_f(p):
         dm = dmid(p); er = yoke_r(p)*.18; hole = R_hole-np.hypot(p[:, 0], p[:, 2]-zn)
         lo = ylo(p[:, 0])-p[:, 1]; edge = np.maximum.reduce([er, lo, hole])
         plate = smax(np.abs(dm)-.0048, edge, .002)
         bead = np.maximum(np.hypot(np.maximum(er, lo)+.004, dm)-.0075, -hole-.002)             # a rolled rim round the outer edge
         q = p-ring_c; rr = np.hypot(q[:, 0], q[:, 2]-q[:, 1]*.18)
-        neckring = smin(np.maximum.reduce([np.abs(rr-(R_hole+.008))-.0105, q[:, 1]-.048*sc, -q[:, 1]-.034]), np.maximum(np.abs(rr-(R_hole+.016))-.0080, np.abs(q[:, 1]+.012)-.009), .003)   # a heavy threaded ring with a flange at its foot
+        neckring = smin(np.maximum.reduce([np.abs(rr-(R_hole+.004))-.0095, q[:, 1]-.030*sc, -q[:, 1]-.095]), np.maximum(np.abs(rr-(R_hole+.016))-.0080, np.abs(q[:, 1]+.024)-.007), .003)   # a heavy threaded ring with a flange at its foot
         return np.minimum(smin(plate, bead, .003), neckring)
     studs = []; stud_c = []; yv = np.linspace(y['neck']+.04, y_low-.01, 140)
     for i in range(12):                                                                         # twelve wing-nut studs round the rim
@@ -110,12 +110,12 @@ def build(B, S, spec):
         el, wr = k.bone('forearm_'+sd), k.bone('hand_'+sd); fd = nrm(wr-el); Lf = float(length((wr-el)[None])[0])
         mir = V(sx, 1., 1.); out = nrm(Rh[:, 1]*mir); out = nrm(out-fd*(out@fd)); fwd = nrm(Rh[:, 2]*mir); fwd = nrm(fwd-fd*(fwd@fd)-out*(fwd@out))
         L = .58*sc; s = np.linspace(0, 1, 44); a_ = s*L
-        w = np.interp(a_, [0, .05*sc, Lf*.40, Lf, Lf+.10*sc, L-.06*sc, L], [.010, .028, .040, .033, .026, .012, .002])*sc   # half-widths: 9 cm at most
-        lat = np.interp(a_, [0, Lf*.5, Lf, Lf+.12*sc, L], [.024, .030, .030, .044, .050])*sc+w            # inner edge on the forearm, clear of the fist
+        w = np.interp(a_, [0, .05*sc, Lf*.40, Lf, Lf+.10*sc, L-.06*sc, L], [.013, .020, .023, .020, .016, .009, .002])*sc   # half-widths: 9 cm at most
+        lat = np.interp(a_, [0, Lf*.5, Lf, Lf+.12*sc, L], [.016, .020, .022, .034, .040])*sc+w*.85            # inner edge on the forearm, clear of the fist
         hook = ss(Lf+.06*sc, L, a_); fw = np.interp(a_, [0, Lf*.5, Lf], [-.012, 0., .012])*sc+.105*sc*hook**1.7
-        lat = lat+.050*sc*hook**1.5
+        lat = lat+.030*sc*hook**1.5
         P = el[None]+np.outer(a_, fd)+np.outer(lat, out)+np.outer(fw, fwd)
-        th = np.interp(a_, [0, Lf*.3, Lf, L-.08*sc, L], [.013, .018, .020, .011, .004])*sc
+        th = np.interp(a_, [0, Lf*.3, Lf, L-.08*sc, L], [.013, .015, .014, .009, .003])*sc
         return P, w, th, out, fwd
     blades = []; binfo = []
     for sd, sx in (('L', 1.), ('R', -1.)):
@@ -127,7 +127,7 @@ def build(B, S, spec):
             dt_ = np.stack([np.interp(t, cum, Dt[:, j]) for j in range(3)], 1)
             o = p-c; b = (o*dt_).sum(1); nrm_ = np.cross(tg, dt_); n_ = (o*nrm_).sum(1); a = (o*tg).sum(1)
             wt, tt = np.interp(t, cum, w), np.interp(t, cum, th)
-            lens = np.maximum(np.abs(n_)-wt, np.abs(b)-tt*np.clip(1-(n_/np.maximum(wt, 1e-4))**2, .08, 1))   # a lens section: sharp edges
+            lens = (np.hypot(n_/np.maximum(wt, 1e-4), b/np.maximum(tt, 1e-4))-1.)*np.minimum(wt, tt)+.0015*ss(.7, 1., np.abs(n_)/np.maximum(wt, 1e-4))*0   # a thick oval section
             return np.maximum(lens, np.abs(a)-.003)
         blades.append(Fn(bl, P.min(0)-.06, P.max(0)+.06)); binfo.append((P, pk, dr))
     # ---------------------------------------------------------------- parts (5)
@@ -135,9 +135,9 @@ def build(B, S, spec):
     parts = [
         Part('suit', suit, (-.36, y_cuff-.05, -.26), (.36, yr+.12, .28), .0020, 4600, FABRIC, keep=None, weights=suit_w),
         Part('vest', vest, (-.26, yr-.05, -.18), (.26, k.from_head_mm(V(0, -165, 0))[1], .18), .0020, 1200, FABRIC, keep=None),
-        Part('collar', collar, V(-.33, y_low-.04, zn-.27), V(.33, y['neck']+.07, zn+.27), .0015, 4200, METAL, rigid='spine3', keep=None),
-        Part('bladeL', blades[0], binfo[0][0].min(0)-.07, binfo[0][0].max(0)+.07, .0011, 900, STONE, rigid='forearmTw_L', keep=None),
-        Part('bladeR', blades[1], binfo[1][0].min(0)-.07, binfo[1][0].max(0)+.07, .0011, 900, STONE, rigid='forearmTw_R', keep=None),
+        Part('collar', collar, V(-.33, y_low-.04, zn-.27), V(.33, y['neck']+.13, zn+.27), .0015, 4200, METAL, rigid='spine3', keep=None),
+        Part('bladeL', blades[0], binfo[0][0].min(0)-.07, binfo[0][0].max(0)+.07, .0011, 1300, STONE, rigid='forearmTw_L', keep=None),
+        Part('bladeR', blades[1], binfo[1][0].min(0)-.07, binfo[1][0].max(0)+.07, .0011, 1300, STONE, rigid='forearmTw_R', keep=None),
     ]
     regions = dict(vest=vreg, legs=k.legs(top=y['waist'], bottom=y_cuff-.02))
     info = dict(k=k, sc=sc, yr=yr, y_cuff=y_cuff, knot=knot, slv=slv, legc=legc, yoke_r=yoke_r, y_low=y_low, studs=stud_c, binfo=binfo, zn=zn, ring_c=ring_c, R_hole=R_hole,
@@ -148,7 +148,7 @@ def build(B, S, spec):
 def painter(spec, info, body):
     k = info['k']; cov = k.covers; prp = k.props; y = k.y; sc = info['sc']
     canvas = lin(cov.get('canvas diving suit, rolled to the waist', {}).get('color', '#5e665a')); knit = lin(cov.get('sleeveless vest', {}).get('color', '#2a2826'))
-    brass = lin(cov.get('brass helmet collar', {}).get('color', '#b08a3c')); verd = lin('#4f8a70'); bone = lin(prp.get('bone blades x2', {}).get('color', '#e4d8c0'))
+    brass = lin('#8a6a34'); verd = lin('#4f8a70'); bone = lin('#d2c29c')
     patchc = lin('#6e7466'); rubber = lin('#3a3d38')
 
     def stitch(d, along, w=.0006, gap=.004): return gs(d/w, 1.)*(np.sin(along*2*np.pi/gap) > -.2)
@@ -180,7 +180,8 @@ def painter(spec, info, body):
                 er = info['yoke_r'](p)
                 seam = np.exp(-np.abs(er+.012)/.004)+np.exp(-np.abs(np.hypot(x, z-info['zn'])-info['R_hole'])/.004)
                 for c0, g in info['studs']: seam = seam+np.exp(-np.maximum(length(p-c0)-.010, 0)/.004)
-                vg = np.clip(seam*(.6+.8*np.clip(fbm(q, 12.), 0, 1)), 0, 1); c = c*(1-vg[:, None])+verd*vg[:, None]; r = r*(1-vg)+.75*vg
+                ringz = (yy > info['ring_c'][1]-.050) & (np.hypot(x, z-info['zn']) < info['R_hole']+.020)
+                vg = np.clip(seam*(.6+.8*np.clip(fbm(q, 12.), 0, 1))*np.where(ringz, .25, 1.), 0, 1); c = c*(1-vg[:, None])+verd*vg[:, None]; r = r*(1-vg)+.75*vg
                 ringm = (yy > info['ring_c'][1]-.030) & (np.hypot(x, z-info['zn']) < info['R_hole']+.016)
                 thread = gs(np.sin(yy*2*np.pi/.004), .5)*ringm; H[m] = .25e-3*thread
                 C[m] = c; R[m] = r

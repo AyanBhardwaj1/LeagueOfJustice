@@ -219,7 +219,7 @@ def painter(spec, info, body):
                     facet = np.where(tri < 1., 1., -1.); c = c*(1+.06*facet[:, None]); h = h+.25e-3*np.exp(-np.abs(np.abs(tri-1.)-1.)*40.)
                 C[m] = c; H[m] = h; R[m] = r
             elif nm == 'shirt':
-                c, h, r = paint_material(FABRIC, blk*1.6, p, nn, seed=5)
+                c, h, r = paint_material(FABRIC, blk*2.6, p, nn, seed=5); hc_, sh_ = creases(p, .25e-3, .10); c = c*(1+.25*sh_[:, None]); h = h+hc_
                 plk = gs(x/.0012, 1)*(z > .02); btn = gs(np.hypot(x, ((yy-info['y_btn']) % .028)-.014)/.0030, 1)*(z > .02)   # placket seam and small jet buttons
                 c = c*(1-.4*plk[:, None]); c = c*(1-btn[:, None])+lin('#2a2a30')*btn[:, None]
                 C[m] = c; H[m] = h-.05e-3*plk+.25e-3*btn; R[m] = np.where(btn > .5, .25, .66)
@@ -227,7 +227,11 @@ def painter(spec, info, body):
                 c, h, r = paint_material(LEATHER, blk, p, nn, wear=.2, seed=7); sole = ss(.010, .006, yy); c = c*(1-.4*sole[:, None])
                 C[m] = c; H[m] = h; R[m] = r-.05
             elif nm == 'bob':
-                c, h, r = paint_material(HAIRVOL, hairc, p, nn, wear=V(0, -1., 0)); C[m] = c; H[m] = h; R[m] = np.clip(r+.12, .5, .8)     # a soft sheen, poker straight
+                c, h, r = paint_material(HAIRVOL, hairc, p, nn, wear=V(0, -1., 0))
+                qh = k.head_mm(p); ang = np.arctan2(qh[:, 0], qh[:, 2]+10.)                          # strands combed straight down from the crown
+                st = np.sin(ang*170.+noise(q, 1.5, 4)*3.)*.5+np.sin(ang*61.+1.3)*.5
+                c = c*(1+.35*st[:, None]); sheen = ss(.55, .95, np.abs(nn[:, 1]))*0+gs((qh[:, 1]-55.)/18., 1)*(nn[:, 2] > -.3)   # a band of shine on the crown
+                c = c+lin('#4a4248')*.35*sheen[:, None]; h = h+.05e-3*st; C[m] = c; H[m] = h; R[m] = np.clip(r+.12, .5, .8)     # a soft sheen, poker straight
             elif nm == 'cuff':
                 C[m] = steel*(1+.10*g2[:, None]); H[m] = .004e-3*g3; R[m] = .24+.10*np.clip(g2, 0, 1)
             elif nm == 'cranes':

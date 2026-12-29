@@ -16,7 +16,7 @@ from sdf import V, nrm, length, ss, gs, Fn, Union, Capsule, Cut, RBox, Sphere
 from facepaint import noise, fbm
 
 PAL = dict(jacket='#3d6e72', trousers='#c9b68a', brass='#b08a3c', harness='#3a2a20', glove='#3a2a20', rope='#d8c8a0', suit='#2b302f',
-           boot='#5a3e2a', pad='#4a3a2c', lens='#2f5a3a', patch1='#5a7d6e', patch2='#2e5558', thread='#d8cfb0')
+           boot='#5a3e2a', pad='#4a3a2c', lens='#2f5a3a', patch1='#7a9a7e', patch2='#24434a', thread='#d8cfb0')
 
 def _along(x, a, b): return np.maximum(a-x, x-b)
 
@@ -44,7 +44,7 @@ def build(B, S, spec):
     parts = []; regions = {}
     T_SUIT, T_TROU, T_JACK, T_GLOVE = .0016, .0032, .0046, .0028
     # ------------------------------------------------------------------ regions of the cloth layers
-    yjhem = Y['navel']+.085; ytrou = Y['navel']+.015; yboot = Y['ankle']+.165
+    yjhem = Y['navel']+.125; ytrou = Y['navel']+.015; yboot = Y['ankle']+.165
     suit_reg = (lambda a, b: (lambda p: np.minimum(a(p), b(p))))(k.torso(bottom=Y['navel']-.05, neck_mm=-136., armhole=1.0), k.sleeves(0., 1.97))
     jack_reg = (lambda a, b: (lambda p: np.minimum(a(p), b(p))))(k.torso(bottom=yjhem, neck_mm=-152., armhole=1.03), k.sleeves(0., .84))
     trou_reg = k.legs(top=ytrou, bottom=yboot-.015)
@@ -144,7 +144,7 @@ def build(B, S, spec):
         rope.append(k.cyl(c-ax*.027, c+ax*.027, .058, .054))                                      # the wound rope
         # the free end: a short loop of line down from the drum to the bell's handle, the bell hanging mouth down
         bt = c+ax*.012+V(0, -.062, .010); bh = bt+V(0, -.050, .004)
-        rope.append(Capsule(bt, bh+V(0, .004, 0), .0042, .0042))
+        rope.append(Capsule(bt, bh+V(0, .004, 0), .0058, .0058))
         top = bh+V(0, -.004, 0); a_ = top+V(0, -.090, 0)
         bells.append(_Rev(a_, top, [0., .06, .20, .45, .70, .88, 1.], [.041, .040, .032, .026, .024, .020, .008], .0036))
         bells.append(Capsule(top, top+V(0, -.015, 0), .0075, .0065))                             # handle stub where the line ties on
@@ -156,17 +156,17 @@ def build(B, S, spec):
     parts.append(Part('bells', Union(bells+[belay], k=.0015), regions_lo, regions_hi, .0010, 700, METAL, rigid='pelvis'))
     # ------------------------------------------------------------------ goggles pushed up into the curls
     hc = k.from_head_mm(V(0, 64, 96)); hn = nrm(k.from_head_mm(V(0, 64, 96))-k.from_head_mm(V(0, 30, 0)))
-    up_ = nrm(np.cross(hn, V(1, 0, 0))*-1); gg = []
+    up_ = nrm(np.cross(hn, V(1, 0, 0))*-1); gg = []; gl_ = []
     for sx in (1, -1):
         c0 = k.from_head_mm(V(sx*33, 66, 86)); n0 = nrm(c0-k.from_head_mm(V(sx*10, 20, 0))); c0 = c0+n0*.012
-        gg.append(k.cyl(c0-n0*.007, c0+n0*.009, .022, .019)); gg.append(k.ring(c0+n0*.009, n0, .0200, .0030))
+        gg.append(k.cyl(c0-n0*.007, c0+n0*.009, .022, .019)); gg.append(k.ring(c0+n0*.009, n0, .0200, .0030)); gl_.append((c0, n0))
     bridge = Capsule(k.from_head_mm(V(-14, 67, 98))+hn*.012, k.from_head_mm(V(14, 67, 98))+hn*.012, .0040, .0040)
     def strap_f(p):
         q = k.head_mm(p); yy = q[:, 1]-(64-.30*np.clip(-q[:, 2], 0, None)); b = f(p)
         return np.maximum.reduce([b-.0195, np.abs(yy)-11., -q[:, 2]-40., np.abs(q[:, 0])-95.])
     glo = k.from_head_mm(V(-110, -10, -60)); ghi = k.from_head_mm(V(110, 120, 140))
     parts.append(Part('goggles', Union(gg+[bridge, Fn(strap_f)], k=.0015), np.minimum(glo, ghi), np.maximum(glo, ghi), .0009, 1300, METAL, rigid='head'))
-    info = dict(ybelt=ybelt, yjhem=yjhem, ytrou=ytrou, yboot=yboot, straps=straps+[chest], kn=kn, gog=[k.from_head_mm(V(sx*33, 66, 86)) for sx in (1, -1)])
+    info = dict(ybelt=ybelt, yjhem=yjhem, ytrou=ytrou, yboot=yboot, straps=straps+[chest], kn=kn, gog=gl_)
     def hair_press(q):                                                                       # the strap presses the curls to 15 mm, back to full height 6 mm past its edges
         yy = q[:, 1]-(64-.30*np.clip(-q[:, 2], 0, None))
         band = ss(17., 11., np.abs(yy))*ss(-46., -40., q[:, 2])*ss(101., 95., np.abs(q[:, 0]))
@@ -190,7 +190,7 @@ def painter(spec, info, body):
                     side = (np.sign(z) == cz) if cz != 0 else (x > .2)
                     d = np.maximum(np.abs(x-cx)/hw, np.abs(y-cy_)/hh); inside = ss(1.02, .98, d)*side; ph = np.maximum(ph, inside); pc[inside > .5] = C_[col]
                     st = np.maximum(st, gs((d-.93)/.015, 1)*side*(np.sin((x+y)*1300) > .3))
-                c = c*(1-ph[:, None])+pc*(1+.1*k2[:, None])*ph[:, None]; c = c*(1-st[:, None])+C_['thread']*st[:, None]
+                c = c*(1-ph[:, None])+pc*(.85+.1*k2[:, None])*ph[:, None]; c = c*(1-st[:, None])+C_['thread']*st[:, None]
                 # chest pockets with flaps, the placket, wear on the elbows and cuffs
                 pk = ss(1.02, .97, np.maximum(np.abs(np.abs(x)-.075)/.035, np.abs(y-(info['yjhem']+.235))/.030))*(z > 0)
                 flap = gs((y-(info['yjhem']+.262))/.004, 1)*ss(.115, .110, np.abs(np.abs(x)-.075)+.075)*(z > 0)
@@ -205,11 +205,15 @@ def painter(spec, info, body):
                 pad = (body(p) > .0075).astype(float); pc, ph, pr = paint_material(LEATHER, C_['pad'], p, Nm, wear=.5, seed=4)
                 seam = gs((np.abs(x)-.0)/.003, 1)*.0+gs(np.abs(np.abs(x)-np.abs(info['kn'][0]))-.0, 1)*0
                 dirt = (ss(.4, .8, k2)*.25+ss(info['yboot']+.12, info['yboot'], y)*.3)
-                c = c*(1-.3*dirt[:, None])
+                c = c*.80*(1-.3*dirt[:, None])
+                oseam = ss(.93, .98, np.abs(Nm[:, 0]))*(y < info['ytrou'])                                 # outer leg seams, double stitched
+                st2 = oseam*(np.sin(y*1400.) > .2); c = c*(1-.35*oseam[:, None])*(1-.25*st2[:, None])
+                fold = .5+.5*np.sin(y*120.+3.*noise(q, 30., 12)); c = c*(.92+.08*fold[:, None])
+                h = h-.12e-3*oseam+.08e-3*fold
                 C[m] = c*(1-pad[:, None])+pc*pad[:, None]; H[m] = h*(1-pad)+ph*pad; R[m] = r*(1-pad)+pr*pad
             elif nm == 'boots':
                 c, h, r = paint_material(LEATHER, C_['boot'], p, Nm, wear=.5, seed=5); sole = ss(.014, .010, y)
-                lace = (body(p) > .0048).astype(float)*(y > .02); c = c*(1-sole[:, None])+lin('#2a2624')*sole[:, None]; c = c*(1-lace[:, None])+C_['rope']*.8*lace[:, None]
+                lace = (body(p) > .0048).astype(float)*(y > .02)*(Nm[:, 2] > .3); c = c*(1-sole[:, None])+lin('#2a2624')*sole[:, None]; c = c*(1-lace[:, None])+C_['rope']*.8*lace[:, None]
                 C[m] = c; H[m] = h; R[m] = r+.2*sole
             elif nm == 'gloves':
                 c, h, r = paint_material(LEATHER, C_['glove'], p, Nm, wear=.2, seed=6)
@@ -230,7 +234,7 @@ def painter(spec, info, body):
                 C[m] = C_['rope']*(.82+.18*tw[:, None])*(1+.08*k2[:, None]); H[m] = .20e-3*np.abs(tw); R[m] = .55-.1*tw     # waxed: a little shine
             elif nm == 'goggles':
                 lens = np.zeros(len(p))
-                for c0 in info['gog']: lens = np.maximum(lens, ss(.0175, .0160, length(p-c0)-.0)*(body(p) > .022))
+                for c0, n0 in info['gog']: lens = np.maximum(lens, ss(.0170, .0155, length(np.cross(p-c0, n0[None])))*((p-c0)@n0 > .006))
                 strap = (body(p) < .0205).astype(float)*(1-lens)
                 hi = np.clip(.5+.5*k1, 0, 1); c = C_['brass']*(.8+.3*hi[:, None])
                 c = c*(1-lens[:, None])+C_['lens']*lens[:, None]; c = c*(1-strap[:, None])+lin('#4a3424')*strap[:, None]

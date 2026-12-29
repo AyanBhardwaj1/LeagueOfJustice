@@ -222,7 +222,14 @@ void main() {
   float r1 = rough * rough;
   col += uKeyColor.rgb * D_GGX(ndh, r1) * V_SmithJ(ndv, max(ndl, 0.0), r1) * 0.05 * max(ndl, 0.0) * sh * ao;
   col += uKeyColor.rgb * pow(ndh, 400.0) * 1.5 * sh * smoothstep(0.45, 0.25, rough) * ao;   // water caught in the coils
-  col += rim(N, V, 0.22) * ao;
+  // hair lies combed down and back: a Kajiya-Kay band along that direction (a white one and a coloured, shifted one)
+  // reads as hair instead of felt; coils (rough caps) get little of it
+  vec3 Td = vec3(0.0, -1.0, -0.35); vec3 Th = normalize(Td - N * dot(N, Td) + 1e-4);
+  float th1 = dot(Th, H), th2 = dot(normalize(Th + N * 0.12), H);
+  float kk1 = pow(sqrt(max(1.0 - th1 * th1, 0.0)), 90.0), kk2 = pow(sqrt(max(1.0 - th2 * th2, 0.0)), 22.0);
+  float straight = smoothstep(0.9, 0.55, rough);
+  col += uKeyColor.rgb * (kk1 * 0.08 + alb * kk2 * 0.6) * max(ndl, 0.0) * sh * ao * straight;
+  col += rim(N, V, 0.22) * ao * mix(vec3(1.0), alb * 2.5 + 0.05, 0.6);
   fragColor = vec4(lojFinish(col, vP), 1.0);
 }
 `;
@@ -288,7 +295,7 @@ void main() {
   if (woven) col += alb * (ambient(N) + uKeyColor.rgb * max(ndl, 0.0) * sh) * pow(1.0 - ndv, 4.0) * 0.35 * ao;   // fibres catch the light at grazing angles
   if (glow) col = alb * 2.2 + col * 0.25;                                 // self-lit: lamps, runes, screens
   if (hairv) col += alb * (ambient(N) * 0.5 + uKeyColor.rgb * sh * 0.35) * pow(1.0 - ndv, 2.0) * ao;   // light through the outer hairs
-  col += rim(N, V, metal ? 1.2 : 0.8) * (metal ? alb * 1.5 + 0.1 : vec3(0.5 + 0.5 * (1.0 - rough)));
+  col += rim(N, V, metal ? 1.2 : 0.8) * (metal ? alb * 1.5 + 0.1 : mix(vec3(0.5 + 0.5 * (1.0 - rough)), alb * 2.0 + 0.04, 0.7)) * ao;   // dark cloth stays dark edge-on
   fragColor = vec4(lojFinish(col, vP), 1.0);
 }
 `;
