@@ -278,6 +278,23 @@ Everything can be remapped in Settings, and the choice is saved. Two players fit
 
 <br/>
 
+## ◆ The models
+
+<p align="center"><img src="docs/readme/models.webp" alt="All 24 fighters as skinned 3D models, front view, in a 6 by 4 grid" width="100%"></p>
+
+Every fighter is a full skinned 3D model. Each one is built entirely from code by `tools/charbuild/build.py <id>`, with no sculpting tool and no bought assets. A costume file, `tools/charbuild/costumes/<id>.py`, describes the body, face, hair, clothing layers and props. The builder then turns that into a game-ready mesh:
+
+| Stage | What happens |
+|---|---|
+| **Body** | Signed-distance fields for a 75-bone skeleton. Body types differ: men get wider shoulders (×1.07), narrower hips (×0.92), a thicker neck and arms, and stronger lats. Everyone gets fuller deltoids, biceps and forearms. |
+| **Face** | A head mesh of about 9.3k triangles, shaped from the fighter's art sheet: face width and height, cheekbones, jaw, nose projection and brow ridge. Mouth parts are built separately. Short, dense beards with dark roots; hair caps that cut cleanly around the ears and sit under headwear. |
+| **Costume** | Cloth, leather, metal and props, each modelled with real thickness, seams and folds. Layered gear such as harnesses, bandoliers, coats, aprons and armour sits on top. |
+| **Mesh** | Marching cubes, then edge-length-limited simplification with flip and sliver checks, so cloth has no long shards. Two levels of detail: at most 45k triangles near and 12k far. |
+| **Textures** | UV charts packed without overlapping texels. Painted skin, hair and gear maps in two colour sets (A and B). |
+| **Shading** | Matte skin (roughness 0.56–0.62, oilier T-zone, moist lips), a soft subsurface fill on the shadow side, and fine pores in close-ups. Each cloth material has its own roughness floor, plus weave, knit and leather-grain detail. |
+
+Trait effects are drawn on top of the model in `src/render/kitfx.js`. For example, the Regent's pitted iron moons orbit on three tilted rings, and star-freckle constellations cover her face and hands.
+
 ## ◈ The roster
 
 <div align="center">
