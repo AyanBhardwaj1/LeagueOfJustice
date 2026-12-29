@@ -40,6 +40,9 @@ class BodyFace(F_.Face):
 def proportions(spec):
     H = spec.get('height_cm', spec.get('height', 175))/100.; fem = spec.get('sex', 'female') == 'female'; b = spec.get('build', {})
     g = lambda k, d=1.: float(b.get(k, d))
+    if not fem:                                                         # a man's frame under the same sheet numbers: broader shoulders and lats,
+        g0 = g; mf = dict(shoulders=1.07, hips=.92, waist=1.06, neck=1.12, arms=1.10)   # narrower hips, a straighter waist, thicker neck and arms
+        g = lambda k, d=1., g0=g0, mf=mf: g0(k, d)*mf.get(k, 1.)
     return dict(H=H, fem=fem, muscle=g('muscle', .5), fat=g('fat', .3), shoulders=g('shoulders'), chest=g('chest'), waist=g('waist'), hips=g('hips'),
                 arms=g('arms'), legs=g('legs'), neck=g('neck'), hands=g('hands'), leglen=g('leg_length'), mass=g('mass'), limbs=g('limbs'), armlen=g('arm_length'))
 
@@ -95,9 +98,9 @@ def build(spec, head_face=None):
              (y(.60), 25, y(.08), 16, .003*m), (y(.66), 28, y(.03), 18, .002*m),   # rectus abdominis, a little
              (y(.58), 80, y(.03), 14, .004), (y(.555), 55, y(.025), 16, -.003*(1-fat)),  # iliac crest roll and the groove inside it
              (y(.70), 180, y(.12), 9, -.004), (y(.62), 165, y(.06), 14, .004*m),   # spine groove and the muscles beside it
-             (y(.70), 140, y(.06), 22, .008*m), (y(.70), 110, y(.05), 20, .006*m),       # lats
+             (y(.70), 140, y(.06), 22, .008*m*(1. if fem else 1.4)), (y(.70), 110, y(.05), 20, .006*m*(1. if fem else 1.4)),       # lats (a man's V)
              (y(.760), 150, y(.035), 22, .006),                          # scapulae
-             (y(.512), 150, y(.035), 35, .010), (y(.495), 160, y(.025), 25, .008),        # glutes
+             (y(.512), 150, y(.035), 35, .010*(1. if fem else .70)), (y(.495), 160, y(.025), 25, .008*(1. if fem else .70)),        # glutes (flatter on men)
              (y(.805), 0, y(.012), 12, -.004), (y(.818), 0, y(.010), 30, .002),           # sternal notch
              (y(.826), 150, y(.03), 25, .006*m)]                         # trapezius behind the neck
     if not fem:                                                         # a man's ribcage: deeper front to back with a big chest (barrel)
@@ -122,7 +125,7 @@ def build(spec, head_face=None):
     sh, el, wr, cl = J['shoulder'], J['elbow'], J['wrist'], J['clav']; du = J['_du']
     acro = sh+V(.014*s, .030*s, -.002*s)
     side.append(Capsule(cl+V(0, .002, .000), acro+V(-.014, -.006, .010)*s, .0080*s, .0070*s))       # clavicle under the skin
-    dr = sw**.4*(.85+.30*m)                                                                          # deltoid: a cap round the joint, long along the arm
+    dr = sw**.4*(.88+.36*m)                                                                          # deltoid: a cap round the joint, long along the arm
     Rd = frame_from(du, up=(0, 0, 1)); dc = sh+du*.036*s+V(.006, -.004, .000)*s
     deltoid = [Ellipsoid(dc, (.050*s*dr, .052*s*dr, .072*s*dr), Rd)]
     deltoid.append(Ellipsoid(sh+du*.020*s+V(-.004, .010, .030)*s, (.032*s*dr, .034*s*dr, .060*s*dr), Rd))          # front head
@@ -132,13 +135,13 @@ def build(spec, head_face=None):
     side.append(Capsule(V(.115*s, y(.705), -.066*s), sh+du*.075*s+V(0, -.010, -.022)*s, .025*s*(.8+.4*m), .013*s))
     G0 = len(side)
     # ---- arm: one axis through shoulder, elbow, wrist; sections in (s, half side width, half front depth)
-    a = ar*(.90+.20*m)
+    a = ar*(.93+.22*m)
     arm = Limb([sh-du*.050*s, (sh+el)/2+V(0, .0, .004), el, (el+wr)/2, wr+(wr-el)/np.linalg.norm(wr-el)*.004], V(0, 0, 1),
         [(0, .030*a, .032*a), (.06, .044*a, .047*a), (.14, .046*a, .049*a), (.30, .043*a, .047*a), (.44, .040*a, .044*a), (.53, .038*a, .038*a), (.58, .041*a, .036*a),
          (.64, .041*a, .040*a), (.72, .037*a, .036*a), (.84, .028*a, .029*a), (.94, .0205, .0275), (1, .0195, .0272)],
-        bumps=[(.27, 0, .09, 48, .005*m), (.30, 180, .12, 45, .004*m), (.22, 140, .07, 30, .003*m),    # biceps, triceps long and lateral heads
+        bumps=[(.27, 0, .09, 48, .0075*m), (.30, 180, .12, 45, .0060*m), (.22, 140, .07, 30, .0045*m),    # biceps, triceps long and lateral heads
                (.36, 95, .07, 22, -.0025*m),                                                    # groove between biceps and triceps on the outside
-               (.67, 60, .08, 32, .004*m), (.68, -40, .08, 40, .003*m), (.66, 160, .09, 40, .002*m),   # brachioradialis, flexors, extensors
+               (.67, 60, .08, 32, .0055*m), (.68, -40, .08, 40, .0042*m), (.66, 160, .09, 40, .003*m),   # brachioradialis, flexors, extensors
                (.57, 180, .015, 30, .004), (.56, 95, .018, 18, .0025), (.56, -90, .018, 18, .0030)],     # olecranon and the two epicondyles
         name='arm', cap0=.02, cap1='flat')
     side.append(arm)

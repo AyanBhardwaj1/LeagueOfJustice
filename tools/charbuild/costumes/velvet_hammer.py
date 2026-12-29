@@ -13,6 +13,7 @@ towel #e8e2d6, boots #c8c2b8, signal #a0505f. Body metres, +x is the fighter's L
 import numpy as np
 from costume import Kit, Part, lin, paint_material, FABRIC, LEATHER, METAL, CLOTH, RUBBER, _seg_dist, _poly, project
 from sdf import V, nrm, length, ss, gs, Fn, Union, Capsule, Cut, RBox, Sphere
+from limbs import Torso
 from facepaint import noise, fbm
 
 PAL = dict(velvet='#5c1426', satin='#6e1a30', black='#141214', brass='#b08a3c', tape='#3a0e18', wrap='#e8e2d6', towel='#e8e2d6',
@@ -33,6 +34,11 @@ def drape(f, y0, y1, zc, NT=120, NY=48):
         return T[i0, j0]*(1-a)*(1-b)+T[i1, j0]*a*(1-b)+T[i0, j0+1]*(1-a)*b+T[i1, j0+1]*a*b
     return R, yy, tab
 
+def rint(a, b, r):
+    """Intersection of two distance fields, the edge rounded to radius r."""
+    qa, qb = a+r, b+r
+    return np.hypot(np.maximum(qa, 0), np.maximum(qb, 0))+np.minimum(np.maximum(qa, qb), 0)-r
+
 def hand_frame_R(B):
     """Right-hand frame: fingers, back of the hand, true thumb side (columns)."""
     Rh = B['hand'][3]; M = np.diag([-1., 1., 1.]); return M@Rh[:, 0], M@Rh[:, 1], M@Rh[:, 2]
@@ -40,6 +46,11 @@ def hand_frame_R(B):
 def build(B, S, spec):
     k = Kit(B, S, spec); f = k.f; J = k.J; Y = k.y; sc = k.H/1.82
     parts = []; regions = {}
+    def hands_far(p):                                         # negative near the forearms and hands: the skirt region never takes them
+        o = np.full(len(p), 1.)
+        for sd in ('L', 'R'):
+            el, wr = k.bone('forearm_'+sd), k.bone('hand_'+sd); fd = nrm(wr-el); d, _ = _seg_dist(p, np.array([el, wr+fd*.20])); o = np.minimum(o, d-.07)
+        return o
     ys = Y['shoulder']; yw = Y['waist']-.010; yknee = Y['knee']; zc = float(J['hip'][2])
     fz = lambda x, y: k.front_z(x, y); bz = lambda x, y: k.back_z(x, y)
     # ================================================================== robe, top half: wrapped bodice and long sleeves, open in a V at the front
@@ -63,19 +74,30 @@ def build(B, S, spec):
     parts.append(k.part('vest', k.layer(vest_reg, T_VEST), (-.25, yw-.06, -.05), (.25, Y['neck']+.04, .26), .0018, 400, CLOTH, keep_out=False))
     regions['vest'] = vest_reg
     # ================================================================== robe skirt: waist to knee, wrapped right over left, parting a little at the hem
-    y0 = yknee-.005; R, yy, tab = drape(f, y0-.05, yw+.04, zc)
-    R = R+(.008+.022*ss(yw, y0, yy)+.010*ss(Y['hip'], y0, yy)**2)[None, :]
+    y0 = yknee-.005
+    def half_w(yy):                                           # the body's half width at height yy, walking out from the middle (never the arm)
+        xs = np.linspace(0, .40, 200); v = f(np.c_[xs, np.full(200, yy), np.full(200, zc)]); i = np.argmax(v > 0); return float(xs[max(i, 1)])
+    yh = Y['hip']; yc_ = Y['crotch']
+    lv = [(y0-.03, half_w(yc_)+.070, fz(0, yh)+.070, bz(0, yh)-.075, 2.1), (yc_-.04, half_w(yc_)+.045, fz(0, yh)+.045, bz(0, yh)-.050, 2.2),
+          (yh, half_w(yh)+.020, fz(0, yh)+.022, bz(0, yh)-.024, 2.3), (yw+.04, half_w(yw+.04)+.012, fz(0, yw+.04)+.014, bz(0, yw+.04)-.014, 2.3)]
+    for i in (2, 1, 0):                                       # never narrower going down
+        a_, b_ = list(lv[i]), lv[i+1]; a_[1] = max(a_[1], b_[1]+.006); a_[2] = max(a_[2], b_[2]+.006); a_[3] = min(a_[3], b_[3]-.006); lv[i] = tuple(a_)
+    bell = Torso(lv)
     OV = .28                                                  # the overlapping front edge, on her left of centre
     def skirt_geo(p):
-        x, y, z = p[:, 0], p[:, 1], p[:, 2]-zc; th = np.arctan2(x, z); rr = np.hypot(x, z)
-        return th, rr, tab(R, th, y)+.004*ss(OV+.03, OV-.03, th)*ss(-1.2, -1.0, th)     # the outer panel stands a little proud
+        x, y, z = p[:, 0], np.clip(p[:, 1], lv[0][0], lv[-1][0]), p[:, 2]; Rk, zc_ = bell.R(y, np.arctan2(x, p[:, 2]-bell.sec(y)[1:3].mean(0)))
+        th = np.arctan2(x, z-zc_); rr = np.hypot(x, z-zc_)
+        return th, rr, Rk+.005*ss(OV+.03, OV-.03, th)*ss(-1.2, -1.0, th)     # the outer panel stands a little proud
     TS = .0060
-    def skirt_f(p):
-        th, rr, Rk = skirt_geo(p); y = p[:, 1]; hem = y0+.010*np.sin(th*3+.5)
-        opening = .05*ss(Y['hip']-.10, y0, y)-np.abs(th-(OV-.02))*rr*.6         # a narrow parting from mid-thigh to the hem
-        return np.maximum.reduce([np.abs(rr-Rk-TS/2)-TS/2, hem-y, y-yw-.01, opening])
-    parts.append(k.part('skirt', Fn(skirt_f), (-.52, y0-.03, -.46), (.52, yw+.02, .46), .0023, 1600, CLOTH, keep_out=False, weights=lambda v: k.skirt_weights(v, stiff=.5)))
-    regions['skirt'] = lambda p: np.maximum.reduce([p[:, 1]-yw, (y0+.16)-p[:, 1], np.abs(p[:, 0])-.40])
+    def skirt_f(p):                                           # solid: a filled bell round the thighs, heavy soft folds, the wrap's edge a raised step
+        th, rr, Rk = skirt_geo(p); y = p[:, 1]; dn = ss(yw, y0, y)
+        fold = dn*(.007*np.sin(th*8.+1.1+.7*np.sin(y*9.))+.0025*np.sin(th*19.+y*7.))
+        u = rr-Rk-TS-fold
+        hem = y0+.010*np.sin(th*3+.5)+.006*np.sin(th*8.+1.1)*dn
+        u = rint(u, hem-y, .008)
+        return np.maximum(u, y-yw-.01)
+    parts.append(k.part('skirt', Fn(skirt_f), (-.52, y0-.03, -.46), (.52, yw+.02, .46), .0024, 1900, CLOTH, keep_out=False, weights=lambda v: k.skirt_weights(v, stiff=.5)))
+    regions['skirt'] = lambda p: np.maximum.reduce([p[:, 1]-yw, (y0+.03)-p[:, 1], np.abs(p[:, 0])-.40, -hands_far(p)])
     # ================================================================== shawl collar: a thick satin roll along the V and round the back of the neck
     yv = yw+.02
     def vx(y, s): return s*(vw(y)+.010)-.010*ss(Y['chest'], yw, y)
@@ -85,13 +107,13 @@ def build(B, S, spec):
     CP = k.path(side_pts(1)+neck_back+side_pts(-1)[::-1], 120, .004, field=Fn(robe_out))
     def collar_f(p):
         d, t = _seg_dist(p, CP); e = np.minimum(t, 1-t); w = .020+.030*ss(.05, .30, e); b = robe_out(p)
-        roll = .0045*np.sqrt(np.clip(1-(d/np.maximum(w, 1e-4))**2, 0, 1)); return np.maximum.reduce([b-.0020-roll-.004*ss(.2, .45, e), d-w, -b-.003])
-    parts.append(Part('collar', Fn(collar_f), CP.min(0)-.07, CP.max(0)+.07, .0016, 700, CLOTH, keep=lambda p: f(p) > -.002))
+        roll = .0060*np.sqrt(np.clip(1-(d/np.maximum(w, 1e-4))**2, 0, 1)); return rint(b-.0040-roll-.004*ss(.2, .45, e), d-w, .004)
+    parts.append(Part('collar', Fn(collar_f), CP.min(0)-.07, CP.max(0)+.07, .0016, 800, CLOTH, keep=None))
     # ================================================================== sash: satin, round the waist, knotted on her left hip, two ends hanging
     yb = yw-.012
     def sash_f(p):
         th, rr, Rk = skirt_geo(np.c_[p[:, 0], np.maximum(p[:, 1], yw-.03), p[:, 2]]); b = np.minimum(rr-Rk-TS, np.maximum(f(p)-robe_t(p), np.abs(p[:, 0])-.21))      # the waist only, never the hanging hands
-        return np.maximum(np.abs(b-.0040)-.0036, np.abs(p[:, 1]-yb)-.026)
+        return rint(b-.0085, np.abs(p[:, 1]-yb)-.026, .005)
     kc = project(Fn(robe_out), np.array([[.13, yb, fz(.13, yb)]]), .016)[0]
     knot = Union([Sphere(kc, .021), Capsule(kc+V(-.030, .004, -.01), kc+V(.030, -.004, .004), .014, .012)], k=.008)
     ends = []
@@ -101,9 +123,9 @@ def build(B, S, spec):
         out = np.full(len(p), 1.)
         for P_ in ends:
             d, t = _seg_dist(p, P_); w = .024+.010*t; q = p-P_[np.clip((t*(len(P_)-1)).astype(int), 0, len(P_)-1)]
-            out = np.minimum(out, np.maximum(np.abs(q[:, 2])-.0030, np.hypot(q[:, 0], q[:, 1])-w))
+            out = np.minimum(out, rint(np.abs(q[:, 2])-.0050, np.hypot(q[:, 0], q[:, 1])-w, .004))
         return out
-    parts.append(Part('sash', Union([Fn(sash_f), knot, Fn(ends_f)], k=.004), (-.52, yb-.36, -.46), (.52, yb+.05, .46), .0017, 800, CLOTH, keep=lambda p: f(p) > -.002))
+    parts.append(Part('sash', Union([Fn(sash_f), knot, Fn(ends_f)], k=.004), (-.52, yb-.36, -.46), (.52, yb+.05, .46), .0017, 900, CLOTH, keep=None))
     # ================================================================== towel round the neck, ends hanging inside the collar
     TP = k.path([(.085, Y['chest']-.02, fz(.085, Y['chest']-.02)), (.095, ys-.02, fz(.095, ys-.02)), (.10, ys+.040, .0), (.06, Y['neck']+.02, bz(.06, Y['neck']+.02)),
                  (0, Y['neck']+.025, bz(0, Y['neck']+.025)), (-.06, Y['neck']+.02, bz(-.06, Y['neck']+.02)), (-.10, ys+.040, .0), (-.095, ys-.02, fz(-.095, ys-.02)),
@@ -143,18 +165,18 @@ def build(B, S, spec):
     # ================================================================== reading glasses pushed up on her head
     g = []
     for sx in (1, -1):
-        c0 = k.from_head_mm(V(sx*30, 78, 72)); n0 = nrm(c0-k.from_head_mm(V(sx*8, 10, 0))); g.append(k.ring(c0+n0*.030, n0, .0180, .0016))
-    g.append(Capsule(k.from_head_mm(V(-13, 80, 82))+V(0, 0, .030), k.from_head_mm(V(13, 80, 82))+V(0, 0, .030), .0015, .0015))
+        c0 = k.from_head_mm(V(sx*30, 78, 72)); n0 = nrm(c0-k.from_head_mm(V(sx*8, 10, 0))); g.append(k.ring(c0+n0*.016, n0, .0180, .0018))
+    g.append(Capsule(k.from_head_mm(V(-13, 80, 82))+V(0, 0, .016), k.from_head_mm(V(13, 80, 82))+V(0, 0, .016), .0016, .0016))
     for sx in (1, -1): g.append(Capsule(k.from_head_mm(V(sx*48, 76, 62))+V(sx*.02, .02, .02), k.from_head_mm(V(sx*76, 40, -30))+V(sx*.015, .02, 0), .0014, .0014))
     glo = k.from_head_mm(V(-110, 0, -60)); ghi = k.from_head_mm(V(110, 140, 130))
     parts.append(Part('glasses', Union(g, k=.001), np.minimum(glo, ghi)-.03, np.maximum(glo, ghi)+.03, .0007, 200, METAL, rigid='head'))
     # ================================================================== the pile maul in her right hand
     fing, back, thumb = hand_frame_R(B); fing = nrm(fing); back = nrm(back-fing*(back@fing)); up = nrm(np.cross(fing, back)); up = up if up@thumb > 0 else -up
     grip = k.bone('hand_R')+fing*.050*sc-back*.022*sc
-    butt = grip-up*.17; top = butt+up*1.10                    # the haft: 110 cm, her fist 17 cm above the butt
-    hx_ = nrm(fing-up*(fing@up)); vv = nrm(np.cross(hx_, up)); head_c = top+up*.075
+    up = nrm(up+V(-.22, 0, .04)); butt = grip-up*.36; top = butt+up*1.10   # the haft: 110 cm, her fist 36 cm up it, leaning out from her shoulder
+    hx_ = nrm(fing-up*(fing@up)); vv = nrm(np.cross(hx_, up)); head_c = top+up*.062
     haft = Union([k.cyl(butt+up*.012, top+up*.03, .0170, .0160), k.cyl(butt-up*.004, butt+up*.045, .0205, .0190)], k=.002)   # oak haft, iron butt cap
-    L2 = .225; RH = .105; a_ = head_c-hx_*L2; b_ = head_c+hx_*L2
+    L2 = .185; RH = .086; a_ = head_c-hx_*L2; b_ = head_c+hx_*L2
     head = [k.cyl(a_+hx_*.03, b_-hx_*.06, RH*.86, RH*.80)]                                     # the cylinder body
     for e in (.10, .50, .86): head.append(k.cyl(a_+hx_*(2*L2*e-.012), a_+hx_*(2*L2*e+.012), RH, RH-.008))   # three flange rings
     for i in range(14):                                          # ribs along the body between the flanges

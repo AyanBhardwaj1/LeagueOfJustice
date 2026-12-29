@@ -8,7 +8,7 @@ a girder stub), kept 45 cm clear of his body axis. Sheet: docs/art/fighters/brea
 import numpy as np
 import rig
 from costume import Kit, Part, lin, paint_material, FABRIC, LEATHER, METAL, RUBBER, STONE, _seg_dist
-from sdf import V, nrm, ss, gs, smin, length, Fn, Union, Capsule, Ellipsoid, RBox, frame_from
+from sdf import V, nrm, ss, gs, smin, smax, length, Fn, Union, Capsule, Ellipsoid, RBox, frame_from
 from facepaint import noise, fbm
 
 
@@ -29,9 +29,11 @@ def build(B, S, spec):
     def jreg(p): return np.maximum(np.minimum(tor(p), slv(p)), (hy(p)-top_line(p))*hs)
     def jth(p):
         ta = side_t(p); arm = (side_d(p) < .16) & (ta > .12)
-        sl = .0074+.0012*np.sin(np.clip(ta, 0, 2)*np.pi*2.6)**2*ss(1.50, 1.30, ta)            # insulated sleeves, soft bunching
-        body = .0074+.0034*ss(y['pelvis']+.07, y['pelvis']+.03, p[:, 1])                       # stands over the bib at the hem
-        return np.where(arm, sl, body)+.0040*ss(-152., -124., hy(p))
+        qn = noise(p*1000., 70., 4)
+        sl = .0105+.0030*np.sin(np.clip(ta, 0, 2)*np.pi*3.4+qn*1.5)**2*ss(.15, .45, ta)+.0030*ss(.80, 1.0, ta)*ss(1.20, 1.0, ta)   # insulated sleeves: bunched at the elbow
+        quilt = .0016*gs(np.sin(p[:, 1]*2*np.pi/.085), .5)
+        body = .0120-quilt+.0045*ss(y['pelvis']+.07, y['pelvis']+.03, p[:, 1])+.0012*qn                # quilted, stands over the bib at the hem
+        return np.where(arm, sl, body)+.0060*ss(-152., -124., hy(p))
     js = Fn(lambda p: np.maximum(f(p)-jth(p), jreg(p)))                                       # the plain jacket (straps and belt sit on it)
     pkt = [(s_*.088*sc, y['chest']+.035) for s_ in (1, -1)]                                  # chest pocket flaps
     def jacket_f(p):
@@ -47,7 +49,10 @@ def build(B, S, spec):
     knees = [k.bone('calf_'+sd)+V(0, .01, .055) for sd in 'LR']
     def tth(p):
         pad = np.maximum(*[np.exp(-(((p-c)/V(.055, .065, .045))**2).sum(1)) for c in knees])
-        return .0045+.0028*pad
+        ax_t = np.where(p[:, 0] > 0, k.leg_t(p, 1)[0], k.leg_t(p, -1)[0]); qn = noise(p*1000., 80., 6)
+        sd_ = np.sign(p[:, 0]+1e-9); kb = np.where(p[:, 0] > 0, 0, 1); ax0 = np.where((ax_t < 1)[:, None], 0, 0)
+        inner = ss(.0, -.05, (p[:, 0]-sd_*np.abs(k.bone('calf_L')[0]))*sd_)
+        return .0095+.0045*pad+(.0060*ss(.3, 1.0, ax_t)+.0080*ss(1.0, 1.8, ax_t))*(1-.7*inner)+.0028*np.sin(ax_t*9+qn*2.5)*ss(.3, .9, ax_t)
     leg_reg = k.legs(top=y['waist']+.04, bottom=boot_top-.015)
     trousers = k.layer(leg_reg, tth)
     # ---------------------------------------------------------------- lace-up boots (gaffs are in the hardware)
@@ -65,7 +70,7 @@ def build(B, S, spec):
         return o
     def g_f(p):
         ta = side_t(p); fb = f(p)
-        inner = -.0015+.0110*ss(1.71, 1.60, ta)+.0092*ss(1.58, 1.40, ta)                      # tight on the hand, flaring over the sleeve
+        inner = -.0015+.0140*ss(1.71, 1.60, ta)+.0092*ss(1.58, 1.40, ta)                      # tight on the hand, flaring over the sleeve
         th = .0030+.0014*ss(1.86, 1.92, ta)
         return np.maximum(np.maximum(inner-fb, fb-(inner+th)), g_reg(p))
     gaunt = Fn(g_f)
@@ -118,7 +123,7 @@ def build(B, S, spec):
     # ---------------------------------------------------------------- full-brim hard hat (head millimetres), visor flipped up, headlamp clip
     Fc = B['face']; base = Fc.base if hasattr(Fc, 'base') else Fc.field
     hc = V(0., 40., -18.); Eo = Ellipsoid(hc, (96., 92., 122.)); Ei = Ellipsoid(hc, (92.5, 88.5, 118.5))
-    Ev0, Ev1 = Ellipsoid(hc, (99.5, 95.5, 125.5)), Ellipsoid(hc, (102., 98., 128.))
+    Ev0, Ev1 = Ellipsoid(hc, (98.5, 94.5, 124.5)), Ellipsoid(hc, (104., 100., 130.))
     y_rim = lambda q: 42.-10.*ss(40., -100., q[:, 2])
     def arc(xx, a0, a1, n=24):
         a = np.linspace(a0, a1, n); fct = np.sqrt(max(1-(xx/96.)**2, .05))
@@ -140,7 +145,7 @@ def build(B, S, spec):
         # visor flipped up over the dome front, its arms running back to two side pivots
         th_ = np.arctan2(q[:, 1]-52., q[:, 2]-20.); ax_ = np.abs(q[:, 0]); w = ss(64., 78., ax_)
         a0 = .38+.32*w; a1 = 1.19-.30*w
-        vis = np.maximum.reduce([Ev1(q), -Ev0(q), (a0-th_)*95., (th_-a1)*95., ax_-102.])
+        vis = smax(smax(np.maximum(Ev1(q), -Ev0(q)), np.maximum((a0-th_)*95., (th_-a1)*95.), 2.), ax_-104., 2.)
         piv = np.minimum(*[np.maximum(np.hypot(q[:, 1]-c[1], q[:, 2]-c[2])-9., np.abs(q[:, 0]-c[0])-5.) for c in pivots])
         ql = (q-lamp_p)@lamp_R; lamp = np.minimum(clip0(ql), np.maximum(np.hypot(ql[:, 0], ql[:, 1])-8., np.abs(ql[:, 2]-8.)-6.))
         return np.minimum.reduce([hat, vis, piv, lamp])
@@ -212,17 +217,15 @@ def build(B, S, spec):
     keep_out = lambda p: f(p) > -.002
     hat_lo, hat_hi = k.from_head_mm(V(-150, -30, -210)), k.from_head_mm(V(150, 160, 180))
     parts = [
-        Part('jacket', jacket, (-.66, y['pelvis']-.08, -.24), (.66, k.from_head_mm(V(0, -100, 0))[1], .24), .0020, 3300, FABRIC, keep=keep_out),
-        Part('trousers', trousers, (-.32, boot_top-.05, -.22), (.32, y['waist']+.06, .22), .0024, 1250, FABRIC, keep=None),
+        Part('jacket', jacket, (-.68, y['pelvis']-.08, -.26), (.68, k.from_head_mm(V(0, -100, 0))[1], .26), .0020, 3800, FABRIC, keep=keep_out),
+        Part('trousers', trousers, (-.34, boot_top-.05, -.24), (.34, y['waist']+.06, .24), .0024, 1700, FABRIC, keep=None),
         Part('gauntlets', gaunt, (-.85, .70, -.25), (.85, 1.30, .35), .0011, 1250, RUBBER, keep=None),
         Part('boots', boots, (-.26, -.005, -.15), (.26, boot_top+.02, .34), .0019, 1100, LEATHER, keep=None),
         Part('leather', leather, (-.30, yb-.17, -.22), (.30, y['shoulder']+.07, .22), .0013, 1150, LEATHER, keep=None, weights=lea_w),
         Part('hardware', hw, (-.30, -.01, -.22), (.30, yb+.06, .26), .0010, 650, METAL, keep=None, weights=hw_w),
-        Part('hardhat', hat, hat_lo, hat_hi, .0014, 1250, RUBBER, rigid='head', keep=None),
+        Part('hardhat', hat, hat_lo, hat_hi, .0013, 1900, RUBBER, rigid='head', keep=None),
         Part('crossarm', cross, V(-.40, y_m0-.05, z_bar-.10), V(.40, y_bar+.12, z_bar+.06), .0016, 650, METAL, rigid='spine3', keep=None),
         Part('insulators', insul, V(-.42, y_bar-.42, z_s-.09), V(.42, y_bar, z_bar+.05), .0013, 950, STONE, rigid='spine3', keep=None),
-        Part('prop_manhole', manhole, mh_c-.22, mh_c+.22, .0020, 300, METAL, rigid='root', keep=None),
-        Part('prop_scrap', scrapf, sc_lo, sc_hi, .0013, 750, METAL, rigid='root', keep=None),
     ]
     regions = dict(jacket=jreg, gauntlets=g_reg, legs=k.legs(top=y['waist'], bottom=boot_top-.015), boots=k.feet(top=boot_top))
     info = dict(k=k, sc=sc, yb=yb, bh=bh, pkt=pkt, boot_top=boot_top, knees=knees, pinfo=pinfo, hpts=hpts, cst=cst, drings=drings, bkc=bkc,
@@ -235,7 +238,7 @@ def painter(spec, info, body):
     k = info['k']; cov = k.covers; prp = k.props; y = k.y; sc = info['sc']
     black = lin(cov.get('insulated jacket', {}).get('color', '#1d1d1f')); yel = lin('#f2c200'); silver = lin('#b9bdc0')
     trous = lin(cov.get('bib trousers', {}).get('color', '#1d1d1f')); orange = lin(cov.get("lineman's gauntlets", {}).get('color', '#d9541e'))
-    tan = lin('#7a5a3c'); beltc = lin(cov.get('tool belt', {}).get('color', '#3a2a1e')); bootc = lin('#2a2420'); hatc = lin(cov.get('hard hat', {}).get('color', '#f2c200'))
+    tan = lin('#5e4028'); beltc = lin(cov.get('tool belt', {}).get('color', '#3a2a1e')); bootc = lin('#2a2420'); hatc = lin(cov.get('hard hat', {}).get('color', '#f2c200'))
     galv = lin(prp.get('crossarm', {}).get('color', '#8e9497')); glaze = lin(prp.get('insulator strings x2', {}).get('color', '#7a3b1e'))
     rust = lin(prp.get('field scrap', {}).get('color', '#5a5550')); steel = lin('#8a8f93')
 
@@ -306,7 +309,8 @@ def painter(spec, info, body):
                 lp, lR = info['lamp']; ql = (qh-lp)@lR; lampm = (np.abs(ql[:, 0]) < 15.) & (np.abs(ql[:, 1]) < 12.) & (ql[:, 2] > -1.)
                 lens = lampm & (ql[:, 2] > 12.5) & (np.hypot(ql[:, 0], ql[:, 1]) < 6.)
                 pv = np.min([np.hypot(qh[:, 1]-c_[1], qh[:, 2]-c_[2])+np.maximum(np.abs(qh[:, 0])-95., 0)*100. for c_ in info['pivots']], 0) < 10.
-                visor = length((qh-info['hc'])/V(99.5, 95.5, 125.5)) > 1.0
+                dv = length((qh-info['hc'])/V(99.5, 95.5, 125.5)); th_v = np.arctan2(qh[:, 1]-52., qh[:, 2]-20.); wv = ss(64., 78., np.abs(qh[:, 0]))
+                visor = (dv > .975) & (dv < 1.06) & (th_v > .36+.32*wv) & (th_v < 1.21-.30*wv) & (np.abs(qh[:, 0]) < 103.)
                 c = np.where(visor[:, None], lin('#6f7f80')*(1+.05*g2[:, None]), c); r = np.where(visor, .08, r)
                 c = np.where((lampm | pv)[:, None], lin('#222224'), c); r = np.where(lampm | pv, .45, r)
                 c = np.where(lens[:, None], lin('#e8e2c8'), c); r = np.where(lens, .1, r)

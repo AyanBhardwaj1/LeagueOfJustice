@@ -27,8 +27,8 @@ def build(B, S, spec):
     def sreg(p): return np.minimum(tor(p), arm_reg(p, -.2, t_roll))
     def sth(p):
         ta = side_t(p); arm = side_d(p) < .16
-        roll = ss(t_roll-.15, t_roll-.10, ta)*arm; rib = .0035*np.cos((ta-t_roll)*np.pi/.045)**2*roll
-        return .0032+.0050*roll+rib
+        roll = ss(t_roll-.18, t_roll-.13, ta)*arm; rib = .0050*np.cos((ta-t_roll)*np.pi/.055)**2*roll
+        return .0038+.0085*roll+rib
     def collar(p):                                                                         # a soft collar standing at the back of the neck
         q = k.head_mm(p); r = np.maximum.reduce([q[:, 1]-(-176.), -200.-q[:, 1], q[:, 2]-(-10.)])*hs; return np.maximum(f(p)-.0060, r)
     shirt = Fn(lambda p: np.minimum(np.maximum(f(p)-sth(p), sreg(p)), collar(p)))
@@ -85,7 +85,7 @@ def build(B, S, spec):
     pipe = Union([k.cyl(a_, b_, .0135*sc, .0118*sc), k.cyl(a_+pd*.02, a_+pd*.10, .0170*sc, .0150*sc), k.cyl(a_+pd*.32, a_+pd*.62, .0185*sc, .0165*sc),
                   Capsule(a_-pd*.006, a_+pd*.03, .0105, .0075)], k=.003)
     gc = b_+pd*.070*sc; gx = nrm(np.cross(pd, V(0, 0, 1))); gR = np.stack([gx, pd, np.cross(gx, pd)], 1)
-    gather = Union([Ellipsoid(gc, (.085*sc, .072*sc, .074*sc), gR), Capsule(b_-pd*.02, gc, .018, .045)], k=.02)
+    gc = b_+pd*.045*sc; gather = Union([Ellipsoid(gc, (.052*sc, .046*sc, .048*sc), gR), Capsule(b_-pd*.02, gc, .016, .030)], k=.015)
     sl = k.path([a_+pd*.40, V(-.14*sc, y['chest'], k.back_z(-.14*sc, y['chest'])-.006), V(-.12*sc, y['shoulder']+.03, -.03), V(-.10*sc, y['shoulder']-.02, .05),
                  V(-.02*sc, y['chest']-.02, k.front_z(-.02*sc, y['chest']-.02)+.012), V(.10*sc, y['waist']+.06, k.front_z(.10*sc, y['waist']+.06)+.014), a_+pd*1.12], 60, .0130)
     def sling(p):
@@ -105,8 +105,21 @@ def build(B, S, spec):
         cc = c+dn*L*.45; box = RBox(cc, (W_, L*.5, .0022), .0010, R)
         shards.append(Fn(lambda p, cc=cc, R=R, L=L, W_=W_, box=box: np.maximum(box(p), np.abs(((p-cc)@R)[:, 0])-W_*(.55-((p-cc)@R)[:, 1]/L)), cc-L, cc+L))   # tapers to a point
         shard_info.append((cc, R, L, W_, i % 4))
-    glass = Union(shards, k=.0008)
-    gl_lo = np.min([s[0] for s in shard_info], 0)-.08; gl_hi = np.max([s[0] for s in shard_info], 0)+.08
+    # fused glass scales over the front of the apron: thin pointed lozenges lying on the leather, lifted at the lower tip,
+    # overlapping like scales and densest toward the hem
+    scales = []
+    for i in range(70):
+        yy = hem+.03+(y_top-.06-hem-.03)*(1-np.sqrt(rng.random())); w_ = float(np.interp(yy, ys_, [.250*sc, .205*sc, .165*sc, .118*sc, .108*sc]))*.80
+        x0 = (rng.random()*2-1)*w_*1.15; c0 = k.on(V(x0, yy, .30)[None], .0016, field=ap_s)[0]
+        if c0[2] < .0 or abs(c0[1]-yy) > .03: continue
+        e = 3e-4; g = nrm(np.array([ap_s((c0+e*np.eye(3)[j])[None])[0]-ap_s((c0-e*np.eye(3)[j])[None])[0] for j in range(3)]))
+        tilt = rng.normal(0, .45); dn = nrm(V(np.sin(tilt)*.7, -1., 0)-g*(V(np.sin(tilt)*.7, -1., 0)@g)); no = nrm(g-dn*.20); sd = nrm(np.cross(dn, no)); nz = np.cross(sd, dn)
+        R_ = np.stack([sd, dn, nz], 1); L = (.026+.026*rng.random())*sc*(1+.5*ss(y['waist'], hem, yy)); W_ = L*(.30+.22*rng.random())
+        cc = c0+dn*L*.25+no*.0012; box = RBox(cc, (W_, L*.5, .0017), .0008, R_)
+        scales.append(Fn(lambda p, cc=cc, R_=R_, L=L, W_=W_, box=box: np.maximum(box(p), np.abs(((p-cc)@R_)[:, 0])-W_*(.62-((p-cc)@R_)[:, 1]/L*.9)), cc-L, cc+L))
+        shard_info.append((cc, R_, L, W_, int(rng.integers(0, 6))))
+    glass = Union(shards+scales, k=.0006)
+    gl_lo = np.min([s[0] for s in shard_info], 0)-.09; gl_hi = np.max([s[0] for s in shard_info], 0)+.09
     # ---------------------------------------------------------------- trousers, spats and steel-toe boots
     trousers = k.layer(k.legs(top=y['waist']+.01, bottom=y['boot']-.03), .0036)
     boot_top = y['ankle']+.060; spat_top = y['ankle']+.215*sc
@@ -159,10 +172,10 @@ def build(B, S, spec):
     # ---------------------------------------------------------------- parts
     keep_out = lambda p: f(p) > -.002
     parts = [
-        Part('shirt', shirt, (-.55, y['pelvis']-.06, -.20), (.55, k.from_head_mm(V(0, -170, 0))[1], .20), .0020, 2700, FABRIC, keep=lambda p: (f(p) > -.002) & (apron_solid(p) > -.002)),
-        Part('apron', apron, (-.32, hem-.01, -.26), (.32, y['shoulder']+.09, .24), .0017, 3300, LEATHER, keep=keep_out, weights=ap_w),
-        Part('glass', glass, gl_lo, gl_hi, .0009, 1000, NACRE, keep=None, weights=lambda v: k.skirt_weights(v, .55)),
-        Part('trousers', trousers, (-.30, y['boot']-.06, -.20), (.30, y['waist']+.04, .20), .0024, 1100, FABRIC, keep=lambda p: (f(p) > -.002) & (apron_solid(p) > -.001)),
+        Part('shirt', shirt, (-.55, y['pelvis']-.06, -.20), (.55, k.from_head_mm(V(0, -170, 0))[1], .20), .0020, 2700, FABRIC, keep=lambda p: (f(p) > -.002) & ((apron_solid(p) > -.002) | (ap_reg(p) > -.012))),
+        Part('apron', apron, (-.32, hem-.01, -.26), (.32, y['shoulder']+.09, .24), .0016, 5000, LEATHER, keep=keep_out, weights=ap_w),
+        Part('glass', glass, gl_lo, gl_hi, .0008, 3200, NACRE, keep=None, weights=ap_w),
+        Part('trousers', trousers, (-.30, y['boot']-.06, -.20), (.30, y['waist']+.04, .20), .0024, 1100, FABRIC, keep=lambda p: (f(p) > -.002) & ((apron_solid(p) > -.001) | (ap_reg(p) > -.012))),
         Part('boots', boots, (-.25, -.005, -.14), (.25, spat_top+.02, .32), .0017, 1600, LEATHER, keep=keep_out),
         Part('glove', glove, (-.75, .60, -.20), (-.25, 1.15, .30), .0010, 900, LEATHER, keep=keep_out),
         Part('bandana', bandana, k.from_head_mm(V(-100, -110, -150)), k.from_head_mm(V(100, 140, 120)), .0013, 1300, FABRIC, rigid='head', keep=None),
@@ -180,9 +193,9 @@ def painter(spec, info, body):
     k = info['k']; cov = k.covers; prp = k.props
     leather = lin(cov.get('bib heat apron', {}).get('color', '#8a5a32')); shirtc = lin(cov.get('work shirt', {}).get('color', '#2e2c2b')); trous = lin(cov.get('trousers', {}).get('color', '#2e2c2b'))
     bootc = lin(cov.get('spats + boots', {}).get('color', '#3a2a1e')); red = lin(cov.get('bandana', {}).get('color', '#c0392b')); glovec = lin(cov.get('glove', {}).get('color', '#a07a52'))
-    steel = lin(prp.get('blowpipe', {}).get('color', '#b8c0c4')); brass = lin('#b08a3c'); gogc = lin(prp.get('goggles', {}).get('color', '#6a5a3a')); gold = lin('#ffd21a')
+    steel = lin(prp.get('blowpipe', {}).get('color', '#b8c0c4')); brass = lin('#b08a3c'); gogc = lin(prp.get('goggles', {}).get('color', '#6a5a3a')); gold = lin('#ff8a2a')
     wood = lin('#7a5232'); hairc = lin(spec.get('hair', {}).get('color', '#120c0a'))
-    glass_cols = np.stack([lin('#c8862a'), lin('#4f8a3a'), lin('#b9c8c8'), lin('#8a3a2a'), lin('#d8b04a'), lin('#3a6a7a')])
+    glass_cols = np.stack([lin('#b07a34'), lin('#5a7a44'), lin('#a8b8b8'), lin('#7a4030'), lin('#c09a4a'), lin('#4a6a72')])
     hem, y_top = info['hem'], info['y_top']
 
     def paint(P, N, mat, part):
@@ -200,9 +213,7 @@ def painter(spec, info, body):
                 cell = (np.abs(fu)*1.25+fv*.8) < .62; seed = (np.sin(row*12.9898+col*78.233)*43758.5453) % 1
                 dens = ss(y_top-.05, hem+.12, yy)*.9+.1; on = cell & (seed < dens) & front
                 gc = glass_cols[np.floor(seed*6).astype(int) % 6]
-                c = np.where(on[:, None], gc*(.85+.3*g1[:, None]), c); r = np.where(on, .07+.06*g2, r)
-                h = h+on*(.45e-3*(1-fv))-.30e-3*on*gs((fv-.02)/.04, 1)
-                AO[np.where(m)[0]] *= 1-.35*gs(fv/.08, 1)*on
+                grit = on & (seed < dens*.25); c = np.where(grit[:, None], c*.6+gc*.25, c); r = np.where(grit, .25, r)   # melted glass grit and burns, not printed scales
                 C[m] = c; H[m] = h; R[m] = r
             elif nm == 'glass':
                 c = np.tile(glass_cols[2], (len(p), 1)); r = np.full(len(p), .06)
@@ -251,7 +262,7 @@ def painter(spec, info, body):
                 heat = ss(.80, 1.0, t); c = c*(1-heat[:, None]*.55)+heat[:, None]*lin('#4a3a5a')*.35          # heat tint toward the gather
                 C[m] = c; H[m] = .003e-3*g3; R[m] = r
             elif nm == 'gather':
-                core = np.clip(.6+.6*fbm(q, 18.), 0, 1); C[m] = gold*(.75+.35*core[:, None]); R[m] = .1
+                core = np.clip(.6+.6*fbm(q, 18.), 0, 1); C[m] = gold*(.55+.30*core[:, None])+lin('#ffd890')*.25*ss(.7, 1., core)[:, None]; R[m] = .1
             else:
                 c, h, r = paint_material(FABRIC, shirtc, p, nn); C[m] = c; H[m] = h; R[m] = r
         return dict(albedo=np.clip(C, 0, 1), height=H, rough=np.clip(R, .05, 1), ao=np.clip(AO, 0, 1))

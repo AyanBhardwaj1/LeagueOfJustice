@@ -1468,20 +1468,30 @@ function upOrbit(K, i, O, p, ctx) {
   if (n < O.max && O.grow >= 0 && tr) { gk = tr[O.grow] / O.growMax; if (gk > 1) gk = 1; if (gk < 0) gk = 0; }
   if (n <= 0 && gk <= 0.02) return;
   jp(K, i, F_HEAD, 0);
-  const hx = V3[0], hy = V3[1] + 0.16, hz = V3[2], R = O.radius * O.size, r = 0.042 * O.size;
+  // three tilted rings of three, 36-46 cm out, so they clear the head, the shoulders and a high collar
+  const hx = V3[0], hy = V3[1] + 0.10, hz = V3[2], r = 0.036 * O.size;
   markColor(K, O, i);
   const nn = gk > 0.02 ? n + 1 : n;
   for (let m = 0; m < nn; m++) {
     const rm = m === n ? r * gk : r;   // the newest one, still forming
-    const a = K.t * 1.3 + (m * 6.2832) / nn;
-    const c = Math.cos(a), sn = Math.sin(a);
-    BQ[0] = hx + c * R; BQ[1] = hy + sn * R * 0.22 + Math.sin(K.t * 2.1 + m) * 0.015; BQ[2] = hz + sn * R * 0.8; BQ[3] = rm * 0.95;
+    const g = m % 3, j = (m / 3) | 0;
+    const R = (0.46 - 0.05 * g) * O.radius / 0.34 * O.size;
+    const a = K.t * (0.55 + 0.18 * g) * (g === 1 ? -1 : 1) + (j * 6.2832) / 3 + g * 1.1;
+    const tl = ORBIT_TILT[g], yw = ORBIT_YAW[g], ct = Math.cos(tl), st = Math.sin(tl), cy = Math.cos(yw), sy = Math.sin(yw);
+    const lx = Math.cos(a) * R, lz = Math.sin(a) * R;                 // on the ring's own plane
+    const ty = lz * st, tz = lz * ct;                                 // tilted about the ring's x
+    let ox = lx * cy + tz * sy, oy = ty, oz = -lx * sy + tz * cy;
+    if (oy < -0.12) { const h = Math.hypot(ox, oz), k = h < 0.30 ? 0.30 / Math.max(h, 1e-3) : 1; ox *= k; oz *= k; }   // low on the ring: out past the shoulders
+    BQ[0] = hx + ox; BQ[1] = hy + oy + Math.sin(K.t * 1.7 + m) * 0.008; BQ[2] = hz + oz; BQ[3] = rm * 0.95;
     BQ[4] = 1; BQ[5] = 0; BQ[6] = 0; BQ[7] = 0; BQ[8] = 1; BQ[9] = 0; BQ[10] = 0; BQ[11] = 0; BQ[12] = 1;
-    BQ[13] = rm; BQ[14] = rm; BQ[15] = rm;
-    BQ[16] = 2; BQ[17] = m === n ? 0.5 * (1 - gk) : (O.glow ? 0.4 : 0); BQ[18] = TMP[0]; BQ[19] = TMP[1]; BQ[20] = TMP[2]; BQ[21] = 0.65;
+    BQ[13] = rm; BQ[14] = rm * 0.96; BQ[15] = rm * 0.98;              // a little out of round: cast iron, not a bead
+    // dark pitted iron with a faint warm glow from inside, so they read against the black mantle and a dark stage
+    BQ[16] = 3; BQ[17] = m === n ? 0.5 * (1 - gk) + 0.12 : (O.glow ? 0.4 : 0.16);
+    BQ[18] = TMP[0] + 0.07; BQ[19] = TMP[1] + 0.04; BQ[20] = TMP[2] - 0.01; BQ[21] = 0.45;
     blobQ(Bb);
   }
 }
+const ORBIT_TILT = [0.35, -0.61, 1.22], ORBIT_YAW = [0.0, 2.1, 4.2];   // 20, -35 and 70 degrees
 
 /** A trait-driven aura on this fighter or the opponent (fighter.fx.aura). */
 function upAura(K, i, Au, p, ctx) {

@@ -49,21 +49,32 @@ def build(B, S, spec):
     for s_, sd in ((1, 'L'), (-1, 'R')):
         hp, kn, an = k.bone('thigh_'+sd), k.bone('calf_'+sd), k.bone('foot_'+sd); fl = an.copy(); fl[1] = .030
         Ltot = length((kn-hp)[None])[0]+length((an-kn)[None])[0]+length((fl-an)[None])[0]; sk = length((kn-hp)[None])[0]/Ltot; sa = sk+length((an-kn)[None])[0]/Ltot
-        tubes.append(Limb([hp+V(0, .03, 0), kn, an, fl], V(0, 0, 1),
-                          [(0, .094*sc, .098*sc), (.15, .090*sc, .092*sc), (sk, .083*sc, .085*sc), ((sk+sa)/2, .090*sc, .089*sc), (sa, .108*sc, .104*sc), (1, .118*sc, .112*sc)],
-                          cap0='flat', cap1='flat'))
+        axis = [hp+V(0, .03, 0), kn, an, fl]; st = []
+        from costumes.gravel_saint import _ray_radius
+        for sf, a0, b0 in [(0, .100, .100), (.10, .096, .094), (.22, .092, .090), (.62*sk, .088, .088), (.82*sk, .086, .086), (sk, .083, .085), ((sk+sa)/2, .090, .089), (sa, .108, .104), (1, .118, .112)]:
+            if sf <= sk+1e-6:                                            # the hips and thighs: as wide as the body there, plus ease (no step under the seat)
+                c = axis[0]+(axis[1]-axis[0])*(sf/sk); r = _ray_radius(f, c, np.array([[s_, 0, 0], [-s_, 0, 0], [0, 0, 1], [0, 0, -1.]]), .26); r[1] = min(r[1], abs(c[0])-.003)
+                a = max(a0*sc, (r[0]+r[1])/2+.014); b = max(b0*sc, (r[2]+r[3])/2+.014); st.append((sf, a, b, -s_*(r[0]-r[1])/2, (r[2]-r[3])/2))
+            else: st.append((sf, a0*sc, b0*sc, 0., 0.))
+        tubes.append(Limb(axis, V(0, 0, 1), st, cap0='flat', cap1='flat'))
     waist_t = y['waist']-.01; hemT = .032
     pk = []                                                                                  # cargo pockets on the outer thighs
     for s_, sd in ((1, 'L'), (-1, 'R')):
         hp, kn = k.bone('thigh_'+sd), k.bone('calf_'+sd); c = hp+(kn-hp)*.58; pk.append((c, s_))
     def trous_f(p):
-        fb = f(p); seat = np.maximum(fb-.0045, np.maximum(p[:, 1]-waist_t, y['crotch']-.03-p[:, 1]))
-        tt = np.minimum(tubes[0](p), tubes[1](p)); u = smin(seat, tt, .02)
+        fb = f(p); seat = np.maximum(fb-.0055, np.maximum(p[:, 1]-waist_t, y['crotch']-.06-p[:, 1]))
+        yy = p[:, 1]; dz = .0
+        def folded(T, sx):
+            hp = k.bone('thigh_'+('L' if sx > 0 else 'R')); an_ = np.arctan2((p[:, 0]-hp[0])*sx, p[:, 2]-hp[2])
+            depth = .0020+.0060*ss(y['knee']+.10, .10, yy)                          # deep vertical folds, deepest at the flare
+            fold = np.abs(np.sin(an_*3.5+.6*noise(p*1000, 90., 7)+sx))*2.-1.
+            return T(p)+depth*fold*ss(y['crotch'], y['crotch']-.10, yy)
+        tt = np.minimum(folded(tubes[0], 1), folded(tubes[1], -1)); u = smin(seat, tt, .05)
         for c, s_ in pk:                                                                    # bellows pocket: a raised box on the outside of the thigh
-            q = p-c; box = np.maximum.reduce([np.abs(q[:, 1])-.085*sc, np.abs(q[:, 2])-.065*sc, -(q[:, 0]*s_)])
+            q = p-c; box = np.maximum.reduce([np.abs(q[:, 1])-.085*sc, np.abs(q[:, 2])-.055*sc, .060*sc-q[:, 0]*s_])
             u = np.minimum(u, np.maximum(tt-.010, box))
-        u = np.maximum(u, -np.maximum(u+.0035, p[:, 1]-(hemT+.12)))                          # hollow near the hem only (cut after): the flare is open
-        return np.maximum(u, np.maximum(p[:, 1]-waist_t, hemT-p[:, 1]))
+        hemy = hemT+.030*ss(-.02, .10, p[:, 2]-k.bone('foot_L')[2])                         # the hem breaks over the shoe: higher over the instep, low at the heel
+        return np.maximum(u, np.maximum(p[:, 1]-waist_t, hemy-p[:, 1]))
     trousers = Fn(trous_f)
     # ---------------------------------------------------------------- chunky white high-tops
     top = y['ankle']+.085
@@ -91,7 +102,7 @@ def build(B, S, spec):
     sticks = []
     for sx in (1, -1):
         a, b = stick_pts(sx); d = nrm(b-a)
-        sticks.append(Union([Capsule(a, b-d*.012, .0080*sc, .0058*sc), Ellipsoid(b-d*.008, (.0068, .0068, .0068)), Capsule(a, a+d*.012, .0083*sc, .0081*sc)], k=.003))
+        sticks.append(Union([Capsule(a, b-d*.012, .0095*sc, .0068*sc), Ellipsoid(b-d*.008, (.0080, .0080, .0080)), Capsule(a, a+d*.012, .0098*sc, .0096*sc)], k=.003))
     # ---------------------------------------------------------------- headphones round the neck
     yn = y['neck']+.012; nz = k.bone('neck')[2]
     cups = []; ends = []; cupc = []; cupax = []
@@ -122,7 +133,7 @@ def build(B, S, spec):
     kc = V(0., 118., -32.)                                                                  # knot centre: on the crown, a little back
     def hair_mm(q):
         b = base(q); up = ss(52., 92., q[:, 1]+.25*q[:, 2])                                     # the crown patch that is long and pulled up
-        th = (3.2+5.5*ss(70., 108., q[:, 1]))*up; crown = np.maximum(b-th, -(b+1.5)); crown = np.maximum(crown, .5-up*1.)
+        th = (4.2+5.5*ss(70., 108., q[:, 1]))*up; crown = np.maximum(b-th, -(b+1.5)); crown = np.maximum(crown, .5-up*1.)
         qq = q-kc; knot = Ellipsoid(V(0, 0, 0), (26., 21., 24.), (0., 0., .18))(qq)
         tie = Capsule(V(0, -16, 0), V(0, -4, 0), 10.5, 11.)(qq)
         return smin(smin(crown, knot, 6.), tie, 3.)
@@ -138,9 +149,9 @@ def build(B, S, spec):
     keep_out = lambda p: f(p) > -.002
     jb = jacket
     parts = [
-        Part('bomber', jacket, (-.62, hem0-.02, -.22), (.62, k.from_head_mm(V(0, -160, 0))[1], .22), .0019, 4700, CLOTH, keep=keep_out),
+        Part('bomber', jacket, (-.62, hem0-.02, -.22), (.62, k.from_head_mm(V(0, -160, 0))[1], .22), .0018, 6000, CLOTH, keep=keep_out),
         Part('tank', tank, (-.25, y['waist']-.06, -.16), (.25, y['shoulder']+.06, .16), .0022, 450, FABRIC, keep=lambda p: (f(p) > -.002) & (jacket(p) > -.001)),
-        Part('trousers', trousers, (-.30, hemT-.01, -.20), (.30, waist_t+.02, .20), .0022, 2900, FABRIC, keep=keep_out),
+        Part('trousers', trousers, (-.32, hemT-.01, -.22), (.32, waist_t+.02, .22), .0020, 4200, FABRIC, keep=keep_out),
         Part('shoes', shoes, (-.25, -.004, -.14), (.25, top+.02, .32), .0018, 1500, LEATHER, keep=None),
         Part('tape', tape, (-.75, .70, -.20), (.75, 1.12, .30), .0010, 1000, FABRIC, keep=None),
         Part('stickL', sticks[0], np.minimum(*stick_pts(1))-.02, np.maximum(*stick_pts(1))+.02, .0009, 300, METAL, rigid='hand_L', keep=None),

@@ -8,7 +8,7 @@ Sheet: docs/art/fighters/understory.md. Body metres, +x is her LEFT."""
 import numpy as np
 import rig
 from costume import Kit, Part, lin, paint_material, FABRIC, LEATHER, STONE, GLOW, HAIRVOL, _seg_dist, back_z as _bz
-from sdf import V, nrm, ss, gs, smin, length, Fn, Union, Capsule, Ellipsoid, RBox, frame_from
+from sdf import V, nrm, ss, gs, smin, smax, length, Fn, Union, Capsule, Ellipsoid, RBox, frame_from
 from facepaint import noise, fbm
 
 
@@ -82,8 +82,11 @@ def build(B, S, spec):
     for i in range(5):                                                                         # per the turnaround: 37 cm wide at the top down to 25, 19 cm out to 12
         yi = y['shoulder']-.070*sc-i*.130*sc; xi = (.010 if i % 2 else -.010)*sc
         zo = float(np.interp(yi, ys, z_env))+float(wr_y(yi))*(xi/float(w_y(yi)))**2-t_cl
-        rx, ry, rz = (.185-.015*i)*sc, (.036-.003*i)*sc, (.190-.018*i)*sc; c = V(xi, yi, zo+.008)   # rooted in the cloak, standing out behind it
-        top = bracket(c, (rx, ry, rz))
+        rx, ry, rz = (.185-.015*i)*sc, (.052-.004*i)*sc, (.190-.018*i)*sc; c = V(xi, yi, zo+.008)   # rooted in the cloak, standing out behind it
+        b1 = bracket(c, (rx, ry*.62, rz)); b2 = bracket(c+V(0, ry*.35, rz*.35), (rx*.68, ry*1.05, rz*.55)); b3 = bracket(c+V(0, -ry*.45, rz*.15), (rx*.82, ry*.45, rz*.78))
+        def top(p, b1=b1, b2=b2, b3=b3, c=c):                                                     # tiers of growth: thick at the root, thin lobed lip
+            q = p-c; lob = .006*np.sin(np.arctan2(q[:, 0], -q[:, 2])*7.+i)+.0015*noise(p*1000., 9., 5+i)
+            return smin(smin(b1(p)+lob, b2(p), .012), b3(p)+lob, .008)
         shelves.append(Fn(lambda p, top=top, zo=zo: np.maximum(top(p), p[:, 2]-(zo+.010)), c-V(rx, ry, rz)-.02, c+V(rx, ry, .03)))
         gl = bracket(c-V(0, ry*.45-.0015, .004), (rx*.90, .0035, rz*.88), 1.)
         gills.append(Fn(lambda p, gl=gl, zo=zo: np.maximum(gl(p), p[:, 2]-(zo-.002)), c-V(rx, ry, rz)-.02, c+V(rx, ry, .03)))
@@ -94,7 +97,14 @@ def build(B, S, spec):
     t_sl = 1.30
     stor = k.torso(bottom=y['waist']-.07, neck_mm=-175., armhole=1.0)
     sreg = lambda p: np.minimum(stor(p), arm_reg(p, -.2, t_sl))
-    sth = lambda p: .0030+.0045*ss(t_sl-.16, t_sl-.06, side_t(p))*(side_d(p) < .16)+.0012*gs((hy(p)+182.)/6., 1)
+    yc_ = y['chest']
+    def pocket(p):                                                                             # two flapped chest pockets, a button placket, a rolled collar
+        ax_ = np.abs(p[:, 0]); fr = p[:, 2] > .02
+        box = np.maximum(np.abs(ax_-.080*sc)-.040*sc, np.abs(p[:, 1]-(yc_+.000))-.050*sc)
+        flap = np.maximum(np.abs(ax_-.080*sc)-.043*sc, np.abs(p[:, 1]-(yc_+.046*sc))-.013*sc)
+        plk = np.maximum(ax_-.014, (y['waist']-.07)-p[:, 1])
+        return fr*(.0026*ss(.002, -.002, box)+.0022*ss(.002, -.002, flap)+.0012*ss(.002, -.002, plk))
+    sth = lambda p: .0030+.0045*ss(t_sl-.16, t_sl-.06, side_t(p))*(side_d(p) < .16)+.0034*gs((hy(p)+180.)/9., 1)+pocket(p)
     shirt = k.layer(sreg, sth)
     boot_top = y['ankle']+.140*sc
     knees = [k.bone('calf_'+sd)+V(0, .012, .052) for sd in 'LR']
@@ -124,7 +134,7 @@ def build(B, S, spec):
     boots = Fn(boot_f)
     # ---------------------------------------------------------------- battered bush hat (head millimetres): pinched crown, soft drooping brim, moss on top
     Fc = B['face']; base = Fc.base if hasattr(Fc, 'base') else Fc.field
-    hc = V(0., 46., -16.); Eo = Ellipsoid(hc, (92., 86., 114.)); Ei = Ellipsoid(hc, (88.5, 82.5, 110.5))
+    hc = V(0., 46., -16.); Eo = Ellipsoid(hc, (92., 86., 114.)); Ei = Ellipsoid(hc, (85., 79., 107.))
     y_rim = lambda q: 44.-8.*ss(40., -100., q[:, 2])
     def hat_mm(q):
         yr = y_rim(q); pinch = 5.*gs(q[:, 0]/16., 1)*ss(90., 125., q[:, 1])                       # a crease along the top of the crown
@@ -134,8 +144,8 @@ def build(B, S, spec):
         ex = q[:, 0]/92.; ez = (q[:, 2]+16.)/114.; rr = np.sqrt(ex**2+ez**2); s_ = np.clip((rr-1.)/.72, 0, 1.2)
         th = np.arctan2(ex, ez); droop = 24.*s_**1.6+6.*np.sin(4.*th+.6)*s_-6.*ss(.3, -.5, np.cos(th))*s_
         yb_ = yr-2.-droop
-        brim = np.maximum.reduce([np.abs(q[:, 1]-yb_)-1.6, (rr-1.72)*100., -(Ei(q))])
-        band = np.maximum(np.maximum(Eo(q)-1.6, -Ei(q)), np.abs(q[:, 1]-(yr+8.))-7.)
+        brim = smax(smax(np.abs(q[:, 1]-yb_)-3.0, (rr-1.72)*60., 2.), -(Ei(q)), 1.5)
+        band = np.maximum(np.maximum(Eo(q)-2.4, -Ei(q)), np.abs(q[:, 1]-(yr+8.))-7.)
         return smin(np.minimum(crown, band), brim, 3.)
     hat = Fn(lambda p: hat_mm(k.head_mm(p))*hs)
     # ---------------------------------------------------------------- plait from the nape down into the cloak collar
@@ -173,13 +183,13 @@ def build(B, S, spec):
     keep_out = lambda p: f(p) > -.002
     parts = [
         Part('cloak', cloak, (-.42, y_hem-.08, -.40), (.42, k.from_head_mm(V(0, -125, 0))[1], .25), .0021, 3700, FABRIC, keep=keep_out, weights=cloak_w),
-        Part('fungi', fungi, fg_lo, fg_hi, .0016, 900, STONE, keep=None, weights=cloak_w),
+        Part('fungi', fungi, fg_lo, fg_hi, .0014, 1800, STONE, keep=None, weights=cloak_w),
         Part('gills', gillf, fg_lo, fg_hi, .0013, 220, GLOW, keep=None, weights=cloak_w),
-        Part('shirt', shirt, (-.60, y['waist']-.10, -.20), (.60, k.from_head_mm(V(0, -170, 0))[1], .20), .0020, 1800, FABRIC, keep=keep_out),
+        Part('shirt', shirt, (-.60, y['waist']-.10, -.20), (.60, k.from_head_mm(V(0, -170, 0))[1], .20), .0018, 2800, FABRIC, keep=keep_out),
         Part('trousers', trousers, (-.30, boot_top-.04, -.20), (.30, y['waist']+.05, .20), .0022, 1300, FABRIC, keep=None),
         Part('leather', leather, (-.30, yb-.12, -.22), (.30, yb+.18, .22), .0011, 900, LEATHER, keep=None),
         Part('boots', boots, (-.25, -.005, -.14), (.25, boot_top+.02, .32), .0018, 1100, LEATHER, keep=None),
-        Part('hat', hat, k.from_head_mm(V(-185, -10, -215)), k.from_head_mm(V(185, 150, 200)), .0014, 1300, FABRIC, rigid='head', keep=None),
+        Part('hat', hat, k.from_head_mm(V(-185, -10, -215)), k.from_head_mm(V(185, 150, 200)), .0012, 2600, FABRIC, rigid='head', keep=None),
         Part('plait', plait, plp.min(0)-.03, plp.max(0)+.03, .0011, 450, HAIRVOL, keep=None, weights=plait_w),
         Part('pendant', pendant, pc-.09, pc+.09, .0006, 260, STONE, rigid='neck', keep=None),
         Part('staff', staff, np.minimum(st_a, st_b)-.07, np.maximum(st_a, st_b)+.07, .0013, 600, LEATHER, rigid='spine2', keep=None),
@@ -223,7 +233,7 @@ def painter(spec, info, body):
                     under = near & (p[:, 1] < cc[1]-.002); c = np.where(under[:, None], lin('#d8e8a0')*(1+.08*g1[:, None]), c)
                 C[m] = c; H[m] = .03e-3*g3; R[m] = r
             elif nm == 'gills':
-                C[m] = lime*.30*(1+.15*g2[:, None]); R[m] = .6
+                C[m] = lin('#cfd8a8')*.16*(1+.15*g2[:, None]); R[m] = .8
             elif nm == 'shirt':
                 c, h, r = paint_material(FABRIC, olive, p, nn, seed=3); fade = np.clip(.5+fbm(q, 5.), 0, 1); c = c*(1+.12*fade[:, None])
                 ta = np.where(x >= 0, k.arm_t(p, 1)[0], k.arm_t(p, -1)[0]); roll = (ta > info['t_sl']-.18) & (ta < info['t_sl']+.05)

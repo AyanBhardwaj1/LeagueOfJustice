@@ -64,15 +64,19 @@ def build(B, S, spec):
         x, y, z = p[:, 0], p[:, 1], p[:, 2]-zc; th = np.arctan2(x, z); rr = np.hypot(x, z)
         hem = ykn+(ycalf-ykn)*(1-np.cos(th))/2
         gapw = .05+.20*ss(yw, ykn, y)                                                      # radians either side of the front
-        return np.maximum.reduce([np.abs(rr-Rk(th, y)-.0028)-.0028, hem-y, y-(yw+.02), gapw-np.abs(th)])
+        return np.maximum.reduce([np.abs(rr-Rk(th, y)-.0036)-.0036, hem-y, y-(yw+.02), gapw-np.abs(th)])
     shoulders = []
-    for s in (1, -1):
-        sd = 'L' if s > 0 else 'R'; c = k.bone('upperarm_'+sd)+V(s*.030, .052, -.004)
-        shoulders.append(RBox(c, (.068, .016, .062), .003, k.frame(V(0, 0, 1), up=V(-s*.22, 1, 0))))
-    coat = Union([upper, Fn(skirt_f)], k=.004)
-    parts.append(k.part('coat', coat, (-.80, ycalf-.04, -.34), (.80, Y['neck']+.06, .34), .0021, 4000, FABRIC, keep_out=False, weights=coat_weights(k, S, B, yw, .55)))
-    for s, sh in zip(('L', 'R'), shoulders):
-        c = k.bone('upperarm_'+s); parts.append(Part('shoulder_'+s, sh, c-.12, c+.14, .0014, 220, FABRIC, rigid='clavicle_'+s))
+    for s in (1, -1):                                                                        # hard folded-card shoulders standing past the deltoid, sewn into the coat
+        sd = 'L' if s > 0 else 'R'; sh = k.bone('upperarm_'+sd); c = V(sh[0]+s*.022, Y['shoulder']+.030, sh[2]-.004)
+        Rs = k.frame(V(0, 0, 1), up=V(-s*.10, 1, 0))
+        def shp(p, c=c, Rs=Rs, s=s):
+            q = (p-c)@Rs; xo = q[:, 0]*s                                                       # xo out along the shoulder
+            top = q[:, 1]-.010+.10*np.maximum(-xo, 0)*0                                         # flat top plane
+            bevel = (q[:, 1]-.010)+(xo-.055)*.9                                                 # the outer corner cut on a 45
+            return np.maximum.reduce([top, -q[:, 1]-.030, bevel, np.abs(q[:, 2])-.070, -xo-.080, xo-.090])
+        shoulders.append(Fn(lambda p, g=shp: smax(g(p), -(f(p)-.004), .002), c-.16, c+.16))
+    coat = Union([upper, Fn(skirt_f)]+shoulders, k=.006)
+    parts.append(k.part('coat', coat, (-.85, ycalf-.04, -.34), (.85, Y['neck']+.08, .34), .0018, 6200, FABRIC, keep_out=False, weights=coat_weights(k, S, B, yw, .55)))
     regions['coat'] = creg
     # ================================================================== slate trousers, grey ankle boots
     yboot = Y['ankle']+.085; ytr = Y['waist']+.010
@@ -91,7 +95,7 @@ def build(B, S, spec):
     def face_open(q):                                                                          # the oval the face shows through
         return 1.-np.sqrt((q[:, 0]/64.)**2+((q[:, 1]+38.)/(92.))**2)
     def hij_mm(q):
-        b = hbase(q); th = 6.+3.*ss(40., 110., q[:, 1])
+        b = hbase(q); th = 8.+3.*ss(40., 110., q[:, 1])
         head = b-th
         return smax(head, np.where(q[:, 2] > 20., face_open(q)*40., -1.), 4.)
     neck_c = V(0., Y['neck']+.015, float(k.bone('neck')[2]))
@@ -108,7 +112,7 @@ def build(B, S, spec):
     def hij_w(v):
         yh = k.head_mm(v)[:, 1]; a = ss(-120., -175., yh); b = ss(Y['neck']+.02, Y['shoulder']-.03, v[:, 1])
         return {'head': (1-a), 'neck2': a*(1-b)*.5, 'neck': a*(1-b)*.5, 'spine3': a*b}
-    parts.append(Part('hijab', Fn(hij), hlo, hhi, .0018, 1500, CLOTH, keep=lambda p: f(p) > -.002, weights=hij_w))
+    parts.append(Part('hijab', Fn(hij), hlo, hhi, .0015, 3000, CLOTH, keep=lambda p: f(p) > -.002, weights=hij_w))
     pc0 = k.from_head_mm(V(-70., 30., 20.)); pc1 = k.from_head_mm(V(-62., -30., 58.))       # a technical pencil tucked at the hijab's edge, by her right temple
     parts.append(Part('pencil', k.cyl(pc0, pc1, .0042, .0040), np.minimum(pc0, pc1)-.03, np.maximum(pc0, pc1)+.03, .0006, 80, METAL, rigid='head'))
     # pencils in the coat's breast pocket
@@ -146,7 +150,7 @@ def painter(spec, info, body):
         g1 = noise(mm, 2.2, 1)
         for nm in np.unique(part):
             m = part == nm; p = P[m]; q = mm[m]; Nm = N[m]; k1 = g1[m]; x, y, z = p[:, 0], p[:, 1], p[:, 2]
-            if nm in ('coat', 'shoulder_L', 'shoulder_R'):
+            if nm == 'coat':
                 c, h, r = paint_material(FABRIC, C_['coat'], p, Nm, seed=3)
                 a = np.stack([x, x*.5+y*.866, -x*.5+y*.866], 1)/.13; fr = np.abs(a-np.round(a))                # a triangular panel lattice
                 seam = (fr.min(1) < .020); cell = np.floor(a).astype(int)@np.array([7, 13, 29]); shade = ((cell*2654435761) % 997)/997.

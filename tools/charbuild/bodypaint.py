@@ -29,7 +29,7 @@ class Painter:
         mul = lambda w, m: C.__imul__(1+(V(*m)-1)*np.clip(w, 0, 1.6)[:, None])
         mul(.5+.5*n1, (1.06, 1.0, .95)); mul(.5-.5*n1, (.95, .96, .99)); mul(np.clip(n2, 0, 1)*1.1, (1.05, .92, .88)); mul(np.clip(-n2, 0, 1)*1.1, (.93, .95, .97)); mul(np.clip(n3, 0, 1)*.6, (1.03, .95, .92))
         H = (.022*noise(mm, 1.3, 3)+.014*noise(mm, .7, 5)+.03*n3)*1e-3                       # fine grain, metres
-        rough = np.full(len(p), .46); ao = np.ones(len(p))
+        rough = np.full(len(p), .56)+.05*facepaint.fbm(p*1000., 18.); ao = np.ones(len(p))   # dry, a little uneven: skin is never one gloss
         S = s.S; ax = np.abs(p[:, 0])
         # elbows and knees: darker, wrinkled
         for jn, r, kk in (('forearm_L', .035, 1.0), ('calf_L', .05, .8)):
@@ -79,7 +79,7 @@ class Painter:
             Cf, Hf, gl, pore, _ = facepaint.paint(s.F, q[m], s.hk); qq = q[m]; X = np.abs(qq[:, 0]); Y = qq[:, 1]; Z = qq[:, 2]
             fore = ss(12, 30, Y)*ss(40, 70, Z); nose = gs(np.hypot(X/14, (Y+20)/24), 1)*ss(70, 85, Z); cheek = gs(np.hypot((X-40)/20, (Y+28)/18), 1); jaw = ss(-60, -95, Y)+ss(55, 70, X)*ss(-20, -50, Y)
             lips = gs(np.hypot(X/24, (Y-s.F.mouthline(qq[:, 0]))/7), 1)*ss(65, 80, Z)
-            rf = .50+.05*np.clip(jaw, 0, 1)-.15*np.maximum(fore, nose)-.05*cheek; rf = rf*(1-lips)+.30*lips; rf = np.clip(rf-.04*pore if np.ndim(pore) else rf, .25, .7)
+            rf = .58+.04*np.clip(jaw, 0, 1)-.14*np.maximum(fore, nose)-.04*cheek; rf = rf*(1-lips)+.34*lips; rf = np.clip(rf-.04*pore if np.ndim(pore) else rf, .28, .72)   # oily T-zone, drier cheeks and jaw, moist lips
             Cf = Cf*(1-.10)+(Cf@V(.3, .6, .1))[:, None]*.10                  # a touch less saturated: warmth comes from the light
             w = wh[m][:, None]; C[m] = C[m]*(1-w)+Cf*w; H[m] = H[m]*(1-w[:, 0])+Hf*1e-3*s.hd.s*w[:, 0]; rough[m] = rough[m]*(1-w[:, 0])+rf*w[:, 0]
         s.marks(p, q, C, H, rough)
@@ -136,6 +136,35 @@ class Painter:
                     cx, cy = sd*rng.uniform(28, 56), rng.uniform(-16, -2)+.12*(rng.uniform(28, 56)-40); r_ = rng.uniform(.9, 1.6)
                     dd = np.hypot(X-cx, Y-cy)*(Z > 35); sp = ss(r_+.5, r_-.4, dd)*(Z > 35)
                     C *= (1-sp[:, None]*V(.55, .60, .60)); H += sp*.12e-3; rough[:] = rough*(1-sp)+.45*sp
+            if 'freckle' in what and ('star' in what or 'constellation' in what):   # star-freckles: tiny dark dots in small constellations
+                rng = np.random.default_rng(23); col = lin(mk.get('color', '#5a4a48')); X, Y, Z = q[:, 0], q[:, 1], q[:, 2]; dots = np.zeros(len(p))
+                def stars(cx, cy, n_, spread, proj):                    # n_ constellations of 4-7 stars, joined in loose chains like star charts
+                    out = []
+                    for _ in range(n_):
+                        x0, y0 = cx+rng.normal(0, spread), cy+rng.normal(0, spread*.7); a0 = rng.uniform(0, 6.283)
+                        for k_ in range(rng.integers(4, 8)):
+                            out.append((x0, y0, rng.uniform(.35, .75)*(1.5 if k_ == 0 else 1.))); a0 += rng.normal(0, .9); st_ = rng.uniform(3., 6.5); x0 += np.cos(a0)*st_; y0 += np.sin(a0)*st_
+                    return [(proj, o) for o in out]
+                S_ = []
+                if 'nose' in where: S_ += stars(0., -22., 2, 6., 'f')
+                if 'cheek' in where:
+                    for sd in (1., -1.): S_ += stars(sd*44., -20., 3, 7., 'f')
+                if 'temple' in where:
+                    for sd in (1., -1.): S_ += stars(sd*30., 22., 2, 6., 's' if sd > 0 else 'S')    # side view: (z, y)
+                for pr, (u0, v0, r_) in S_:
+                    if pr == 'f': dd = np.hypot(X-u0, Y-v0); ok = Z > 30
+                    else: sd = 1. if pr == 's' else -1.; dd = np.hypot(Z-u0, Y-v0); ok = (X*sd > 45)
+                    dots = np.maximum(dots, ss(r_+.35, r_-.25, dd)*ok)
+                if 'hand' in where:                                     # backs of the hands, in the hand's own frame (mm)
+                    hq_ = s.hand_space(p)*1000.; back = (hq_[:, 1] > 0)&(hq_[:, 0] > 5)&(hq_[:, 0] < 85)
+                    for (u0, v0, r_) in [o for _, o in stars(45., 0., 3, 10., 'h')]:
+                        dots = np.maximum(dots, ss(r_+.35, r_-.25, np.hypot(hq_[:, 0]-u0, hq_[:, 2]-v0))*back)
+                dots *= np.clip(.75+.5*noise(p*1000, .6, 19), 0, 1)
+                C[:] = C*(1-dots[:, None]*.85)+col*(dots[:, None]*.85); rough[:] = rough+.04*dots
+            if 'vein' in what and 'temple' in where:                     # a faint blue vein at the temples, under thin skin
+                X = np.abs(q[:, 0]); Y, Z = q[:, 1], q[:, 2]; path = 30.+8.*np.sin(Z*.09+1.)+3.*noise(p*1000, 4., 16)
+                v_ = gs((Y-path)/1.1, 1)*ss(52, 62, X)*ss(-25, -5, Z)*ss(45, 25, Z)
+                C *= (1+v_[:, None]*V(-.12, -.04, .14)*1.6)
             if 'mask' in what and ('line' in what or 'pressure' in what):          # a dive mask's pressure line: bridge and under the eyes
                 X, Y, Z = q[:, 0], q[:, 1], q[:, 2]; ax_ = np.abs(X)
                 yl = np.where(ax_ < 14, 4.-.02*ax_*ax_, 4.-.02*196-(ax_-14)*.55+.004*(ax_-14)**2)

@@ -15,7 +15,7 @@ from costume import Kit, Part, lin, paint_material, FABRIC, LEATHER, METAL, _seg
 from sdf import V, nrm, length, ss, gs, smax, smin, Fn, Union, Capsule, Sphere
 from facepaint import noise, fbm
 
-PAL = dict(plate='#121014', breast='#3a2e26', bronze='#8a6a3a', leather='#2a1c18', strap='#141012', pewter='#b9b4c4', ash='#1c1814', gold='#c9a24a')
+PAL = dict(plate='#121014', breast='#3a2e26', bronze='#8a6a3a', leather='#2a1c18', strap='#141012', pewter='#8a8694', ash='#1c1814', gold='#c9a24a')
 
 def drape(f, y0, y1, zc, NT=120, NY=40):
     th_ = np.linspace(-np.pi, np.pi, NT, endpoint=False); yy = np.linspace(y0, y1, NY); TH, YY = np.meshgrid(th_, yy, indexing='ij')
@@ -56,25 +56,52 @@ def build(B, S, spec):
         x, y, z = p[:, 0], p[:, 1], p[:, 2]; front = ss(-.01, .03, z)
         u = (y+2.2*np.abs(x)**1.3)/.034; rib = np.clip(1-np.abs(u-np.round(u))*4.2, 0, 1)**.7*ss(.012, .03, np.abs(x))   # ribs sweeping out and down
         keel = gs(x/.008, 1)*ss(Y['waist']+.03, Y['chest']-.04, y)
-        return .0065+front*(.0030*rib+.0035*keel)+(1-front)*.0020*gs((np.abs(x)-.06)/.02, 1)*ss(Y['chest'], Y['shoulder'], y)
+        return .0065+front*(.0060*rib+.0050*keel)+(1-front)*.0020*gs((np.abs(x)-.06)/.02, 1)*ss(Y['chest'], Y['shoulder'], y)
     parts.append(k.part('breastplate', k.layer(bp_reg, bp_t), (-.30, Y['waist']-.02, -.26), (.30, Y['neck']+.08, .26), .0019, 2300, METAL, keep_out=False))
     regions['breastplate'] = bp_reg
     # ================================================================== war skirt: three rows of black plates, waist to knee, flaring like a bell
     yw = Y['waist']+.010; yk = Y['knee']+.010; zc = float(J['hip'][2]); R, yy, tab = drape(f, yk-.05, yw+.03, zc)
     rows = [(yw, yw-(yw-yk)*.42), (yw-(yw-yk)*.30, yw-(yw-yk)*.72), (yw-(yw-yk)*.60, yk)]
-    NP = [14, 16, 18]
+    NP = [13, 15, 17]; HW = .64                                                             # plates per row; half-width in plate spacings (they overlap)
+    def plate_uv(th, i, par):
+        v = th/(2*np.pi)*NP[i]+.5*i; jc = 2*np.round((v-par)/2)+par; return v-jc                  # position across the nearest plate of this parity
     def row_f(p, i):
         x, y, z = p[:, 0], p[:, 1], p[:, 2]-zc; th = np.arctan2(x, z); rr = np.hypot(x, z); y0, y1 = rows[i]
         flare = .010+.022*i+.028*ss(y0, y1, y)                    # each row hangs out over the one below, and flares to its own hem
-        Rk = tab(R, th, np.maximum(y, yy[0]))+flare
-        u = (th/(2*np.pi)*NP[i]+.5*i) % 1.; slit = .0035/np.maximum(rr, .05)*NP[i]/(2*np.pi)          # narrow slits between the plates
-        gapd = (np.minimum(u, 1-u)-slit)*rr*2*np.pi/NP[i]
-        hem = y1+.006*np.cos(th*NP[i])
-        return np.maximum.reduce([np.abs(rr-Rk-.0030)-.0030, hem-y, y-y0, -gapd])
+        Rk = tab(R, th, np.maximum(y, yy[0]))+flare; arc = rr*2*np.pi/NP[i]
+        out = np.full(len(p), 1.)
+        for par in (0, 1):                                         # odd plates sit 4.5 mm out over the even ones: overlapping lames
+            du = plate_uv(th, i, par); a_ = np.abs(du)/HW
+            bow = .0030*(1-np.clip(a_, 0, 1)**2)                    # each plate is dished, its edges curl in
+            shell = np.abs(rr-Rk-.0030-.0045*par-bow)-.0026
+            side = (np.abs(du)-HW)*arc
+            hem = y1+.030*np.clip(a_, 0, 1)-y                       # a pointed foot on every plate: the zigzag hem
+            top = y-y0
+            out = np.minimum(out, np.maximum.reduce([shell, side, hem*.7, top]))
+        return out
+    def plate_edge(p):
+        """For the painter: distance (m) to the edge of the plate a point lies on, how far below the plate's top, and the plate id."""
+        x, y, z = p[:, 0], p[:, 1], p[:, 2]-zc; th = np.arctan2(x, z); rr = np.hypot(x, z)
+        best = np.full(len(p), 9.); edge = np.full(len(p), 1.); down = np.zeros(len(p)); pid = np.zeros(len(p))
+        for i in range(3):
+            y0, y1 = rows[i]; flare = .010+.022*i+.028*ss(y0, y1, y); Rk = tab(R, th, np.maximum(y, yy[0]))+flare; arc = rr*2*np.pi/NP[i]
+            for par in (0, 1):
+                du = plate_uv(th, i, par); a_ = np.abs(du)/HW; bow = .0030*(1-np.clip(a_, 0, 1)**2)
+                sh = np.abs(np.abs(rr-Rk-.0030-.0045*par-bow)-.0026)
+                inside = (np.abs(du) < HW+.05)&(y < y0+.004)&(y > y1-.004)
+                e = np.minimum((HW-np.abs(du))*arc, (y-(y1+.030*np.clip(a_, 0, 1)))*.7)
+                use = inside & (sh < best); best = np.where(use, sh, best); edge = np.where(use, e, edge); down = np.where(use, y0-y, down)
+                pid = np.where(use, np.round(th/(2*np.pi)*NP[i]+.5*i)*7+i*31+par, pid)
+        return edge, down, pid
     skirt = Union([Fn((lambda i: lambda p: row_f(p, i))(i), V(-.46, rows[i][1]-.03, -.40), V(.46, rows[i][0]+.02, .40)) for i in range(3)], k=0)
-    parts.append(k.part('skirt', skirt, (-.46, yk-.04, -.40), (.46, yw+.02, .40), .0022, 2600, METAL, keep_out=False, weights=lambda v: k.skirt_weights(v, stiff=.5)))
+    parts.append(k.part('skirt', skirt, (-.46, yk-.04, -.40), (.46, yw+.02, .40), .0018, 4600, METAL, keep_out=False, weights=lambda v: k.skirt_weights(v, stiff=.5)))
     under = k.layer(k.legs(top=yw+.004, bottom=Y['crotch']-.10), .0030)
-    parts.append(k.part('underskirt', under, (-.32, Y['crotch']-.13, -.22), (.32, yw+.02, .22), .0024, 500, LEATHER, keep_out=False))
+    yb_ = yw-.006
+    def belt_f(p):                                                                             # a broad leather war belt over the skirt's top edge
+        x, y, z = p[:, 0], p[:, 1], p[:, 2]-zc; th = np.arctan2(x, z); rr = np.hypot(x, z); Rk = tab(R, th, np.full(len(p), yb_))+.016
+        return smax(np.abs(rr-Rk)-.0042, np.abs(y-yb_)-.020, .003)
+    under = Union([under, Fn(belt_f, V(-.4, yb_-.03, -.4), V(.4, yb_+.03, .4))], k=.002)
+    parts.append(k.part('underskirt', under, (-.40, Y['crotch']-.13, -.40), (.40, yw+.03, .40), .0018, 1400, LEATHER, keep_out=False))
     regions['underskirt'] = k.legs(top=yw, bottom=Y['crotch']-.09)
     # ================================================================== bronze bracers, wrist to elbow, rolled rims
     br_reg = k.sleeves(1.05, 1.93)
@@ -112,14 +139,15 @@ def build(B, S, spec):
         u = nrm(np.cross(ax, V(1, 0, 0))); u = u if u[2] < 0 else -u                       # the mouth faces back
         def pipe(p, a=a, b=b, ax=ax, u=u):
             q = p-a; t = q@ax; L = float((b-a)@ax); r = length(q-t[:, None]*ax[None]); w = q@np.cross(ax, u)
-            body = np.maximum(np.abs(r-Rp+.002)-.0025, np.maximum(-t+.10, t-L))                 # open-topped tube
+            body = smax(r-Rp, np.maximum(-t+.10, t-L), .003)                                       # a round pipe...
+            body = smax(body, -np.maximum(r-(Rp-.007), L-.05-t), .002)                              # ...open at the top, a deep bore
             foot = np.maximum(r-(.010+(Rp-.010)*np.clip(t/.10, 0, 1)), np.maximum(-t, t-.105))     # the cone foot
-            mouth = np.maximum.reduce([np.abs(t-.135)-.018, np.abs(w)-.022, -(q@u)])     # the cut mouth
+            mouth = np.maximum.reduce([np.abs(t-.135)-.018, np.abs(w)-.022, -(q@u)+Rp-.012])     # the cut mouth
             lip = np.maximum.reduce([np.abs(t-.115)-.004, np.abs(w)-.022, np.abs(q@u-Rp+.006)-.004])
             return np.minimum(smax(np.minimum(body, foot), -mouth, .002), lip)
         pipes.append(Fn(pipe, np.minimum(a, b)-.07, np.maximum(a, b)+.07)); pinfo.append((a, b))
         pipes.append(Capsule(a+ax*.06+V(-s*.03, 0, .035), a+ax*.06, .010, .010))                  # the bracket to the back plate
-    pl = np.array([v for ab in pinfo for v in ab]); parts.append(Part('pipes', Union(pipes, k=.003), pl.min(0)-.08, pl.max(0)+.08, .0012, 700, METAL, rigid='spine3'))
+    pl = np.array([v for ab in pinfo for v in ab]); parts.append(Part('pipes', Union(pipes, k=.003), pl.min(0)-.08, pl.max(0)+.08, .0012, 2200, METAL, rigid='spine3'))
     # ================================================================== gold septum ring
     nb = march(f, k.from_head_mm(V(0., -42., 0.)), V(0, 0, 1), .20); nz = k.head_mm(nb[None])[0][2]
     ring = k.ring(k.from_head_mm(V(0., -47., nz-3.)), V(1, 0, 0), 5.5*hs, 1.1*hs)
@@ -139,7 +167,7 @@ def build(B, S, spec):
         spine = .0045*gs(a/.006, 1)*(1-s)
         return np.maximum.reduce([np.abs(a)-w, np.abs(c)-th-spine, -t, t-L_b])
     parts.append(Part('prop_spear', Union([shaft, spike, collar, Fn(blade, bb-.12, top+.05)], k=.003), np.minimum(butt, top)-.08, np.maximum(butt, top)+.08, .0016, 900, METAL, rigid='hand_R'))
-    info = dict(k=k, butt=butt, up=up, hx=hx, bb=bb, L_b=L_b, pinfo=pinfo, rows=rows, zc=zc, yboot=yboot)
+    info = dict(yb=yb_, plate_edge=plate_edge, k=k, butt=butt, up=up, hx=hx, bb=bb, L_b=L_b, pinfo=pinfo, rows=rows, zc=zc, yboot=yboot)
     return parts, regions, info
 
 def painter(spec, info, body):
@@ -158,21 +186,40 @@ def painter(spec, info, body):
                 c = c*(1-hi[:, None])+C_['bronze']*(.9+.2*k1[:, None])*hi[:, None]; C[m] = c; H[m] = h; R[m] = r-.1*hi
             elif nm == 'skirt':
                 c, h, r = paint_material(METAL, C_['plate'], p, Nm, wear=.3, seed=4)
-                rim = np.zeros(len(p))
-                for (y0, y1) in info['rows']: rim = np.maximum(rim, ss(.008, .003, np.abs(y-y1)))
-                c = c*(1-rim[:, None])+C_['bronze']*.6*rim[:, None]; C[m] = c; H[m] = h; R[m] = r
+                e, dn, pid = info['plate_edge'](p); hsh = np.sin(pid*12.9898)*43758.5453 % 1.
+                c = c*(.85+.3*hsh[:, None])                                                         # every plate a slightly different black
+                rim = ss(.0045, .0020, e); c = c*(1-.8*rim[:, None])+C_['bronze']*.75*rim[:, None]    # bronze-bound edges
+                h = h+.08e-3*ss(.0045, .0030, e)-.05e-3*ss(.0025, .0005, e)
+                # rivets along each plate's top
+                riv = ss(.0040, .0025, np.hypot(dn-.012, np.abs(((np.arctan2(x, z-info['zc'])*np.hypot(x, z-info['zc'])) % .022)-.011)))
+                c = c*(1-riv[:, None])+C_['bronze']*riv[:, None]; h = h+.15e-3*riv
+                scr = np.clip(noise(q, .6, 9)*2.-1.2, 0, 1); c = c+lin('#4a4440')*.4*scr[:, None]           # scratches
+                C[m] = c; H[m] = h; R[m] = np.clip(r+.18-.12*rim, .2, .9)
             elif nm == 'underskirt':
-                C[m], H[m], R[m] = paint_material(LEATHER, C_['leather'], p, Nm, wear=.5, seed=5)
+                c, h, r = paint_material(LEATHER, C_['leather'], p, Nm, wear=.5, seed=5)
+                bl = (body(p) > .012)&(np.abs(y-info['yb'])< .022)                                   # the war belt: bronze studs, a tooled edge
+                ang = np.arctan2(x, z-info['zc'])*np.hypot(x, z-info['zc']); stud = bl*ss(.0055, .0035, np.hypot((ang % .040)-.020, y-info['yb']))
+                edge = bl*ss(.0030, .0015, np.abs(np.abs(y-info['yb'])-.016))
+                c = c*(1-stud[:, None])+C_['bronze']*1.1*stud[:, None]; c = c*(1-.5*edge[:, None])
+                C[m] = c; H[m] = h+.25e-3*stud-.06e-3*edge; R[m] = np.where(stud > .5, .3, r)
             elif nm in ('bracers', 'greaves'):
                 c, h, r = paint_material(METAL, C_['bronze'], p, Nm, wear=.6, seed=6)
                 eng = staves(y+.4*x if nm == 'bracers' else y, x+z); c = c*(1-.55*eng[:, None]); tarn = np.clip(fbm(q, 4., 2)*1.2-.3, 0, 1)
                 c = c*(1-.5*tarn[:, None])+lin('#2a2018')*.5*tarn[:, None]; C[m] = c; H[m] = h-.05e-3*eng; R[m] = r+.15*tarn
             elif nm == 'boots':
                 c, h, r = paint_material(LEATHER, C_['strap'], p, Nm, wear=.6, seed=7); sole = ss(.012, .008, y)
-                C[m] = c*(1-.3*sole[:, None]); H[m] = h; R[m] = r
+                C[m] = c*(1-.3*sole[:, None]); H[m] = h; R[m] = np.clip(r+.25, .55, .9)
             elif nm == 'pipes':
-                c, h, r = paint_material(METAL, C_['pewter'], p, Nm, wear=.5, seed=8); dark = np.clip(fbm(q, 5., 2)*1.1-.2, 0, 1)
-                C[m] = c*(1-.35*dark[:, None]); H[m] = h; R[m] = r+.1*dark
+                c, h, r = paint_material(METAL, C_['pewter'], p, Nm, wear=.5, seed=8); dark = np.clip(fbm(q, 3., 2)*.8-.4, 0, 1)
+                inner = np.zeros(len(p))
+                for a, b in info['pinfo']:
+                    ax = nrm(b-a); qq = p-a; rad = qq-np.outer(qq@ax, ax); inner = np.maximum(inner, ((Nm*rad).sum(1) < 0)*(length(rad) < .05))
+                c = c*(1-.25*dark[:, None]); c = c*(1-.75*inner[:, None])                        # soot-dark inside the tubes
+                band = np.zeros(len(p))
+                for a, b in info['pinfo']:
+                    ax = nrm(b-a); t = (p-a)@ax; L = float((b-a)@ax); band = np.maximum(band, ss(.006, .002, np.abs(t-(L-.012)))+ss(.006, .002, np.abs(t-.16)))
+                c = c*(1-band[:, None])+C_['bronze']*band[:, None]
+                C[m] = c; H[m] = h+.1e-3*band; R[m] = np.clip(r+.12*dark+.08, .2, .6)
             elif nm == 'septum':
                 C[m] = C_['gold']; H[m] = 0; R[m] = .15
             elif nm == 'prop_spear':

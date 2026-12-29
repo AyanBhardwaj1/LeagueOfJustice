@@ -11,9 +11,9 @@
     }
   },
   "the_curfew": {
-    "_why": "art review via modeler1: long narrow face, sharp high cheekbones, hollow cheeks, thin nose with a small tip and less nostril, small firm chin",
+    "_why": "art review via modeler1: long narrow face, sharp high cheekbones, hollow cheeks, thin nose with a small tip and less nostril, small firm chin; narrower and longer lower face (modelA review)",
     "face": {
-      "width": -0.03,
+      "width": -0.06,
       "full": -2.4,
       "cheekout": 1.0,
       "tipr": -0.15,
@@ -22,7 +22,9 @@
       "nosew": -0.05,
       "flare": -0.08,
       "chin": 1.5,
-      "chinw": -1.0
+      "chinw": -1.0,
+      "chindrop": 4.0,
+      "jaw": -1.0
     }
   }
 }

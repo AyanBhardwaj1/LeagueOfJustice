@@ -12,11 +12,11 @@ stripes #e8c21a, yoke #4a3324, boots #2e2622; the green #2ecc40 is the fire (eff
 Body metres, +x is the fighter's LEFT."""
 import numpy as np
 from costume import Kit, Part, lin, paint_material, FABRIC, CLOTH, LEATHER, METAL, RUBBER, GLOW, _seg_dist, _poly, project
-from sdf import V, nrm, length, ss, gs, smax, Fn, Union, Capsule, RBox, Ellipsoid, Sphere
+from sdf import V, nrm, length, ss, gs, smax, smin, Fn, Union, Capsule, RBox, Ellipsoid, Sphere
 from facepaint import noise, fbm
 
-PAL = dict(over='#8f3a26', thermal='#6e6a66', steel='#6f7377', chain='#55595c', yellow='#e8c21a', black='#1a1a1a', yoke='#4a3324', boot='#2e2622',
-           glove='#8a6a3a', green='#2ecc40', brass='#a88a4a')
+PAL = dict(over='#7e3322', thermal='#6e6a66', steel='#6f7377', chain='#55595c', yellow='#e8c21a', black='#1a1a1a', yoke='#4a3324', boot='#2e2622',
+           glove='#6e5634', green='#2ecc40', brass='#a88a4a')
 STICK = ['#e84a8a', '#3aa0e8', '#f2f2f2', '#6ad04a', '#f28a2a', '#9a5ae0']
 
 def hand_frame_R(B):
@@ -24,6 +24,16 @@ def hand_frame_R(B):
 
 def grad(field, c, e=8e-4):
     c = np.asarray(c, float); return nrm(np.array([float(field((c+d)[None])[0]-field((c-d)[None])[0]) for d in np.eye(3)*e]))
+
+def leg_axis(k, p):
+    """For each point: the nearest point on its own leg's axis (left leg for x > 0) and the leg parameter t."""
+    out = np.zeros_like(p); T = np.zeros(len(p))
+    for s, sd in ((1, 'L'), (-1, 'R')):
+        m = (p[:, 0] > 0) if s > 0 else (p[:, 0] <= 0)
+        if not m.any(): continue
+        a, b, c = k.bone('thigh_'+sd), k.bone('calf_'+sd), k.bone('foot_'+sd); t = k.leg_t(p[m], s)[0]
+        ax = np.where((t < 1)[:, None], a+(b-a)*np.clip(t, 0, 1)[:, None], b+(c-b)*np.clip(t-1, 0, 1)[:, None]); out[m] = ax; T[m] = t
+    return out, T
 
 def lattice(base, axis, u, w, length_, chords, bays, r_ch, r_lace, taper=0.):
     """A riveted lattice: chords at offsets (in the u, w plane, shrinking by taper toward the far end), joined every bay by
@@ -61,10 +71,25 @@ def build(B, S, spec):
     back_reg = lambda p: np.maximum.reduce([p[:, 1]-(yback-.06*ss(.0, .14, np.abs(p[:, 0]))), (Y['waist']-.03)-p[:, 1], p[:, 2]+.02])
     leg_reg = k.legs(top=Y['waist']+.005, bottom=yhem)
     ov_reg = lambda p: np.minimum.reduce([bib_reg(p), back_reg(p), leg_reg(p)])
+    zpk = float(k.bone('calf_L')[2])
     def ov_t(p):
-        t = np.where(p[:, 0] > 0, k.leg_t(p, 1)[0], k.leg_t(p, -1)[0]); leg = p[:, 1] < Y['crotch']+.05
-        return .0055+leg*(.0080*ss(.25, 1.0, t)+.0130*ss(1.0, 1.95, t)+.0015*np.sin(p[:, 1]*70+2*noise(p*1000., 60., 9)))
-    ov_out = lambda p: ov_base(p)-ov_t(p)
+        """Heavy duck: wide straight legs (more on the outside, front and back than between the legs), sewn-on knee patches
+        and a bib pocket as raised, double-stitched panels, a few long soft folds, no rings."""
+        ax, t = leg_axis(k, p); q = p-ax; side = np.sign(p[:, 0]+1e-9); leg = p[:, 1] < Y['crotch']+.05
+        inner = ss(.0, -.045, q[:, 0]*side)                                       # toward the other leg
+        wide = (.010*ss(.2, .9, t)+.026*ss(.85, 1.70, t))*(1-.70*inner)
+        ang = np.arctan2(q[:, 0]*side, q[:, 2]); fold = .0026*np.sin(ang*3+t*2.2+2.5*noise(p*1000., 90., 9))*ss(.3, 1.1, t)
+        brk = .0030*ss(1.70, 1.90, t)*(.5+.5*np.sin(ang*5+noise(p*1000., 40., 3)*3))      # where the hem breaks over the boot
+        ptc = ss(.006, -.002, np.abs(t-1.02)-.16)*ss(-.01, .03, q[:, 2])*ss(.058, .044, np.abs(q[:, 0]))   # knee patches, front of the knee
+        pk_ = ss(.004, -.002, np.maximum(np.abs(p[:, 0])-.080, np.abs(p[:, 1]-(Y['chest']-.035))-.060))*(p[:, 2] > .02)
+        hp = ss(.004, -.002, np.maximum(np.abs(p[:, 1]-(Y['hip']-.10))-.075, np.abs(q[:, 2]+.005)-.055))*ss(.01, .04, q[:, 0]*side)*leg   # thigh tool pockets
+        return .0060+leg*(wide+fold+brk)+.0030*ptc*leg+.0028*pk_+.0026*hp
+    def leg_tube(p):                                            # wide straight duck legs: a tube round each leg's axis from mid-thigh down, cuffed at the hem
+        ax, t = leg_axis(k, p); q = p-ax; d = np.hypot(q[:, 0], q[:, 2])
+        ang = np.arctan2(q[:, 0]*np.sign(p[:, 0]+1e-9), q[:, 2])
+        Rw = .086+.006*np.sin(ang*3+t*1.7+2.*noise(p*1000., 110., 13))+.0075*gs((p[:, 1]-(yhem+.028))/.014, 1)
+        return np.where((t > .25) & (p[:, 1] < Y['crotch']), d-Rw*ss(.25, .75, t)-(1-ss(.25, .75, t))*.0, 1.)
+    ov_out = lambda p: smin(ov_base(p)-ov_t(p), leg_tube(p), .030)
     ov_solid = lambda p: np.maximum(ov_out(p), ov_reg(p))
     # straps: from the bib's top corners over the shoulders, crossing to the back panel
     straps = []; SPs = []
@@ -72,18 +97,12 @@ def build(B, S, spec):
         pts = [(s*.115, ybib-.02, fz(s*.115, ybib-.02)), (s*.13, Y['shoulder']-.02, fz(s*.13, Y['shoulder']-.02)*.7), (s*.12, Y['shoulder']+.035, .0),
                (s*.10, Y['shoulder']-.04, bz(s*.10, Y['shoulder']-.04)), (-s*.02, Y['chest']-.07, bz(-s*.02, Y['chest']-.07)), (-s*.10, yback-.02, bz(-s*.10, yback-.02))]
         SP = k.path(pts, 80, .002, field=th_out); SPs.append(SP)
-        straps.append(Fn((lambda P_: lambda p: np.maximum(np.abs(th_out(p)-.0030)-.0026, _seg_dist(p, P_)[0]-.022))(SP), SP.min(0)-.04, SP.max(0)+.04))
-        bk = project(ov_solid, np.array([[s*.115, ybib-.035, k.front_z(s*.115, ybib-.035)+.03]]), .003)[0]; straps.append(k.plate(bk, (.024, .020, .0035), k.frame(grad(ov_solid, bk)), .003))
+        straps.append(Fn((lambda P_: lambda p: smax(np.abs(th_out(p)-.0042)-.0036, _seg_dist(p, P_)[0]-.021, .002))(SP), SP.min(0)-.04, SP.max(0)+.04))
+        bk = project(ov_solid, np.array([[s*.115, ybib-.035, k.front_z(s*.115, ybib-.035)+.03]]), .003)[0]; straps.append(k.plate(bk, (.026, .022, .0055), k.frame(grad(ov_solid, bk)), .004)); straps.append(k.cyl(bk-grad(ov_solid, bk)*.002, bk+grad(ov_solid, bk)*.010, .0085, .0085))
     # bib pocket and the knee patches, sewn on
     pc = project(ov_solid, np.array([[0., Y['chest']-.030, k.front_z(0., Y['chest']-.030)+.03]]), .0)[0]; pR = k.frame(grad(ov_solid, pc))
-    pocket = Fn(lambda p: np.maximum(np.abs(ov_out(p)-.0018)-.0018, np.max(np.abs((p-pc)@pR[:, :2])-V(.085, .065), 1)), pc-.12, pc+.12)
-    def patch_f(p):
-        out = np.full(len(p), 1.)
-        for s in (1, -1):
-            t = k.leg_t(p, s)[0]; out = np.minimum(out, np.where(p[:, 0]*s > .02, np.maximum.reduce([np.abs(ov_out(p)-.0016)-.0016, np.abs(t-1.02)-.17, -(p[:, 2]-float(k.bone('calf_L')[2])-.01)]), 1.))
-        return out
-    overalls = Union([k.layer(ov_reg, ov_t, under=ov_base), pocket, Fn(patch_f, V(-.35, Y['knee']-.15, -.1), V(.35, Y['knee']+.15, .3))]+straps, k=.0015)
-    parts.append(k.part('overalls', overalls, (-.40, yhem-.04, -.32), (.40, Y['shoulder']+.08, .32), .0022, 2900, FABRIC, keep_out=False))
+    overalls = Union([Fn(lambda p: np.maximum(ov_out(p), ov_reg(p)))]+straps, k=.0020)
+    parts.append(k.part('overalls', overalls, (-.40, yhem-.04, -.32), (.40, Y['shoulder']+.08, .32), .0022, 3700, FABRIC, keep_out=False))
     regions['overalls'] = lambda p: np.minimum(leg_reg(p), np.maximum(bib_reg(p), -p[:, 1]+Y['waist']))
     # work gloves tucked in the bib pocket, cuffs down, fingers over the edge
     gc = pc+pR[:, 1]*.060+pR[:, 2]*.010
@@ -99,12 +118,12 @@ def build(B, S, spec):
                (s*.12, Y['chest']-.07, bz(s*.12, Y['chest']-.07)), (s*.04, Y['chest']-.07, zback-.005)]
         YPs.append(k.path(pts, 90, .004, field=lambda p: np.minimum(th_out(p), ov_solid(p))))
     ywb = Y['waist']-.015; YPs.append(k.path([(x_, ywb, bz(x_, ywb)) for x_ in np.linspace(-.16, .16, 9)], 40, .004, field=ov_solid))
-    for P_ in YPs: yoke.append(Fn((lambda P_: lambda p: np.maximum(np.abs(np.minimum(th_out(p), ov_solid(p))-.0060)-.0032, _seg_dist(p, P_)[0]-.026))(P_), P_.min(0)-.04, P_.max(0)+.04))
+    for P_ in YPs: yoke.append(Fn((lambda P_: lambda p: smax(np.abs(np.minimum(th_out(p), ov_solid(p))-.0135)-.0048, _seg_dist(p, P_)[0]-.026, .003))(P_), P_.min(0)-.04, P_.max(0)+.04))
     yoke.append(RBox(V(0, Y['chest']-.02, zback-.012), (.080, .140, .012), .010))                     # the saddle plate the mast bolts to
     yoke.append(RBox(V(0, ywb, zback-.018), (.070, .040, .014), .008))
     for P_ in YPs[:2]:
         yoke.append(Sphere(P_[len(P_)//2], .010))                                                  # a buckle on each front strap
-    parts.append(Part('yoke', Union(yoke, k=.004), V(-.30, ywb-.08, zback-.10), V(.30, Y['shoulder']+.10, .28), .0018, 900, LEATHER, keep=lambda p: f(p) > -.002))
+    parts.append(Part('yoke', Union(yoke, k=.004), V(-.30, ywb-.08, zback-.10), V(.30, Y['shoulder']+.10, .28), .0018, 1300, LEATHER, keep=lambda p: f(p) > -.002))
     # ================================================================== the lattice mast on her back, the jib over her right shoulder, the sheave, the lamps
     mb = V(0., ymast0, zm); L_m = ymast1-ymast0
     mast = lattice(mb, V(0, 1, 0), V(1, 0, 0), V(0, 0, 1), L_m, [V(.052, .042), V(-.052, .042), V(-.052, -.042), V(.052, -.042)], 10, .0105, .0055)
@@ -139,6 +158,23 @@ def build(B, S, spec):
         return np.minimum.reduce([shell, sole, lace])
     parts.append(k.part('boots', Fn(boot_f), (-.27, -.02, -.15), (.27, yboot+.03, .34), .0015, 950, LEATHER, keep_out=False))
     regions['boots'] = boot_reg
+    # ================================================================== a claw hammer in the loop on her right thigh, a tape on her left
+    def half_w(yy, z=0., sd=1.):
+        xs = np.linspace(.0, .40, 200)*sd; v = f(np.c_[xs, np.full(200, yy), np.full(200, z)]); out = np.where(v > 0)[0]
+        out = out[out > 5]; return float(abs(xs[out[0]])) if len(out) else .18
+    def thigh_x(yy, sd):                                       # the outer side of the thigh, not the hand hanging beside it
+        a = k.bone('thigh_'+('L' if sd > 0 else 'R')); xs = a[0]+np.linspace(0, .25, 250)*sd; v = f(np.c_[xs, np.full(250, yy), np.full(250, float(a[2]))])
+        out = np.where(v > 0)[0]; return float(abs(xs[out[0]])) if len(out) else .17
+    yh = Y['hip']-.06; xo = -thigh_x(yh, -1)-.012
+    hm_top = V(xo-.004, yh+.035, .005); hm_bot = hm_top+V(.010, -.30, -.006)
+    hammer = [k.cyl(hm_top, hm_bot, .0125, .0145), k.cyl(hm_top+V(0, .004, -.055), hm_top+V(0, .004, .050), .0135, .0115),
+              Capsule(hm_top+V(0, .004, -.055), hm_top+V(-.004, -.012, -.085), .0085, .0045), Capsule(hm_top+V(.003, .004, -.055), hm_top+V(.006, -.012, -.086), .0085, .0045),
+              k.cyl(hm_top+V(0, .004, .050), hm_top+V(0, .004, .062), .0150, .0150)]
+    loop = k.ring(hm_top+V(.004, -.050, .0), V(.03, 1, .0), .019, .0042)
+    hb = np.array([hm_top, hm_bot]); parts.append(Part('hammer', Union(hammer+[loop], k=.002), hb.min(0)-.11, hb.max(0)+.11, .0011, 520, METAL, rigid='thigh_R'))
+    xt = thigh_x(yh+.02, 1)+.010; tc_ = V(xt+.012, yh+.02, .0)
+    tape = [k.cyl(tc_-V(.014, 0, 0), tc_+V(.014, 0, 0), .036, .036), k.plate(tc_+V(-.019, .0, .0), (.004, .030, .010), None, .002)]
+    parts.append(Part('tape', Union(tape, k=.003), tc_-.07, tc_+.07, .0011, 260, RUBBER, rigid='thigh_L'))
     # ================================================================== the cargo hook on a stub of chain in her right fist
     fing, back, thumb = hand_frame_R(B); fing = nrm(fing); back = nrm(back-fing*(back@fing)); up = nrm(np.cross(fing, back)); up = up if up@thumb > 0 else -up
     grip = k.bone('hand_R')+fing*.050*sc-back*.022*sc; hx = nrm(fing-up*(fing@up)); vv = nrm(np.cross(hx, up))
@@ -157,7 +193,7 @@ def build(B, S, spec):
     tipp = bc-hx*.085+up*.020; hook.append(Capsule(tipp, tipp+up*.030+hx*.012, .015, .006))
     hl = np.array([eye, hb, bc+hx*.12, bc-hx*.12, bc-up*.12]); parts.append(Part('prop_hook', Union(hook, k=.004), hl.min(0)-.06, hl.max(0)+.06, .0014, 650, METAL, rigid='hand_R'))
     cl = np.array([grip-up*.16, grip+up*.24]); parts.append(Part('prop_chain', Union(links, k=0), cl.min(0)-.06, cl.max(0)+.06, .0009, 700, METAL, rigid='hand_R'))
-    info = dict(k=k, SPs=SPs, YPs=YPs, pc=pc, pR=pR, zm=zm, ymast0=ymast0, ymast1=ymast1, root=root, d=d, tip=tip, hc=hc, eye=eye, up=up, hx=hx, bc=bc, yhem=yhem, yboot=yboot,
+    info = dict(hm_top=hm_top, tc_=tc_, k=k, SPs=SPs, YPs=YPs, pc=pc, pR=pR, zm=zm, ymast0=ymast0, ymast1=ymast1, root=root, d=d, tip=tip, hc=hc, eye=eye, up=up, hx=hx, bc=bc, yhem=yhem, yboot=yboot,
                 ybib=ybib)
     return parts, regions, info
 
@@ -172,12 +208,28 @@ def painter(spec, info, body):
                 waf = np.sin(x*2*np.pi/.006)*np.sin(y*2*np.pi/.006); c, h, r = paint_material(CLOTH, C_['thermal'], p, Nm, seed=3)
                 C[m] = c*(1+.06*waf[:, None]); H[m] = h+.05e-3*waf; R[m] = .9
             elif nm == 'overalls':
-                c, h, r = paint_material(FABRIC, C_['over'], p, Nm, seed=5); fade = np.clip(fbm(q, 9., 2)*.7+.2, 0, 1)
-                grease = np.clip(fbm(q, 5., 3)*1.6-.7, 0, 1)+.5*ss(info['yhem']+.20, info['yhem'], y)
-                c = c*(1+.25*fade[:, None]*V(1., .85, .8))*(1-.45*np.clip(grease, 0, 1)[:, None])
-                st = np.min([_seg_dist(p, P_)[0] for P_ in info['SPs']], 0); seam = (np.abs(st-.019) < .0012)
-                pl = (p-info['pc'])@info['pR']; pk = (np.abs(np.max(np.abs(pl[:, :2])-V(.083, .063), 1)) < .0012)
-                c = c*(1-.35*(seam | pk)[:, None]); C[m] = c; H[m] = h+.04e-3*(seam | pk); R[m] = .85
+                c, h, r = paint_material(FABRIC, C_['over'], p, Nm, seed=5)
+                fade = np.clip(fbm(q, 9., 2)*.7+.25+.35*ss(.2, .9, Nm[:, 1]), 0, 1)                      # sun-faded on top of every fold
+                c = c*(1-.30*fade[:, None])+lin('#b0705a')*.30*fade[:, None]
+                grease = np.clip(fbm(q, 5., 3)*1.6-.75, 0, 1)+.45*ss(info['yhem']+.22, info['yhem'], y)
+                ax, t = leg_axis(k, p); ql = p-ax; side = np.sign(x+1e-9); leg = y < k.y['crotch']+.05
+                knee = (np.abs(t-1.02)-.16 < 0)&(np.abs(ql[:, 0]) < .050)&(ql[:, 2] > .0)&leg; kd = np.minimum(np.abs(np.abs(t-1.02)-.16)*.35, np.abs(np.abs(ql[:, 0])-.050))
+                c = np.where(knee[:, None], c*V(.80, .78, .80), c); grease = grease+.5*knee*np.clip(fbm(q, 14., 6)+.3, 0, 1)
+                c = c*(1-.55*np.clip(grease, 0, 1)[:, None]*V(1, 1.05, 1.1))
+                st = np.min([_seg_dist(p, P_)[0] for P_ in info['SPs']], 0); seam = (np.abs(st-.017) < .0010)
+                pkd = np.abs(np.maximum(np.abs(x)-.080, np.abs(y-(k.y['chest']-.035))-.060)); pk = (pkd < .0011) | (np.abs(pkd-.004) < .0008)
+                hpd = np.abs(np.maximum(np.abs(y-(k.y['hip']-.10))-.075, np.abs(ql[:, 2]+.005)-.055))*(ql[:, 0]*side > .02)*leg + (1-(ql[:, 0]*side > .02)*leg)
+                ks = (kd < .0011)&(np.abs(t-1.02) < .18)&(np.abs(ql[:, 0]) < .055)&(ql[:, 2] > 0)&leg
+                inseam = (np.abs(np.abs(ql[:, 0])-.0)+0 < 0)                                                    # placeholder: none
+                outseam = leg & (np.abs(np.arctan2(ql[:, 0]*side, ql[:, 2])-np.pi/2) < .025)
+                st_all = seam | pk | (hpd < .0011) | ks | outseam
+                dash = np.sin((x+y+z)*1400) > -.2
+                c = c*(1-.40*(st_all & dash)[:, None])*(1+.10*(st_all & ~dash)[:, None])
+                rivet = np.zeros(len(p), bool)
+                for P_ in info['SPs']:
+                    rivet |= length(p-P_[2]) < .0055
+                c = np.where(rivet[:, None], lin('#8a7a5a'), c)
+                C[m] = c; H[m] = h-.06e-3*st_all+.08e-3*rivet; R[m] = np.where(rivet, .35, .88)
             elif nm == 'gloves':
                 C[m], H[m], R[m] = paint_material(LEATHER, C_['glove'], p, Nm, wear=.8, seed=8)
             elif nm == 'yoke':
@@ -212,6 +264,14 @@ def painter(spec, info, body):
                 c = np.where((np.sin(((p-info['eye'])@info['up'])*2*np.pi/.10+((p-info['eye'])@info['hx'])*20) > 0)[:, None], C_['yellow'], C_['black'])
                 chip = np.clip(noise(q, 4., 14)*1.4-.2, 0, 1); c = c*(1-chip[:, None])+C_['chain']*.8*chip[:, None]
                 C[m] = c; H[m] = -.05e-3*chip; R[m] = .45-.15*chip
+            elif nm == 'hammer':
+                hd_ = y > info['hm_top'][1]-.012; c, h, r = paint_material(METAL, lin('#3c3e40'), p, Nm, wear=.6, seed=21)
+                wood = paint_material(FABRIC, lin('#8a5a32'), p, Nm, seed=22)[0]*(1+.15*np.sin(y*900+k1*4))[:, None]
+                lp = length(p-(info['hm_top']+V(.004, -.050, 0))) < .026
+                c = np.where(hd_[:, None], c, wood); c = np.where(lp[:, None], C_['yoke'], c)
+                C[m] = c; H[m] = h; R[m] = np.where(hd_, r, .6)
+            elif nm == 'tape':
+                c = np.where((np.abs(x-info['tc_'][0]) < .012)[:, None], C_['yellow'], C_['black']*1.6); C[m] = c*(1-.25*np.clip(fbm(q, 6., 4), 0, 1))[:, None]; H[m] = 0; R[m] = .45
             elif nm == 'prop_chain':
                 c, h, r = paint_material(METAL, C_['chain'], p, Nm, wear=.6, seed=15); C[m] = c; H[m] = h; R[m] = r
             else:

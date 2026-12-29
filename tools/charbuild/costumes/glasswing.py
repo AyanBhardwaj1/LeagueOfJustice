@@ -59,7 +59,7 @@ def build(B, S, spec):
     jacket = k.layer(jack_reg, jack_t)
     def collar_f(p):
         hy_ = k.head_mm(p)[:, 1]; b = f(p); fold = ss(-168, -150, hy_)
-        return np.maximum.reduce([np.abs(b-T_JACK-.0040-.0040*fold)-.0028, np.abs(hy_+158.)-16., -p[:, 1]+Y['shoulder']-.06])
+        return np.maximum.reduce([b-T_JACK-.0068-.0040*fold, np.abs(hy_+158.)-16., -p[:, 1]+Y['shoulder']-.06])
     parts.append(k.part('jacket', Union([jacket, Fn(collar_f)], k=.002), (-.60, yjhem-.03, -.25), (.60, Y['neck']+.10, .25), .0019, 2200, FABRIC, keep_out=False))
     regions['jacket'] = jack_reg
     # ------------------------------------------------------------------ climbing suit: only the bands that show (collar, midriff, forearms between sleeve and glove), each
@@ -79,7 +79,7 @@ def build(B, S, spec):
     kn = k.bone('calf_L')
     def pad_f(p):
         q = np.c_[np.abs(p[:, 0]), p[:, 1], p[:, 2]]; c = kn+V(0, .010, .040); e = length((q-c)*V(1/.055, 1/.070, 1/.06))
-        b = f(p); return np.maximum.reduce([np.abs(b-T_TROU-.0068)-.0034, e-1., -(q[:, 2]-kn[2]+.005)])
+        b = f(p); return np.maximum.reduce([b-T_TROU-.0100, e-1., -(q[:, 2]-kn[2]+.005)])
     parts.append(k.part('trousers', Union([trousers, Fn(pad_f)], k=.002), (-.32, yboot-.05, -.20), (.32, ytrou+.02, .20), .0019, 1800, FABRIC, keep_out=False))
     regions['trousers'] = trou_reg
     # ------------------------------------------------------------------ boots: soft, laced to mid-calf, thin rubber sole
@@ -105,12 +105,12 @@ def build(B, S, spec):
     ybelt = Y['navel']+.004
     def belt_f(p):
         b = np.where(p[:, 1] > ytrou+.004, f(p)-T_SUIT, trou_out(p)); b = np.minimum(b, trou_out(p))
-        return np.maximum.reduce([np.abs(b-.0032)-.0028, np.abs(p[:, 1]-ybelt)-.021, np.abs(p[:, 0])-.30])
+        return np.maximum.reduce([b-.0062, np.abs(p[:, 1]-ybelt)-.021, np.abs(p[:, 0])-.30])
     def legloop_f(p):
         out = np.full(len(p), 1.)
         for s in (1, -1):
             t, d = k.leg_t(p, s); side = p[:, 0]*s > .0
-            out = np.minimum(out, np.where(side, np.maximum.reduce([np.abs(trou_out(p)-.0030)-.0026, np.abs(t-.17)*.40-.012, d-.12]), 1.))
+            out = np.minimum(out, np.where(side, np.maximum.reduce([trou_out(p)-.0058, np.abs(t-.17)*.40-.012, d-.12]), 1.))
         return out
     fz = lambda x, y: k.front_z(x, y); bz = lambda x, y: k.back_z(x, y); ysh = Y['shoulder']
     straps = []
@@ -122,12 +122,12 @@ def build(B, S, spec):
     def straps_f(p):
         b = np.minimum(jack_out(p), trou_out(p)); out = np.full(len(p), 1.)
         for P_ in straps+[chest]:
-            d, _ = _seg_dist(p, P_); out = np.minimum(out, np.maximum(np.abs(b-.0030)-.0024, d-.0115))
+            d, _ = _seg_dist(p, P_); out = np.minimum(out, np.maximum(b-.0056, d-.0115))
         return out
     belay_c = project(Fn(trou_out), np.array([[0., ybelt-.045, fz(0., ybelt-.045)]]), .010)[0]
     belay = k.ring(belay_c, V(1, 0, .2), .016, .0032)
-    parts.append(Part('harness', Union([Fn(belt_f), Fn(legloop_f), Fn(straps_f)], k=.0015), (-.40, Y['crotch']-.12, -.20), (.40, ysh+.07, .22), .0013, 1400, LEATHER,
-                      keep=lambda p: f(p) > -.002))
+    parts.append(Part('harness', Union([Fn(belt_f), Fn(legloop_f), Fn(straps_f)], k=.0015), (-.40, Y['crotch']-.12, -.20), (.40, ysh+.07, .22), .0013, 1500, LEATHER,
+                      keep=None))
     # ------------------------------------------------------------------ the two spoked brass reels on the hips, wound with bell-rope; a bell on each line end
     yr = Y['hip']-.015; metal = []; rope = []; bells = []
     for sx in (1, -1):
@@ -163,9 +163,9 @@ def build(B, S, spec):
     bridge = Capsule(k.from_head_mm(V(-14, 67, 98))+hn*.012, k.from_head_mm(V(14, 67, 98))+hn*.012, .0040, .0040)
     def strap_f(p):
         q = k.head_mm(p); yy = q[:, 1]-(64-.30*np.clip(-q[:, 2], 0, None)); b = f(p)
-        return np.maximum.reduce([np.abs(b-.0175)-.0022, np.abs(yy)-11., -q[:, 2]-40., np.abs(q[:, 0])-95.])
+        return np.maximum.reduce([b-.0195, np.abs(yy)-11., -q[:, 2]-40., np.abs(q[:, 0])-95.])
     glo = k.from_head_mm(V(-110, -10, -60)); ghi = k.from_head_mm(V(110, 120, 140))
-    parts.append(Part('goggles', Union(gg+[bridge, Fn(strap_f)], k=.0015), np.minimum(glo, ghi), np.maximum(glo, ghi), .0010, 400, METAL, rigid='head'))
+    parts.append(Part('goggles', Union(gg+[bridge, Fn(strap_f)], k=.0015), np.minimum(glo, ghi), np.maximum(glo, ghi), .0009, 1300, METAL, rigid='head'))
     info = dict(ybelt=ybelt, yjhem=yjhem, ytrou=ytrou, yboot=yboot, straps=straps+[chest], kn=kn, gog=[k.from_head_mm(V(sx*33, 66, 86)) for sx in (1, -1)])
     def hair_press(q):                                                                       # the strap presses the curls to 15 mm, back to full height 6 mm past its edges
         yy = q[:, 1]-(64-.30*np.clip(-q[:, 2], 0, None))

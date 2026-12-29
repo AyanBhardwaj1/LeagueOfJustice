@@ -30,6 +30,10 @@ class Mesh:
 
 def write(path_dir, model_id, lods, skel, materials, textures, meta):
     os.makedirs(path_dir, exist_ok=True); allv = np.concatenate([p['v'] for L in lods for p in L.parts]); lo = allv.min(0)-1e-4; hi = allv.max(0)+1e-4
+    for L in lods:                                                 # one stray vertex km away would smear the whole u16-quantized model
+        for p in L.parts:
+            bad = ~np.isfinite(p['v']).all(1) | (np.abs(p['v']) > 6.).any(1)
+            if bad.any(): raise ValueError(f"pack: material {p['mat']} has {int(bad.sum())} vertices outside the 6 m box (e.g. {p['v'][bad][0].tolist()}): a broken part field")
     blob = bytearray(); jl = []
     for L in lods:
         parts = sorted(L.parts, key=lambda p: p['mat']); nv = sum(len(p['v']) for p in parts); a = np.zeros(nv, VT); o = 0; idx = []; subs = []; io = 0

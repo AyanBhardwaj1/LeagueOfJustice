@@ -14,8 +14,8 @@ from costume import Kit, Part, lin, paint_material, FABRIC, CLOTH, LEATHER, META
 from sdf import V, nrm, length, ss, gs, smax, Fn, Union, Capsule, RBox, Ellipsoid, Sphere
 from facepaint import noise, fbm
 
-PAL = dict(burg='#5e1a24', satin='#3a1018', char='#2b2a2e', stripe='#5a585e', gold='#c9a24a', steel='#b8bec2', shirt='#f2eee6', shoe='#0f0e10',
-           button='#24100e', silk='#2b2a2e', ribbon='#141216', lens='#d8dcd8')
+PAL = dict(burg='#5e1a24', satin='#4a1a22', char='#2b2a2e', stripe='#5a585e', gold='#c9a24a', steel='#b8bec2', shirt='#f2eee6', shoe='#0f0e10',
+           button='#24100e', silk='#3a3440', ribbon='#141216', lens='#d8dcd8')
 
 def hand_frame_R(B):
     Rh = B['hand'][3]; M = np.diag([-1., 1., 1.]); return M@Rh[:, 0], M@Rh[:, 1], M@Rh[:, 2]
@@ -49,34 +49,38 @@ def build(B, S, spec):
     slv = k.sleeves(0., .80); sh_reg = lambda p: np.minimum(sh_tor(p), slv(p))
     def sh_t(p):
         t = np.minimum(k.arm_t(p, 1)[0], k.arm_t(p, -1)[0]); arm = np.abs(p[:, 0]) > xarm; hy = k.head_mm(p)[:, 1]
-        roll = .0085*ss(.64, .69, t)*ss(.83, .78, t); blouse = .0035*ss(.15, .55, t)
+        roll = (.0060+.0060*np.abs(np.sin((t-.62)/.22*3*np.pi)))*ss(.61, .64, t)*ss(.86, .83, t); blouse = .0035*ss(.15, .55, t)
         fold = .0010*np.sin(t*40+3*noise(p*1000., 35., 4))
         return .0022+arm*(roll+blouse+fold)+(~arm)*(.0026*ss(-165., -150., hy))
     shirt_out = lambda p: f(p)-sh_t(p)
     parts.append(k.part('shirt', k.layer(sh_reg, sh_t), (-.85, Y['waist']-.12, -.26), (.85, Y['neck']+.12, .26), .0021, 2100, CLOTH, keep_out=False))
     regions['shirt'] = sh_reg
     # ================================================================== waistcoat: deep V, two front points, cut in at the arms
-    vtor = k.torso(bottom=Y['waist']-.15, neck_mm=-150., armhole=.90)
+    vtor = k.torso(bottom=Y['waist']-.15, neck_mm=-150., armhole=.80)
     def wc_bottom(p):
         x, y, z = p[:, 0], p[:, 1], p[:, 2]; yb = Y['waist']-.030-(z > 0)*.046*gs((np.abs(x)-.052)/.050, 1)-(z > 0)*.012*ss(.0, .03, np.abs(x)); return yb-y
     vtop = Y['chest']-.105
     def wc_reg(p):
         y = p[:, 1]; vw = .010+.090*ss(vtop, Y['neck']-.03, y)
         return np.maximum.reduce([vtor(p), wc_bottom(p), np.where(p[:, 2] > 0, vw-np.abs(p[:, 0]+.004), -1.)])
-    wc_t = lambda p: .0042+.0012*(p[:, 2] > 0)
+    wc_t = lambda p: .0042+.0012*ss(-.03, .03, p[:, 2])
     wc_out = lambda p: shirt_out(p)-wc_t(p)
     wc_solid = lambda p: np.maximum(wc_out(p), wc_reg(p))
     yb_ = np.linspace(vtop-.010, Y['waist']-.050, 5); btn = [project(wc_solid, np.array([[-.004, yy, k.front_z(-.004, yy)+.03]]), .0020)[0] for yy in yb_]
     buttons = [Ellipsoid(c, (.0078, .0078, .0036), k.frame(grad(wc_solid, c))) for c in btn]
     pk = [project(wc_solid, np.array([[s*.088, Y['waist']+.012, k.front_z(s*.088, Y['waist']+.012)+.03]]), .0)[0] for s in (1, -1)]
     welts = [Fn((lambda c: lambda p: np.maximum.reduce([np.abs(wc_out(p)-.0012)-.0012, np.abs(p[:, 1]-c[1]+.12*(p[:, 0]-c[0]))-.0045, np.abs(p[:, 0]-c[0])-.045]))(c), c-.07, c+.07) for c in pk]
-    parts.append(k.part('waistcoat', Union([k.layer(wc_reg, wc_t, under=shirt_out)]+buttons+welts, k=.0015), (-.32, Y['waist']-.10, -.26), (.32, Y['neck']+.14, .26), .0019, 1900, FABRIC, keep_out=False))
+    yc_ = Y['waist']+.020; cz_ = k.back_z(0., yc_)
+    cinch = [Fn((lambda s_: lambda p: smax(np.abs(wc_out(p)-.0016)-.0018, np.maximum(np.abs(p[:, 1]-yc_)-.011, np.abs(p[:, 0]-s_*.055)-.050), .001))(s_), V(-.2, yc_-.05, cz_-.06), V(.2, yc_+.05, cz_+.06)) for s_ in (1, -1)]
+    bkl = project(wc_solid, np.array([[.0, yc_, cz_-.03]]), .0030)[0]; cinch += [RBox(bkl, (.016, .014, .0030), .0012), k.cyl(bkl+V(-.006, 0, -.002), bkl+V(.006, 0, -.002), .0016, .0016)]
+    info_cinch = (yc_, bkl)
+    parts.append(k.part('waistcoat', Union([k.layer(wc_reg, wc_t, under=shirt_out)]+buttons+welts+cinch, k=.0015), (-.32, Y['waist']-.10, -.26), (.32, Y['neck']+.14, .26), .0019, 1900, FABRIC, keep_out=False))
     regions['waistcoat'] = wc_reg
-    info = dict(hides={'shirt': wc_reg})
+    info = dict(hides={'shirt': lambda p: np.minimum(wc_reg(p), np.maximum(p[:, 1]-(Y['waist']+.005), np.abs(p[:, 0])-.32))})
     # ================================================================== cravat: a soft knot under the collar and a folded bib into the V
     cf = project(shirt_out, k.from_head_mm(V(0, -172., 60.))[None]+V(0, 0, .03), .010)[0]
     knot = Ellipsoid(cf+V(0, -.004, .004), (.024, .018, .013))
-    bib = Ellipsoid(cf+V(.002, -.060, -.004), (.034, .062, .011), (.06, 0, .05))
+    bib = Ellipsoid(cf+V(.002, -.052, -.004), (.026, .050, .010), (.06, 0, .05))
     pin = Sphere(cf+V(0, -.040, .010), .0042)
     cav = Fn(lambda p: smax(Union([knot, bib], k=.012)(p), -(wc_solid(p)+.0005), .002), cf-.12, cf+.08)
     parts.append(Part('cravat', Union([cav, pin], k=.001), cf-.13, cf+.09, .0012, 650, CLOTH, keep=lambda p: f(p) > -.002))
@@ -88,17 +92,17 @@ def build(B, S, spec):
     lenses = [k.ring(pn_c+ex*s*.017, pn_n, .0150, .0016) for s in (1, -1)]
     bridge = Capsule(pn_c-ex*.004+pR[:, 1]*.006, pn_c+ex*.004+pR[:, 1]*.006, .0018, .0018)
     rib_pts = k.path([pn_c-ex*.030, (.09, Y['chest']+.02, k.front_z(.09, Y['chest']+.02)+.02), (.060, Y['chest']+.055, k.front_z(.060, Y['chest']+.055)+.02)], 24, .0020, field=over)
-    fob = Union([Fn(lambda p: _seg_dist(p, chain_pts)[0]-.0021, chain_pts.min(0)-.01, chain_pts.max(0)+.01), tbar, bridge]+lenses
+    fob = Union([Fn(lambda p: _seg_dist(p, chain_pts)[0]-.0029, chain_pts.min(0)-.01, chain_pts.max(0)+.01), tbar, bridge]+lenses
                 + [Fn(lambda p: _seg_dist(p, rib_pts)[0]-.0012, rib_pts.min(0)-.01, rib_pts.max(0)+.01)], k=.0008)
     fl = np.array([chain_pts.min(0), chain_pts.max(0), rib_pts.min(0), rib_pts.max(0), pn_c])
-    parts.append(Part('fobs', fob, fl.min(0)-.05, fl.max(0)+.05, .0007, 350, METAL, rigid='spine2'))
+    parts.append(Part('fobs', fob, fl.min(0)-.05, fl.max(0)+.05, .0007, 600, METAL, rigid='spine2'))
     # ================================================================== striped trousers with a knife crease, patent shoes
     yshoe = Y['ankle']-.012; ytr = Y['waist']+.015
     tr_reg = k.legs(top=ytr, bottom=yshoe-.006)
     def tr_t(p):
         ax, t = leg_axis(k, p); q = p-ax; front = (q[:, 2] > 0)
         crease = .0020*gs(q[:, 0]/.0040, 1)*ss(.25, .55, t)*(front+.6*(~front))
-        return .0040+.0040*ss(.4, 1.2, t)+.0040*ss(1.80, 1.98, t)+crease
+        return .0040+.0012*ss(Y['waist']-.06, Y['waist'], p[:, 1])+.0040*ss(.4, 1.2, t)+.0040*ss(1.80, 1.98, t)+crease+.0012*np.sin(t*14+noise(p*1000., 60., 5)*2)*ss(.9, 1.3, t)*ss(1.9, 1.6, t)
     parts.append(k.part('trousers', k.layer(tr_reg, tr_t), (-.34, yshoe-.03, -.22), (.34, ytr+.02, .22), .0021, 1900, FABRIC, keep_out=False))
     regions['trousers'] = lambda p: np.maximum.reduce([p[:, 1]-ytr, yshoe-p[:, 1], np.abs(p[:, 0])-.32])
     shoe_reg = k.feet(top=yshoe+.004); fx = abs(k.bone('foot_L')[0]); zh = float(J['heel'][2])
@@ -142,7 +146,7 @@ def build(B, S, spec):
     handle = [k.cyl(grip-up*.065, grip+up*.065, .0125, .0125)]+[Capsule(grip+up*s*.060, grip+up*s*.060+nb*(.034), .0105, .0105) for s in (1, -1)]
     db = np.array([dc+Rd@V(sx*W2, sy*H2, 0) for sx in (-1, 1) for sy in (-1, 1)]+[face+nb*.07, grip])
     parts.append(Part('prop_door', Union([door]+rivets+hinges+leaves+[dial, hub]+spokes+handle, k=.002), db.min(0)-.06, db.max(0)+.06, .0022, 2300, METAL, rigid='hand_R'))
-    info.update(dc=dc, Rd=Rd, W2=W2, H2=H2, RC=RC, TH=TH, face=face, nb=nb, btn=btn, pk=pk, chain=chain_pts, rib=rib_pts, pn_c=pn_c, cf=cf, k=k, yshoe=yshoe,
+    info.update(cinch=info_cinch, dc=dc, Rd=Rd, W2=W2, H2=H2, RC=RC, TH=TH, face=face, nb=nb, btn=btn, pk=pk, chain=chain_pts, rib=rib_pts, pn_c=pn_c, cf=cf, k=k, yshoe=yshoe,
                 vtop=vtop, ywaist=Y['waist'])
     return parts, regions, info
 
@@ -159,6 +163,8 @@ def painter(spec, info, body):
             elif nm == 'waistcoat':
                 c, h, r = paint_material(FABRIC, C_['burg'], p, Nm, seed=4); bk = z < -.01
                 c = np.where(bk[:, None], C_['satin']*(.8+.3*np.abs(Nm[:, 1:2])), c); r = np.where(bk, .30, r)
+                yc_, bkl = info['cinch']; strap = bk & (np.abs(y-yc_) < .012) & (np.abs(x) < .105); c = np.where(strap[:, None], C_['satin']*.8, c)
+                bkm = length(p-bkl) < .022; c = np.where(bkm[:, None], C_['gold']*.9, c); r = np.where(bkm, .2, r)
                 bd = np.min([length(p-b) for b in info['btn']], 0); but = bd < .0085; c = np.where(but[:, None], C_['button']*(1+.4*k1[:, None]), c); r = np.where(but, .25, r)
                 hole = np.min([np.abs(length(p-b)-.0055) for b in info['btn']], 0) < .0008; c = np.where((hole & but)[:, None], C_['button']*.5, c)
                 wd = np.min([np.maximum(np.abs(y-b[1]+.12*(x-b[0]))-.003, np.abs(x-b[0])-.044) for b in info['pk']], 0); welt = wd < .0008

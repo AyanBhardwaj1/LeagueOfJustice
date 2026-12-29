@@ -153,7 +153,7 @@ def build(B, S, spec):
     PT = _poly(pts, 70)
     def pony_f(p):
         d, t = _seg_dist(p, PT); r = np.interp(t, [0, .04, .08, .30, .60, .85, 1.], [.019, .021, .032, .048, .044, .030, .010])*sc
-        curl = .0045*noise(p*1000., 11., 4)+.0025*noise(p*1000., 5., 6)
+        curl = .0022*noise(p*1000., 14., 4)+.0012*np.sin(np.arctan2(p[:, 0], p[:, 2]-PT[:, 2].mean())*7+p[:, 1]*260.)
         return d-r-curl
     pony = Fn(pony_f, PT.min(0)-.08, PT.max(0)+.08)
     def pony_w(v):
@@ -170,15 +170,15 @@ def build(B, S, spec):
     medal = Union([chain, k.cyl(mc-mn*.0013, mc+mn*.0015, .0115, .0110), k.ring(mc+V(0, .0135, 0), V(1., 0, 0), .0032, .0010)], k=.0008)
     # ---------------------------------------------------------------- parts (12)
     parts = [
-        Part('leathers', leathers, (-.80, boot_top-.06, -.30), (.80, yc+.03, .30), .0020, 3900, LEATHER, keep=None),
+        Part('leathers', leathers, (-.80, boot_top-.06, -.30), (.80, yc+.03, .30), .0018, 5200, LEATHER, keep=None),
         Part('hump', hump, np.minimum(c1, c2)-V(.13, .15, .12), np.maximum(c1, c2)+V(.13, .12, .03), .0016, 600, RUBBER, rigid='spine3', keep=None),
         Part('stacks', stacks, np.minimum(st_b*V(-1, 1, 1), st_t)-.06, np.maximum(st_b, st_t*V(-1, 1, 1))+.06, .0010, 1000, METAL, rigid='spine3', keep=None),
         Part('stackglow', glow, np.minimum(st_t*V(-1, 1, 1), st_t)-.08, np.maximum(st_t, st_t*V(-1, 1, 1))+.04, .0010, 90, GLOW, rigid='spine3', keep=None),
         Part('gloves', gloves, (-.80, .55, -.25), (.80, 1.30, .30), .0011, 1000, LEATHER, keep=None),
         Part('gauge', gauge, gc-.06, gc+.06, .0008, 360, METAL, rigid='forearmTw_L', keep=None),
         Part('boots', Union([boots, sliders], k=0.), (-.32, -.005, -.14), (.32, kn[1][1]+.12, .30), .0016, 1420, LEATHER, keep=None, weights=boots_w),   # knee pucks ride with the boots (12 parts)
-        Part('ponytail', pony, PT.min(0)-.07, PT.max(0)+.07, .0018, 900, HAIRVOL, keep=None, weights=pony_w),
-        Part('helmet', helm, ch-.18, ch+.18, .0016, 1100, STONE, rigid='pelvis', keep=None),
+        Part('ponytail', pony, PT.min(0)-.07, PT.max(0)+.07, .0016, 1500, HAIRVOL, keep=None, weights=pony_w),
+        Part('helmet', helm, ch-.18, ch+.18, .0013, 2000, STONE, rigid='pelvis', keep=None),
         Part('belt', belt, np.minimum(V(-.30, y_belt-.03, -.25), np.min(drs, 0)-.03), np.maximum(V(.42, y_belt+.03, .25), np.max(drs, 0)+.03), .0013, 650, LEATHER, rigid='pelvis', keep=None),
         Part('medal', medal, CH.min(0)-.03, CH.max(0)+.03, .0007, 260, METAL, rigid='spine3', keep=None),
     ]
@@ -225,11 +225,11 @@ def painter(spec, info, body):
                 dg = _digits(u, v)*on; c = c*(1-dg[:, None])+blk*dg[:, None]
                 scuff = ss(.05, .35, nn[:, 0])*(x > 0)*np.clip(fbm(q, 9.)*1.6+.25*noise(q, 60., 8), 0, 1)
                 c = c*(1-.75*scuff[:, None])+grey*.75*scuff[:, None]; r = r+.25*scuff
-                scorch = np.clip(fbm(q, 7.)*1.5-.35, 0, 1)*.55+ss(info['boot_top']+.15, info['boot_top'], yy)*.35
+                scorch = np.clip(fbm(q, 5.)*1.8-.25, 0, 1)*.65*ss(.2, -.4, nn[:, 1]*0+np.sin(q[:, 1]*.004+q[:, 0]*.003))+ss(info['boot_top']+.15, info['boot_top'], yy)*.35
                 c = c*(1-.55*scorch[:, None]); r = r+.1*scorch
                 zip_ = gs(x/.0025, 1)*(z > 0)*(yy > y['crotch']+.02); c = c*(1-.6*zip_[:, None])+lin('#9aa0a6')*.6*zip_[:, None]
                 acc = (z < 0)*(np.abs(x) < .10)*(np.abs(yy-y['waist']) < .06); h = h+.25e-3*acc*gs(np.sin(yy*2*np.pi/.011), .5)   # stretch panel
-                C[m] = c; H[m] = h; R[m] = np.clip(r-.12, .2, 1)
+                C[m] = c; H[m] = h; R[m] = np.clip(r+.08, .45, 1)
             elif nm == 'hump':
                 c, h, r = paint_material(RUBBER, blk, p, nn, seed=5); C[m] = c*(1+.05*g2[:, None]); H[m] = h; R[m] = .32
             elif nm == 'stacks':
@@ -272,7 +272,7 @@ def painter(spec, info, body):
             elif nm == 'ponytail':
                 PT = info['PT']; d, t = _seg_dist(p, PT); i_ = np.clip((t*(len(PT)-1)).astype(int), 0, len(PT)-2); tg = nrm(PT[i_+1]-PT[i_])
                 c, h, r = paint_material(HAIRVOL, hairc, p, nn, wear=tg)
-                st = ss(.25, .55, x/(.04*sc)+.4*noise(q, 25., 2))*ss(.9, .5, t)                          # the red streak runs down her left side of the tail
+                st = ss(.35, .60, x/(.03*sc))*ss(.16, .08, t)                          # the red streak runs down her left side of the tail
                 c = c*(1-st[:, None])+streak*(1+.1*g2[:, None])*st[:, None]
                 tie = (t > .025)*(t < .055); c = np.where(tie[:, None], blk*1.4, c)
                 C[m] = c; H[m] = h; R[m] = r

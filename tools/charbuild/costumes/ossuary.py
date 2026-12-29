@@ -8,7 +8,7 @@ Body metres, +x is his LEFT."""
 import numpy as np
 import rig
 from costume import Kit, Part, lin, paint_material, FABRIC, METAL, STONE, _seg_dist, _poly
-from sdf import V, nrm, ss, gs, smin, length, Fn, Union, Capsule, Ellipsoid, RBox, frame_from
+from sdf import V, nrm, ss, gs, smin, smax, length, Fn, Union, Capsule, Ellipsoid, RBox, frame_from
 from limbs import Limb
 from facepaint import noise, fbm
 
@@ -31,16 +31,19 @@ def build(B, S, spec):
         return np.maximum.reduce([u, p[:, 1]-(yr+.01), (y_cuff-.026)-p[:, 1]])
     def roll_f(p):                                                                              # the suit's top rolled down into a thick band at the hips
         fb = f(p); return np.maximum(fb-(.008+.026*gs((p[:, 1]-yr)/.030, 1)), np.abs(p[:, 1]-yr)-.045)
-    knot = k.on(V(-.035*sc, yr+.050*sc, .15), .046)[0]
+    yk = yr+.034; Xs = k.side_x(yk, .0)+.020; Zf = k.front_z(.0, yk)+.022; Zb = k.back_z(.0, yk)-.022; Zm = .5*(Zf+Zb)
+    knot = V(-.030*sc, yk+.012, Zf+.018)
     slv = []
-    for s_ in (1, -1):                                                                          # from the armholes at the back, round the sides, knotted in front
-        ring_ = k.on(np.array([[s_*.10*sc, yr+.022, -.15], [s_*.30, yr+.034, -.03], [s_*.16*sc, yr+.044, .15]]), .052)
-        pts = list(ring_)+[knot+V(s_*.022, 0, 0), knot+V(s_*.030-.008, -.090, .012), knot+V(s_*.040-.010, -.210*sc, .010), knot+V(s_*.046-.012, -.340*sc, .004)]   # to mid-thigh
-        slv.append(_poly(pts, 50))
+    for s_ in (1, -1):                                                                          # from the armholes at the back, round the hips, knotted in front
+        aa = np.linspace(0., np.pi*.97, 26)                                                     # 0 = middle of the back, pi = front
+        ring_ = np.stack([s_*np.sin(aa)**.8*Xs, yk+.006*np.sin(aa*2), np.where(np.cos(aa) > 0, Zm+(Zb-Zm)*np.cos(aa), Zm-(Zf-Zm)*np.cos(aa))], 1)
+        ring_ = ring_[(np.abs(ring_[:, 0]) > .02) | (aa < .5)]
+        pts = list(ring_)+[knot+V(s_*.026, .004, .004), knot+V(s_*.020-.006, -.070, .016), knot+V(s_*.030-.008, -.190*sc, .014), knot+V(s_*.040-.010, -.330*sc, .006)]   # to mid-thigh
+        slv.append(_poly(np.array(pts), 70))
     def sleeves_f(p):
         o = np.full(len(p), 1.)
         for P in slv:
-            d, t = _seg_dist(p, P); r = .026*sc*(1.-.12*np.sin(t*np.pi*5.)**2)+.004*ss(.85, 1., t)   # empty, creased, a cuff at the end
+            d, t = _seg_dist(p, P); r = .024*sc*(1.-.14*np.sin(t*np.pi*7.)**2)*(1-.25*ss(.55, .75, t))+.006*ss(.90, 1., t)   # empty, creased, a cuff at the end
             o = np.minimum(o, d-r)
         return smin(o, Ellipsoid(knot, (.042*sc, .034*sc, .030))(p), .012)
     suit = Fn(lambda p: smin(smin(legs_f(p), roll_f(p), .012), sleeves_f(p), .010))
@@ -51,7 +54,7 @@ def build(B, S, spec):
     vreg = k.torso(bottom=yr-.02, neck_mm=-172., armhole=.86)
     vest = k.layer(vreg, .0026)
     # ---------------------------------------------------------------- brass corselet: yoke, rim bead, wing-nut studs, threaded neck ring (rigid to the chest)
-    zn = k.bone('neck')[2]; ax_, az_ = .270*sc, .200*sc                                       # out over the deltoids, as on the turnaround
+    zn = k.bone('neck')[2]; ax_, az_ = .245*sc, .195*sc                                       # out over the deltoids, as on the turnaround
     def yoke_r(p): return ((np.abs(p[:, 0])/ax_)**2.4+(np.abs(p[:, 2]-zn)/az_)**2.4)**(1/2.4)-1.
     ylo = lambda x: y['shoulder']-.170*sc+.135*sc*np.clip(np.abs(x)/ax_, 0, 1)**2          # the lower edge: deep at front and back, up over the arms
     y_low = y['shoulder']-.170*sc; R_hole = .088*sc
@@ -64,10 +67,10 @@ def build(B, S, spec):
     ins = Fg < 0; hi_ = np.clip(np.argmax(ins, -1), 1, len(rs)-1); has = ins.any(-1)
     f0 = np.take_along_axis(Fg, (hi_-1)[..., None], -1)[..., 0]; f1 = np.take_along_axis(Fg, hi_[..., None], -1)[..., 0]
     rh = np.where(has, rs[hi_-1]+(rs[hi_]-rs[hi_-1])*np.clip(f0/np.maximum(f0-f1, 1e-6), 0, 1), .03)
-    Rg = rh+.020
+    Rg = rh+.024
     for _ in range(10):                                                                         # smooth (wraps round in azimuth), never closer than 13 mm
         Rp = np.pad(Rg, ((1, 1), (0, 0)), mode='edge'); Rg = (Rp[:-2]+2*Rp[1:-1]+Rp[2:]+np.roll(Rg, 1, 1)+np.roll(Rg, -1, 1))/6.
-        Rg = np.maximum(Rg, rh+.013)
+        Rg = np.maximum(Rg, rh+.017)
     dth = th_[1]-th_[0]; dph = ph_[1]-ph_[0]
     def _bil(G, th, ph):
         u = np.clip(th/dth, 0, len(th_)-1.001); v = np.clip((ph+np.pi)/dph, 0, len(ph_)-1.001); i = u.astype(int); j = v.astype(int); u -= i; v -= j
@@ -81,10 +84,10 @@ def build(B, S, spec):
     def collar_f(p):
         dm = dmid(p); er = yoke_r(p)*.18; hole = R_hole-np.hypot(p[:, 0], p[:, 2]-zn)
         lo = ylo(p[:, 0])-p[:, 1]; edge = np.maximum.reduce([er, lo, hole])
-        plate = np.maximum(np.abs(dm)-.0034, edge)
-        bead = np.maximum(np.hypot(np.maximum(er, lo)+.003, dm)-.0058, -hole-.002)             # a rolled rim round the outer edge
+        plate = smax(np.abs(dm)-.0048, edge, .002)
+        bead = np.maximum(np.hypot(np.maximum(er, lo)+.004, dm)-.0075, -hole-.002)             # a rolled rim round the outer edge
         q = p-ring_c; rr = np.hypot(q[:, 0], q[:, 2]-q[:, 1]*.18)
-        neckring = np.maximum.reduce([np.abs(rr-(R_hole+.006))-.0072, q[:, 1]-.040*sc, -q[:, 1]-.034])
+        neckring = smin(np.maximum.reduce([np.abs(rr-(R_hole+.008))-.0105, q[:, 1]-.048*sc, -q[:, 1]-.034]), np.maximum(np.abs(rr-(R_hole+.016))-.0080, np.abs(q[:, 1]+.012)-.009), .003)   # a heavy threaded ring with a flange at its foot
         return np.minimum(smin(plate, bead, .003), neckring)
     studs = []; stud_c = []; yv = np.linspace(y['neck']+.04, y_low-.01, 140)
     for i in range(12):                                                                         # twelve wing-nut studs round the rim
@@ -112,7 +115,7 @@ def build(B, S, spec):
         hook = ss(Lf+.06*sc, L, a_); fw = np.interp(a_, [0, Lf*.5, Lf], [-.012, 0., .012])*sc+.105*sc*hook**1.7
         lat = lat+.050*sc*hook**1.5
         P = el[None]+np.outer(a_, fd)+np.outer(lat, out)+np.outer(fw, fwd)
-        th = np.interp(a_, [0, Lf, L], [.009, .015, .004])*sc
+        th = np.interp(a_, [0, Lf*.3, Lf, L-.08*sc, L], [.013, .018, .020, .011, .004])*sc
         return P, w, th, out, fwd
     blades = []; binfo = []
     for sd, sx in (('L', 1.), ('R', -1.)):
@@ -130,9 +133,9 @@ def build(B, S, spec):
     # ---------------------------------------------------------------- parts (5)
     keep_out = lambda p: f(p) > -.002
     parts = [
-        Part('suit', suit, (-.36, y_cuff-.05, -.26), (.36, yr+.12, .28), .0021, 3800, FABRIC, keep=None, weights=suit_w),
+        Part('suit', suit, (-.36, y_cuff-.05, -.26), (.36, yr+.12, .28), .0020, 4600, FABRIC, keep=None, weights=suit_w),
         Part('vest', vest, (-.26, yr-.05, -.18), (.26, k.from_head_mm(V(0, -165, 0))[1], .18), .0020, 1200, FABRIC, keep=None),
-        Part('collar', collar, V(-.33, y_low-.04, zn-.27), V(.33, y['neck']+.07, zn+.27), .0014, 2600, METAL, rigid='spine3', keep=None),
+        Part('collar', collar, V(-.33, y_low-.04, zn-.27), V(.33, y['neck']+.07, zn+.27), .0015, 4200, METAL, rigid='spine3', keep=None),
         Part('bladeL', blades[0], binfo[0][0].min(0)-.07, binfo[0][0].max(0)+.07, .0011, 900, STONE, rigid='forearmTw_L', keep=None),
         Part('bladeR', blades[1], binfo[1][0].min(0)-.07, binfo[1][0].max(0)+.07, .0011, 900, STONE, rigid='forearmTw_R', keep=None),
     ]
@@ -172,8 +175,8 @@ def painter(spec, info, body):
                 hole = np.clip(noise(q, .09, 7)*2.2-1.5, 0, 1); c = c*(1-.65*hole[:, None]); h = h-.4e-3*hole
                 C[m] = c; H[m] = h; R[m] = .85
             elif nm == 'collar':
-                c = brass*(1+.12*g2[:, None]); r = .30+.15*np.clip(g2, 0, 1)
-                tarn = np.clip(fbm(q, 6.)*1.3, 0, 1); c = c*(1-.35*tarn[:, None]); r = r+.15*tarn
+                c = brass*V(.66, .58, .50)+brass*.10*g2[:, None]; r = .40+.15*np.clip(g2, 0, 1)
+                tarn = np.clip(fbm(q, 6.)*1.3+.25, 0, 1); dent = gs(noise(q, .35, 11), .25); c = c*(1-.45*tarn[:, None])*(1-.15*dent[:, None]); r = r+.15*tarn
                 er = info['yoke_r'](p)
                 seam = np.exp(-np.abs(er+.012)/.004)+np.exp(-np.abs(np.hypot(x, z-info['zn'])-info['R_hole'])/.004)
                 for c0, g in info['studs']: seam = seam+np.exp(-np.maximum(length(p-c0)-.010, 0)/.004)
@@ -183,11 +186,12 @@ def painter(spec, info, body):
                 C[m] = c; R[m] = r
             elif nm in ('bladeL', 'bladeR'):
                 Pb, pk, dr = info['binfo'][0 if nm == 'bladeL' else 1]; d, t = _seg_dist(p, Pb)
-                c = bone*(1+.08*g2[:, None]); yel = ss(.4, 0., t)*.25+np.clip(fbm(q, 8.)*.6, 0, .3); c = c*(1-yel[:, None])+lin('#b8a070')*yel[:, None]
+                c = bone*(.70+.08*g2[:, None]); yel = ss(.60, 0., t)*.50+np.clip(fbm(q, 8.)*.6+.2, 0, .5); c = c*(1-yel[:, None])+lin('#a88a58')*yel[:, None]
+                grow = np.sin(t*260+fbm(q, 20.)*3.); c = c*(1-.06*grow[:, None]); root = ss(.10, .0, t); c = c*(1-root[:, None]*.35)+lin('#8a4a3a')*root[:, None]*.35
                 pores = np.clip(noise(q, .5, 9)*2.-1.2, 0, 1)*ss(.35, .05, t); c = c*(1-.35*pores[:, None]); h = -.15e-3*pores
                 edge = np.abs((p-Pb[np.clip((t*(len(Pb)-1)).astype(int), 0, len(Pb)-1)])@dr) < .002
                 r = np.where(edge, .22, .62)-.2*ss(.3, .9, t)
-                C[m] = c; H[m] = h+.02e-3*g3; R[m] = r
+                C[m] = c; H[m] = h+.02e-3*g3+.04e-3*grow; R[m] = r+.1
             else:
                 c, h, r = paint_material(FABRIC, canvas, p, nn); C[m] = c; H[m] = h; R[m] = r
         return dict(albedo=np.clip(C, 0, 1), height=H, rough=np.clip(R, .05, 1), ao=np.clip(AO, 0, 1))

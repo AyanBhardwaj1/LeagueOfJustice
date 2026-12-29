@@ -30,7 +30,11 @@ static Cand hpop(void) {
 }
 
 static int nv, nt; static double *P, *Q, *W, *A; static unsigned char *L, *dead; static int *T; static unsigned char *tdead; static IVec *vt; static int *stamp; static double KLEN;
-static int *mark; static int markid; int qem_rej[6];
+static int *mark; static int markid; int qem_rej[7];
+/* shape limits, relaxed in steps when the queue runs dry above the target: the longest edge a new triangle may have,
+   how far a face normal may turn in one collapse (cosine) and the thinnest triangle allowed */
+static double LMAX2 = 1e30, FLIPDOT = 0.3, SLIVER = 0.04, LFAC = 3.0;
+void qem_shape(double lfac) { LFAC = lfac; }   /* longest new edge in even-triangle edges at the target count; 0: no limit */
 
 static void qplane(double *q, double a, double b, double c, double d, double w) {
   q[0] += w*a*a; q[1] += w*a*b; q[2] += w*a*c; q[3] += w*a*d; q[4] += w*b*b; q[5] += w*b*c; q[6] += w*b*d; q[7] += w*c*c; q[8] += w*c*d; q[9] += w*d*d;
@@ -110,11 +114,12 @@ static int can_collapse(int u, int v, const double *p) {
       for (int j = 0; j < 3; j++) { memcpy(po[j], P + 3*tv[j], 3*sizeof(double)); if (tv[j] == a) memcpy(pn[j], p, 3*sizeof(double)); else memcpy(pn[j], P + 3*tv[j], 3*sizeof(double)); }
       double n0[3], n1[3]; tnormal(0, 0, 0, po[0], po[1], po[2], n0); tnormal(0, 0, 0, pn[0], pn[1], pn[2], n1);
       double l0 = len3(n0), l1 = len3(n1); if (l1 < 1e-20) { qem_rej[2]++; return 0; }
-      if ((n0[0]*n1[0]+n0[1]*n1[1]+n0[2]*n1[2]) < 0.3 * l0 * l1) { qem_rej[3]++; return 0; }
+      if ((n0[0]*n1[0]+n0[1]*n1[1]+n0[2]*n1[2]) < FLIPDOT * l0 * l1) { qem_rej[3]++; return 0; }
       /* shape: area against the longest edge squared */
       double m = 0; for (int j = 0; j < 3; j++) { double *x = pn[j], *y = pn[(j+1)%3]; double d = (x[0]-y[0])*(x[0]-y[0])+(x[1]-y[1])*(x[1]-y[1])+(x[2]-y[2])*(x[2]-y[2]); if (d > m) m = d; }
       double m0 = 0; for (int j = 0; j < 3; j++) { double *x = po[j], *y = po[(j+1)%3]; double d = (x[0]-y[0])*(x[0]-y[0])+(x[1]-y[1])*(x[1]-y[1])+(x[2]-y[2])*(x[2]-y[2]); if (d > m0) m0 = d; }
-      double qn = l1/m, qo = l0/(m0+1e-30); if (qn < 0.04 && qn < 0.5*qo) { qem_rej[4]++; return 0; }
+      double qn = l1/m, qo = l0/(m0+1e-30); if (qn < SLIVER && qn < 0.5*qo) { qem_rej[4]++; return 0; }
+      if (m > LMAX2 && m > m0) { qem_rej[5]++; return 0; }
     }
   }
   return 1;
@@ -166,7 +171,11 @@ int qem_simplify(int nv_, const double *V, int nt_, const int *Tin, const double
         qplane(Q + 10*a, a2, b2, c2, d2, w); qplane(Q + 10*b, a2, b2, c2, d2, w); } } }
   for (int t = 0; t < nt; t++) { if (tdead[t]) continue; int *tv = T + 3*t;
     for (int j = 0; j < 3; j++) { int a = tv[j], b = tv[(j+1)%3]; if (a < b) push_edge(a, b); } }
-  int alive = 0; for (int t = 0; t < nt; t++) alive += !tdead[t];
+  int alive = 0; double atot = 0; for (int t = 0; t < nt; t++) { alive += !tdead[t];
+    if (!tdead[t]) { double n[3]; int *tv = T + 3*t; tnormal(0, 0, 0, P+3*tv[0], P+3*tv[1], P+3*tv[2], n); atot += .5*len3(n); } }
+  /* the edge of an even triangle at the target count; no new edge longer than 3 of those */
+  double ideal2 = 4.0*atot/(target > 1 ? target : 1)/sqrt(3.0); LMAX2 = LFAC > 0 ? LFAC*LFAC*ideal2 : 1e30; FLIPDOT = 0.55; SLIVER = 0.12;
+  for (int stage = 0; ; stage++) {
   while (alive > target && hn > 0) {
     Cand c = hpop();
     if (dead[c.u] || dead[c.v] || c.su != stamp[c.u] || c.sv != stamp[c.v]) continue;
@@ -174,6 +183,12 @@ int qem_simplify(int nv_, const double *V, int nt_, const int *Tin, const double
     int before = 0; IVec *l = &vt[c.u]; for (int k = 0; k < l->n; k++) { int t = l->a[k]; if (tdead[t]) continue; int *tv = T + 3*t; if (tv[0] == c.v || tv[1] == c.v || tv[2] == c.v) before++; }
     if (L[c.v] && !L[c.u]) collapse(c.v, c.u, c.p); else collapse(c.u, c.v, c.p);
     alive -= before;
+  }
+  if (alive <= target || stage >= 4) break;
+  /* ran dry above the target: relax the shape limits and queue every live edge again */
+  LMAX2 *= 2.25; FLIPDOT -= 0.08; SLIVER *= 0.55; if (stage == 3) { LMAX2 = 1e30; FLIPDOT = 0.3; SLIVER = 0.04; }
+  for (int t = 0; t < nt; t++) { if (tdead[t]) continue; int *tv = T + 3*t;
+    for (int j = 0; j < 3; j++) { int a = tv[j], b = tv[(j+1)%3]; if (a < b) push_edge(a, b); } }
   }
   int *remap = (int *)malloc(sizeof(int)*nv); int k = 0;
   for (int i = 0; i < nv; i++) { remap[i] = -1; }

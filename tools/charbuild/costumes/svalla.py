@@ -52,6 +52,14 @@ def crystal(c, ax, L, r0, roll=0.):
         return np.maximum.reduce([np.maximum(a*.866+b*.5, b)-r, -w, w-L])
     return Fn(fn, c-L-r0, c+L+r0)
 
+def gem(c, rad, n=16, seed=0, flat=None):
+    """A faceted crystal lump: the intersection of n random half-spaces round c (radii rad (3,)), optionally squashed along 'flat'."""
+    rng = np.random.default_rng(seed); N_ = rng.normal(size=(n, 3)); N_ /= length(N_)[:, None]; rad = np.asarray(rad, float)
+    D = (np.abs(N_)*rad).sum(1)/np.sqrt((N_**2).sum(1))*(.80+.25*rng.random(n))
+    def fn(p):
+        q = p-c; return np.max(q@N_.T-D[None], 1)
+    return Fn(fn, c-rad.max()*1.3, c+rad.max()*1.3)
+
 def coat_weights(k, S, B, yw, stiff=.5):
     """Weights for a coat whose skirt hangs below the waist: the body's own weights above, blending to skirt weights
     (pelvis and the nearer thigh, never the calves) over the ten centimetres below the waist."""
@@ -79,29 +87,35 @@ def build(B, S, spec):
         along = np.where(arm, t*.30, p[:, 1])
         return .0200+baffle(along)+arm*(.0040*ss(.3, 1.2, t)-.0120*ss(1.84, 1.92, t))
     upper = k.layer(p_reg, pk_t)
-    yhem = Y['crotch']+.030; zc = float(J['hip'][2]); R, yy, tab = drape(f, yhem-.04, Y['waist']+.02, zc)
-    R = R+(.0200+.008*ss(Y['waist'], yhem, yy))[None, :]
+    yhem = Y['crotch']+.030; zc = float(J['hip'][2])
+    def f_noarm(p):                                                                        # the body without its arms: the coat skirt hangs from the hips, not round the hands
+        o = f(p)
+        for s_ in (1, -1):
+            t_, d_ = k.arm_t(p, s_); o = np.where((p[:, 0]*s_ > xarm-.04) & (t_ > .35) & (d_ < np.where(t_ > 1.8, .26, .10)), np.maximum(o, .05), o)
+        return o
+    R, yy, tab = drape(f_noarm, yhem-.04, Y['waist']+.02, zc)
+    R = R+(.0280+.010*ss(Y["waist"], yhem, yy))[None, :]
     def skirt_f(p):
         x, y, z = p[:, 0], p[:, 1], p[:, 2]-zc; th = np.arctan2(x, z); rr = np.hypot(x, z); Rk = tab(R, th, y)+baffle(y)
         return np.maximum.reduce([np.abs(rr-Rk+.008)-.008, yhem-y, y-(Y['waist']-.010), opening(p)])
     hood_c = V(0., Y['neck']-.005, k.back_z(0., Y['neck']-.01)-.050)                       # the hood pushed back, bunched on the shoulders
     hood = Fn(lambda p: smax(Ellipsoid(hood_c, (.120, .075, .070))(p), -(f(p)-.010), .006), hood_c-.15, hood_c+.15)
-    parts.append(k.part('parka', Union([upper, Fn(skirt_f), hood], k=.008), (-.85, yhem-.05, -.35), (.85, Y['neck']+.12, .32), .0024, 2900, FABRIC, keep_out=False, weights=coat_weights(k, S, B, Y['waist']-.01, .4)))
+    parts.append(k.part('parka', Union([upper, Fn(skirt_f), hood], k=.008), (-.85, yhem-.05, -.35), (.85, Y['neck']+.12, .32), .0021, 4600, FABRIC, keep_out=False, weights=coat_weights(k, S, B, Y['waist']-.01, .4)))
     regions['parka'] = lambda p: np.maximum(np.minimum(ptor(p), pslv(p)), opening(p)+.02)
     # the fur ruff standing round the neck and the hood's edge
     rp = []
     for a in np.linspace(-np.pi, np.pi, 25):
-        x_, z_ = np.sin(a)*.095, np.cos(a)*.085; rp.append((x_, Y['neck']+.012-.010*np.cos(a), z_+float(k.bone('neck')[2])))
+        x_, z_ = np.sin(a)*.110, np.cos(a)*.098; rp.append((x_, Y['neck']+.020-.012*np.cos(a), z_+float(k.bone('neck')[2])))
     RP = _poly(rp, 90)
     def ruff_f(p):
         d, t = _seg_dist(p, RP); q = p*1000.; fl = .0045*noise(np.c_[q[:, 0]*.6, q[:, 1]*.15, q[:, 2]*.6], 5., 31)
-        return np.maximum(d-.032-fl, -(f(p)-.006))
-    parts.append(Part('ruff', Fn(ruff_f), RP.min(0)-.06, RP.max(0)+.06, .0022, 700, HAIRVOL, keep=lambda p: f(p) > -.002))
+        return np.maximum(d-.044-fl*1.6, -(f(p)-.006))
+    parts.append(Part('ruff', Fn(ruff_f), RP.min(0)-.08, RP.max(0)+.08, .0020, 1200, HAIRVOL, keep=lambda p: f(p) > -.002))
     # ================================================================== softshell trousers with reinforced knees; insulated boots with crampons
     yboot = Y['ankle']+.150; ytr = Y['waist']+.010
     def tr_t(p):
         t = np.where(p[:, 0] > 0, k.leg_t(p, 1)[0], k.leg_t(p, -1)[0]); kz = float(k.bone('calf_L')[2])
-        return .0040+.0035*ss(.3, 1.2, t)+.0025*gs((t-1.0)/.10, 1)*(p[:, 2] > kz)
+        return .0120+.0060*ss(.2, .9, t)-.0030*ss(1.4, 1.9, t)+.0030*gs((t-1.0)/.12, 1)*(p[:, 2] > kz)+.0015*np.sin(p[:, 1]*2*np.pi/.09)*ss(1.1, 1.7, t)
     parts.append(k.part('trousers', k.layer(k.legs(top=ytr, bottom=yboot-.02), tr_t), (-.33, yboot-.05, -.22), (.33, ytr+.02, .22), .0021, 1300, CLOTH, keep_out=False))
     regions['trousers'] = k.legs(top=ytr, bottom=yboot-.012)
     boot_reg = k.feet(top=yboot); zb, zt, zh = float(J['ball'][2]), float(J['toe'][2]), float(J['heel'][2]); fx = abs(k.bone('foot_L')[0])
@@ -122,24 +136,34 @@ def build(B, S, spec):
     # ================================================================== the ice armour: crystal pauldrons, a gauntlet on the left forearm, shin plates
     for s, sd in ((1, 'L'), (-1, 'R')):
         sh = k.bone('upperarm_'+sd); top = march(lambda p: f(p)-pk_t(p), sh, V(0, 1, 0), .20)
-        cr = [Ellipsoid(top+V(s*.010, -.010, 0), (.070, .030, .060))]
+        po = lambda p: f(p)-pk_t(p)
+        cr = [Fn(lambda p, g=gem(top+V(s*.012, -.010, 0), (.080, .032, .070), 11, 7+s): smax(g(p), -(po(p)-.003), .002), top-.15, top+.15),   # a clear slab grown over the shoulder
+              gem(top+V(s*.060, -.048, .010), (.034, .044, .044), 9, 11+s)]
         rng = np.random.default_rng(3+s)
-        for i in range(7):
-            ang = -1.1+i*.37; ax = nrm(V(s*(.55+.25*np.cos(ang*2)), .75, .45*np.sin(ang))); L = .07+.05*rng.random()
-            cr.append(crystal(top+V(s*.010, -.012, .030*np.sin(ang)), ax, L, .016+.006*rng.random(), roll=rng.random()))
-        parts.append(Part('pauldron_'+sd, Union(cr, k=.006), top-.22, top+.22, .0015, 420, NACRE, rigid='clavicle_'+sd))
+        for i in range(4):
+            ang = -.9+i*.60; ax = nrm(V(s*(.45+.30*np.cos(ang*2)), .80, .55*np.sin(ang))); L = .055+.035*rng.random()
+            cr.append(crystal(top+V(s*(.010+.02*rng.random()), .010, .045*np.sin(ang)), ax, L, .020+.010*rng.random(), roll=rng.random()))
+        parts.append(Part('pauldron_'+sd, Union(cr, k=.006), top-.22, top+.22, .0013, 650, NACRE, rigid='clavicle_'+sd))
     el, wr = k.bone('forearm_L'), k.bone('hand_L'); fa = nrm(wr-el); ice = []
-    for i in range(6):
-        t = .20+.13*i; c = el+(wr-el)*t; o = nrm(V(0, 1, .4)-fa*(fa@V(0, 1, .4))); c = march(lambda p: f(p)-pk_t(p), c, o, .15)
-        ice.append(crystal(c-o*.01, nrm(o*.6-fa*.8), .060+.012*(i % 2), .016))
-        ice.append(RBox(c, (.030, .010, .030), .003, k.frame(o, up=fa)))
+    po = lambda p: f(p)-pk_t(p)
+    for i in range(5):                                                                    # the gauntlet: faceted clear plates round the forearm, spikes off the outside
+        t = .22+.16*i; c0 = el+(wr-el)*t
+        for j, ang in enumerate((0., 2.1, 4.2)):
+            o = nrm(np.cos(ang+i*.6)*nrm(V(0, 1, .4)-fa*(fa@V(0, 1, .4)))+np.sin(ang+i*.6)*nrm(np.cross(fa, V(0, 1, .4))))
+            c = march(po, c0, o, .15); g = gem(c+o*.004, (.026, .022, .026), 12, 50+i*3+j)
+            ice.append(Fn(lambda p, g=g: smax(g(p), -(po(p)-.002), .002), c-.06, c+.06))
+        c = march(po, c0, nrm(V(0, 1, .4)-fa*(fa@V(0, 1, .4))), .15)
+        if i in (1, 3): ice.append(crystal(c-fa*.01, nrm(nrm(V(0, 1, .4))*.5-fa*.85), .040, .012))
     for s in (1, -1):
         sd = 'L' if s > 0 else 'R'; kn, an = k.bone('calf_'+sd), k.bone('foot_'+sd); la = nrm(an-kn)
         for i in range(3):
             c = kn+(an-kn)*(.22+.22*i); c = march(lambda p: f(p)-tr_t(p), c, V(0, 0, 1), .15)
-            ice.append(RBox(c+V(0, 0, .004), (.034-.004*i, .045, .008), .002, k.frame(V(0, 0, 1), up=-la)))
-            ice.append(crystal(c+V(0, .02, 0), nrm(V(0, .5, 1.)), .045, .012))
-    parts.append(Part('ice', Union(ice, k=.004), V(-.80, -.02, -.20), V(.80, Y['chest'], .40), .0015, 700, NACRE, keep=lambda p: f(p) > -.002))
+            ice.append(RBox(c+V(0, 0, .002), (.024-.003*i, .030, .005), .002, k.frame(V(0, 0, 1), up=-la)))
+            ice.append(crystal(c+V(0, .01, 0), nrm(V(0, .7, 1.)), .022, .007)) if i == 0 else None
+    def ice_w(v):                                                                            # rigid pieces: the gauntlet on the forearm, each shin plate on its calf
+        arm = v[:, 1] > Y['knee']+.25
+        return {'forearmTw_L': arm*1., 'calf_L': (~arm)*(v[:, 0] > 0)*1., 'calf_R': (~arm)*(v[:, 0] <= 0)*1.}
+    parts.append(Part('ice', Union(ice, k=.004), V(-.80, -.02, -.20), V(.80, Y['chest'], .40), .0013, 1100, NACRE, keep=lambda p: f(p) > -.002, weights=ice_w))
     # ================================================================== the ice axe in her right hand, leash round the wrist
     fing, back, thumb = hand_frame_R(B); fing = nrm(fing); back = nrm(back-fing*(back@fing)); up = nrm(np.cross(fing, back)); up = up if up@thumb > 0 else -up
     grip = k.bone('hand_R')+fing*.050*sc-back*.022*sc; hx = nrm(fing-up*(fing@up)); vv = nrm(np.cross(hx, up))
@@ -178,8 +202,9 @@ def build(B, S, spec):
     for s, sd in ((1, 'L'), (-1, 'R')):
         w = k.bone('hand_'+sd); e = k.bone('forearm_'+sd); a = nrm(w-e); c0 = w-a*.06+V(0, -.03, -.05)
         mc = c0+V(s*.02, -.14, -.03)
-        mit += [Capsule(c0, mc+V(0, .05, 0), .0025, .0025), Ellipsoid(mc, (.040, .070, .025)), Ellipsoid(mc+V(s*.035, .02, 0), (.015, .028, .020))]
-    parts.append(Part('mittens', Union(mit, k=.006), V(-.85, Y['crotch']-.4, -.25), V(.85, Y['chest'], .25), .0016, 300, CLOTH, keep=lambda p: f(p) > -.002))
+        mit += [Capsule(c0, mc+V(0, .040, 0), .0018, .0018), Ellipsoid(mc, (.026, .046, .017)), Ellipsoid(mc+V(s*.024, .014, 0), (.010, .019, .013))]
+    def mit_w(v): return {'forearmTw_L': (v[:, 0] > 0)*1., 'forearmTw_R': (v[:, 0] <= 0)*1.}          # they hang from the cuffs
+    parts.append(Part('mittens', Union(mit, k=.006), V(-.85, Y['crotch']-.4, -.25), V(.85, Y['chest'], .25), .0014, 700, CLOTH, keep=lambda p: f(p) > -.002, weights=mit_w))
     # ================================================================== the braid: one two-strand rope braid from the nape down the back, 70 cm
     nape = k.from_head_mm(V(0., -70., -80.)); yb = max(nape[1]-.70, Y['waist']+.05)            # down the back to the waist
     bpts = []

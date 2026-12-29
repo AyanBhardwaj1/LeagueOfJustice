@@ -279,8 +279,12 @@ class _Cyl(Fn):
     def __call__(s, p): return s.f(p)
 
 def _side_x(f, y, z):
-    x = np.array([.45]);
-    for _ in range(80): d = f(np.array([[x[0], y, z]])); x = x-np.maximum(d, .0005)*.9
+    x = np.array([.45])                                         # march in from the left; steps are clamped, so a field that is large
+    for _ in range(160):                                        # (or not a distance) away from the body can't throw x out to +-72000
+        d = f(np.array([[x[0], y, z]])); d = np.where(np.isfinite(d), d, .03)
+        if d[0] <= .0002: break
+        x = np.clip(x-np.clip(d, .0005, .03)*.9, 0., .45)
+        if x[0] <= 0.: break
     return x[0]
 
 def _dorsal(B, sx):

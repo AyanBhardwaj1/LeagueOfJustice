@@ -27,6 +27,12 @@ def make_charts(v, t, tri_region, frames, density, min_tris=24, axes=None):
         cross = (lab[a] != lab[b]) & (tri_region[a] == tri_region[b])
         for x, y in ((a, b), (b, a)):
             m = cross & small[x] & ~small[y]; lab[x[m]] = lab[y[m]]
+    # a small group merged into a neighbour can face away from that chart's axis: its projection folds over the chart and two
+    # places share texels (dark shards on cloth). Those triangles go back to their own best axis, as charts of their own.
+    ax6 = np.zeros((len(t), 3))
+    for r in np.unique(tri_region):
+        m = tri_region == r; R = frames[r]; D = np.concatenate([R.T, -R.T]); ax6[m] = D[lab[m] % 6]
+        own = r*6+np.argmax(fn[m]@D.T, 1); bad = (fn[m]*ax6[m]).sum(1) < .3; lab[np.where(m)[0][bad]] = own[bad]
     same = lab[a] == lab[b]; g = coo_matrix((np.ones(same.sum()), (a[same], b[same])), shape=(len(t), len(t))); nc, cc = connected_components(g, directed=False)
     charts = []
     for c in range(nc):

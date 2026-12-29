@@ -13,6 +13,11 @@ import numpy as np
 from costume import Kit, Part, lin, paint_material, FABRIC, CLOTH, LEATHER, METAL, HAIRVOL, _seg_dist, _poly, project
 from sdf import V, nrm, length, ss, gs, smax, smin, Fn, Union, Capsule, Ellipsoid
 from facepaint import noise, fbm
+from limbs import Torso
+
+def rint(a, b, r):
+    qa, qb = a+r, b+r
+    return np.hypot(np.maximum(qa, 0), np.maximum(qb, 0))+np.minimum(np.maximum(qa, qb), 0)-r
 
 PAL = dict(navy='#1a2238', steel='#c8ced4', waist='#5a5e64', gold='#d4a83a', shirt='#f0eee8', glove='#f2f0ea', boot='#0f0f12', hair='#1e1612', coin='#dfe3e8')
 
@@ -79,19 +84,28 @@ def build(B, S, spec):
         ridge = arm*.0030*saw(t*12)*ss(.6, .9, np.clip(p[:, 1]-k.bone('forearm_L')[1]+.5, 0, 1))
         return .0068+arm*.0030*ss(.2, 1.0, t)+.0016*(np.sin(p[:, 1]*2*np.pi/.016) > .3)
     upper = k.layer(creg, ct)
-    yw = Y['waist']-.010; ytail = Y['knee']+.030; zc = float(J['hip'][2]); R, yy, tab = drape(f, ytail-.06, yw+.03, zc)
-    R = R+(.0068+.012*ss(yw, ytail, yy))[None, :]
+    yw = Y['waist']-.010; ytail = Y['knee']+.030; zc = float(J['hip'][2])
+    def half_w(yy):
+        xs = np.linspace(0, .40, 200); v = f(np.c_[xs, np.full(200, yy), np.full(200, zc)]); i = np.argmax(v > 0); return float(xs[max(i, 1)])
+    fz_, bz_ = k.front_z, k.back_z; yh = Y['hip']; ycr = Y['crotch']
+    lv = [(ytail-.05, half_w(ycr)+.060, fz_(0, yh)+.050, bz_(0, yh)-.070, 2.1), (ycr-.04, half_w(ycr)+.038, fz_(0, yh)+.032, bz_(0, yh)-.045, 2.2),
+          (yh, half_w(yh)+.016, fz_(0, yh)+.016, bz_(0, yh)-.020, 2.3), (yw+.03, half_w(yw+.03)+.010, fz_(0, yw+.03)+.010, bz_(0, yw+.03)-.010, 2.3)]
+    for i in (2, 1, 0):
+        a_, b_ = list(lv[i]), lv[i+1]; a_[1] = max(a_[1], b_[1]+.006); a_[2] = max(a_[2], b_[2]+.006); a_[3] = min(a_[3], b_[3]-.006); lv[i] = tuple(a_)
+    bell = Torso(lv)
     def tails_f(p):
-        x, y, z = p[:, 0], p[:, 1], p[:, 2]-zc; th = np.arctan2(x, z); rr = np.hypot(x, z); Rk = tab(R, th, y)
+        x, y, z = p[:, 0], p[:, 1], p[:, 2]-zc; th = np.arctan2(x, z)
         cut = .55+.95*ss(yw, yw-.18, y)+.06*saw(y/.020)            # the cutaway: the fronts curve back from the waist
         hem = ytail+.030*(1-saw(th*8/np.pi))**.5                   # scalloped hem
-        vent = np.where((z < 0) & (y < yw-.12), .005-np.abs(x), -1.)
-        return np.maximum.reduce([np.abs(rr-Rk-.0026)-.0026, hem-y, y-(yw+.02), cut-np.abs(th), vent])
+        vent = np.where((z < 0) & (y < yw-.12), .006-np.abs(x), -1.)
+        u = bell.f(p)-.0050*(1+.6*np.sin(th*6.)*ss(yw, ytail, y))
+        sh_ = np.abs(u)-.0050
+        return rint(sh_, np.maximum.reduce([hem-y, y-(yw+.02), cut-np.abs(th), vent]), .004)
     collar = []
     CP = k.path([(gap(Y['neck']-.01)+.01, Y['neck']-.010, k.front_z(.07, Y['neck']-.01)), (.07, Y['neck']+.012, -.01), (0, Y['neck']+.022, k.back_z(0, Y['neck']+.022)),
                  (-.07, Y['neck']+.012, -.01), (-gap(Y['neck']-.01)-.01, Y['neck']-.010, k.front_z(-.07, Y['neck']-.01))], 60, .006, field=lambda p: f(p)-ct(p))
-    collar = Fn(lambda p: np.maximum(np.abs(f(p)-ct(p)-.004)-.004, _seg_dist(p, CP)[0]-.030), CP.min(0)-.05, CP.max(0)+.05)
-    parts.append(k.part('coat', Union([upper, Fn(tails_f), collar], k=.003), (-.85, ytail-.05, -.34), (.85, Y['neck']+.16, .32), .0020, 3300, METAL, keep_out=False,
+    collar = Fn(lambda p: rint(f(p)-ct(p)-.0085, _seg_dist(p, CP)[0]-.030, .004), CP.min(0)-.05, CP.max(0)+.05)
+    parts.append(k.part('coat', Union([upper, Fn(tails_f), collar], k=.003), (-.85, ytail-.05, -.34), (.85, Y['neck']+.16, .32), .0020, 3600, METAL, keep_out=False,
                         weights=coat_weights(k, S, B, yw, .45)))
     regions['coat'] = lambda p: np.maximum(np.minimum(ctor(p), cslv(p)), opening(p)+.02)
     info = dict(hides={'shirt': regions['coat'], 'waistcoat': regions['coat']})
@@ -125,11 +139,13 @@ def build(B, S, spec):
     regions['gloves'] = hands_only(k)
     # ================================================================== the quiff (head millimetres): swept up off the hairline and back over the crown
     def quiff_mm(q):
-        b = hbase(q); front = Ellipsoid(V(0., 106., 50.), (46., 34., 36.), (-.5, 0, 0))(q); mid = Ellipsoid(V(0., 112., 10.), (52., 34., 48.))(q)
-        back = Ellipsoid(V(0., 96., -32.), (58., 28., 52.))(q); m = smin(smin(front, mid, 14.), back, 14.)
-        return smax(m, -(b-9.), 3.)
-    qf = Fn(lambda p: quiff_mm(k.head_mm(p))*hs); qlo, qhi = k.from_head_mm(V(-80, 40, -100)), k.from_head_mm(V(80, 160, 100))
-    parts.append(Part('quiff', qf, np.minimum(qlo, qhi), np.maximum(qlo, qhi), .0013, 800, HAIRVOL, rigid='head'))
+        b = hbase(q); front = Ellipsoid(V(0., 122., 58.), (50., 44., 42.), (-.55, 0, 0))(q); mid = Ellipsoid(V(0., 128., 14.), (58., 42., 56.))(q)
+        back = Ellipsoid(V(0., 104., -34.), (64., 34., 58.))(q); sides = Ellipsoid(V(0., 70., -10.), (80., 40., 78.))(q)
+        m = smin(smin(smin(front, mid, 18.), back, 18.), sides, 14.)
+        m = m+1.6*np.sin(q[:, 0]*.35+q[:, 2]*.05)*ss(60., 120., q[:, 1])                      # combed ridges swept back
+        return smax(smax(m, -(b-7.), 4.), -q[:, 2]-110., 2.)
+    qf = Fn(lambda p: quiff_mm(k.head_mm(p))*hs); qlo, qhi = k.from_head_mm(V(-100, 10, -120)), k.from_head_mm(V(100, 185, 120))
+    parts.append(Part('quiff', qf, np.minimum(qlo, qhi), np.maximum(qlo, qhi), .0013, 1600, HAIRVOL, rigid='head'))
     # ================================================================== the double-headed coin, spinning above his left palm
     Rh = B['hand'][3]; fing, back = nrm(Rh[:, 0]), nrm(Rh[:, 1]); cc = k.bone('hand_L')+fing*.055*sc-back*.070
     coin = k.cyl(cc-back*.0016, cc+back*.0016, .0225, .0225)
@@ -137,28 +153,29 @@ def build(B, S, spec):
     # a silver cufflink, a folded paper bird, at the left cuff
     w = k.bone('hand_L'); e = k.bone('forearm_L'); a = nrm(w-e); cl = project(lambda p: f(p)-ct(p), (w-a*.03+V(0, .0, .03))[None], .003)[0]
     bird = Union([Capsule(cl+V(-.006, 0, 0), cl+V(.006, .002, 0), .0022, .0010), Capsule(cl, cl+V(.002, .007, .002), .0020, .0006), Capsule(cl, cl+V(-.002, .006, -.002), .0020, .0006)], k=.001)
-    parts.append(Part('cufflink', bird, cl-.03, cl+.03, .0004, 80, METAL, rigid='forearmTw_L'))
+    parts.append(Part('cufflink', bird, cl-.03, cl+.03, .0004, 160, METAL, rigid='forearmTw_L'))
     info.update(k=k, cc=cc, back=back, ytail=ytail, yw=yw, xarm=xarm)
     return parts, regions, info
 
 def painter(spec, info, body):
     C_ = {k: lin(v) for k, v in PAL.items()}; k = info['k']
     def scales(p, Nm, size=.020):
-        """Overlapping fish scales: rows offset by half a scale; each a rounded bottom edge, bright in its middle."""
-        ang = np.arctan2(p[:, 0], p[:, 2]); u = ang*.17/size; v = p[:, 1]/(size*.75)
-        row = np.floor(v); u2 = u+.5*(row % 2); fu = u2-np.floor(u2)-.5; fv = v-row
-        edge = np.hypot(fu*1.0, (fv-.95)*1.2)                         # distance from each scale's centre near its top
-        inside = edge < .62; rim = (edge > .50) & inside
-        return inside, rim, np.clip(1-edge/.62, 0, 1)
+        """Overlapping fish scales: rows offset by half a scale, each a rounded lower edge lapping the row below, domed in
+        the middle. u runs across the surface (x on the front and back, z on the sides), v down it."""
+        side = np.abs(Nm[:, 0]) > np.abs(Nm[:, 2]); u = np.where(side, p[:, 2]*np.sign(Nm[:, 0]), p[:, 0]*np.sign(Nm[:, 2]+1e-9))/size
+        v = -p[:, 1]/(size*.62); row = np.floor(v); u2 = u+.5*(row % 2); fu = u2-np.floor(u2)-.5; fv = v-row
+        edge = np.hypot(fu, (fv-.15)*.85)                              # each scale's rounded edge is at the bottom of its row
+        inside = edge < .55; rim = (edge > .44) & inside
+        return inside, rim, np.clip(1-edge/.55, 0, 1)
     def paint(P, N, mat, part):
         n = len(P); mm = P*1000.; C = np.zeros((n, 3)); H = np.zeros(n); R = np.full(n, .6); AO = np.ones(n)
         g1 = noise(mm, 2.2, 1)
         for nm in np.unique(part):
             m = part == nm; p = P[m]; q = mm[m]; Nm = N[m]; k1 = g1[m]; x, y, z = p[:, 0], p[:, 1], p[:, 2]
             if nm == 'coat':
-                inside, rim, dome = scales(p, Nm); steel = C_['steel']*(.70+.35*dome[:, None]+.08*k1[:, None])
-                c = np.where(inside[:, None], steel, C_['navy']); c = np.where(rim[:, None], steel*.55, c)
-                C[m] = c; H[m] = .25e-3*dome*inside; R[m] = np.where(inside, .18, .85)
+                inside, rim, dome = scales(p, Nm); steel = C_['steel']*(.62+.40*dome[:, None]+.10*k1[:, None])
+                c = np.where(inside[:, None], steel, C_['navy']*.8); c = np.where(rim[:, None], steel*.45, c)
+                C[m] = c; H[m] = (.45e-3*np.sqrt(dome)+.15e-3)*inside; R[m] = np.where(inside, .14+.08*(1-dome), .85); AO[m] = np.where(inside, 1., .6)
             elif nm in ('epaulette_L', 'epaulette_R'):
                 C[m] = C_['steel']*(.80+.25*np.clip(Nm[:, 1], 0, 1)[:, None]); H[m] = 0; R[m] = .15
             elif nm == 'trousers':

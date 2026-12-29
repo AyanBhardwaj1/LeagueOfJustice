@@ -75,14 +75,18 @@ def build(B, S, spec):
         d = ell(qq); x, y, z = qq[:, 0], qq[:, 1], qq[:, 2]
         dent = 1.2*noise(qq*V(1, 1, 1), 38., 77)                                                   # two hundred years of dents
         seam = -.8*gs(x/1.6, 1)*ss(0, 30, z)*ss(-140, -100, y)*ss(130, 110, y)
+        e = (qq-hc0)/hr; lat = np.arcsin(np.clip(e[:, 1]/np.maximum(length(e), 1e-6), -1, 1)); lon = np.arctan2(e[:, 0], e[:, 2])
+        band = 2.2*ss(.060, .048, np.abs(lat-.30))                                                  # a riveted bronze brow band stands proud
+        seams = -.9*gs((lat-.05)/.012, 1)-.9*gs((np.abs(lon)-1.75)/.012, 1)*ss(.85, .6, lat)       # plate seams: across under the brow, down each side
         riv = np.full(len(qq), 9.)
-        for yy in (40., -10., -60.):
-            for sx in (-1, 1):
-                zz = hc0[2]+hr[2]*np.sqrt(max(1-(20./hr[0])**2-((yy-hc0[1])/hr[1])**2, .05)); riv = np.minimum(riv, length(qq-V(sx*20., yy, zz))-3.4)
-        return np.minimum(d+dent*.4+seam, riv)
+        for la, n_, l0, l1 in ((.30-.030, 16, -2.6, 2.6), (.30+.030, 16, -2.6, 2.6), (.05, 12, -2.9, 2.9)):
+            for lo in np.linspace(l0, l1, n_):
+                if abs(lo) < .12: continue
+                c_ = hc0+hr*V(np.cos(la)*np.sin(lo), np.sin(la), np.cos(la)*np.cos(lo)); riv = np.minimum(riv, length(qq-c_)-3.2)
+        return np.minimum(d+dent*.4+seam+seams-band, riv)
     shell = Fn(lambda p: shell_mm(k.head_mm(p))*hs)
     hlo, hhi = k.from_head_mm(hc0-hr-12), k.from_head_mm(hc0+hr+12)
-    parts.append(Part('head', shell, np.minimum(hlo, hhi)-.02, np.maximum(hlo, hhi)+.02, .0016, 650, METAL, rigid='head'))
+    parts.append(Part('head', shell, np.minimum(hlo, hhi)-.02, np.maximum(hlo, hhi)+.02, .0014, 1300, METAL, rigid='head'))
     regions['head'] = lambda p: ell(k.head_mm(p))*hs
     # ================================================================== the halo: a monstrance sunburst behind the head
     hcn = k.from_head_mm(V(0., 45., -150.)); hz = nrm(k.from_head_mm(V(0., 45., -50.))-hcn); hy = k.from_head_mm(V(0., 145., -150.))-hcn
@@ -181,12 +185,12 @@ def build(B, S, spec):
     rings = Fn(lambda p: np.minimum(ring_set(p, ring_y, tabs, zw, .010, .0090), ring_set(p, neck_y, ntabs, zn, .006, .0075)))
     parts.append(k.part('rings', rings, (-.32, ring_y[-1]-.04, -.30), (.32, neck_y[-1]+.03, .26), .0017, 900, METAL, keep_out=False))
     # ================================================================== plates over the arms and legs; ball elbows, disc knees; the bell in the left palm
-    def lame(t, t0, t1, n):
+    def lame(t, t0, t1, n, base=.0055, rise=.0055):
         s = np.clip((t-t0)/(t1-t0), 0, 1)*n; fr = s-np.floor(s)
-        return .0055+.0055*ss(.05, .80, fr)*ss(1., .90, fr)
+        return base+rise*ss(.05, .80, fr)*ss(1., .90, fr)                                       # each lame rises to an overlapping lip
     def arm_th(p):
         side = np.where(p[:, 0] > 0, 1, -1); t = np.where(side > 0, k.arm_t(p, 1)[0], k.arm_t(p, -1)[0])
-        return np.where(t < 1, lame(t, .12, .86, 4), lame(t, 1.10, 1.84, 4))
+        return np.where(t < 1, lame(t, .12, .86, 4, .010, .007), lame(t, 1.10, 1.84, 4, .009, .007))
     arm_reg = lambda p: np.maximum(k.sleeves(.12, 1.84)(p), -k.sleeves(.88, 1.08)(p))
     elbows = []; ebr = []
     for s in (1, -1):
@@ -208,7 +212,8 @@ def build(B, S, spec):
     regions['arms'] = arm_reg
     def leg_th(p):
         t = np.where(p[:, 0] > 0, k.leg_t(p, 1)[0], k.leg_t(p, -1)[0])
-        return np.where(t < 1, lame(t, .06, .84, 5), lame(t, 1.14, 1.80, 4))
+        bulk = .008*gs((t-.45)/.35, 1)+.007*gs((t-1.35)/.25, 1)                                      # thigh and calf plates swell like the muscle under them
+        return np.where(t < 1, lame(t, .06, .84, 5, .013, .008), lame(t, 1.14, 1.80, 4, .011, .008))+bulk
     def leg_reg(p):
         out = np.full(len(p), 1.)
         for s in (1, -1):
@@ -217,7 +222,7 @@ def build(B, S, spec):
     knees = []; kbr = []
     for s in (1, -1):
         sd = 'L' if s > 0 else 'R'; c = k.bone('calf_'+sd); n_ = nrm(V(s*.45, 0, 1.)); zf_ = c+n_*(float(-f(c[None])[0])+.012)
-        knees.append(k.cyl(zf_-n_*.012, zf_+n_*.012, .072, .068)); knees.append(Ellipsoid(zf_+n_*.012, (.026, .026, .012), k.frame(n_)))
+        knees.append(k.cyl(zf_-n_*.012, zf_+n_*.020, .080, .074)); knees.append(Ellipsoid(zf_+n_*.012, (.026, .026, .012), k.frame(n_)))
         kbr.append((zf_, 'calf_'+sd))
     legs = Union([k.layer(leg_reg, leg_th)]+knees, k=.002)
     def leg_w(v):
@@ -314,8 +319,15 @@ def painter(spec, info, body):
                 qh = k.head_mm(p); X, Yh, Z = np.abs(qh[:, 0]), qh[:, 1], qh[:, 2]
                 polish = np.clip(gs(np.hypot((X-48)/26, (Yh+38)/30), 1)*ss(30, 60, Z)+gs(np.hypot(X/40, (Yh-62)/22), 1)*ss(40, 70, Z), 0, 1)
                 seam = gs(qh[:, 0]/1.4, 1)*ss(20, 40, Z)
-                c = C_['tin']*(.78+.10*k1[:, None]+.30*polish[:, None]); c = c*(1-.45*seam[:, None])
-                C[m] = c; H[m] = 0; R[m] = .42-.28*polish
+                e = (qh-info['hc0'])/info['hr']; lat = np.arcsin(np.clip(e[:, 1]/np.maximum(length(e), 1e-6), -1, 1)); lon = np.arctan2(e[:, 0], e[:, 2])
+                band = ss(.060, .048, np.abs(lat-.30)); crown = ss(.75, .85, lat)                     # bronze brow band and crown cap over the tin
+                verd = np.clip(fbm(q, 6., 4)*1.4-.35, 0, 1)*(1-polish)
+                c = C_['tin']*(.70+.10*k1[:, None]+.34*polish[:, None]); c = c*(1-.45*seam[:, None])
+                bz_ = np.maximum(band, crown); bc = C_['bronze']*(1.1+.25*k1[:, None]); bc = bc*(1-verd[:, None]*.7)+C_['verd']*verd[:, None]*.7
+                c = c*(1-bz_[:, None])+bc*bz_[:, None]
+                ln = np.maximum(gs((lat-.05)/.010, 1), gs((np.abs(lon)-1.75)/.010, 1)*ss(.85, .6, lat)); c = c*(1-.55*ln[:, None])
+                grime = ss(.4, .9, fbm(q, 3., 8))*.25*(1-polish); c = c*(1-grime[:, None])
+                C[m] = c; H[m] = -.15e-3*ln; R[m] = np.where(bz_ > .5, .40+.2*verd, .42-.28*polish)
             elif nm == 'halo':
                 qq = (p-info['hcn'])@info['HR']; face = np.abs(Nm@info['HR'][:, 2]) > .6; rub = (k2 > .35) | ~face
                 c = np.where(rub[:, None], C_['bronze']*(1+.25*k1[:, None]), C_['gilt']*(1+.15*k1[:, None]))

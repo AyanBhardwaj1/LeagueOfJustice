@@ -66,13 +66,13 @@ def build(B, S, spec):
         return T[i0, j0]*(1-a)*(1-b)+T[i1, j0]*a*(1-b)+T[i0, j0+1]*(1-a)*b+T[i1, j0+1]*a*b
     TH0 = .95; EDGE = -.62                                    # pleats behind |theta| > TH0; the apron's free edge on his right front
     def pleat(th, y, Rk):
-        back = ss(TH0, TH0+.25, np.abs(th)); deep = .0150*ss(yseat+.04, yseat-.12, y); ph = th*Rk/.058
-        s = ph-np.floor(ph); prof = .5-.5*np.cos(2*np.pi*(s+.25*np.sin(2*np.pi*s)/np.pi))     # rounded knife pleats: no hard creases for the decimator
+        back = ss(TH0, TH0+.25, np.abs(th)); deep = .0140*ss(yseat+.04, yseat-.12, y); ph = th*Rk/.064
+        s = ph-np.floor(ph); prof = ss(.0, .16, s)*ss(1., .84, s)                                 # box pleats: flat faces, rounded narrow folds between
         return back*deep*prof
     def hem_y(th):
         c = np.stack([np.cos(th)*80, np.sin(th)*80, np.zeros_like(th)], -1)
-        rag = .007*noise(c, 9., 3)+.004*noise(c+V(0, 0, 20), 3., 5)
-        tear = .040*gs((th-2.35)/.05, 1)+.026*gs((th+2.05)/.04, 1)+.018*gs((th-.42)/.03, 1)
+        rag = .003*noise(c, 9., 3)+.002*noise(c+V(0, 0, 20), 3., 5)
+        tear = .018*gs((th-2.35)/.05, 1)+.012*gs((th+2.05)/.04, 1)
         return yhem+rag+tear
     TK = .0100                                                 # heavy wool, and thick enough that the two faces never cross when decimated
     def kilt_geo(p):
@@ -84,7 +84,7 @@ def build(B, S, spec):
         return np.maximum.reduce([np.abs(rr-Rk-TK/2)-TK/2, hem_y(th)-y, y-ytop])
     def kilt_solid(p):                                          # the kilt's outside as a solid (for things that sit on it)
         th, rr, Rk = kilt_geo(p); y = p[:, 1]; return np.maximum.reduce([rr-Rk-TK, hem_y(th)-y, y-ytop])
-    parts.append(k.part('kilt', Fn(kilt_f), (-.46, yhem-.06, -.40), (.46, ytop+.01, .40), .0024, 2000, FABRIC, keep_out=False, weights=lambda v: k.skirt_weights(v, stiff=.6)))
+    parts.append(k.part('kilt', Fn(kilt_f), (-.46, yhem-.06, -.40), (.46, ytop+.01, .40), .0020, 4200, FABRIC, keep_out=False, weights=lambda v: k.skirt_weights(v, stiff=.6)))
     # skin under the kilt and belt: the hips, and the thighs down to a hand above the hem (they show when he kicks)
     regions['kilt'] = lambda p: np.maximum.reduce([p[:, 1]-ytop+.004, (yhem+.15)-p[:, 1], np.abs(p[:, 0])-.40])
     # ================================================================== belt, buckle, kilt pin
@@ -221,23 +221,23 @@ def build(B, S, spec):
         return {'jaw': .5*(1-a)*cheek, 'head': (1-a)*(.3+.5*(1-cheek)), 'spine3': .2*(1-a)+a}
     blo = k.from_head_mm(V(-110, -60, -60)); bhi = k.from_head_mm(V(110, 30, 140))
     lo_ = np.minimum(np.minimum(blo, bhi), V(-.17, ybeard-.07, -.06)); hi_ = np.maximum(np.maximum(blo, bhi), V(.17, chin[1], .32))   # roomy: a box that clips the mass leaves a flat wall
-    parts.append(Part('beard', Fn(beard_f), lo_, hi_, .0022, 1300, HAIRVOL, keep=lambda p: f(p) > -.002, weights=beard_w))
+    parts.append(Part('beard', Fn(beard_f), lo_, hi_, .0018, 2400, HAIRVOL, keep=lambda p: f(p) > -.002, weights=beard_w))
     # ================================================================== the braid from the beard's lower centre, ending in the iron plough ring
     ytip = Y['chest']-.150; y_b0 = chin[1]-.17
     zb0 = blobs[-2].c[2]+blobs[-2].r[2]*.55
     bp = [(0., y, k.front_z(0.004, y)+.014+(zb0-k.front_z(0.004, y_b0)-.014)*ss(ytip+.06, y_b0, y)) for y in np.linspace(y_b0, ytip, 12)]
     bp = _poly(bp, 60)
     tt = np.linspace(0, 1, len(bp)); tang = nrm(np.gradient(bp, axis=0)); side = -nrm(np.cross(tang, V(0, 0, 1))); fwd = nrm(np.cross(side, tang))
-    wid = .019-.006*tt; strands = []; turns = 7.5
+    wid = .025-.007*tt; strands = []; turns = 6.5
     for i in range(3):                                         # three-strand plait: figure-of-eight paths a third of a turn apart
-        ph = tt*turns*2*np.pi+i*2*np.pi/3; c_ = bp+side*(np.sin(ph)*wid)[:, None]+fwd*(np.sin(2*ph)*.27*wid)[:, None]; rs = .0105-.0035*tt
+        ph = tt*turns*2*np.pi+i*2*np.pi/3; c_ = bp+side*(np.sin(ph)*wid)[:, None]+fwd*(np.sin(2*ph)*.27*wid)[:, None]; rs = .0135-.0040*tt
         for j in range(len(c_)-1): strands.append(Capsule(c_[j], c_[j+1], rs[j], rs[j+1]))
     tie = bp[-1]
     wrap = Capsule(tie-tang[-1]*.012, tie+tang[-1]*.010, .0100, .0092)
     tail = [Capsule(tie, tie+V(.006*s_, -.034, .004), .0056, .0026) for s_ in (-1, 1, 0)]
-    ring_c = tie+V(0, -.040, .004); ring = k.ring(ring_c, nrm(V(0, .10, 1)), .0295, .0058)
-    parts.append(Part('braid', Union(strands+[wrap]+tail, k=.003), bp.min(0)-.05, bp.max(0)+.06, .0014, 700, HAIRVOL, rigid='spine3', keep=lambda p: f(p) > -.002))
-    parts.append(Part('ring', ring, ring_c-.045, ring_c+.045, .0009, 180, METAL, rigid='spine3'))
+    ring_c = tie+V(0, -.046, .006); ring = k.ring(ring_c, nrm(V(0, .10, 1)), .0330, .0068)
+    parts.append(Part('braid', Union(strands+[wrap]+tail, k=.003), bp.min(0)-.05, bp.max(0)+.06, .0012, 1600, HAIRVOL, rigid='spine3', keep=lambda p: f(p) > -.002))
+    parts.append(Part('ring', ring, ring_c-.05, ring_c+.05, .0008, 360, METAL, rigid='spine3'))
     info = dict(zc=zc, ytop=ytop, yhem=yhem, yb=yb, SP=SP, SL=SL, efr=efr, FR=FR, el=el, A0=A0, A1=A1, ts=ts, hy=hy, hoops_x=hoops_x,
                 hfr=hfr, wr=wr, cz_h=cz_h, bp=bp, chin=chin, ycuf=ycuf, ytopH=ytopH, yshoe=yshoe, EDGE=EDGE, hose=hose_col)
     return parts, regions, info

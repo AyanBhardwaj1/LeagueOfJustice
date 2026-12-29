@@ -54,7 +54,13 @@ def build(B, S, spec):
           (yw, half_w(yw)+.020, k.front_z(0, yw)+.020, k.back_z(0, yw)-.018, 2.2)]
     for i in (1, 0):
         a, b = list(lv[i]), lv[i+1]; a[1] = max(a[1], b[1]+.01); a[2] = max(a[2], b[2]+.008); a[3] = min(a[3], b[3]-.008); lv[i] = tuple(a)
-    skirt = Torso(lv)
+    skirt0 = Torso(lv)
+    class _Sk:                                                                                    # long soft folds hanging from the belt to the hem
+        @staticmethod
+        def f(p):
+            a_ = np.arctan2(p[:, 0], p[:, 2]-zc0); dn = ss(yw-.02, y_hem, p[:, 1])
+            return skirt0.f(p)-.0055*dn*(.5+.5*np.sin(a_*7.+1.3*noise(p*1000., 120., 3)))-.002*dn*noise(p*1000., 45., 8)
+    skirt = _Sk()
     pk = [(s_*.138*sc, yh-.030*sc) for s_ in (1, -1)]                                          # on the coat's front panels, clear of the opening
     def skirt_f(p):
         u = skirt.f(p)
@@ -99,7 +105,7 @@ def build(B, S, spec):
         toe = np.min(np.stack([Ellipsoid(k.bone('toe_'+sd)+V(0, .010, .040*sc), (.052*sc, .040*sc, .075*sc))(p) for sd in ('L', 'R')], 1), 1)
         u = smin(fb-loose, toe, .02)
         sole = np.maximum(smin(f(np.c_[p[:, 0], np.maximum(yy, .018), p[:, 2]])-.013, toe+.002, .01), yy-.016); sole = np.maximum(sole, -yy)
-        u = np.minimum(u, sole); u = np.maximum(u, -np.maximum(u+.0050, (y['ankle']+.03)-yy))   # hollow in the loose shaft only: open at the top
+        u = np.minimum(u, sole); u = np.maximum(u, -np.maximum(u+.0085, (y['ankle']+.03)-yy))   # hollow in the loose shaft only: open at the top
         return np.maximum.reduce([u, yy-boot_top, np.abs(p[:, 0])-.30])
     boots = Fn(boot_f)
     # ---------------------------------------------------------------- knit fingerless gloves
@@ -115,7 +121,7 @@ def build(B, S, spec):
     def puffs_mm(q):
         o = np.full(len(q), 1e3)
         for c in pc:
-            r = np.array([54., 50., 52.]); e = length((q-c)/r); lump = .085*noise(q, 17., 7)+.045*noise(q, 7., 9)
+            r = np.array([54., 50., 52.]); e = length((q-c)/r); lump = .070*noise(q, 17., 7)+.040*noise(q, 7., 9)+.030*np.abs(noise(q, 3.2, 11))
             o = np.minimum(o, (e-1.-lump)*46.)
         return o
     puffs = Fn(lambda p: puffs_mm(k.head_mm(p))*hs, k.from_head_mm(V(-130, 55, -90)), k.from_head_mm(V(130, 185, 50)))
@@ -196,7 +202,7 @@ def build(B, S, spec):
 
 def painter(spec, info, body):
     k = info['k']; cov = k.covers; prp = k.props; y = k.y; sc = info['sc']
-    yel = lin(cov.get('oversized patchwork raincoat', {}).get('color', '#d8b02a')); patches = [lin('#7a7c78'), lin('#4f6a3a'), lin('#a8382a'), lin('#c8a028')]
+    yel = lin(cov.get('oversized patchwork raincoat', {}).get('color', '#d8b02a')); patches = [lin('#767670'), lin('#56663e'), lin('#8e3a2c'), lin('#b89a3a'), lin('#5e6a70')]
     blue = lin(cov.get('striped jumper', {}).get('color', '#4a5a8a')); rub = lin(cov.get('rubber boots', {}).get('color', '#3a3a3c'))
     glv = lin(cov.get('fingerless gloves', {}).get('color', '#4a3a30')); steel = lin(cov.get('bike-chain belt', {}).get('color', '#55585a'))
     teal = lin(prp.get('bicycle compound bow', {}).get('color', '#2f7a7a')); chrome = lin('#b8bcc0'); canvas = lin(prp.get('pack', {}).get('color', '#6a5a3e'))
@@ -209,16 +215,22 @@ def painter(spec, info, body):
             x, yy, z = p[:, 0], p[:, 1], p[:, 2]; idx = np.where(m)[0]
             if nm == 'coat':
                 c, h, r = paint_material(RUBBER, yel, p, nn, seed=3)
-                cell = np.floor((p+V(.5, 0, .5))/V(.11, .12, .11)*V(1, 1, 1)); hsh = (np.sin(cell@V(12.9898, 78.233, 37.719))*43758.5453) % 1
-                fr = ((p+V(.5, 0, .5))/V(.11, .12, .11)) % 1.; inpatch = (hsh > .55) & (np.max(np.abs(fr-.5), 1) < .44)
-                pcol = np.array(patches)[np.clip((hsh*7).astype(int) % 4, 0, 3)]
-                c = np.where(inpatch[:, None], pcol*(1+.06*g1[:, None]), c)
-                seam = inpatch & (np.max(np.abs(fr-.5), 1) > .41); c = c*(1-.35*seam[:, None]); h = h+.12e-3*seam
+                inpatch = np.zeros(len(p), bool); seam = np.zeros(len(p), bool); pcol = c.copy()
+                for L_, (sx_, sy_), off in ((0, (.13, .15), V(.5, .02, .5)), (1, (.085, .10), V(.31, .37, .23))):     # two staggered grids of patches, sewn on at slight angles
+                    a_ = .18*(L_*2-1); u_ = p[:, 0]*np.cos(a_)-p[:, 1]*np.sin(a_)+p[:, 2]*.6; v_ = p[:, 0]*np.sin(a_)+p[:, 1]*np.cos(a_)
+                    cu, cv = np.floor((u_+off[0])/sx_), np.floor((v_+off[1])/sy_); hsh = (np.sin(cu*12.9898+cv*78.233+L_*37.7)*43758.5453) % 1
+                    fu, fv = ((u_+off[0])/sx_) % 1., ((v_+off[1])/sy_) % 1.; wu, wv = .30+.12*((hsh*13) % 1), .28+.14*((hsh*29) % 1)
+                    e_ = np.maximum(np.abs(fu-.5)/wu, np.abs(fv-.5)/wv)
+                    inp = (hsh > (.62 if L_ == 0 else .78)) & (e_ < 1.); col = np.array(patches)[(hsh*11).astype(int) % len(patches)]
+                    pcol = np.where(inp[:, None], col*(1+.06*g1[:, None]), pcol); seam |= inp & (e_ > .90); inpatch |= inp
+                c = np.where(inpatch[:, None], c*.15+pcol*.85, c)
+                dash = np.sin((x+yy+z)*1500) > 0; c = c*(1-.30*(seam & dash)[:, None]); h = h+.10e-3*seam+.05e-3*inpatch
+                crz = gs(fbm(q, 3.)/.06, 1)*.15; c = c*(1+crz[:, None])                                     # cracked, creased rubber
                 bx_ = np.abs(x-(info['w_o'](yy)+.020*sc)); btn = (bx_ < .007)*(np.abs(((yy-info['y_hem'])/.11) % 1.-.5) < .07)*(z > 0)*(yy > info['y_hem']+.06)*(x > 0)
                 c = np.where(btn[:, None], lin('#2a2a2a'), c)
                 hole = (np.abs(-x-(info['w_o'](yy)+.020*sc)) < .007)*(np.abs(((yy-info['y_hem'])/.11) % 1.-.5) < .02)*(z > 0)*(x < 0); c = c*(1-.5*hole[:, None])
                 grime = ss(info['y_hem']+.25, info['y_hem'], yy)*np.clip(fbm(q, 6.)+.4, 0, 1)*.4; c = c*(1-grime[:, None])
-                C[m] = c; H[m] = h; R[m] = .42
+                C[m] = c; H[m] = h; R[m] = np.where(inpatch, .55, .38)+.1*g2
             elif nm == 'belt':
                 c = steel*(1+.12*g2[:, None]); lk = gs(np.sin((np.arctan2(x, z)*.25)*2*np.pi/.0127), .5)
                 band = np.abs(yy-(info['yw']-.004)) < .012
@@ -250,8 +262,9 @@ def painter(spec, info, body):
                 C[m] = c; H[m] = h+.12e-3*rib; R[m] = .9
             elif nm == 'puffs':
                 c, h, r = paint_material(HAIRVOL, hairc, p, nn); qm = k.head_mm(p)
+                coil = np.abs(noise(q, 3.0, 21))+.5*np.abs(noise(q, 1.6, 22)); c = c*(.70+.55*np.clip(coil, 0, 1)[:, None]); h = h+.35e-3*coil; r = np.clip(r+.15-.2*coil, .3, .95)   # tight coils
                 for c0, col in zip(info['pc'], (lin('#c0302a'), lin('#2a5ab0'))):
-                    d0 = length(qm-c0); base = (d0 > 44.)*(np.sign(qm[:, 0]) == np.sign(c0[0]))*(qm[:, 1] < c0[1]-30.)
+                    d0 = length(qm-c0); ax0 = nrm(c0-V(0., 40., -10.)); al = (qm-c0)@ax0; base = (np.sign(qm[:, 0]) == np.sign(c0[0]))*(al < -34.)*(al > -46.)
                     c = np.where(base[:, None], col, c)
                 C[m] = c; H[m] = h; R[m] = r
             elif nm == 'pack':

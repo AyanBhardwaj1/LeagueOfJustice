@@ -57,16 +57,16 @@ def face_params(spec):
     """Fighter sheet face block -> face.py parameters."""
     fc = spec.get('face', {}); n = fc.get('nose', {}); l = fc.get('lips', {}); e = fc.get('eyes', {}); fem = spec.get('sex') == 'female'
     shape = fc.get('shape', 'oval'); long_ = 'long' in shape; sq = 'square' in shape or 'block' in shape; rnd = 'round' in shape; age = float(spec.get('age', 28))
-    p = dict(width=.96 if long_ else 1.05 if sq else 1.02 if rnd else 1., height=1.04 if long_ else .99 if sq else 1., cheekout=4.*fc.get('cheekbones', .5)-.2, cheek=2.*fc.get('cheekbones', .5)-.3, jaw=4.*fc.get('jaw', 0)-.5, chin=2.*fc.get('chin', 0),
-             brow=3.*fc.get('brow_ridge', 0), orbit=2.*e.get('depth', .5)-.2, full=-.6-2.*(fc.get('cheekbones', .5)-.5), nose=.96, nosew=n.get('width', 1.), flare=1+.6*(n.get('width', 1.)-1), nosel=3*(n.get('length', 1.)-1),
-             bridge=-3*(.5-n.get('bridge', .5)), bridgew=1+.6*(n.get('width', 1.)-1), tipr=n.get('tip', 1.), mouthw=25.6*l.get('width', 1.), upper=1.0+1.6*(l.get('full', 1.)-1)+.08, lower=1.0+1.9*(l.get('full', 1.)-1)+.10,
+    p = dict(width=.95 if long_ else 1.07 if sq else 1.04 if rnd else 1., height=1.05 if long_ else .98 if sq else .98 if rnd else 1., cheekout=6.*fc.get('cheekbones', .5)-.8, cheek=3.*fc.get('cheekbones', .5)-.8, jaw=6.*fc.get('jaw', 0)-.5+(1.5 if sq else 0.), chin=3.*fc.get('chin', 0),
+             brow=3.*fc.get('brow_ridge', 0), orbit=2.*e.get('depth', .5)-.2, full=-.6-2.5*(fc.get('cheekbones', .5)-.5)+(1.2 if rnd else 0.), nose=1.0+.10*(_num(n.get('bridge'), .5)-.5)+.06*(_num(n.get('length'), 1.)-1), nosew=1+1.2*(_num(n.get('width'), 1.)-1), flare=1+.8*(_num(n.get('width'), 1.)-1), nosel=5*(_num(n.get('length'), 1.)-1),
+             bridge=-4.5*(.5-_num(n.get('bridge'), .5)), bridgew=1+.8*(_num(n.get('width'), 1.)-1), tipr=_num(n.get('tip'), 1.)*(1-.25*_num(n.get('pointed'), 0.)), mouthw=25.6*l.get('width', 1.), upper=1.0+1.6*(l.get('full', 1.)-1)+.08, lower=1.0+1.9*(l.get('full', 1.)-1)+.10,
              lipz=1+.9*(l.get('full', 1.)-1), eyew=1.02*e.get('size', 1.), eyeh=1.03*e.get('size', 1.), lid=-.5, tilt=e.get('tilt_deg', 1.8), crease=1. if e.get('lids', 'crease') == 'crease' else .5, ear=_num(fc.get('ears'), 1.) if isinstance(((spec.get('_raw') or {}).get('face') or {}).get('ears', 1.), (int, float, dict)) else .55,
              neck=1.0*spec.get('build', {}).get('neck', 1.)**.5, scm=1.1, adam=0. if fem else 1.5)
     lids = str(e.get('lids', '')).lower()
     if 'hood' in lids: p.update(hood=1.0, lid=.1, crease=.5)
     if 'heavy' in lids: p.update(lid=.35)
     if 'mono' in lids or 'epicanth' in lids: p.update(epi=1.0, crease=.2)
-    if not fem: p.update(brow=p['brow']+1.0, jaw=p['jaw']+.6, chinw=.6)
+    if not fem: p.update(brow=p['brow']+1.6, jaw=p['jaw']+1.0, chinw=.9)
     if age > 40: p.update(bag=min((age-40)/20, 1.)*.8, fold=min((age-40)/20, 1.)*.8, soft=1.+min((age-40)/40, .5))
     bend = str(n.get('bend', '')).lower()
     if bend: p['_nosebend'] = 1. if 'left' in bend else -1.
@@ -90,8 +90,11 @@ def paint_params(spec, F):
     br = spec.get('face', {}).get('brows', {}); lp = spec.get('face', {}).get('lips', {}) or {}
     th = sk.get('tone', '#6b4330').lstrip('#'); ts = np.array([int(th[i:i+2], 16)/255 for i in (0, 2, 4)])
     hx = lambda c: '#'+''.join(f'{int(np.clip(v, 0, 1)*255):02x}' for v in c)
-    lip_e = lp.get('color') or hx(ts*V(.69, .65, .89)); lip_c = lp.get('centre') or lp.get('center') or hx(ts*V(1.18, 1.12, 1.44))   # Meridian: #3e2220 edges, #6a3a34 wet centre
-    return dict(tone=tuple(t), red=.45 if sk.get('undertone') == 'warm' else .3, age=sk.get('age_lines', .15), lip=tuple(lin(lip_e)), lipc=tuple(lin(lip_c)), lipa=.9,
+    dk_ = float(np.clip((.55-ts@V(.3, .6, .1))/.35, 0, 1))          # lips are the skin's own colour, darker and redder (never blue): rose-brown on
+    lip_e = lp.get('color') or hx(ts*(V(.80, .58, .57)*(1-dk_)+V(.74, .56, .57)*dk_))   # light skin, deep brown-mauve edges on dark skin
+    lip_c = lp.get('centre') or lp.get('center') or hx(ts*(V(.90, .64, .62)*(1-dk_)+V(.96, .70, .69)*dk_))
+    star_ = any('star' in str(m_.get('what', '') if isinstance(m_, dict) else m_).lower() for m_ in (sk.get('marks') or []))
+    return dict(tone=tuple(t), freckle=0. if star_ else float(_num(sk.get('freckles'), 0.)), red=.45 if sk.get('undertone') == 'warm' else .3, age=sk.get('age_lines', .15), lip=tuple(lin(lip_e)), lipc=tuple(lin(lip_c)), lipa=.9,
                 brow=dict(th=4.2+3.0*br.get('thickness', .5), arch=1.0+6*br.get('arch', .4), y=.3, slope=.6, drop=2.0), liner=.45, gloss=.62 if sk.get('spec') == 'high' else .45,
                 moles=(), stubble=hair_look(spec)['stubble'], hair=tuple(lin(hair_look(spec)['facial_color'])),
                 frown=1. if any('frown' in str(m_.get('what', '') if isinstance(m_, dict) else m_).lower() for m_ in (sk.get('marks') or [])) else 0.)
@@ -210,11 +213,19 @@ def main(fid, fast=False):
         bump = (.9*FP.noise(p, 2.6)+.6*FP.noise(p, 1.3, 2)) if HL['coils'] else (.35*FP.noise(p*V(1, 1, .35), 2.0)+.15*FP.noise(p, 1.0, 2))*(.35 if HL['sleek'] else 1.)
         if press_ is not None:                                 # headwear pressing the hair flat (a goggle strap): at most press_(q) mm there
             lim = press_(p.reshape(-1, 3)).reshape(th.shape); k_ = np.clip(lim/np.maximum(th, 1e-6), 0, 1); th = th*k_; bump = bump*k_
-        return (th+bump*(.35+.65*top))*c-.9
-    if HL['bun']:                                              # a tight low bun at the back of the head
+        return np.maximum(th+bump*(.35+.65*top), 1.6)*c-.9                 # never thinner than 0.7 mm inside the hairline: no holes in the cap
+    if HL['bun'] and not info.get('no_bun'):                                            # a tight low bun at the back of the head
         from sdf import Ellipsoid as _El
-        _bun = _El(V(0, -45, -110), (42., 38., 32.), np.eye(3)) if HL['bun_low'] else _El(V(0, 2, -98), (27., 23., 21.), np.eye(3))   # low: an 8.5 cm knot at the nape; capf = lambda p: np.minimum(F.base(p)-hair_h(p), _bun(p.reshape(-1, 3)).reshape(p.shape[:-1]))
+        _bun = _El(V(0, -45, -110), (42., 38., 32.), np.eye(3)) if HL['bun_low'] else _El(V(0, 2, -98), (27., 23., 21.), np.eye(3))   # low: an 8.5 cm knot at the nape
+        capf = lambda p: np.minimum(F.base(p)-hair_h(p), _bun(p.reshape(-1, 3)).reshape(p.shape[:-1]))
     else: capf = lambda p: F.base(p)-hair_h(p)
+    _ears = [F.ear(1), F.ear(-1)]; _capf0 = capf
+    def capf(p):                                               # the cap stops 2.5 mm short of the ears: they come out through a clean cut, never poke through
+        d = _capf0(p); q = p.reshape(-1, 3); dd = d.reshape(-1).copy()
+        m = (np.abs(q[:, 0]) > 50) & (q[:, 1] > -55) & (q[:, 1] < 40) & (q[:, 2] > -52) & (q[:, 2] < 16)
+        if m.any():
+            qm = q[m]; e = np.where(qm[:, 0] > 0, _ears[0](qm), _ears[1](qm)); dd[m] = np.maximum(dd[m], 2.5-e)
+        return dd.reshape(d.shape)
     if HL['bald']: capf = lambda p: F.base(p)+1.5                # nothing: the cap below comes out empty
     if HL['bald']: hair = None; log('hair cap: bald')
     else:
@@ -226,7 +237,7 @@ def main(fid, fast=False):
     if HL['moustache']:
         mo = HG.moustache(F, rng, 720 if HL['walrus'] else 420, L=(.75*HL['facial_len'], 1.05*HL['facial_len']) if HL['walrus'] else (6, 10), walrus=HL['walrus']); strands.append(('moustache', 0, mo))
     if HL['beard']:                                            # strands for the first 6 cm; a longer beard's bulk is a HAIRVOL costume part
-        bl = min(HL['facial_len'], 60.); strands.append(('beard', 0, HG.beard(F, rng, 1100, L=(.5*bl, bl))))
+        bl = min(HL['facial_len'], 32.); strands.append(('beard', 0, HG.beard(F, rng, 1400, L=(.45*bl, bl))))   # short, dense and close to the skin
     # ------------------------------------------------------------ costume meshes
     used = len(head['t'])+sum(len(p_['t']) for p_ in inner)+sum(len(p_['t']) for p_ in mouth)+len(bodyskin['t'])+sum(len(e['t']) for e in eyes)+(len(hair['t']) if hair else 0)
     used += sum(2*Sd['p'].shape[0]*(Sd['p'].shape[1]-1) for _, _, Sd in strands); want = sum(P_.tris for P_ in parts)
@@ -276,7 +287,14 @@ def main(fid, fast=False):
     HF, HB = 1000, 1001; cen_q = hq(sk_v[sk_t].mean(1)); front_tri = cen_q[:, 2] > -15
     tn = np.cross(sk_v[sk_t[:, 1]]-sk_v[sk_t[:, 0]], sk_v[sk_t[:, 2]]-sk_v[sk_t[:, 0]]); tn = nrm(tn); rad = nrm(np.c_[cen_q[:, 0], cen_q[:, 1]*0, cen_q[:, 2]+12.])
     radial = (tn*rad).sum(1) > .35; ear = (np.abs(cen_q[:, 0]) > 60) & (cen_q[:, 1] > -55) & (cen_q[:, 1] < 30) & (cen_q[:, 2] < 30) & (cen_q[:, 2] > -45)
-    wrap = tri_head & radial & ~ear; reg[wrap & front_tri] = HF; reg[wrap & ~front_tri] = HB;
+    wrap = tri_head & radial & ~ear
+    for sd_, fm_ in ((1, front_tri), (-1, ~front_tri)):           # the wrap folds where the surface turns under (chin, jaw, nostrils):
+        sel = np.where(wrap & fm_)[0]                             # triangles whose wrap is flipped or squashed would share texels with the
+        if not len(sel): continue                                 # front of the chin (dark patches); they get ordinary charts instead
+        w3 = np.stack([_headwrap(hq(sk_v[sk_t[sel, k_]]), sd_) for k_ in range(3)], 1); e1_, e2_ = w3[:, 1]-w3[:, 0], w3[:, 2]-w3[:, 0]
+        a2 = e1_[:, 0]*e2_[:, 1]-e1_[:, 1]*e2_[:, 0]; a3 = np.linalg.norm(np.cross(sk_v[sk_t[sel, 1]]-sk_v[sk_t[sel, 0]], sk_v[sk_t[sel, 2]]-sk_v[sk_t[sel, 0]]), axis=1)/mm2m**2
+        sg = np.sign(np.median(a2)); r_ = a2*sg/np.maximum(a3, 1e-9); wrap[sel[r_ < .30*np.median(r_)]] = False
+    reg[wrap & front_tri] = HF; reg[wrap & ~front_tri] = HB
     HS = 1002; under_hair = tri_head & (line(cen_q) > .75); reg[under_hair] = HS; frames[HS] = np.eye(3); dens[HS] = .30; frames[HF] = frames[HB] = np.eye(3); dens[HF] = 3.6; dens[HB] = 1.2
     ch, charts = UV.make_charts(sk_v, sk_t, reg, frames, dens, min_tris=30)
     # head charts: replace by the face's own wrap so the face is one piece
@@ -435,7 +453,10 @@ def snap_to_field(field, v, t, name=''):
     the far face would snap onto it and flip its triangles (dark glossy shards): those vertices keep their unprojected
     position, faces still flipped after that are dropped (few, and covered by their neighbours), and where the field
     normal disagrees with the mesh's own normal the mesh normal is used. Returns v, t, n."""
-    v0 = v; g = BK.gradf(field, v0, 2e-4); v = v0-g*field(v0)[:, None]
+    v0 = v; g = BK.gradf(field, v0, 2e-4); d0 = field(v0); d0 = np.where(np.isfinite(d0), d0, 0.)
+    far_ = np.abs(d0) > .006                                   # a vertex qem left far off the surface, or a field that lies there: leave it be
+    if far_.any(): log(f'  {name}: {int(far_.sum())} vertices more than 6 mm off the field, not projected')
+    v = v0-g*np.where(far_, 0., d0)[:, None]
     def flipped(v):
         fn = np.cross(v[t[:, 1]]-v[t[:, 0]], v[t[:, 2]]-v[t[:, 0]]); gc = BK.gradf(field, v[t].mean(1), 2e-4)
         return (fn*gc).sum(1) < 0
@@ -513,7 +534,7 @@ def poses(S, stoop=0.):
         return out
     curl = lambda a, b, c: {f'{f_}{i}_{sd}': dict(r=(0, 0, (a, b, c)[i-1])) for f_ in ('index', 'middle', 'ring', 'pinky') for i in (1, 2, 3) for sd in 'LR'}
     cascade = {}                                               # a resting hand: on top of the game's open hand (chardraw finishPose, which already cascades)
-    for f_, (a, b, c) in dict(index=(6, 8, 4), middle=(6, 10, 4.5), ring=(6, 12, 5), pinky=(6, 12, 6.5)).items():
+    for f_, (a, b, c) in dict(index=(3, 4, 2), middle=(4, 6, 3), ring=(5, 8, 3.5), pinky=(6, 9, 4.5)).items():
         for i, d in ((1, a), (2, b), (3, c)):
             for sd in 'LR': cascade[f'{f_}{i}_{sd}'] = dict(r=(0, 0, d))
     P['relaxed'] = dict(upperarm_L=dict(r=(0, -37, 6)), upperarm_R=dict(r=(0, 37, 6)), forearm_L=dict(r=(0, 0, 14)), forearm_R=dict(r=(0, 0, 14)), **cascade,

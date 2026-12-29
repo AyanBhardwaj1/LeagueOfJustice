@@ -130,7 +130,7 @@ export function createCharRenderer(gl) {
       const fs = inst.map.fingers[s];
       for (let j = 0; j < fs.length; j++) {           // an open hand rests in a cascade: index straightest, little finger most curled
         const ch = fs[j], c = (1 - k) * j;
-        FR[0] = 10 + 6 * c + 72 * k; FR[1] = 14 + 6 * c + 84 * k; FR[2] = 8 + 2.5 * c + 57 * k; bendZ(sk, ch[0], FR, 0); bendZ(sk, ch[1], FR, 1); bendZ(sk, ch[2], FR, 2);
+        FR[0] = 5 + 4 * c + 77 * k; FR[1] = 8 + 5 * c + 90 * k; FR[2] = 4 + 2 * c + 61 * k; bendZ(sk, ch[0], FR, 0); bendZ(sk, ch[1], FR, 1); bendZ(sk, ch[2], FR, 2);
       }
       const th = inst.map.thumb[s]; FR[0] = 6 + 22 * k; FR[1] = 8 + 38 * k; FR[2] = 6 + 42 * k; bendZ(sk, th[0], FR, 0); bendZ(sk, th[1], FR, 1); bendZ(sk, th[2], FR, 2);
     }

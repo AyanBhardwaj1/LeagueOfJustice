@@ -125,7 +125,7 @@ def beard(F, rng, n=1900, L=(5, 10), sc=1.):
     x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]; g = grad(F.field, p, .8); line = np.interp(x, [0, 12, 26, 32, 48, 62, 75], [-45, -46.5, -57, -62, -56, -32, -14]); w = F.c['mouthw']; lip = (y < F.lipup(x)+1.6) & (y > F.lipdn(x)-1.8) & (x < w+1.); soul = (x > 5) & (x < 15) & (y < F.lipdn(x)) & (y > -84); sch = (y > -54) & (x < 3)
     k = (y < line) & ~lip & ~soul & ~sch & (z > np.interp(y, [-120, -70, -30], [22, -4, 8])) & (y > np.interp(z, [0, 60, 85], [-96, -122, -118])) & (g[:, 1] > -.93); p, g, x, y = p[k][:n], g[k][:n], x[k][:n], y[k][:n]
     mo = y > -61; d = np.stack([np.sign(p[:, 0])*np.where(mo, .8, .1), np.where(mo, -.55, -1.), .25+0*x], -1); d = nrm(d-g*(d*g).sum(-1, keepdims=True)*.9+g*.35); L_ = rng.uniform(*L, len(p))*np.where(mo, .62, 1)*sc*np.interp(y, [-70, -36], [1, .5]); P = [p-g*.4]; K = 3
-    for i in range(1, K): q = P[-1]+d*(L_/(K-1))[:, None]; gg = grad(F.field, q, .8); q = q+gg*np.maximum(.9*i-F.field(q), 0)[:, None]; P.append(q); d = nrm(d+V(0, -.22, .02)+rng.normal(0, .10, d.shape))
+    for i in range(1, K): q = P[-1]+d*(L_/(K-1))[:, None]; gg = grad(F.field, q, .8); fq = F.field(q); q = q+gg*(np.maximum(.9*i-fq, 0)-np.maximum(fq-(1.4+.55*i), 0))[:, None]; P.append(q)   # lies on the skin: never a spike; d = nrm(d+V(0, -.22, .02)+rng.normal(0, .10, d.shape))
     P = np.stack(P, 1); return dict(p=P, w=np.outer(rng.uniform(.75, 1.25, len(p)), [.8, 1, .35]), up=np.repeat(g[:, None], K, 1)+rng.normal(0, .25, (len(p), 1, 3)), seed=rng.random(len(p)), shade=rng.uniform(.7, 1.1, len(p)))
 
 def moustache(F, rng, n=900, L=(13, 20), walrus=True):

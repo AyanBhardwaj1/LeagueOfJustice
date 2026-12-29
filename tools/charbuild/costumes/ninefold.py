@@ -14,7 +14,7 @@ from costume import Kit, Part, lin, paint_material, FABRIC, CLOTH, LEATHER, META
 from sdf import V, nrm, length, ss, gs, smax, smin, Fn, Union, Capsule, RBox, Ellipsoid
 from facepaint import noise, fbm
 
-PAL = dict(suit='#7d8187', dastar='#2f3236', patka='#5a5e66', shirt='#f2f0ea', tie='#1f5c63', shoe='#1a1614', tort='#4a2a14', tort2='#a8682a',
+PAL = dict(suit='#5c6066', dastar='#2f3236', patka='#5a5e66', shirt='#f2f0ea', tie='#1f5c63', shoe='#1a1614', tort='#4a2a14', tort2='#a8682a',
            brass='#c8a454', gold='#d8b45a', steel='#b4b8bc', dial='#ece4d0', dial2='#1c1c1e', pen='#141418')
 CASES = ['brass', 'steel', 'gold', 'steel', 'brass', 'gold', 'steel', 'brass', 'gold']
 DIALS = ['dial', 'dial2', 'dial', 'dial', 'dial2', 'dial', 'dial2', 'dial', 'dial']
@@ -62,17 +62,19 @@ def build(B, S, spec):
     # ================================================================== the dastar (head millimetres), rigid on the head
     def dastar_mm(q):
         full = f(k.from_head_mm(q))/hs                                    # the whole head with its ears, so the cloth goes over them
-        front = ss(-20., 40., q[:, 2]); u = (q[:, 1]-.62*np.abs(q[:, 0])*front)/23.          # layer lines: a V at the front, level at the back
-        saw = np.abs(u-np.floor(u)-.5)*2.
-        th = 9.+3.5*saw+10.*ss(30., 110., q[:, 1])
-        crown = Ellipsoid(V(0., 96., -18.), (86., 64., 108.))(q)
-        peak = Capsule(V(0., 64., 86.), V(0., 150., 46.), 11., 15.)(q)
-        d = smin(smin(full-th, crown, 22.), peak, 20.)
+        front = ss(-30., 50., q[:, 2]); u = (q[:, 1]+.70*np.abs(q[:, 0])*front-12.*ss(-40., -110., q[:, 2]))/24.   # layer lines: crossing in a peak over the brow, sloping down to the back
+        fr_ = u-np.floor(u); saw = ss(.0, .85, fr_)*ss(1., .9, fr_)                           # each wrap: thin at its top, a rolled edge at its bottom
+        th = 10.+5.5*saw+8.*ss(30., 110., q[:, 1])
+        crown = Ellipsoid(V(0., 104., -14.), (84., 82., 106.))(q)
+        prow = q[:, 2]-(98.-.42*np.abs(q[:, 0])-.20*np.maximum(q[:, 1]-60., 0))             # the front narrows to a defined peak
+        crown = smax(crown, prow, 10.)
+        peak = Capsule(V(0., 58., 92.), V(0., 168., 62.), 9., 13.)(q)
+        d = smin(smin(full-th, crown, 20.), peak, 14.)
         rim = np.interp(np.abs(np.arctan2(q[:, 0], q[:, 2])), *RIM)
         return smax(d, rim-q[:, 1], 3.)
     dastar = Fn(lambda p: dastar_mm(k.head_mm(p))*hs)
-    dlo, dhi = k.from_head_mm(V(-135, -80, -145)), k.from_head_mm(V(135, 200, 140))
-    parts.append(Part('dastar', dastar, np.minimum(dlo, dhi), np.maximum(dlo, dhi), .0016, 1300, FABRIC, rigid='head'))
+    dlo, dhi = k.from_head_mm(V(-135, -80, -145)), k.from_head_mm(V(135, 215, 150))
+    parts.append(Part('dastar', dastar, np.minimum(dlo, dhi), np.maximum(dlo, dhi), .0014, 2000, FABRIC, rigid='head'))
     # ================================================================== round tortoiseshell glasses, 12 mm in front of the eyes
     gl = []; lc = []
     for s in (1, -1):
@@ -115,24 +117,29 @@ def build(B, S, spec):
         pad = .0030*gs((t-.05)/.18, 1)*(np.abs(p[:, 0]) > xarm-.06)
         return .0068+arm*(.0030*ss(.15, 1.0, t)+.0012*np.sin(t*30+2*noise(p*1000., 30., 8))*ss(.85, 1.1, t))+pad
     upper = k.layer(jreg_up, jt)
-    yhem = Y['crotch']+.020; zc = float(J['hip'][2]); R, yy, tab = drape(f, yhem-.04, Y['waist']+.02, zc)
+    def f_noarm(p):                                          # the body without its arms and hands: the skirt must not wrap the hands
+        near = np.zeros(len(p), bool)
+        for sd_ in (1, -1):
+            t_, d_ = k.arm_t(p, sd_); near |= (d_ < .075) & (p[:, 0]*sd_ > .05)
+        return np.where(near, .03, f(p))
+    yhem = Y['crotch']+.020; zc = float(J['hip'][2]); R, yy, tab = drape(f_noarm, yhem-.04, Y['waist']+.02, zc)
     R = R+(.0068+.010*ss(Y['waist'], yhem, yy))[None, :]
     def skirt_f(p):
         x, y, z = p[:, 0], p[:, 1], p[:, 2]-zc; th = np.arctan2(x, z); rr = np.hypot(x, z); Rk = tab(R, th, y)
         vent = np.where((z < 0) & (y < yhem+.17), .006-np.abs(x), -1.)                       # a centre vent at the back
-        return np.maximum.reduce([np.abs(rr-Rk-.0023)-.0023, yhem-y, y-(Y['waist']-.010), opening(p), vent])
+        return np.maximum.reduce([np.abs(rr-Rk-.0034)-.0034, yhem-y, y-(Y['waist']-.010), opening(p), vent])
     jout = lambda p: f(p)-jt(p)
-    jsolid = lambda p: np.minimum(np.maximum(jout(p), jreg_up(p)), skirt_f(p)+.0023)
+    jsolid = lambda p: np.minimum(np.maximum(jout(p), jreg_up(p)), skirt_f(p)+.0034)
     def lapel_f(p):                                             # lapels: a second layer folded back along the V above the top button, notched under the collar
         x, y, z = p[:, 0], p[:, 1], p[:, 2]; g = gap(y); w = .060*ss(yb1-.005, yb1+.10, y)*ss(Y['neck']+.01, Y['chest']+.05, y)
         notch = gs((y-(Y['chest']+.075))/.010, 1)*.030
         inside = np.maximum.reduce([g-np.abs(x+.002), np.abs(x+.002)-(g+w-notch), yb1-y, -z, y-(Y['neck']-.005)])
-        return np.maximum(np.abs(jout(p)-.0022)-.0022, inside)
+        return smax(np.abs(jout(p)-.0030)-.0030, inside, .0015)
     y_ = Y['neck']-.012; g_ = float(gap(np.array([y_]))[0])
     CP = k.path([(.02+g_, y_, k.front_z(.06, y_)), (.065, Y['neck']+.010, -.01), (0, Y['neck']+.018, k.back_z(0, Y['neck']+.018)), (-.065, Y['neck']+.010, -.01),
                  (-.02-g_, y_, k.front_z(-.06, y_))], 60, .004, field=jout)
     def collar_f(p):
-        d, t = _seg_dist(p, CP); return np.maximum(np.abs(jout(p)-.0030)-.0030, d-.026)
+        d, t = _seg_dist(p, CP); return smax(np.abs(jout(p)-.0036)-.0036, d-.026, .002)
     btns = [project(jsolid, np.array([[-.002, yy_, k.front_z(-.002, yy_)+.03]]), .0020)[0] for yy_ in (yb1, yb2)]
     buttons = [Ellipsoid(c, (.0095, .0095, .0035), k.frame(grad(jsolid, c))) for c in btns]
     pkt = [project(jsolid, np.array([[s*.105, Y['waist']-.075, k.front_z(s*.105, Y['waist']-.075)+.03]]), .0)[0] for s in (1, -1)]
@@ -188,7 +195,7 @@ def painter(spec, info, body):
         for nm in np.unique(part):
             m = part == nm; p = P[m]; q = mm[m]; Nm = N[m]; k1, k2, k3 = g1[m], g2[m], g3[m]; x, y, z = p[:, 0], p[:, 1], p[:, 2]
             if nm == 'dastar':
-                qh = k.head_mm(p); front = ss(-20., 40., qh[:, 2]); u = (qh[:, 1]-.62*np.abs(qh[:, 0])*front)/23.; fr = u-np.floor(u)
+                qh = k.head_mm(p); front = ss(-30., 50., qh[:, 2]); u = (qh[:, 1]+.70*np.abs(qh[:, 0])*front-12.*ss(-40., -110., qh[:, 2]))/24.; fr = u-np.floor(u)
                 c, h, r = paint_material(FABRIC, C_['dastar'], p, Nm, seed=11)
                 c = c*(1-.22*ss(.12, .0, fr)[:, None]-.10*ss(.85, 1., fr)[:, None])                     # shadow under each layer's edge
                 ry = np.interp(np.abs(np.arctan2(qh[:, 0], qh[:, 2])), *RIM); patka = ss(14., 9., qh[:, 1]-ry)*ss(1.0, .7, np.abs(np.arctan2(qh[:, 0], qh[:, 2])))

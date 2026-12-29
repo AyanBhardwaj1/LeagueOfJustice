@@ -83,6 +83,18 @@ vec3 tbn(vec3 nts) {
   return normalize(T * nts.x + B * nts.y + N * nts.z);
 }
 vec3 sampleN(vec4 b) { vec2 xy = b.xy * 2.0 - 1.0; return vec3(xy, sqrt(max(1.0 - dot(xy, xy), 0.0))); }
+// detail finer than the atlas can hold (pores, weave, grain), from a height h through screen derivatives; it fades out
+// before it would alias, so far fighters stay calm
+vec3 bumpN(vec3 N, float h) {
+  vec3 dpx = dFdx(vP), dpy = dFdy(vP); vec3 r1 = cross(dpy, N), r2 = cross(N, dpx); float det = dot(dpx, r1);
+  vec3 g = (det < 0.0 ? -1.0 : 1.0) * (dFdx(h) * r1 + dFdy(h) * r2);
+  return normalize(abs(det) * N - g);
+}
+float dh3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float dn3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(dh3(i), dh3(i + vec3(1, 0, 0)), f.x), mix(dh3(i + vec3(0, 1, 0)), dh3(i + vec3(1, 1, 0)), f.x), f.y),
+             mix(mix(dh3(i + vec3(0, 0, 1)), dh3(i + vec3(1, 0, 1)), f.x), mix(dh3(i + vec3(0, 1, 1)), dh3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+float detailFade(float cellsPerMetre) { return 1.0 - smoothstep(0.3, 0.8, length(fwidth(vB)) * cellsPerMetre); }
 `;
 
 const SKIN_FS = `
@@ -93,7 +105,7 @@ float n3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
              mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
 void main() {
   vec4 a = texture(uMapA, vUV), b = texture(uMapB, vUV);
-  vec3 alb = a.rgb * uTint; float thin = a.a; float rough = clamp(b.z, 0.40, 0.9); float ao = b.w;
+  vec3 alb = a.rgb * uTint; float thin = a.a; float rough = clamp(b.z * 0.9 + 0.14, 0.42, 0.92); float ao = b.w;   // skin is satin, never wet: the painted 0.35-0.6 maps to 0.45-0.68
   if (uVein > 0.001 && vX.x > 0.001) {             // ridged noise in the bind pose: lines about 2 cm apart that stay on the skin
     float r = 1.0 - abs(n3(vB * vec3(55.0, 24.0, 55.0)) * 2.0 - 1.0), r2 = 1.0 - abs(n3(vB * vec3(110.0, 50.0, 110.0) + 7.0) * 2.0 - 1.0);
     float vein = max(smoothstep(0.90, 0.975, r), smoothstep(0.93, 0.985, r2) * 0.6) * uVein * vX.x;
@@ -101,6 +113,12 @@ void main() {
   }
   vec3 aoc = ao * mix(vec3(1.0, 0.55, 0.42), vec3(1.0), ao);          // occlusion goes red-brown, never grey
   vec3 N = tbn(sampleN(b)); vec3 Ng = normalize(vN);
+  float pf = detailFade(900.0);                    // pores and fine creases, about 1 mm, in the bind pose so they stay on the skin
+  if (pf > 0.01) {
+    float po = dn3(vB * 900.0) * 0.65 + dn3(vB * 2100.0 + 3.1) * 0.35;
+    N = bumpN(N, -po * 0.00007 * pf);
+    rough = clamp(rough + (po - 0.5) * 0.10 * pf, 0.28, 0.92);
+  }
   vec3 V = normalize(uCamPos.xyz - vP); vec3 L = uKeyDir.xyz; vec3 H = normalize(L + V);
   float sh = lojShadow(vP, Ng);
   float ndl = dot(N, L), ndv = max(dot(N, V), 1e-3);
@@ -118,10 +136,12 @@ void main() {
   // skin's two lobes (oil film and skin surface): a broad one and a tighter one, never a mirror
   float r1 = rough * rough, r2 = max(rough * 0.62, 0.20); r2 *= r2;
   float spec = D_GGX(ndh, r1) * V_SmithJ(ndv, ndl1, r1) * 0.85 + D_GGX(ndh, r2) * V_SmithJ(ndv, ndl1, r2) * 0.15;
-  col += uKeyColor.rgb * F * spec * ndl1 * sh * ao;
-  vec3 R = reflect(-V, N); vec3 Fe = vec3(0.028) + (1.0 - 0.028) * pow(1.0 - ndv, 5.0) * (1.0 - rough) * 0.35;
-  col += envSpec(R, max(rough, 0.5)) * Fe * ao;
-  col += rim(N, V, 0.55) * mix(vec3(1.0), alb * 4.0 + 0.2, 0.45) * (0.6 + 0.4 * (1.0 - rough));
+  col += uKeyColor.rgb * F * spec * ndl1 * sh * ao * 0.7;
+  vec3 R = reflect(-V, N); vec3 Fe = vec3(0.028) + (1.0 - 0.028) * pow(1.0 - ndv, 5.0) * (1.0 - rough) * 0.22;
+  col += envSpec(R, max(rough, 0.55)) * Fe * ao * ao;   // skin is not a mirror: the stage reflects only faintly, never in creases
+  // light that has travelled under the skin comes back out tinted by it: a soft warm fill in the shadowed side
+  col += alb * alb * vec3(1.0, 0.45, 0.30) * uKeyColor.rgb * clamp(0.35 - ndl * 0.5, 0.0, 0.35) * (1.0 - thin * 0.5) * ao * 0.35;
+  col += rim(N, V, 0.40) * mix(vec3(1.0), alb * 4.0 + 0.2, 0.65) * (0.6 + 0.4 * (1.0 - rough)) * ao;
   fragColor = vec4(lojFinish(col, vP), 1.0);
 }
 `;
@@ -220,8 +240,10 @@ void main() {
   float kk = pow(max(sl * sv - tl * tv, 0.0), 60.0);
   vec3 hc = vX.z < 0.5 ? uHair : (vX.z < 1.5 ? uHair2 : uHair3);  // extra.z: 0 head hair, 1 moustache and beard, 2 brows and lashes
   if (kind > 0.2 && kind < 0.4) hc = hc * 0.35 + vec3(0.004, 0.003, 0.003);   // lashes darker than the brows
-  vec3 alb = hc * mix(0.6, 1.25, shade);
-  vec3 col = alb * (ambient(N) * 0.8 + uKeyColor.rgb * (0.35 + 0.65 * max(dot(N, L), 0.0)) * sh) + uKeyColor.rgb * kk * 0.18 * sh + rim(N, V, 0.5) * 0.5;
+  bool facial = kind > 0.4 && kind < 0.5;          // moustache and beard: matte, darker at the root where they sit in shadow
+  vec3 alb = hc * mix(0.6, 1.25, shade) * mix(facial ? 0.45 : 0.75, 1.0, smoothstep(0.0, 0.7, t));
+  float spk = facial ? 0.05 : 0.18;
+  vec3 col = alb * (ambient(N) * 0.8 + uKeyColor.rgb * (0.35 + 0.65 * max(dot(N, L), 0.0)) * sh) + uKeyColor.rgb * hc * kk * spk * sh + rim(N, V, 0.5) * (facial ? 0.2 : 0.5) * (0.4 + 0.6 * hc);
   fragColor = vec4(lojFinish(col, vP) * alpha, alpha);
 }
 `;
@@ -232,7 +254,22 @@ void main() {
   vec3 alb = a.rgb; float rough = clamp(b.z, 0.05, 1.0); float ao = b.w;
   uint m = vMat;
   bool metal = m == 8u; bool nacre = m == 9u; bool cloth = m == 6u || m == 11u; bool woven = m == 13u; bool glow = m == 14u; bool hairv = m == 15u;
-  vec3 N = tbn(sampleN(b)); vec3 V = normalize(uCamPos.xyz - vP); vec3 L = uKeyDir.xyz; vec3 H = normalize(L + V);
+  bool leather = m == 7u; bool rope = m == 10u; bool rubber = m == 11u; bool stone = m == 12u;
+  // cloth never reads as plastic: woven and stretch cloth, rope and hair have a floor on roughness whatever was painted
+  rough = max(rough, woven ? 0.62 : cloth ? 0.42 : rope ? 0.70 : hairv ? 0.42 : leather ? 0.30 : rubber ? 0.34 : stone ? 0.38 : 0.05);
+  vec3 N = tbn(sampleN(b));
+  // detail finer than the 1024 atlas: weave (about 1 mm), knit, leather grain, stone pitting
+  float dfa = detailFade(woven ? 1300.0 : 900.0);
+  if (dfa > 0.01 && !metal && !glow && !nacre) {
+    float h = 0.0;
+    if (woven) { vec3 q = vB * 2600.0; float wv = sin(q.x + q.z) * sin(q.y * 1.02 - q.z * 0.3); h = wv * 0.00005 + (dn3(vB * 700.0) - 0.5) * 0.00004; }
+    else if (cloth) h = (dn3(vB * 1500.0) - 0.5) * 0.00003;
+    else if (leather) { float g = dn3(vB * 1100.0); h = -abs(g - 0.5) * 0.00008; rough += (g - 0.5) * 0.08 * dfa; }
+    else if (stone || rubber) h = (dn3(vB * 800.0) - 0.5) * 0.00006;
+    else if (hairv) h = (dn3(vB * vec3(2400.0, 300.0, 2400.0)) - 0.5) * 0.00006;
+    N = bumpN(N, h * dfa);
+  }
+  vec3 V = normalize(uCamPos.xyz - vP); vec3 L = uKeyDir.xyz; vec3 H = normalize(L + V);
   float sh = lojShadow(vP, normalize(vN));
   float ndl = dot(N, L), ndv = max(dot(N, V), 1e-3), ndh = max(dot(N, H), 0.0), vh = max(dot(V, H), 0.0);
   vec3 f0 = metal ? alb : vec3(0.04);
@@ -243,9 +280,10 @@ void main() {
   }
   vec3 col = dif * (ambient(N) * ao + uKeyColor.rgb * clamp((ndl + 0.1) / 1.1, 0.0, 1.0) * sh);
   float r1 = rough * rough; float ndl1 = max(ndl, 0.0);
-  col += uKeyColor.rgb * F_Schlick(f0, vh) * D_GGX(ndh, r1) * V_SmithJ(ndv, ndl1, r1) * ndl1 * sh;
+  float sk = woven ? 0.45 : (cloth || hairv) ? 0.7 : 1.0;
+  col += uKeyColor.rgb * F_Schlick(f0, vh) * D_GGX(ndh, r1) * V_SmithJ(ndv, ndl1, r1) * ndl1 * sh * sk;
   vec3 Fe = f0 + (max(vec3(1.0 - rough), f0) - f0) * pow(1.0 - ndv, 5.0);
-  col += envSpec(reflect(-V, N), rough) * Fe * ao * (metal ? 1.4 : 1.0);
+  col += envSpec(reflect(-V, N), rough) * Fe * ao * (metal ? 1.4 : sk);
   if (cloth) col += alb * ambient(N) * pow(1.0 - ndv, 3.0) * 0.6 * ao;   // soft sheen of stretched neoprene
   if (woven) col += alb * (ambient(N) + uKeyColor.rgb * max(ndl, 0.0) * sh) * pow(1.0 - ndv, 4.0) * 0.35 * ao;   // fibres catch the light at grazing angles
   if (glow) col = alb * 2.2 + col * 0.25;                                 // self-lit: lamps, runes, screens

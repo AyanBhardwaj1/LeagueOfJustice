@@ -124,12 +124,13 @@ def build(B, S, spec):
     # ================================================================== knit cap (over the short hair cap) and the ear defenders over it
     def cap_th(q):
         c = np.cos(np.arctan2(q[:, 0], q[:, 2])); yr = 10.+32.*ss(-.3, .9, c)-25.*ss(-.2, -.9, c); h = q[:, 1]-yr
-        return 9.+4.*ss(20., 90., q[:, 1])+4.*ss(36., 30., h)+1.2*noise(q, 14., 31), h
+        rib = .9*np.sin(np.arctan2(q[:, 0], q[:, 2])*60.)*ss(36., 31., h)                                         # the turned-up ribbed cuff
+        return 9.+5.*ss(20., 100., q[:, 1])+7.5*ss(37., 32., h)+rib+1.0*noise(q, 14., 31), h
     def cap_mm(q):
         b = hbase(q); th, h = cap_th(q); return smax(np.abs(b-(th+3.2)/2)-(th-3.2)/2, -h, 2.)    # 3.2 mm clear of the scalp: the thin hair cap sits under it
     cap = Fn(lambda p: cap_mm(k.head_mm(p))*hs)
     clo, chi = k.from_head_mm(V(-125, -40, -135)), k.from_head_mm(V(125, 190, 125))
-    parts.append(Part('cap', cap, np.minimum(clo, chi), np.maximum(clo, chi), .0014, 650, FABRIC, rigid='head'))
+    parts.append(Part('cap', cap, np.minimum(clo, chi), np.maximum(clo, chi), .0012, 1200, FABRIC, rigid='head'))
     cups = []; ends = []; cupc = []
     for s in (1, -1):
         e0 = k.from_head_mm(V(0., -6., -16.)); a = V(s, 0, 0)
@@ -231,7 +232,9 @@ def painter(spec, info, body):
             elif nm == 'cap':
                 qh = k.head_mm(p); c_ = np.cos(np.arctan2(qh[:, 0], qh[:, 2])); yr = 10.+32.*ss(-.3, .9, c_)-25.*ss(-.2, -.9, c_); hh = qh[:, 1]-yr
                 th_ = np.arctan2(qh[:, 0], qh[:, 2]); rib = np.sin(th_*90)*(hh < 34.); knit = np.sin(th_*160)*np.sin(qh[:, 1]*1.5)*(hh >= 34.)
-                C[m] = C_['cap']*(.86+.10*rib[:, None]+.06*knit[:, None]+.06*k2[:, None]); H[m] = .12e-3*rib+.06e-3*knit; R[m] = .95
+                fleck = ss(.55, .8, noise(q, .9, 33))*.25; cuff = (hh < 34.)
+                C[m] = C_['cap']*1.25*(.82+.12*rib[:, None]+.10*knit[:, None]+.05*k2[:, None])*(1+fleck[:, None])*(1-.25*gs((hh-34.)/1.5, 1))[:, None]
+                H[m] = .30e-3*rib+.18e-3*knit-.3e-3*gs((hh-34.)/1.5, 1); R[m] = .97
             elif nm == 'defenders':
                 cupd = np.min([length(p-c) for c in info['cupc']], 0); cup = cupd < .062; side_ = np.min([np.abs((p-c)[:, 0]) for c in info['cupc']], 0)
                 cushion = cup & (np.abs(x) < np.min([np.abs(c[0]) for c in info['cupc']]))
