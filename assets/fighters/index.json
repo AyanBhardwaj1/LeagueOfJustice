@@ -1,13 +1,29 @@
 {
   "_note": "Fighters with a skinned model (assets/fighters/<id>/model.json + model.bin). The renderer fetches models only for these ids; every other fighter uses the procedural puppet. Owner: chartech; tools/charbuild/build.py rewrites this after each build (or run: python3 tools/charbuild/build.py --manifest).",
   "models": [
+    "bramble_and_burr",
+    "breaker_nine",
     "caber",
+    "drydock",
     "glasswing",
     "gravel_saint",
     "kiln",
+    "ledger",
     "meridian",
+    "mirrorjack",
+    "ninefold",
+    "ossuary",
+    "paper_tiger",
+    "redline",
+    "sable_choir",
     "staccato",
+    "svalla",
+    "tangent",
     "the_curfew",
-    "tremolo"
+    "the_regent",
+    "tin_prophet",
+    "tremolo",
+    "understory",
+    "velvet_hammer"
   ]
 }
