@@ -5,14 +5,14 @@
  "stride": 32,
  "box": {
   "lo": [
-   -0.60744,
-   -0.003073,
-   -0.229885
+   -0.609193,
+   -0.003437,
+   -0.233554
   ],
   "hi": [
-   0.60708,
-   1.704418,
-   0.225909
+   0.60998,
+   1.68698,
+   0.225092
   ]
  },
  "bones": [
@@ -1145,66 +1145,66 @@
  "lods": [
   {
    "vertexOffset": 0,
-   "vertexCount": 32617,
-   "indexOffset": 1043744,
-   "indexCount": 124701,
+   "vertexCount": 35023,
+   "indexOffset": 1120736,
+   "indexCount": 130602,
    "indexType": "uint16",
-   "triangles": 41567,
+   "triangles": 43534,
    "submeshes": [
     {
      "material": 0,
      "first": 0,
-     "count": 57060
+     "count": 47796
     },
     {
      "material": 1,
-     "first": 57060,
+     "first": 47796,
      "count": 5304
     },
     {
      "material": 2,
-     "first": 62364,
-     "count": 6696
+     "first": 53100,
+     "count": 6516
     },
     {
      "material": 3,
-     "first": 69060,
+     "first": 59616,
      "count": 7797
     },
     {
      "material": 4,
-     "first": 76857,
-     "count": 13992
+     "first": 67413,
+     "count": 14004
     },
     {
      "material": 7,
-     "first": 90849,
-     "count": 2100
+     "first": 81417,
+     "count": 2097
     },
     {
      "material": 8,
-     "first": 92949,
-     "count": 1350
+     "first": 83514,
+     "count": 2085
     },
     {
      "material": 13,
-     "first": 94299,
-     "count": 26340
+     "first": 85599,
+     "count": 34803
     },
     {
      "material": 15,
-     "first": 120639,
-     "count": 4062
+     "first": 120402,
+     "count": 10200
     }
    ]
   },
   {
-   "vertexOffset": 1293148,
-   "vertexCount": 11300,
-   "indexOffset": 1654748,
-   "indexCount": 32541,
+   "vertexOffset": 1381940,
+   "vertexCount": 12294,
+   "indexOffset": 1775348,
+   "indexCount": 33234,
    "indexType": "uint16",
-   "triangles": 10847,
+   "triangles": 11078,
    "submeshes": [
     {
      "material": 0,
@@ -1219,31 +1219,31 @@
     {
      "material": 2,
      "first": 16560,
-     "count": 2934
+     "count": 2892
     },
     {
      "material": 3,
-     "first": 19494,
+     "first": 19452,
      "count": 2097
     },
     {
      "material": 7,
-     "first": 21591,
-     "count": 2100
+     "first": 21549,
+     "count": 2097
     },
     {
      "material": 8,
-     "first": 23691,
-     "count": 1350
+     "first": 23646,
+     "count": 2085
     },
     {
      "material": 13,
-     "first": 25041,
-     "count": 4800
+     "first": 25731,
+     "count": 4803
     },
     {
      "material": 15,
-     "first": 29841,
+     "first": 30534,
      "count": 2700
     }
    ]
@@ -1388,38 +1388,38 @@
  "textures": {
   "skin_a": {
    "file": "skin_a.webp",
-   "width": 2048,
-   "height": 1024,
+   "width": 1024,
+   "height": 512,
    "srgb": false
   },
   "skin_b": {
    "file": "skin_b.webp",
-   "width": 2048,
-   "height": 1024,
+   "width": 1024,
+   "height": 512,
    "srgb": false
   },
   "gear_a": {
    "file": "gear_a.webp",
-   "width": 1024,
-   "height": 1024,
+   "width": 512,
+   "height": 512,
    "srgb": false
   },
   "gear_b": {
    "file": "gear_b.webp",
-   "width": 1024,
-   "height": 1024,
+   "width": 512,
+   "height": 512,
    "srgb": false
   },
   "hair_a": {
    "file": "hair_a.webp",
-   "width": 512,
-   "height": 512,
+   "width": 256,
+   "height": 256,
    "srgb": false
   },
   "hair_b": {
    "file": "hair_b.webp",
-   "width": 512,
-   "height": 512,
+   "width": 256,
+   "height": 256,
    "srgb": false
   }
  },
@@ -1870,126 +1870,126 @@
     "r": [
      0,
      0,
-     6
+     3
     ]
    },
    "index1_R": {
     "r": [
      0,
      0,
-     6
+     3
     ]
    },
    "index2_L": {
     "r": [
      0,
      0,
-     8
+     4
     ]
    },
    "index2_R": {
     "r": [
      0,
      0,
-     8
+     4
     ]
    },
    "index3_L": {
     "r": [
      0,
      0,
-     4
+     2
     ]
    },
    "index3_R": {
     "r": [
      0,
      0,
-     4
+     2
     ]
    },
    "middle1_L": {
     "r": [
      0,
      0,
-     6
+     4
     ]
    },
    "middle1_R": {
     "r": [
      0,
      0,
-     6
+     4
     ]
    },
    "middle2_L": {
     "r": [
      0,
      0,
-     10
+     6
     ]
    },
    "middle2_R": {
     "r": [
      0,
      0,
-     10
+     6
     ]
    },
    "middle3_L": {
     "r": [
      0,
      0,
-     4.5
+     3
     ]
    },
    "middle3_R": {
     "r": [
      0,
      0,
-     4.5
+     3
     ]
    },
    "ring1_L": {
     "r": [
      0,
      0,
-     6
+     5
     ]
    },
    "ring1_R": {
     "r": [
      0,
      0,
-     6
+     5
     ]
    },
    "ring2_L": {
     "r": [
      0,
      0,
-     12
+     8
     ]
    },
    "ring2_R": {
     "r": [
      0,
      0,
-     12
+     8
     ]
    },
    "ring3_L": {
     "r": [
      0,
      0,
-     5
+     3.5
     ]
    },
    "ring3_R": {
     "r": [
      0,
      0,
-     5
+     3.5
     ]
    },
    "pinky1_L": {
@@ -2010,28 +2010,28 @@
     "r": [
      0,
      0,
-     12
+     9
     ]
    },
    "pinky2_R": {
     "r": [
      0,
      0,
-     12
+     9
     ]
    },
    "pinky3_L": {
     "r": [
      0,
      0,
-     6.5
+     4.5
     ]
    },
    "pinky3_R": {
     "r": [
      0,
      0,
-     6.5
+     4.5
     ]
    },
    "hand_L": {
@@ -2375,7 +2375,7 @@
   "stoop_deg": 0.0
  },
  "memory": {
-  "textures_bytes": 36350634,
-  "buffers_bytes": 1719828
+  "textures_bytes": 9087658,
+  "buffers_bytes": 1841816
  }
 }
